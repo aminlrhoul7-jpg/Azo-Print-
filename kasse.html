@@ -31,7 +31,7 @@
   <pre id="out">Bereit.</pre>
 
   <script type="module">
-    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
     const supabase = createClient(
       'https://dzewqqkridouerilyhmo.supabase.co',
@@ -42,6 +42,9 @@
       document.getElementById('out').textContent =
         typeof v === 'string' ? v : JSON.stringify(v, null, 2);
     };
+
+    window.addEventListener('error', (e) => out('JS-Fehler: ' + e.message));
+    window.addEventListener('unhandledrejection', (e) => out('Promise-Fehler: ' + (e.reason?.message || e.reason)));
 
     const showLoggedIn = (user) => {
       const tenantId = user?.app_metadata?.tenant_id;
