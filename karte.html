@@ -2,279 +2,260 @@
 <html lang="de">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Azo Print – Digitale Kundenkarte</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Azo Karte" />
+  <title>Azo Print – Stempelkarte</title>
   <style>
     :root {
-      --bg: #f5f7fa;
+      --bg: #f3f4f6;
       --card: #ffffff;
-      --text: #111827;
+      --ink: #111827;
       --muted: #6b7280;
-      --border: #e5e7eb;
       --accent: #111827;
+      --ok: #059669;
+      --border: #e5e7eb;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
+      padding: 20px 16px 40px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
-      color: var(--text);
-      padding: 20px 14px;
-      display: flex;
-      justify-content: center;
+      color: var(--ink);
     }
-    .wrap {
-      width: 100%;
-      max-width: 420px;
+    .wrap { max-width: 430px; margin: 0 auto; }
+    .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 22px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      box-shadow: 0 10px 30px rgba(17, 24, 39, 0.06);
     }
-    h1 { margin: 0; font-size: 24px; }
-    .sub { margin-top: 4px; font-size: 13px; color: var(--muted); }
-    .row {
-      display: flex;
-      gap: 8px;
-      margin-top: 16px;
-    }
-    input {
-      flex: 1;
-      padding: 11px 12px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      font-size: 15px;
-    }
-    button {
-      padding: 11px 16px;
-      border: 0;
-      border-radius: 12px;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .meta {
+    .top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 18px;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .brand { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #1e3a8a;
+    }
+    .card-no { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+    .progress-box { margin: 14px 0 18px; }
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
       font-size: 14px;
-      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .bar {
+      height: 10px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+    }
+    .bar > div {
+      height: 100%;
+      width: 0%;
+      background: var(--ok);
+      transition: width 0.25s ease;
     }
     .stamps {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 10px;
-      margin-top: 12px;
+      gap: 8px;
+      margin: 16px 0;
     }
-    .dot {
+    .slot {
       aspect-ratio: 1 / 1;
-      border-radius: 999px;
-      border: 1px solid var(--border);
+      border-radius: 12px;
+      border: 2px dashed #cbd5e1;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 700;
+      font-weight: 800;
+      font-size: 15px;
+      color: #64748b;
+      background: #f8fafc;
+    }
+    .slot.done {
+      background: var(--ink);
+      color: #ffffff;
+      border: 2px solid var(--ink);
+    }
+    .reward {
+      margin: 12px 0 18px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #ecfdf5;
+      color: #065f46;
       font-size: 14px;
-      color: var(--muted);
+      font-weight: 600;
+      display: none;
+    }
+    .qr-box {
+      text-align: center;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+    .qr-box img {
+      width: 184px;
+      height: 184px;
+      border-radius: 12px;
       background: #fff;
+      padding: 6px;
+      border: 1px solid var(--border);
     }
-    .dot.filled {
-      background: var(--accent);
-      border-color: var(--accent);
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    button {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--ink);
       color: #fff;
+      border-color: var(--ink);
     }
-    .reward-box {
+    .hint {
       margin-top: 14px;
       padding: 12px;
       border-radius: 12px;
-      background: #eef8f1;
-      border: 1px solid #2e7d32;
-    }
-    .reward-btn {
-      margin-top: 8px;
-      width: 100%;
-      padding: 10px;
-      border-radius: 10px;
-      background: #111827;
-      color: #fff;
-      font-weight: 700;
-    }
-    .qr-box {
-      margin-top: 18px;
-      padding: 16px;
-      border: 1px dashed var(--border);
-      border-radius: 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-    .status {
-      margin-top: 12px;
-      font-size: 12px;
+      background: #f9fafb;
       color: var(--muted);
-      word-break: break-word;
+      font-size: 13px;
+      line-height: 1.45;
+      display: none;
     }
+    .status { font-size: 13px; color: var(--muted); text-align: center; margin-top: 10px; }
   </style>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
   <div class="wrap">
-    <h1>Azo Print</h1>
-    <div class="sub">Digitale Kundenkarte · Pilot <code>pilot-01</code></div>
+    <div class="card">
+      <div class="top">
+        <div class="brand">Azo Print</div>
+        <div class="badge" id="rewardBadge">Prämie bei 10</div>
+      </div>
+      <p class="card-no" id="cardLabel">Karte wird geladen…</p>
 
-    <div class="row">
-      <input id="cardInput" type="text" value="0001" placeholder="Kartennummer (z. B. 0001)" />
-      <button id="loadBtn" type="button">Laden</button>
+      <div class="progress-box">
+        <div class="progress-head">
+          <span id="countText">0 / 10 Stempel</span>
+          <span id="leftText">Noch 10 offen</span>
+        </div>
+        <div class="bar"><div id="barFill"></div></div>
+      </div>
+
+      <div class="stamps" id="stamps"></div>
+      <div class="reward" id="rewardBanner">Glückwunsch! Deine Karte ist voll – sag an der Kasse Bescheid.</div>
+
+      <div class="qr-box">
+        <img id="qrImg" alt="Dein Karten-QR-Code" />
+        <div class="status" id="statusText">QR-Code an der Kasse vorzeigen</div>
+      </div>
+
+      <div class="actions">
+        <button id="refreshBtn" type="button">Aktualisieren</button>
+        <button id="saveBtn" class="primary" type="button">Home-Bildschirm</button>
+      </div>
+
+      <div class="hint" id="saveHint">
+        <strong>iPhone / Safari:</strong> Unten auf <strong>Teilen</strong> (Quadrat mit Pfeil) → <strong>Zum Home-Bildschirm</strong>.<br />
+        <strong>Android / Chrome:</strong> Oben auf <strong>⋮</strong> → <strong>Zum Startbildschirm hinzufügen</strong>.
+      </div>
     </div>
-
-    <div class="meta">
-      <span>Stempelstand</span>
-      <strong id="counterText">0 / 10</strong>
-    </div>
-    <div id="stampsGrid" class="stamps"></div>
-
-    <div id="rewardBox" class="reward-box" hidden>
-      <strong>Prämie bereit (10 / 10)</strong>
-      <button id="redeemBtn" class="reward-btn" type="button">Prämie einlösen</button>
-    </div>
-
-    <div class="qr-box">
-      <div id="qrcode"></div>
-      <div id="qrLabel" style="font-size: 13px; font-weight: 600;">Karte #0001</div>
-    </div>
-
-    <div id="statusText" class="status">Bereit.</div>
   </div>
 
-  <script>
-    const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
-    const TENANT_ID = "8b52ce4d-a3aa-498a-a597-23ea8abe4b2d";
-    const GOAL = 10;
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
+    const supabase = createClient(
+      'https://dzewqqkridouerilyhmo.supabase.co',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg'
+    );
+
+    const MAX_STAMPS = 10;
     const params = new URLSearchParams(location.search);
-    const cardInput = document.getElementById("cardInput");
-    const loadBtn = document.getElementById("loadBtn");
-    const statusText = document.getElementById("statusText");
-    const rewardBox = document.getElementById("rewardBox");
-    const redeemBtn = document.getElementById("redeemBtn");
+    const cardNo = (params.get('card') || '0001').trim();
+    const cardUrl = `${location.origin}${location.pathname}?card=${encodeURIComponent(cardNo)}`;
 
-    cardInput.value = (params.get("card") || "0001").trim();
+    document.getElementById('cardLabel').textContent = `Kartennummer: ${cardNo}`;
+    document.getElementById('qrImg').src =
+      'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=' + encodeURIComponent(cardUrl);
 
-    function renderDots(stamps) {
-      const safeStamps = Math.max(0, Math.min(GOAL, Number(stamps) || 0));
-      const grid = document.getElementById("stampsGrid");
-      grid.innerHTML = "";
-      for (let i = 1; i <= GOAL; i++) {
-        const el = document.createElement("div");
-        el.className = "dot" + (i <= safeStamps ? " filled" : "");
-        el.textContent = i;
-        grid.appendChild(el);
+    const renderCard = (rawCount) => {
+      const count = Math.max(0, Math.min(MAX_STAMPS, Number(rawCount) || 0));
+      const left = Math.max(0, MAX_STAMPS - count);
+      const pct = (count / MAX_STAMPS) * 100;
+
+      document.getElementById('countText').textContent = `${count} / ${MAX_STAMPS} Stempel`;
+      document.getElementById('leftText').textContent = count >= MAX_STAMPS ? 'Prämie bereit!' : `Noch ${left} offen`;
+      document.getElementById('barFill').style.width = `${pct}%`;
+      document.getElementById('rewardBanner').style.display = count >= MAX_STAMPS ? 'block' : 'none';
+      document.getElementById('rewardBadge').textContent = count >= MAX_STAMPS ? 'Voll!' : 'Prämie bei 10';
+
+      const box = document.getElementById('stamps');
+      box.innerHTML = '';
+      for (let i = 1; i <= MAX_STAMPS; i++) {
+        const el = document.createElement('div');
+        el.className = 'slot' + (i <= count ? ' done' : '');
+        el.textContent = i <= count ? '✓' : String(i);
+        box.appendChild(el);
       }
-      document.getElementById("counterText").textContent = `${safeStamps} / ${GOAL}`;
-    }
+    };
 
-    function renderQr(cardNumber) {
-      const payload = JSON.stringify({ tenant_id: TENANT_ID, card_number: cardNumber });
-      document.getElementById("qrLabel").textContent = `Karte #${cardNumber}`;
-      const container = document.getElementById("qrcode");
-      container.innerHTML = "";
-      if (window.QRCode) {
-        new QRCode(container, { text: payload, width: 176, height: 176 });
-      } else {
-        container.textContent = payload;
-      }
-    }
-
-    function updateRewardUI(stamps, cardNumber) {
-      const ready = Number(stamps) >= GOAL;
-      rewardBox.hidden = !ready;
-      redeemBtn.disabled = !ready;
-      redeemBtn.dataset.card = String(cardNumber || "").trim();
-    }
-
-    async function fetchStamps(cardNumber) {
-      const cleanCard = String(cardNumber || "").trim() || "0001";
-      renderQr(cleanCard);
-      statusText.textContent = "Lade Live-Stand...";
-
+    const loadStatus = async () => {
+      document.getElementById('statusText').textContent = 'Stand wird abgeglichen…';
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_card_status`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-          },
-          body: JSON.stringify({
-            p_tenant_id: TENANT_ID,
-            p_card_number: cleanCard,
-          }),
+        const { data, error } = await supabase.rpc('get_card_status', {
+          p_tenant_slug: 'pilot-01',
+          p_card_number: cardNo,
         });
-
-        const data = await res.json();
-        if (!res.ok) throw new Error("RPC-Fehler");
-
-        const row = Array.isArray(data) ? data[0] : data;
-        const stamps = Number(row?.stamps ?? row?.current_stamps ?? 0);
-
-        renderDots(stamps);
-        updateRewardUI(stamps, cleanCard);
-        statusText.textContent = "Live-Stand aus Supabase geladen.";
-        return stamps;
-      } catch (err) {
-        renderDots(0);
-        updateRewardUI(0, cleanCard);
-        statusText.textContent = "Fehler beim Laden aus Supabase.";
-        return 0;
-      }
-    }
-
-    loadBtn.addEventListener("click", () => {
-      fetchStamps(cardInput.value.trim());
-    });
-
-    redeemBtn.addEventListener("click", async () => {
-      const cardNumber = (redeemBtn.dataset.card || cardInput.value || "").trim();
-      if (!cardNumber) return;
-
-      redeemBtn.disabled = true;
-      statusText.textContent = "Prämie wird eingelöst...";
-
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/redeem_reward`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-          },
-          body: JSON.stringify({
-            p_tenant_id: TENANT_ID,
-            p_card_number: cardNumber,
-          }),
-        });
-
-        const data = await res.json();
-        if (!res.ok || !Array.isArray(data) || data.length === 0) {
-          throw new Error("Einlösen nicht möglich");
+        if (error) {
+          renderCard(0);
+          document.getElementById('statusText').textContent = 'Stand aktuell nur an der Kasse sichtbar.';
+          return;
         }
-
-        await fetchStamps(cardNumber);
-        statusText.textContent = "Prämie eingelöst (0 / 10).";
-      } catch (err) {
-        redeemBtn.disabled = false;
-        statusText.textContent = "Einlösen fehlgeschlagen.";
+        const row = Array.isArray(data) ? data[0] : data;
+        const stamps = row?.stamps ?? row?.stamp_count ?? row?.current_stamps ?? 0;
+        renderCard(stamps);
+        document.getElementById('statusText').textContent = 'Aktuell – QR-Code an der Kasse vorzeigen';
+      } catch {
+        renderCard(0);
+        document.getElementById('statusText').textContent = 'Verbindung gerade nicht möglich.';
       }
-    });
+    };
 
-    fetchStamps(cardInput.value.trim());
+    document.getElementById('refreshBtn').onclick = loadStatus;
+    document.getElementById('saveBtn').onclick = () => {
+      const hint = document.getElementById('saveHint');
+      hint.style.display = hint.style.display === 'block' ? 'none' : 'block';
+    };
+
+    renderCard(0);
+    loadStatus();
   </script>
 </body>
 </html>
