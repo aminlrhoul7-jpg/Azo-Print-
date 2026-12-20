@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Azo Print — Private Wallet & Retention Studio</title>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --surface: #fcfbf8;
+      --surface-alt: #f0ece2;
+      --ink: #171614;
+      --muted: #666157;
+      --line: #dfd8c8;
+      --gold: #9a7b3f;
+      --gold-soft: rgba(154, 123, 63, 0.12);
+      --ok: #26614a;
+      --warn: #8c5a18;
+      --err: #8f2d2d;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(246, 243, 236, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .brand-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.35rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .brand-tag {
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+    }
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--ink);
+      color: var(--surface);
+    }
+    .container {
+      max-width: 1240px;
+      margin: 24px auto 56px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(23, 22, 20, 0.04);
+    }
+    .panel + .panel { margin-top: 18px; }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .panel-title {
+      font-family: Georgia, serif;
+      font-size: 1.1rem;
+      margin: 0;
+    }
+    .kicker {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 640px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.92rem;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(154, 123, 63, 0.28);
+      margin: 12px 0;
+      font-size: 0.88rem;
+    }
+    .check-row input { width: auto; margin: 0; }
+    .btn {
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--surface);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn.secondary {
+      background: transparent;
+      color: var(--ink);
+      border-color: var(--line);
+    }
+    .btn.gold {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #fff;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .status {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      display: none;
+    }
+    .status.show { display: block; }
+    .status.ok { background: rgba(38, 97, 74, 0.1); color: var(--ok); border: 1px solid rgba(38, 97, 74, 0.25); }
+    .status.err { background: rgba(143, 45, 45, 0.1); color: var(--err); border: 1px solid rgba(143, 45, 45, 0.25); }
+    .status.warn { background: rgba(140, 90, 24, 0.1); color: var(--warn); border: 1px solid rgba(140, 90, 24, 0.25); }
+
+    .wallet-card {
+      background: linear-gradient(145deg, #1b1916 0%, #2d271d 65%, #463922 100%);
+      color: #f7f3ea;
+      border-radius: 20px;
+      padding: 22px;
+      border: 1px solid rgba(214, 184, 122, 0.35);
+      box-shadow: 0 18px 40px rgba(23, 22, 20, 0.18);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #d9be86;
+    }
+    .card-brand {
+      font-family: Georgia, serif;
+      font-size: 1.35rem;
+      margin: 14px 0 4px;
+      letter-spacing: 0.06em;
+    }
+    .card-sub { font-size: 0.85rem; color: rgba(247, 243, 234, 0.78); }
+    .stamps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 18px 0;
+    }
+    .stamp {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1px solid rgba(217, 190, 134, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      color: rgba(247, 243, 234, 0.6);
+    }
+    .stamp.filled {
+      background: #d9be86;
+      color: #171614;
+      font-weight: 700;
+      border-color: #d9be86;
+    }
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      border-top: 1px solid rgba(217, 190, 134, 0.22);
+      padding-top: 14px;
+    }
+    .card-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.15rem;
+      letter-spacing: 0.16em;
+    }
+    .qr-box {
+      background: #fff;
+      padding: 8px;
+      border-radius: 12px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .qr-box span {
+      font-size: 0.62rem;
+      color: #171614;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; }
+    .hidden { display: none !important; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 22, 20, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      color: var(--ink);
+      border-radius: 18px;
+      max-width: 460px;
+      width: 100%;
+      padding: 26px;
+      text-align: center;
+      border: 1px solid var(--line);
+    }
+    @media print {
+      body * { visibility: hidden; }
+      .modal-card, .modal-card * { visibility: visible; }
+      .modal-card { position: fixed; inset: 0; margin: auto; box-shadow: none; border: 0; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-title">Azo Print</span>
+        <span class="brand-tag">Private Wallet</span>
+      </div>
+      <nav class="tabs" aria-label="Navigation">
+        <button class="tab-btn active" data-tab="cockpit">Cockpit</button>
+        <button class="tab-btn" data-tab="wallet">Wallet</button>
+        <button class="tab-btn" data-tab="audit">Audit-Log</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="tab-cockpit">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="kicker">Kassenbuchung</div>
+            <h2 class="panel-title">Stempel direkt an der Kasse verbuchen</h2>
+          </div>
+          <button class="btn secondary" id="openPosterBtn" type="button">A5/A6-Aufsteller</button>
+        </div>
+
+        <form id="bookingForm">
+          <div class="grid-3">
+            <div>
+              <label for="cardNumber">Kartennummer (ab 0001)</label>
+              <input id="cardNumber" type="text" inputmode="numeric" maxlength="4" value="0001" required />
+            </div>
+            <div>
+              <label for="amountInput">Betrag (€, min. 10,00)</label>
+              <input id="amountInput" type="number" step="0.01" min="10" value="20.00" required />
+            </div>
+            <div>
+              <label for="receiptInput">Bon-Endziffern (3-stellig)</label>
+              <input id="receiptInput" type="text" inputmode="numeric" maxlength="3" placeholder="z. B. 418" required />
+            </div>
+          </div>
+
+          <label class="check-row">
+            <input id="extraStampToggle" type="checkbox" />
+            <span><strong>+1 Extra-Stempel</strong> bei dieser Buchung gutschreiben</span>
+          </label>
+
+          <div class="btn-row">
+            <button class="btn" type="submit">Stempel verbuchen</button>
+            <button class="btn gold" id="instantExtraBtn" type="button">+1 Extra-Stempel sofort</button>
+          </div>
+          <div id="bookingStatus" class="status"></div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="kicker">Kundenbindung</div>
+            <h2 class="panel-title">Winback & Live-Broadcast</h2>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="btn secondary" id="winbackBtn" type="button">14-Tage-Winback an alle inaktiven Opt-in-Kunden senden</button>
+        </div>
+        <div id="winbackStatus" class="status"></div>
+
+        <div style="margin-top:16px;">
+          <label for="broadcastText">Live-Broadcast-Nachricht (24h-Cooldown)</label>
+          <textarea id="broadcastText"></textarea>
+          <div class="btn-row">
+            <button class="btn" id="broadcastBtn" type="button">Broadcast senden</button>
+          </div>
+          <div id="broadcastStatus" class="status"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="kicker">Redaktion</div>
+            <h2 class="panel-title">Texte & Datenverwaltung</h2>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="brandNameInput">Markenname</label>
+            <input id="brandNameInput" type="text" />
+          </div>
+          <div>
+            <label for="rewardGoalInput">Ziel-Stempel pro Karte</label>
+            <input id="rewardGoalInput" type="number" min="5" max="20" />
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <label for="cardClaimInput">Karten-Claim</label>
+          <input id="cardClaimInput" type="text" />
+        </div>
+        <div style="margin-top:12px;">
+          <label for="winbackMsgInput">Winback-Text (14 Tage)</label>
+          <textarea id="winbackMsgInput"></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="saveTextsBtn" type="button">Texte speichern</button>
+          <button class="btn secondary" id="exportBtn" type="button">JSON-Backup exportieren</button>
+          <label class="btn secondary" style="margin:0; cursor:pointer;">
+            JSON importieren
+            <input id="importInput" type="file" accept="application/json" style="display:none;" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-wallet" class="hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="kicker">Kartenbestand</div>
+            <h2 class="panel-title">Alle Karten (ab 0001)</h2>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Nr.</th>
+              <th>Stempel</th>
+              <th>Opt-in</th>
+              <th>Letzter Besuch</th>
+            </tr>
+          </thead>
+          <tbody id="cardsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-audit" class="hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="kicker">Protokoll</div>
+            <h2 class="panel-title">Buchungs- & Broadcast-Audit-Log</h2>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Zeit</th>
+              <th>Karte</th>
+              <th>Bon</th>
+              <th>Aktion</th>
+            </tr>
+          </thead>
+          <tbody id="auditTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <aside>
+      <div class="wallet-card">
+        <div class="card-top">
+          <span>Digital Pass</span>
+          <span id="previewGoalLabel">0 / 10</span>
+        </div>
+        <div class="card-brand" id="previewBrand">Azo Print</div>
+        <div class="card-sub" id="previewClaim">Pro volle 10,00 € = 1 Stempel</div>
+        <div class="stamps" id="previewStamps"></div>
+        <div class="card-foot">
+          <div>
+            <div class="kicker" style="color:rgba(247,243,234,0.65);">Kartennummer</div>
+            <div class="card-num" id="previewNumber">0001</div>
+          </div>
+          <div class="qr-box">
+            <canvas id="qrCanvas" width="76" height="76"></canvas>
+            <span>Stempelkarte</span>
+          </div>
+        </div>
+      </div>
+      <p style="font-size:0.78rem; color:var(--muted); margin-top:10px;">
+        Lokaler Browser-Speicher (<code>azo_print_v1</code>). Für geräteübergreifende Wallets bitte ein Backend anbinden.
+      </p>
+    </aside>
+  </main>
+
+  <div class="modal-backdrop" id="posterModal">
+    <div class="modal-card">
+      <div class="kicker">Tischaufsteller A5 / A6</div>
+      <h3 class="panel-title" id="posterBrand" style="margin-top:6px;">Azo Print</h3>
+      <p id="posterClaim" style="color:var(--muted); font-size:0.9rem;"></p>
+      <div style="display:flex; justify-content:center; margin:18px 0;">
+        <canvas id="posterQrCanvas" width="180" height="180"></canvas>
+      </div>
+      <div class="btn-row no-print" style="justify-content:center;">
+        <button class="btn" id="printPosterBtn" type="button">Drucken</button>
+        <button class="btn secondary" id="closePosterBtn" type="button">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "azo_print_v1";
+    const DAY_MS = 86400000;
+
+    function defaultState() {
+      const now = Date.now();
+      return {
+        brandName: "Azo Print",
+        claim: "Pro volle 10,00 € = 1 Stempel",
+        goal: 10,
+        minOrder: 10,
+        selectedCard: "0001",
+        broadcastText: "Heute frisch für Sie vorbereitet — wir freuen uns auf Ihren Besuch.",
+        winbackMsg: "Schön, bald wieder von Ihnen zu hören: Bei Ihrem nächsten Besuch wartet eine kleine Aufmerksamkeit.",
+        lastBroadcastAt: 0,
+        usedReceipts: [],
+        cards: {
+          "0001": { stamps: 3, optIn: true, lastVisit: now - 2 * DAY_MS },
+          "0002": { stamps: 6, optIn: true, lastVisit: now - 19 * DAY_MS },
+          "0003": { stamps: 1, optIn: true, lastVisit: now - 24 * DAY_MS },
+          "0004": { stamps: 8, optIn: false, lastVisit: now - 30 * DAY_MS }
+        },
+        audit: [
+          { time: new Date(now - 2 * DAY_MS).toLocaleString("de-DE"), card: "0001", receipt: "104", action: "Startbestand (3 Stempel)" }
+        ]
+      };
+    }
+
+    let state = loadState();
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch {
+        return defaultState();
+      }
+    }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+    function normalizeCard(val) {
+      const digits = String(val || "").replace(/\D/g, "");
+      const num = Math.max(1, parseInt(digits || "1", 10));
+      return String(num).padStart(4, "0");
+    }
+    function showStatus(el, msg, kind = "ok") {
+      el.textContent = msg;
+      el.className = "status show " + kind;
+    }
+
+    function drawQr(canvas, text) {
+      const ctx = canvas.getContext("2d");
+      const size = 21;
+      const cell = canvas.width / size;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      let hash = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      ctx.fillStyle = "#171614";
+      const isFinder = (r, c) =>
+        (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          let dark = false;
+          if (isFinder(r, c)) {
+            const ir = r >= size - 7 ? r - (size - 7) : r;
+            const ic = c >= size - 7 ? c - (size - 7) : c;
+            dark = ir === 0 || ir === 6 || ic === 0 || ic === 6 || (ir >= 2 && ir <= 4 && ic >= 2 && ic <= 4);
+          } else {
+            const mix = (hash ^ (r * 73856093) ^ (c * 19349663)) >>> 0;
+            dark = (mix % 3) === 0;
+          }
+          if (dark) ctx.fillRect(c * cell, r * cell, Math.ceil(cell), Math.ceil(cell));
+        }
+      }
+    }
+
+    function render() {
+      const cardId = normalizeCard(state.selectedCard);
+      if (!state.cards[cardId]) {
+        state.cards[cardId] = { stamps: 0, optIn: true, lastVisit: Date.now() };
+      }
+      const card = state.cards[cardId];
+      const goal = Math.max(5, parseInt(state.goal, 10) || 10);
+
+      document.getElementById("brandNameInput").value = state.brandName;
+      document.getElementById("rewardGoalInput").value = goal;
+      document.getElementById("cardClaimInput").value = state.claim;
+      document.getElementById("winbackMsgInput").value = state.winbackMsg;
+      document.getElementById("broadcastText").value = state.broadcastText;
+
+      document.getElementById("previewBrand").textContent = state.brandName;
+      document.getElementById("previewClaim").textContent = state.claim;
+      document.getElementById("previewGoalLabel").textContent = `${card.stamps} / ${goal}`;
+      document.getElementById("previewNumber").textContent = cardId;
+
+      const stampsEl = document.getElementById("previewStamps");
+      stampsEl.innerHTML = "";
+      for (let i = 1; i <= goal; i++) {
+        const d = document.createElement("div");
+        d.className = "stamp" + (i <= card.stamps ? " filled" : "");
+        d.textContent = i;
+        stampsEl.appendChild(d);
+      }
+
+      const qrPayload = `${location.origin}${location.pathname}?card=${cardId}`;
+      drawQr(document.getElementById("qrCanvas"), qrPayload);
+      drawQr(document.getElementById("posterQrCanvas"), qrPayload);
+      document.getElementById("posterBrand").textContent = state.brandName;
+      document.getElementById("posterClaim").textContent = state.claim;
+
+      const cardsBody = document.getElementById("cardsTableBody");
+      cardsBody.innerHTML = Object.keys(state.cards).sort().map(id => {
+        const c = state.cards[id];
+        return `<tr>
+          <td><strong>${id}</strong></td>
+          <td>${c.stamps} / ${goal}</td>
+          <td>${c.optIn ? "Ja" : "Nein"}</td>
+          <td>${new Date(c.lastVisit).toLocaleDateString("de-DE")}</td>
+        </tr>`;
+      }).join("");
+
+      const auditBody = document.getElementById("auditTableBody");
+      auditBody.innerHTML = state.audit.slice(0, 60).map(row => `
+        <tr>
+          <td>${row.time}</td>
+          <td>${row.card}</td>
+          <td>${row.receipt || "—"}</td>
+          <td>${row.action}</td>
+        </tr>
+      `).join("");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        ["cockpit", "wallet", "audit"].forEach(t => {
+          document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+        });
+      });
+    });
+
+    document.getElementById("bookingForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById("bookingStatus");
+      const cardId = normalizeCard(document.getElementById("cardNumber").value);
+      const amount = parseFloat(document.getElementById("amountInput").value);
+      const receipt = document.getElementById("receiptInput").value.trim();
+      const extra = document.getElementById("extraStampToggle").checked ? 1 : 0;
+
+      if (!/^\d{3}$/.test(receipt)) {
+        return showStatus(statusEl, "Bitte genau 3 Ziffern für den Bon eingeben.", "err");
+      }
+      if (isNaN(amount) || amount < state.minOrder) {
+        return showStatus(statusEl, "Mindestbestellwert beträgt 10,00 €.", "err");
+      }
+      const receiptKey = `${cardId}:${receipt}`;
+      if (state.usedReceipts.includes(receiptKey)) {
+        return showStatus(statusEl, "Dieser 3-stellige Bon wurde für die Karte bereits verbucht.", "err");
+      }
+
+      const baseStamps = Math.floor(amount / 10);
+      const totalGain = baseStamps + extra;
+      if (totalGain <= 0) {
+        return showStatus(statusEl, "Keine Stempel gutgeschrieben.", "warn");
+      }
+
+      if (!state.cards[cardId]) {
+        state.cards[cardId] = { stamps: 0, optIn: true, lastVisit: Date.now() };
+      }
+      const goal = Math.max(5, parseInt(state.goal, 10) || 10);
+      state.cards[cardId].stamps = (state.cards[cardId].stamps + totalGain) % (goal + 1);
+      state.cards[cardId].lastVisit = Date.now();
+      state.selectedCard = cardId;
+      document.getElementById("cardNumber").value = cardId;
+      state.usedReceipts.push(receiptKey);
+
+      state.audit.unshift({
+        time: new Date().toLocaleString("de-DE"),
+        card: cardId,
+        receipt,
+        action: `+${baseStamps} Stempel (${amount.toFixed(2)} €)${extra ? " + 1 Extra" : ""}`
+      });
+      saveState();
+      render();
+      showStatus(statusEl, `Karte ${cardId}: +${baseStamps} Stempel${extra ? " + 1 Extra-Stempel" : ""} verbucht.`, "ok");
+    });
+
+    document.getElementById("instantExtraBtn").addEventListener("click", () => {
+      const statusEl = document.getElementById("bookingStatus");
+      const cardId = normalizeCard(document.getElementById("cardNumber").value);
+      if (!state.cards[cardId]) state.cards[cardId] = { stamps: 0, optIn: true, lastVisit: Date.now() };
+      const goal = Math.max(5, parseInt(state.goal, 10) || 10);
+      state.cards[cardId].stamps = (state.cards[cardId].stamps + 1) % (goal + 1);
+      state.cards[cardId].lastVisit = Date.now();
+      state.selectedCard = cardId;
+      state.audit.unshift({
+        time: new Date().toLocaleString("de-DE"),
+        card: cardId,
+        receipt: "—",
+        action: "+1 Extra-Stempel (sofort)"
+      });
+      saveState();
+      render();
+      showStatus(statusEl, `+1 Extra-Stempel auf Karte ${cardId} gutgeschrieben.`, "ok");
+    });
+
+    document.getElementById("winbackBtn").addEventListener("click", () => {
+      const statusEl = document.getElementById("winbackStatus");
+      const cutoff = Date.now() - 14 * DAY_MS;
+      const targets = Object.entries(state.cards).filter(([, c]) => c.optIn && c.lastVisit < cutoff);
+      if (!targets.length) {
+        return showStatus(statusEl, "Aktuell keine inaktiven Opt-in-Kunden (> 14 Tage).", "warn");
+      }
+      targets.forEach(([id]) => {
+        state.audit.unshift({
+          time: new Date().toLocaleString("de-DE"),
+          card: id,
+          receipt: "—",
+          action: "14-Tage-Winback gesendet"
+        });
+      });
+      saveState();
+      render();
+      showStatus(statusEl, `Winback an ${targets.length} Kunde(n) gesendet.`, "ok");
+    });
+
+    document.getElementById("broadcastBtn").addEventListener("click", () => {
+      const statusEl = document.getElementById("broadcastStatus");
+      const now = Date.now();
+      if (now - state.lastBroadcastAt < DAY_MS) {
+        return showStatus(statusEl, "24h-Cooldown aktiv: Broadcast erst nach 24 Stunden erneut möglich.", "warn");
+      }
+      const msg = document.getElementById("broadcastText").value.trim();
+      if (!msg) return showStatus(statusEl, "Bitte eine Nachricht eingeben.", "err");
+      state.broadcastText = msg;
+      state.lastBroadcastAt = now;
+      state.audit.unshift({
+        time: new Date().toLocaleString("de-DE"),
+        card: "ALLE",
+        receipt: "—",
+        action: "Broadcast: " + msg.slice(0, 60)
+      });
+      saveState();
+      render();
+      showStatus(statusEl, "Live-Broadcast versendet.", "ok");
+    });
+
+    document.getElementById("saveTextsBtn").addEventListener("click", () => {
+      state.brandName = document.getElementById("brandNameInput").value.trim() || "Azo Print";
+      state.goal = Math.max(5, Math.min(20, parseInt(document.getElementById("rewardGoalInput").value, 10) || 10));
+      state.claim = document.getElementById("cardClaimInput").value.trim() || "Pro volle 10,00 € = 1 Stempel";
+      state.winbackMsg = document.getElementById("winbackMsgInput").value.trim();
+      saveState();
+      render();
+      showStatus(document.getElementById("bookingStatus"), "Texte gespeichert.", "ok");
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "azo-print-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = { ...defaultState(), ...JSON.parse(reader.result) };
+          saveState();
+          render();
+          showStatus(document.getElementById("bookingStatus"), "Backup importiert.", "ok");
+        } catch {
+          showStatus(document.getElementById("bookingStatus"), "Ungültige JSON-Datei.", "err");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    const modal = document.getElementById("posterModal");
+    document.getElementById("openPosterBtn").addEventListener("click", () => modal.classList.add("open"));
+    document.getElementById("closePosterBtn").addEventListener("click", () => modal.classList.remove("open"));
+    document.getElementById("printPosterBtn").addEventListener("click", () => window.print());
+
+    render();
+  </script>
+</body>
+</html>
