@@ -5,119 +5,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Azo Print – Kasse</title>
   <style>
-    :root {
-      --bg: #f3f4f6;
-      --card: #ffffff;
-      --ink: #111827;
-      --muted: #6b7280;
-      --border: #d1d5db;
-      --ok: #059669;
-      --warn: #d97706;
-      --accent: #1d4ed8;
-    }
-    * { box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      max-width: 460px;
-      margin: 24px auto;
-      padding: 0 16px 36px;
-      background: var(--bg);
-      color: var(--ink);
-    }
-    .panel {
-      background: var(--card);
-      border: 1px solid #e5e7eb;
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 8px 24px rgba(17, 24, 39, 0.05);
-    }
-    h2 { margin: 0 0 14px; font-size: 21px; }
-    label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 10px; }
-    input, button {
-      width: 100%;
-      padding: 12px;
-      margin-top: 6px;
-      font-size: 16px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    button { font-weight: 700; cursor: pointer; background: #fff; color: var(--ink); }
-    button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
-    button.success { background: var(--ok); color: #fff; border-color: var(--ok); }
-    button.warn { background: var(--warn); color: #fff; border-color: var(--warn); }
-    button.accent { background: var(--accent); color: #fff; border-color: var(--accent); }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    .meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-    .card-preview {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: #f9fafb;
-      border: 1px solid #e5e7eb;
-      font-size: 14px;
-      display: none;
-    }
-    .scan-box {
-      margin-top: 10px;
-      display: none;
-    }
-    video {
-      width: 100%;
-      max-height: 300px;
-      object-fit: cover;
-      border-radius: 12px;
-      background: #000;
-      display: block;
-    }
-    pre {
-      background: #111827;
-      color: #34d399;
-      padding: 12px;
-      border-radius: 12px;
-      overflow: auto;
-      white-space: pre-wrap;
-      word-break: break-word;
-      margin-top: 14px;
-      font-size: 13px;
-    }
+    :root { --bg:#f3f4f6; --card:#fff; --ink:#111827; --muted:#6b7280; --border:#d1d5db; --ok:#059669; --warn:#d97706; --accent:#1d4ed8; }
+    * { box-sizing:border-box; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; max-width:460px; margin:24px auto; padding:0 16px 36px; background:var(--bg); color:var(--ink); }
+    .panel { background:var(--card); border:1px solid #e5e7eb; border-radius:16px; padding:18px; box-shadow:0 8px 24px rgba(17,24,39,.05); }
+    h2 { margin:0 0 14px; font-size:21px; }
+    label { display:block; font-size:13px; font-weight:600; color:var(--muted); margin-top:10px; }
+    input, button { width:100%; padding:12px; margin-top:6px; font-size:16px; border-radius:10px; border:1px solid var(--border); }
+    .row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    button { font-weight:700; cursor:pointer; background:#fff; color:var(--ink); }
+    button.primary { background:var(--ink); color:#fff; border-color:var(--ink); }
+    button.success { background:var(--ok); color:#fff; border-color:var(--ok); }
+    button.warn { background:var(--warn); color:#fff; border-color:var(--warn); }
+    button.accent { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .meta { display:flex; justify-content:space-between; align-items:center; font-size:13px; color:var(--muted); margin-bottom:8px; }
+    .card-preview { margin-top:10px; padding:10px 12px; border-radius:10px; background:#f9fafb; border:1px solid #e5e7eb; font-size:14px; display:none; }
+    .scan-box { margin-top:10px; display:none; }
+    video { width:100%; max-height:300px; object-fit:cover; border-radius:12px; background:#000; display:block; }
+    pre { background:#111827; color:#34d399; padding:12px; border-radius:12px; overflow:auto; white-space:pre-wrap; word-break:break-word; margin-top:14px; font-size:13px; }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 </head>
 <body>
   <div class="panel">
     <h2>Azo Print Kasse</h2>
-
     <div id="loginBox">
       <label for="email">Mitarbeiter-Login</label>
       <input id="email" type="email" placeholder="E-Mail" autocomplete="username" />
       <input id="password" type="password" placeholder="Passwort" autocomplete="current-password" />
       <button id="loginBtn" class="primary" type="button">Einloggen</button>
     </div>
-
     <div id="appBox" style="display:none;">
       <div class="meta">
-        <span id="tenantInfo">Tenant: -</span>
-        <button id="logoutBtn" type="button" style="width:auto; padding:6px 10px; margin:0; font-size:13px;">Ausloggen</button>
+        <span id="tenantInfo">Tenant: pilot-01</span>
+        <button id="logoutBtn" type="button" style="width:auto;padding:6px 10px;margin:0;font-size:13px;">Ausloggen</button>
       </div>
-
       <label for="cardNo">Kartennummer, Link oder QR-Inhalt</label>
-      <input id="cardNo" value="0001" placeholder="z. B. 0001 oder ?card=0001" />
-
+      <input id="cardNo" value="0001" />
       <div class="row">
         <button id="scanBtn" type="button">QR scannen</button>
         <button id="checkBtn" type="button">Karte prüfen</button>
       </div>
-
       <input id="qrFileInput" type="file" accept="image/*" capture="environment" style="display:none;" />
-
       <div class="scan-box" id="scanBox">
         <video id="scanVideo" playsinline muted autoplay></video>
         <div class="row">
@@ -125,25 +54,15 @@
           <button id="stopScanBtn" type="button">Stoppen</button>
         </div>
       </div>
-
       <div class="card-preview" id="cardPreview"></div>
-
       <div class="row">
-        <div>
-          <label for="amount">Betrag (EUR)</label>
-          <input id="amount" value="19.90" inputmode="decimal" />
-        </div>
-        <div>
-          <label for="receipt">Bon-Endziffern</label>
-          <input id="receipt" value="184" maxlength="3" inputmode="numeric" />
-        </div>
+        <div><label for="amount">Betrag (EUR)</label><input id="amount" value="19.90" inputmode="decimal" /></div>
+        <div><label for="receipt">Bon-Endziffern</label><input id="receipt" value="184" maxlength="3" inputmode="numeric" /></div>
       </div>
-
       <button id="bookBtn" class="success" type="button">Stempel buchen</button>
       <button id="linkBtn" class="accent" type="button">Kunden-Link kopieren</button>
       <button id="redeemBtn" class="warn" type="button" style="display:none;">Prämie einlösen &amp; Karte neu starten</button>
     </div>
-
     <pre id="out">Bereit.</pre>
   </div>
 
@@ -152,319 +71,170 @@
 
     const TENANT_SLUG = 'pilot-01';
     const MAX_STAMPS = 10;
-
     const supabase = createClient(
       'https://dzewqqkridouerilyhmo.supabase.co',
       'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg'
     );
 
-    const out = (v) => {
-      document.getElementById('out').textContent =
-        typeof v === 'string' ? v : JSON.stringify(v, null, 2);
-    };
+    const out = (v) => { document.getElementById('out').textContent = typeof v === 'string' ? v : JSON.stringify(v, null, 2); };
 
-    window.addEventListener('error', (e) => out('JS-Fehler: ' + e.message));
-    window.addEventListener('unhandledrejection', (e) => out('Promise-Fehler: ' + (e.reason?.message || e.reason)));
+    const parseInput = (raw) => {
+      const s = String(raw || '').trim();
+      try {
+        const u = new URL(s);
+        const t = (u.searchParams.get('t') || '').trim();
+        const sig = (u.searchParams.get('sig') || '').trim();
+        if (t && sig) return { mode: 'token', token: t, sig, label: t.slice(0, 8) + '…' };
+        const card = (u.searchParams.get('card') || '').trim();
+        if (card) return { mode: 'card', cardNo: card, label: card };
+      } catch (_) {}
+      return { mode: 'card', cardNo: s, label: s };
+    };
 
     const showLoggedIn = (user) => {
-      const tenantId = user?.app_metadata?.tenant_id;
       document.getElementById('loginBox').style.display = 'none';
       document.getElementById('appBox').style.display = 'block';
-      document.getElementById('tenantInfo').textContent = 'Tenant: ' + (tenantId || TENANT_SLUG);
+      document.getElementById('tenantInfo').textContent = 'Tenant: ' + (user?.app_metadata?.tenant_id || TENANT_SLUG);
     };
 
-    const extractCardNumber = (rawValue) => {
-      const text = String(rawValue || '').trim();
-      try {
-        const url = new URL(text);
-        const card = url.searchParams.get('card');
-        if (card) return card.trim();
-        const token = url.searchParams.get('t');
-        if (token) return token.trim();
-      } catch (_) {}
-      try {
-        const parsed = JSON.parse(text);
-        if (parsed && parsed.card_number) return String(parsed.card_number).trim();
-      } catch (_) {}
-      return text;
-    };
+    let lastResolvedCardNo = '0001';
 
     const checkCard = async () => {
-      const cardNo = extractCardNumber(document.getElementById('cardNo').value);
-      document.getElementById('cardNo').value = cardNo;
+      const parsed = parseInput(document.getElementById('cardNo').value);
       const preview = document.getElementById('cardPreview');
-      const redeemBtn = document.getElementById('redeemBtn');
-      if (!cardNo) return out('Bitte Kartennummer eingeben.');
+      preview.style.display = 'block';
 
-      out('Prüfe Karte ' + cardNo + '…');
+      if (parsed.mode === 'token') {
+        const { data, error } = await supabase.rpc('get_card_status_claim', {
+          p_tenant_slug: TENANT_SLUG,
+          p_token: parsed.token,
+          p_sig: parsed.sig,
+        });
+        const row = Array.isArray(data) ? data[0] : data;
+        if (error || !row?.valid || !row?.found) {
+          preview.textContent = 'Token/Signatur ungültig.';
+          return out('Ungültiger Link.');
+        }
+        lastResolvedCardNo = row.card_number;
+        document.getElementById('cardNo').value = row.card_number;
+        const stamps = Number(row.stamps || 0);
+        preview.innerHTML = `<strong>Karte ${row.card_number}</strong> – <strong>${stamps} / ${MAX_STAMPS} Stempel</strong>`;
+        document.getElementById('redeemBtn').style.display = stamps >= MAX_STAMPS ? 'block' : 'none';
+        return out({ card: row.card_number, stamps });
+      }
+
+      const cardNo = parsed.cardNo;
+      if (!cardNo) return out('Bitte Kartennummer eingeben.');
+      lastResolvedCardNo = cardNo;
+
       const { data, error } = await supabase.rpc('get_card_status', {
         p_card_number: cardNo,
         p_tenant_slug: TENANT_SLUG,
       });
-
-      preview.style.display = 'block';
       if (error) {
-        redeemBtn.style.display = 'none';
-        preview.textContent = `Karte ${cardNo}: Status-RPC Fehler (${error.message})`;
-        return out('RPC-Fehler bei get_card_status: ' + error.message);
+        preview.textContent = `Karte ${cardNo}: ${error.message}`;
+        return out(error.message);
       }
-
       const row = Array.isArray(data) ? data[0] : data;
-      const stamps = Number(row?.stamps ?? row?.stamp_count ?? row?.current_stamps ?? 0);
-      const isFull = stamps >= MAX_STAMPS;
-
-      preview.innerHTML =
-        `<strong>Karte ${cardNo}</strong> – Aktueller Stand: <strong>${stamps} / ${MAX_STAMPS} Stempel</strong>` +
-        (isFull ? ' · <span style="color:#b45309;font-weight:700;">Prämie fällig!</span>' : '');
-      redeemBtn.style.display = isFull ? 'block' : 'none';
-      out({ card: cardNo, stamps, reward_ready: isFull });
+      const stamps = Number(row?.stamps ?? row?.stamp_count ?? 0);
+      preview.innerHTML = `<strong>Karte ${cardNo}</strong> – <strong>${stamps} / ${MAX_STAMPS} Stempel</strong>`;
+      document.getElementById('redeemBtn').style.display = stamps >= MAX_STAMPS ? 'block' : 'none';
+      out({ card: cardNo, stamps });
     };
 
-    let activeStream = null;
-    let rafId = null;
-    let scanning = false;
-    const workCanvas = document.createElement('canvas');
-    const workCtx = workCanvas.getContext('2d', { willReadFrequently: true });
-
+    let stream = null, rafId = null, scanning = false;
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
     const stopScan = () => {
       scanning = false;
       if (rafId) cancelAnimationFrame(rafId);
-      rafId = null;
-      if (activeStream) {
-        activeStream.getTracks().forEach((t) => t.stop());
-        activeStream = null;
-      }
-      const video = document.getElementById('scanVideo');
-      video.srcObject = null;
+      if (stream) stream.getTracks().forEach((t) => t.stop());
+      stream = null;
       document.getElementById('scanBox').style.display = 'none';
     };
-
-    const handleDecoded = async (rawText) => {
-      const cardNo = extractCardNumber(rawText);
-      document.getElementById('cardNo').value = cardNo;
-      stopScan();
-      out('QR erkannt: Karte ' + cardNo);
-      await checkCard();
-    };
-
     const scanFrame = () => {
       if (!scanning) return;
-      const video = document.getElementById('scanVideo');
-      if (video.readyState >= video.HAVE_CURRENT_DATA && video.videoWidth > 0 && typeof window.jsQR === 'function') {
-        const targetW = Math.min(video.videoWidth, 640);
-        const scale = targetW / video.videoWidth;
-        const targetH = Math.round(video.videoHeight * scale);
-        workCanvas.width = targetW;
-        workCanvas.height = targetH;
-        workCtx.drawImage(video, 0, 0, targetW, targetH);
-        const img = workCtx.getImageData(0, 0, targetW, targetH);
-        const code = window.jsQR(img.data, img.width, img.height, { inversionAttempts: 'attemptBoth' });
-        if (code && code.data) {
-          handleDecoded(code.data);
-          return;
-        }
+      const v = document.getElementById('scanVideo');
+      if (v.readyState >= 2 && v.videoWidth > 0 && window.jsQR) {
+        const w = Math.min(v.videoWidth, 640), h = Math.round(v.videoHeight * (w / v.videoWidth));
+        canvas.width = w; canvas.height = h; ctx.drawImage(v, 0, 0, w, h);
+        const code = window.jsQR(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'attemptBoth' });
+        if (code?.data) { document.getElementById('cardNo').value = code.data; stopScan(); checkCard(); return; }
       }
       rafId = requestAnimationFrame(scanFrame);
     };
-
     const startScan = async () => {
-      if (typeof window.jsQR !== 'function') {
-        out('jsQR konnte nicht geladen werden – prüfe Internet/CDN.');
-        return;
-      }
-      if (!navigator.mediaDevices?.getUserMedia) {
-        out('Kein Live-Kamera-Zugriff – öffne Foto-/Kamera-Auswahl…');
-        document.getElementById('qrFileInput').click();
-        return;
-      }
-
       stopScan();
-      const video = document.getElementById('scanVideo');
+      const v = document.getElementById('scanVideo');
       document.getElementById('scanBox').style.display = 'block';
-      out('Starte Kamera…');
-
       try {
-        activeStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' } },
-          audio: false,
-        });
-        video.srcObject = activeStream;
-        await video.play();
-        scanning = true;
-        out('Kamera aktiv – QR-Code vorhalten…');
-        rafId = requestAnimationFrame(scanFrame);
-      } catch (err) {
-        stopScan();
-        out('Kamera nicht freigegeben (' + (err?.name || err?.message || err) + ') – öffne Foto-Auswahl…');
-        document.getElementById('qrFileInput').click();
-      }
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+        v.srcObject = stream; await v.play(); scanning = true; rafId = requestAnimationFrame(scanFrame);
+      } catch { stopScan(); document.getElementById('qrFileInput').click(); }
     };
 
     document.getElementById('qrFileInput').onchange = async (e) => {
-      const file = e.target.files?.[0];
-      e.target.value = '';
-      if (!file) return;
-      if (typeof window.jsQR !== 'function') {
-        return out('jsQR nicht geladen.');
-      }
-      try {
-        const bitmap = await createImageBitmap(file);
-        const maxSide = 1200;
-        const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
-        workCanvas.width = Math.max(1, Math.round(bitmap.width * scale));
-        workCanvas.height = Math.max(1, Math.round(bitmap.height * scale));
-        workCtx.drawImage(bitmap, 0, 0, workCanvas.width, workCanvas.height);
-        const img = workCtx.getImageData(0, 0, workCanvas.width, workCanvas.height);
-        const code = window.jsQR(img.data, img.width, img.height, { inversionAttempts: 'attemptBoth' });
-        if (!code || !code.data) {
-          return out('Kein QR-Code im Bild erkannt – näher ran oder besser ausleuchten.');
-        }
-        await handleDecoded(code.data);
-      } catch (err) {
-        out('Foto-Scan fehlgeschlagen: ' + (err?.message || err));
-      }
+      const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
+      const bmp = await createImageBitmap(f);
+      const scale = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
+      canvas.width = Math.round(bmp.width * scale); canvas.height = Math.round(bmp.height * scale);
+      ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+      const code = window.jsQR(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height, { inversionAttempts: 'attemptBoth' });
+      if (!code?.data) return out('Kein QR-Code erkannt.');
+      document.getElementById('cardNo').value = code.data;
+      await checkCard();
     };
 
-    try {
-      const { data: sessionData } = await supabase.auth.getSession();
-      if (sessionData?.session?.user) {
-        showLoggedIn(sessionData.session.user);
-        out('Session aktiv.');
-      }
-    } catch (err) {
-      out('Session-Fehler: ' + (err?.message || err));
-    }
+    const { data: s } = await supabase.auth.getSession();
+    if (s?.session?.user) showLoggedIn(s.session.user);
 
     document.getElementById('loginBtn').onclick = async () => {
-      out('Login läuft…');
-      const email = document.getElementById('email').value.trim();
-      const password = document.getElementById('password').value;
-      if (!email || !password) return out('Bitte E-Mail und Passwort eingeben.');
-
-      try {
-        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) return out('Login fehlgeschlagen: ' + error.message);
-        showLoggedIn(data.user);
-        out('Eingeloggt.');
-      } catch (err) {
-        out('Netzwerk-/Skriptfehler beim Login: ' + (err?.message || err));
-      }
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: document.getElementById('email').value.trim(),
+        password: document.getElementById('password').value,
+      });
+      if (error) return out('Login fehlgeschlagen: ' + error.message);
+      showLoggedIn(data.user); out('Eingeloggt.');
     };
-
-    document.getElementById('logoutBtn').onclick = async () => {
-      stopScan();
-      await supabase.auth.signOut();
-      document.getElementById('appBox').style.display = 'none';
-      document.getElementById('loginBox').style.display = 'block';
-      document.getElementById('cardPreview').style.display = 'none';
-      document.getElementById('redeemBtn').style.display = 'none';
-      out('Ausgeloggt.');
-    };
-
-    document.getElementById('checkBtn').onclick = checkCard;
+    document.getElementById('logoutBtn').onclick = async () => { stopScan(); await supabase.auth.signOut(); location.reload(); };
     document.getElementById('scanBtn').onclick = startScan;
-    document.getElementById('photoFallbackBtn').onclick = () => {
-      stopScan();
-      document.getElementById('qrFileInput').click();
-    };
-    document.getElementById('stopScanBtn').onclick = () => {
-      stopScan();
-      out('Scanner gestoppt.');
-    };
+    document.getElementById('photoFallbackBtn').onclick = () => { stopScan(); document.getElementById('qrFileInput').click(); };
+    document.getElementById('stopScanBtn').onclick = stopScan;
+    document.getElementById('checkBtn').onclick = checkCard;
 
     document.getElementById('bookBtn').onclick = async () => {
-      const btn = document.getElementById('bookBtn');
-      const rawAmount = document.getElementById('amount').value.trim().replace(',', '.');
-      const parsed = Number.parseFloat(rawAmount);
-      const cents = Math.round(parsed * 100);
+      await checkCard();
+      const cardNo = lastResolvedCardNo;
+      const cents = Math.round(parseFloat(document.getElementById('amount').value.replace(',', '.')) * 100);
       const receipt = document.getElementById('receipt').value.trim();
-      const cardNo = extractCardNumber(document.getElementById('cardNo').value);
-
-      if (!cardNo) return out('Bitte Kartennummer oder Link eingeben.');
-      if (!Number.isFinite(cents) || cents <= 0) return out('Ungültiger Betrag.');
-      if (!/^\d{3}$/.test(receipt)) return out('Bon-Endziffern müssen 3 Ziffern sein.');
-
-      btn.disabled = true;
-      out('Buche Stempel…');
-      try {
-        const { data, error } = await supabase.rpc('book_stamp', {
-          p_tenant_slug: TENANT_SLUG,
-          p_card_number: cardNo,
-          p_amount_cents: cents,
-          p_receipt_last3: receipt,
-          p_extra_stamp: false,
-          p_client_request_id: crypto.randomUUID(),
-        });
-        if (error) {
-          out('Fehler beim Buchen: ' + error.message);
-        } else {
-          out({ status: 'Stempel gebucht', card: cardNo, result: data });
-          await checkCard();
-        }
-      } catch (err) {
-        out('Fehler beim Buchen: ' + (err?.message || err));
-      } finally {
-        btn.disabled = false;
-      }
+      const { data, error } = await supabase.rpc('book_stamp', {
+        p_tenant_slug: TENANT_SLUG, p_card_number: cardNo, p_amount_cents: cents,
+        p_receipt_last3: receipt, p_extra_stamp: false, p_client_request_id: crypto.randomUUID(),
+      });
+      const claimRes = await supabase.rpc('book_stamp_claim', {
+        p_tenant_slug: TENANT_SLUG, p_card_number: cardNo, p_add_stamps: 1,
+      });
+      out({ status: 'Stempel gebucht', card: cardNo, book_stamp: error ? error.message : data, claim_sync: claimRes.error ? claimRes.error.message : claimRes.data });
+      await checkCard();
     };
 
     document.getElementById('linkBtn').onclick = async () => {
-      const btn = document.getElementById('linkBtn');
-      const cardNo = extractCardNumber(document.getElementById('cardNo').value);
-      if (!cardNo) return out('Bitte Kartennummer eingeben.');
-
-      btn.disabled = true;
-      out('Erzeuge signierten Kunden-Link…');
-      try {
-        const { data, error } = await supabase.rpc('issue_card_link', {
-          p_tenant_slug: TENANT_SLUG,
-          p_card_number: cardNo,
-        });
-        const row = Array.isArray(data) ? data[0] : data;
-        if (error || !row?.found) {
-          return out('Kein Link erzeugbar: ' + (error?.message || 'Karte fehlt'));
-        }
-        const basePath = location.pathname.endsWith('kasse.html')
-          ? location.pathname.replace('kasse.html', 'karte.html')
-          : location.pathname.replace(/[^/]*$/, 'karte.html');
-        const url = `${location.origin}${basePath}?t=${encodeURIComponent(row.token)}&sig=${encodeURIComponent(row.sig)}`;
-
-        try {
-          await navigator.clipboard.writeText(url);
-          out({ status: 'Signierter Kunden-Link kopiert', card: row.card_number, url });
-        } catch (_) {
-          out({ status: 'Link erzeugt (Kopieren blockiert – manuell kopieren)', card: row.card_number, url });
-        }
-      } catch (err) {
-        out('Fehler beim Link-Erzeugen: ' + (err?.message || err));
-      } finally {
-        btn.disabled = false;
-      }
+      await checkCard();
+      const { data, error } = await supabase.rpc('issue_card_link', { p_tenant_slug: TENANT_SLUG, p_card_number: lastResolvedCardNo });
+      const row = Array.isArray(data) ? data[0] : data;
+      if (error || !row?.found) return out('Link-Fehler: ' + (error?.message || 'nicht gefunden'));
+      const base = location.pathname.replace(/[^/]*$/, '');
+      const url = `${location.origin}${base}karte.html?t=${encodeURIComponent(row.token)}&sig=${encodeURIComponent(row.sig)}`;
+      try { await navigator.clipboard.writeText(url); } catch (_) {}
+      out({ status: 'Link kopiert', card: row.card_number, url });
     };
 
     document.getElementById('redeemBtn').onclick = async () => {
-      const btn = document.getElementById('redeemBtn');
-      const cardNo = extractCardNumber(document.getElementById('cardNo').value);
-      if (!cardNo) return out('Bitte Kartennummer eingeben.');
-
-      btn.disabled = true;
-      out('Löse Prämie ein…');
-      try {
-        const { data, error } = await supabase.rpc('redeem_reward', {
-          p_card_number: cardNo,
-          p_tenant_slug: TENANT_SLUG,
-        });
-        if (error) {
-          out('Einlösen fehlgeschlagen: ' + error.message);
-        } else {
-          out({ status: 'Prämie eingelöst & Karte zurückgesetzt', card: cardNo, result: data });
-          await checkCard();
-        }
-      } catch (err) {
-        out('Fehler beim Einlösen: ' + (err?.message || err));
-      } finally {
-        btn.disabled = false;
-      }
+      await checkCard();
+      const { data, error } = await supabase.rpc('redeem_reward', { p_card_number: lastResolvedCardNo, p_tenant_slug: TENANT_SLUG });
+      if (error) return out('Einlösen fehlgeschlagen: ' + error.message);
+      out({ status: 'Prämie eingelöst', card: lastResolvedCardNo, data });
+      await checkCard();
     };
   </script>
 </body>
