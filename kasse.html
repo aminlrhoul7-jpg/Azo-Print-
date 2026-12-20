@@ -63,12 +63,15 @@
       font-size: 14px;
       display: none;
     }
+    .scan-box {
+      margin-top: 10px;
+      display: none;
+    }
     video {
       width: 100%;
       border-radius: 12px;
-      margin-top: 10px;
-      display: none;
       background: #000;
+      display: block;
     }
     pre {
       background: #111827;
@@ -109,7 +112,11 @@
       </div>
 
       <input id="qrFileInput" type="file" accept="image/*" capture="environment" style="display:none;" />
-      <video id="scanVideo" playsinline muted></video>
+
+      <div class="scan-box" id="scanBox">
+        <video id="scanVideo" playsinline muted autoplay></video>
+        <button id="stopScanBtn" type="button">Scanner stoppen</button>
+      </div>
 
       <div class="card-preview" id="cardPreview"></div>
 
@@ -202,6 +209,98 @@
       out({ card: cardNo, stamps, reward_ready: isFull });
     };
 
+    let activeStream = null;
+    let scanFrame = null;
+    let isScanning = false;
+
+    const stopScan = () => {
+      isScanning = false;
+      if (scanFrame) cancelAnimationFrame(scanFrame);
+      scanFrame = null;
+      if (activeStream) {
+        activeStream.getTracks().forEach((t) => t.stop());
+        activeStream = null;
+      }
+      const video = document.getElementById('scanVideo');
+      video.srcObject = null;
+      document.getElementById('scanBox').style.display = 'none';
+    };
+
+    const startBarcodeDetectorScan = async () => {
+      if (!('BarcodeDetector' in window)) {
+        out('BarcodeDetector wird in diesem Browser nicht unterstützt – öffne Foto-/Kamera-Auswahl…');
+        document.getElementById('qrFileInput').click();
+        return;
+      }
+
+      if (!navigator.mediaDevices?.getUserMedia) {
+        out('Kein Kamerazugriff verfügbar – öffne Foto-/Kamera-Auswahl…');
+        document.getElementById('qrFileInput').click();
+        return;
+      }
+
+      let formats = ['qr_code'];
+      if (typeof BarcodeDetector.getSupportedFormats === 'function') {
+        try {
+          const supported = await BarcodeDetector.getSupportedFormats();
+          if (supported.includes('qr_code')) {
+            formats = ['qr_code'];
+          } else if (supported.length) {
+            formats = supported;
+          }
+        } catch (_) {}
+      }
+
+      const detector = new BarcodeDetector({ formats });
+      const video = document.getElementById('scanVideo');
+      const scanBox = document.getElementById('scanBox');
+
+      try {
+        stopScan();
+        activeStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+          },
+          audio: false,
+        });
+
+        video.srcObject = activeStream;
+        scanBox.style.display = 'block';
+        await video.play();
+        isScanning = true;
+        out('BarcodeDetector aktiv – QR-Code vor die Kamera halten…');
+
+        const detectLoop = async () => {
+          if (!isScanning) return;
+          if (video.readyState >= video.HAVE_CURRENT_DATA && video.videoWidth > 0) {
+            try {
+              const codes = await detector.detect(video);
+              if (codes && codes.length > 0) {
+                const raw = codes[0].rawValue;
+                const cardNo = extractCardNumber(raw);
+                document.getElementById('cardNo').value = cardNo;
+                stopScan();
+                out('QR erkannt: Karte ' + cardNo);
+                await checkCard();
+                return;
+              }
+            } catch (err) {
+              out('Erkennungsfehler: ' + (err?.message || err));
+            }
+          }
+          scanFrame = requestAnimationFrame(detectLoop);
+        };
+
+        scanFrame = requestAnimationFrame(detectLoop);
+      } catch (err) {
+        stopScan();
+        out('Kamera konnte nicht gestartet werden (' + (err?.message || err) + ') – nutze Foto-Auswahl.');
+        document.getElementById('qrFileInput').click();
+      }
+    };
+
     try {
       const { data: sessionData } = await supabase.auth.getSession();
       if (sessionData?.session?.user) {
@@ -229,6 +328,7 @@
     };
 
     document.getElementById('logoutBtn').onclick = async () => {
+      stopScan();
       await supabase.auth.signOut();
       document.getElementById('appBox').style.display = 'none';
       document.getElementById('loginBox').style.display = 'block';
@@ -238,61 +338,18 @@
     };
 
     document.getElementById('checkBtn').onclick = checkCard;
-
-    let activeStream = null;
-    let scanFrame = null;
-    const stopScan = () => {
-      if (scanFrame) cancelAnimationFrame(scanFrame);
-      if (activeStream) activeStream.getTracks().forEach((t) => t.stop());
-      activeStream = null;
-      document.getElementById('scanVideo').style.display = 'none';
-    };
-
-    document.getElementById('scanBtn').onclick = async () => {
-      const fileInput = document.getElementById('qrFileInput');
-      if (!('BarcodeDetector' in window) || !navigator.mediaDevices?.getUserMedia) {
-        out('Live-Kamera hier nicht verfügbar – öffne Kamera/Foto-Auswahl…');
-        fileInput.click();
-        return;
-      }
-
-      try {
-        stopScan();
-        const video = document.getElementById('scanVideo');
-        const detector = new BarcodeDetector({ formats: ['qr_code'] });
-        activeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-        video.srcObject = activeStream;
-        video.style.display = 'block';
-        await video.play();
-        out('Kamera aktiv – QR-Code vorhalten…');
-
-        const loop = async () => {
-          if (video.readyState === video.HAVE_ENOUGH_DATA) {
-            const codes = await detector.detect(video);
-            if (codes.length) {
-              const cardNo = extractCardNumber(codes[0].rawValue);
-              document.getElementById('cardNo').value = cardNo;
-              stopScan();
-              out('QR erkannt: Karte ' + cardNo);
-              await checkCard();
-              return;
-            }
-          }
-          scanFrame = requestAnimationFrame(loop);
-        };
-        scanFrame = requestAnimationFrame(loop);
-      } catch {
-        stopScan();
-        out('Kamera-Zugriff blockiert – nutze Foto/Kamera-Auswahl.');
-        fileInput.click();
-      }
+    document.getElementById('scanBtn').onclick = startBarcodeDetectorScan;
+    document.getElementById('stopScanBtn').onclick = () => {
+      stopScan();
+      out('Scanner gestoppt.');
     };
 
     document.getElementById('qrFileInput').onchange = async (e) => {
       const file = e.target.files?.[0];
+      e.target.value = '';
       if (!file) return;
       if (!('BarcodeDetector' in window)) {
-        return out('Foto-Scan nicht unterstützt – bitte Kartennummer kurz eintippen.');
+        return out('BarcodeDetector wird in diesem Browser nicht unterstützt – bitte Kartennummer manuell eingeben.');
       }
       try {
         const bitmap = await createImageBitmap(file);
@@ -301,7 +358,7 @@
         if (!codes.length) return out('Kein QR-Code im Bild erkannt.');
         const cardNo = extractCardNumber(codes[0].rawValue);
         document.getElementById('cardNo').value = cardNo;
-        out('QR erkannt: Karte ' + cardNo);
+        out('QR aus Foto erkannt: Karte ' + cardNo);
         await checkCard();
       } catch (err) {
         out('Scan-Fehler: ' + (err?.message || err));
