@@ -13,6 +13,7 @@
       --border: #d1d5db;
       --ok: #059669;
       --warn: #d97706;
+      --accent: #1d4ed8;
     }
     * { box-sizing: border-box; }
     body {
@@ -45,6 +46,7 @@
     button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
     button.success { background: var(--ok); color: #fff; border-color: var(--ok); }
     button.warn { background: var(--warn); color: #fff; border-color: var(--warn); }
+    button.accent { background: var(--accent); color: #fff; border-color: var(--accent); }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
     .meta {
       display: flex;
@@ -138,6 +140,7 @@
       </div>
 
       <button id="bookBtn" class="success" type="button">Stempel buchen</button>
+      <button id="linkBtn" class="accent" type="button">Kunden-Link kopieren</button>
       <button id="redeemBtn" class="warn" type="button" style="display:none;">Prämie einlösen &amp; Karte neu starten</button>
     </div>
 
@@ -176,6 +179,8 @@
         const url = new URL(text);
         const card = url.searchParams.get('card');
         if (card) return card.trim();
+        const token = url.searchParams.get('t');
+        if (token) return token.trim();
       } catch (_) {}
       try {
         const parsed = JSON.parse(text);
@@ -193,8 +198,8 @@
 
       out('Prüfe Karte ' + cardNo + '…');
       const { data, error } = await supabase.rpc('get_card_status', {
-        p_tenant_slug: TENANT_SLUG,
         p_card_number: cardNo,
+        p_tenant_slug: TENANT_SLUG,
       });
 
       preview.style.display = 'block';
@@ -403,6 +408,40 @@
       }
     };
 
+    document.getElementById('linkBtn').onclick = async () => {
+      const btn = document.getElementById('linkBtn');
+      const cardNo = extractCardNumber(document.getElementById('cardNo').value);
+      if (!cardNo) return out('Bitte Kartennummer eingeben.');
+
+      btn.disabled = true;
+      out('Erzeuge signierten Kunden-Link…');
+      try {
+        const { data, error } = await supabase.rpc('issue_card_link', {
+          p_tenant_slug: TENANT_SLUG,
+          p_card_number: cardNo,
+        });
+        const row = Array.isArray(data) ? data[0] : data;
+        if (error || !row?.found) {
+          return out('Kein Link erzeugbar: ' + (error?.message || 'Karte fehlt'));
+        }
+        const basePath = location.pathname.endsWith('kasse.html')
+          ? location.pathname.replace('kasse.html', 'karte.html')
+          : location.pathname.replace(/[^/]*$/, 'karte.html');
+        const url = `${location.origin}${basePath}?t=${encodeURIComponent(row.token)}&sig=${encodeURIComponent(row.sig)}`;
+
+        try {
+          await navigator.clipboard.writeText(url);
+          out({ status: 'Signierter Kunden-Link kopiert', card: row.card_number, url });
+        } catch (_) {
+          out({ status: 'Link erzeugt (Kopieren blockiert – manuell kopieren)', card: row.card_number, url });
+        }
+      } catch (err) {
+        out('Fehler beim Link-Erzeugen: ' + (err?.message || err));
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
     document.getElementById('redeemBtn').onclick = async () => {
       const btn = document.getElementById('redeemBtn');
       const cardNo = extractCardNumber(document.getElementById('cardNo').value);
@@ -412,8 +451,8 @@
       out('Löse Prämie ein…');
       try {
         const { data, error } = await supabase.rpc('redeem_reward', {
-          p_tenant_slug: TENANT_SLUG,
           p_card_number: cardNo,
+          p_tenant_slug: TENANT_SLUG,
         });
         if (error) {
           out('Einlösen fehlgeschlagen: ' + error.message);
