@@ -14,7 +14,6 @@
       --card: #ffffff;
       --ink: #111827;
       --muted: #6b7280;
-      --accent: #111827;
       --ok: #059669;
       --border: #e5e7eb;
     }
@@ -133,22 +132,14 @@
       font-weight: 700;
       cursor: pointer;
     }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
     button.primary {
       background: var(--ink);
       color: #fff;
       border-color: var(--ink);
     }
-    .hint {
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 12px;
-      background: #f9fafb;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.45;
-      display: none;
-    }
     .status { font-size: 13px; color: var(--muted); text-align: center; margin-top: 10px; }
+    .updated { font-size: 12px; color: #9ca3af; text-align: center; margin-top: 4px; }
   </style>
 </head>
 <body>
@@ -174,16 +165,12 @@
       <div class="qr-box">
         <img id="qrImg" alt="Dein Karten-QR-Code" />
         <div class="status" id="statusText">QR-Code an der Kasse vorzeigen</div>
+        <div class="updated" id="updatedText">Noch nicht aktualisiert</div>
       </div>
 
       <div class="actions">
         <button id="refreshBtn" type="button">Aktualisieren</button>
         <button id="saveBtn" class="primary" type="button">Home-Bildschirm</button>
-      </div>
-
-      <div class="hint" id="saveHint">
-        <strong>iPhone / Safari:</strong> Unten auf <strong>Teilen</strong> (Quadrat mit Pfeil) → <strong>Zum Home-Bildschirm</strong>.<br />
-        <strong>Android / Chrome:</strong> Oben auf <strong>⋮</strong> → <strong>Zum Startbildschirm hinzufügen</strong>.
       </div>
     </div>
   </div>
@@ -204,6 +191,12 @@
     document.getElementById('cardLabel').textContent = `Kartennummer: ${cardNo}`;
     document.getElementById('qrImg').src =
       'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=' + encodeURIComponent(cardUrl);
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
 
     const renderCard = (rawCount) => {
       const count = Math.max(0, Math.min(MAX_STAMPS, Number(rawCount) || 0));
@@ -226,36 +219,80 @@
       }
     };
 
-    const loadStatus = async () => {
+    const formatTime = () =>
+      new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+    const loadStatus = async (manual = false) => {
+      const refreshBtn = document.getElementById('refreshBtn');
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = 'Lädt…';
       document.getElementById('statusText').textContent = 'Stand wird abgeglichen…';
+
       try {
         const { data, error } = await supabase.rpc('get_card_status', {
           p_tenant_slug: 'pilot-01',
           p_card_number: cardNo,
         });
+
         if (error) {
           renderCard(0);
           document.getElementById('statusText').textContent = 'Stand aktuell nur an der Kasse sichtbar.';
+          document.getElementById('updatedText').textContent = `Geprüft: ${formatTime()}`;
           return;
         }
+
         const row = Array.isArray(data) ? data[0] : data;
         const stamps = row?.stamps ?? row?.stamp_count ?? row?.current_stamps ?? 0;
         renderCard(stamps);
         document.getElementById('statusText').textContent = 'Aktuell – QR-Code an der Kasse vorzeigen';
+        document.getElementById('updatedText').textContent =
+          (manual ? 'Manuell aktualisiert: ' : 'Aktualisiert: ') + formatTime();
       } catch {
         renderCard(0);
         document.getElementById('statusText').textContent = 'Verbindung gerade nicht möglich.';
+        document.getElementById('updatedText').textContent = `Fehlgeschlagen: ${formatTime()}`;
+      } finally {
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = 'Aktualisieren';
       }
     };
 
-    document.getElementById('refreshBtn').onclick = loadStatus;
-    document.getElementById('saveBtn').onclick = () => {
-      const hint = document.getElementById('saveHint');
-      hint.style.display = hint.style.display === 'block' ? 'none' : 'block';
+    document.getElementById('refreshBtn').onclick = () => loadStatus(true);
+
+    document.getElementById('saveBtn').onclick = async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        document.getElementById('statusText').textContent = 'Installationsdialog geöffnet.';
+        return;
+      }
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: `Azo Print Karte ${cardNo}`, url: cardUrl });
+          document.getElementById('statusText').textContent = 'Teilen-Menü geöffnet.';
+          return;
+        } catch (_) {}
+      }
+
+      try {
+        await navigator.clipboard.writeText(cardUrl);
+        document.getElementById('statusText').textContent = 'Karten-Link kopiert.';
+      } catch (_) {
+        document.getElementById('statusText').textContent = 'Direktes Speichern von diesem Browser blockiert.';
+      }
     };
 
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') loadStatus(false);
+    });
+
     renderCard(0);
-    loadStatus();
+    loadStatus(false);
+    setInterval(() => {
+      if (document.visibilityState === 'visible') loadStatus(false);
+    }, 15000);
   </script>
 </body>
 </html>
