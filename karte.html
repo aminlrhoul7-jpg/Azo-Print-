@@ -104,16 +104,6 @@
       font-weight: 600;
       display: none;
     }
-    .locked {
-      margin: 14px 0;
-      padding: 14px;
-      border-radius: 12px;
-      background: #fef2f2;
-      color: var(--err);
-      font-size: 14px;
-      font-weight: 700;
-      display: none;
-    }
     .qr-box {
       text-align: center;
       padding-top: 14px;
@@ -150,379 +140,39 @@
       border-color: var(--ink);
     }
     .status { font-size: 13px; color: var(--muted); text-align: center; margin-top: 10px; }
+    .status.err { color: var(--err); font-weight: 700; }
     .updated { font-size: 12px; color: #9ca3af; text-align: center; margin-top: 4px; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="card">
+    <div class="card" id="cardBox">
       <div class="top">
         <div class="brand">Azo Print</div>
         <div class="badge" id="rewardBadge">Prämie bei 10</div>
       </div>
-      <p class="card-no" id="cardLabel">Zugang wird geprüft…</p>
+      <p class="card-no" id="cardLabel">Karte wird geprüft…</p>
 
-      <div class="locked" id="lockedBox">Ungültiger oder manipulierter Karten-Link. Bitte QR-Code an der Kasse neu scannen.</div>
-
-      <div id="cardBody">
-        <div class="progress-box">
-          <div class="progress-head">
-            <span id="countText">0 / 10 Stempel</span>
-            <span id="leftText">Noch 10 offen</span>
-          </div>
-          <div class="bar"><div id="barFill"></div></div>
+      <div class="progress-box">
+        <div class="progress-head">
+          <span id="countText">0 / 10 Stempel</span>
+          <span id="leftText">Noch 10 offen</span>
         </div>
+        <div class="bar"><div id="barFill"></div></div>
+      </div>
 
-        <div class="stamps" id="stamps"></div>
-        <div class="reward" id="rewardBanner">Glückwunsch! Deine Karte ist voll – sag an der Kasse Bescheid.</div>
+      <div class="stamps" id="stamps"></div>
+      <div class="reward" id="rewardBanner">Glückwunsch! Deine Karte ist voll – sag an der Kasse Bescheid.</div>
 
-        <div class="qr-box">
-          <img id="qrImg" alt="Dein persönlicher Karten-QR-Code" />
-          <div class="status" id="statusText">QR-Code an der Kasse vorzeigen</div>
-          <div class="updated" id="updatedText">Noch nicht aktualisiert</div>
-        </div>
+      <div class="qr-box">
+        <img id="qrImg" alt="Dein Karten-QR-Code" />
+        <div class="status" id="statusText">QR-Code an der Kasse vorzeigen</div>
+        <div class="updated" id="updatedText">Noch nicht aktualisiert</div>
       </div>
 
       <div class="actions">
         <button id="refreshBtn" type="button">Aktualisieren</button>
-        <button id="saveBtn" class="primary" type="button">Link kopieren</button>
-      </div>
-    </div>
-  </div>
-
-  <script type="module">
-    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
-    const TENANT_SLUG = 'pilot-01';
-    const MAX_STAMPS = 10;
-    const STORAGE_KEY = 'azo_card_auth_v1';
-
-    const supabase = createClient(
-      'https://dzewqqkridouerilyhmo.supabase.co',
-      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg'
-    );
-
-    const params = new URLSearchParams(location.search);
-    const urlToken = (params.get('t') || '').trim();
-    const urlSig = (params.get('sig') || '').trim();
-    const hasUrlParams = Boolean(urlToken || urlSig);
-
-    let token = urlToken;
-    let sig = urlSig;
-    let restoredFromStorage = false;
-
-    if (!token || !sig) {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-        if (saved?.token && saved?.sig) {
-          token = String(saved.token).trim();
-          sig = String(saved.sig).trim();
-          restoredFromStorage = true;
-          const cleanUrl = `${location.origin}${location.pathname}?t=${encodeURIComponent(token)}&sig=${encodeURIComponent(sig)}`;
-          history.replaceState(null, '', cleanUrl);
-        }
-      } catch (_) {}
-    }
-
-    const signedUrl = `${location.origin}${location.pathname}?t=${encodeURIComponent(token)}&sig=${encodeURIComponent(sig)}`;
-
-    let deferredPrompt = null;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-    });
-
-    const showLocked = (msg) => {
-      document.getElementById('cardBody').style.display = 'none';
-      document.getElementById('lockedBox').style.display = 'block';
-      document.getElementById('lockedBox').textContent = msg;
-      document.getElementById('cardLabel').textContent = 'Zugriff verweigert';
-      document.getElementById('statusText').textContent = 'Kein gültiger Zugang.';
-    };
-
-    const renderCard = (rawCount) => {
-      const count = Math.max(0, Math.min(MAX_STAMPS, Number(rawCount) || 0));
-      const left = Math.max(0, MAX_STAMPS - count);
-      const pct = (count / MAX_STAMPS) * 100;
-
-      document.getElementById('countText').textContent = `${count} / ${MAX_STAMPS} Stempel`;
-      document.getElementById('leftText').textContent = count >= MAX_STAMPS ? 'Prämie bereit!' : `Noch ${left} offen`;
-      document.getElementById('barFill').style.width = `${pct}%`;
-      document.getElementById('rewardBanner').style.display = count >= MAX_STAMPS ? 'block' : 'none';
-      document.getElementById('rewardBadge').textContent = count >= MAX_STAMPS ? 'Voll!' : 'Prämie bei 10';
-
-      const box = document.getElementById('stamps');
-      box.innerHTML = '';
-      for (let i = 1; i <= MAX_STAMPS; i++) {
-        const el = document.createElement('div');
-        el.className = 'slot' + (i <= count ? ' done' : '');
-        el.textContent = i <= count ? '✓' : String(i);
-        box.appendChild(el);
-      }
-    };
-
-    const formatTime = () =>
-      new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-
-    const loadStatus = async (manual = false) => {
-      if (!token || !sig) {
-        showLocked('Fehlender Karten-Zugang. Bitte QR-Code an der Kasse scannen.');
-        return;
-      }
-
-      const refreshBtn = document.getElementById('refreshBtn');
-      refreshBtn.disabled = true;
-      refreshBtn.textContent = 'Lädt…';
-
-      try {
-        const { data, error } = await supabase.rpc('get_card_status_by_token', {
-          p_tenant_slug: TENANT_SLUG,
-          p_token: token,
-          p_sig: sig,
-        });
-
-        const row = Array.isArray(data) ? data[0] : data;
-        if (error || !row?.valid || !row?.found) {
-          if (hasUrlParams || restoredFromStorage) {
-            localStorage.removeItem(STORAGE_KEY);
-          }
-          showLocked('Ungültiger oder manipulierter Karten-Link. Bitte QR-Code an der Kasse neu scannen.');
-          return;
-        }
-
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ token, sig }));
-        document.getElementById('lockedBox').style.display = 'none';
-        document.getElementById('cardBody').style.display = 'block';
-        document.getElementById('cardLabel').textContent = `Karte #${row.card_number} (persönlicher Zugang)`;
-        document.getElementById('qrImg').src =
-          'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=' + encodeURIComponent(signedUrl);
-
-        renderCard(row.stamps);
-        document.getElementById('statusText').textContent = 'Aktuell – QR-Code an der Kasse vorzeigen';
-        document.getElementById('updatedText').textContent =
-          (manual ? 'Manuell aktualisiert: ' : 'Aktualisiert: ') + formatTime();
-      } finally {
-        refreshBtn.disabled = false;
-        refreshBtn.textContent = 'Aktualisieren';
-      }
-    };
-
-    document.getElementById('refreshBtn').onclick = () => loadStatus(true);
-
-    document.getElementById('saveBtn').onclick = async () => {
-      if (!token || !sig) return;
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-        deferredPrompt = null;
-        return;
-      }
-      try {
-        await navigator.clipboard.writeText(signedUrl);
-        document.getElementById('statusText').textContent = 'Persönlicher Karten-Link kopiert.';
-      } catch (_) {
-        document.getElementById('statusText').textContent = 'Kopieren vom Browser blockiert.';
-      }
-    };
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') loadStatus(false);
-    });
-
-    loadStatus(false);
-    setInterval(() => {
-      if (document.visibilityState === 'visible') loadStatus(false);
-    }, 15000);
-  </script>
-</body>
-</html><!doctype html>
-<html lang="de">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#111827" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Azo Karte" />
-  <title>Azo Print – Stempelkarte</title>
-  <style>
-    :root {
-      --bg: #f3f4f6;
-      --card: #ffffff;
-      --ink: #111827;
-      --muted: #6b7280;
-      --ok: #059669;
-      --err: #b91c1c;
-      --border: #e5e7eb;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 20px 16px 40px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-    }
-    .wrap { max-width: 430px; margin: 0 auto; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 22px;
-      box-shadow: 0 10px 30px rgba(17, 24, 39, 0.06);
-    }
-    .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .brand { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
-    .badge {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: #eef2ff;
-      color: #1e3a8a;
-    }
-    .card-no { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
-    .progress-box { margin: 14px 0 18px; }
-    .progress-head {
-      display: flex;
-      justify-content: space-between;
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-    .bar {
-      height: 10px;
-      border-radius: 999px;
-      background: #e5e7eb;
-      overflow: hidden;
-    }
-    .bar > div {
-      height: 100%;
-      width: 0%;
-      background: var(--ok);
-      transition: width 0.25s ease;
-    }
-    .stamps {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      margin: 16px 0;
-    }
-    .slot {
-      aspect-ratio: 1 / 1;
-      border-radius: 12px;
-      border: 2px dashed #cbd5e1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 15px;
-      color: #64748b;
-      background: #f8fafc;
-    }
-    .slot.done {
-      background: var(--ink);
-      color: #ffffff;
-      border: 2px solid var(--ink);
-    }
-    .reward {
-      margin: 12px 0 18px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: #ecfdf5;
-      color: #065f46;
-      font-size: 14px;
-      font-weight: 600;
-      display: none;
-    }
-    .locked {
-      margin: 14px 0;
-      padding: 14px;
-      border-radius: 12px;
-      background: #fef2f2;
-      color: var(--err);
-      font-size: 14px;
-      font-weight: 700;
-      display: none;
-    }
-    .qr-box {
-      text-align: center;
-      padding-top: 14px;
-      border-top: 1px dashed var(--border);
-    }
-    .qr-box img {
-      width: 184px;
-      height: 184px;
-      border-radius: 12px;
-      background: #fff;
-      padding: 6px;
-      border: 1px solid var(--border);
-    }
-    .actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 16px;
-    }
-    button {
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--ink);
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    button.primary {
-      background: var(--ink);
-      color: #fff;
-      border-color: var(--ink);
-    }
-    .status { font-size: 13px; color: var(--muted); text-align: center; margin-top: 10px; }
-    .updated { font-size: 12px; color: #9ca3af; text-align: center; margin-top: 4px; }
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <div class="card">
-      <div class="top">
-        <div class="brand">Azo Print</div>
-        <div class="badge" id="rewardBadge">Prämie bei 10</div>
-      </div>
-      <p class="card-no" id="cardLabel">Zugang wird geprüft…</p>
-
-      <div class="locked" id="lockedBox">Ungültiger oder manipulierter Karten-Link. Bitte QR-Code an der Kasse neu scannen.</div>
-
-      <div id="cardBody">
-        <div class="progress-box">
-          <div class="progress-head">
-            <span id="countText">0 / 10 Stempel</span>
-            <span id="leftText">Noch 10 offen</span>
-          </div>
-          <div class="bar"><div id="barFill"></div></div>
-        </div>
-
-        <div class="stamps" id="stamps"></div>
-        <div class="reward" id="rewardBanner">Glückwunsch! Deine Karte ist voll – sag an der Kasse Bescheid.</div>
-
-        <div class="qr-box">
-          <img id="qrImg" alt="Dein persönlicher Karten-QR-Code" />
-          <div class="status" id="statusText">QR-Code an der Kasse vorzeigen</div>
-          <div class="updated" id="updatedText">Noch nicht aktualisiert</div>
-        </div>
-      </div>
-
-      <div class="actions">
-        <button id="refreshBtn" type="button">Aktualisieren</button>
-        <button id="saveBtn" class="primary" type="button">Link kopieren</button>
+        <button id="saveBtn" class="primary" type="button">Home-Bildschirm</button>
       </div>
     </div>
   </div>
@@ -541,30 +191,14 @@
     const params = new URLSearchParams(location.search);
     const token = (params.get('t') || '').trim();
     const sig = (params.get('sig') || '').trim();
-    const signedUrl = `${location.origin}${location.pathname}?t=${encodeURIComponent(token)}&sig=${encodeURIComponent(sig)}`;
-
-    let deferredPrompt = null;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-    });
-
-    const showLocked = (msg) => {
-      document.getElementById('cardBody').style.display = 'none';
-      document.getElementById('lockedBox').style.display = 'block';
-      document.getElementById('lockedBox').textContent = msg;
-      document.getElementById('cardLabel').textContent = 'Zugriff verweigert';
-      document.getElementById('statusText').textContent = 'Kein gültiger Zugang.';
-    };
+    const cleanUrl = `${location.origin}${location.pathname}?t=${encodeURIComponent(token)}&sig=${encodeURIComponent(sig)}`;
 
     const renderCard = (rawCount) => {
       const count = Math.max(0, Math.min(MAX_STAMPS, Number(rawCount) || 0));
       const left = Math.max(0, MAX_STAMPS - count);
-      const pct = (count / MAX_STAMPS) * 100;
-
       document.getElementById('countText').textContent = `${count} / ${MAX_STAMPS} Stempel`;
       document.getElementById('leftText').textContent = count >= MAX_STAMPS ? 'Prämie bereit!' : `Noch ${left} offen`;
-      document.getElementById('barFill').style.width = `${pct}%`;
+      document.getElementById('barFill').style.width = `${(count / MAX_STAMPS) * 100}%`;
       document.getElementById('rewardBanner').style.display = count >= MAX_STAMPS ? 'block' : 'none';
       document.getElementById('rewardBadge').textContent = count >= MAX_STAMPS ? 'Voll!' : 'Prämie bei 10';
 
@@ -578,57 +212,69 @@
       }
     };
 
+    const blockInvalid = (msg) => {
+      renderCard(0);
+      document.getElementById('cardLabel').textContent = 'Ungültiger Kartenlink';
+      document.getElementById('qrImg').removeAttribute('src');
+      const status = document.getElementById('statusText');
+      status.textContent = msg;
+      status.classList.add('err');
+      document.getElementById('refreshBtn').disabled = true;
+      document.getElementById('saveBtn').disabled = true;
+    };
+
     const formatTime = () =>
       new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
     const loadStatus = async (manual = false) => {
       if (!token || !sig) {
-        showLocked('Fehlender Karten-Zugang. Bitte QR-Code an der Kasse scannen.');
+        blockInvalid('Link gesperrt – bitte neuen QR-Code an der Kasse holen.');
         return;
       }
 
-      const refreshBtn = document.getElementById('refreshBtn');
-      refreshBtn.disabled = true;
-      refreshBtn.textContent = 'Lädt…';
+      const btn = document.getElementById('refreshBtn');
+      btn.disabled = true;
+      btn.textContent = 'Lädt…';
 
       try {
-        const { data, error } = await supabase.rpc('get_card_status_by_token', {
+        const { data, error } = await supabase.rpc('get_card_status_secure', {
           p_tenant_slug: TENANT_SLUG,
           p_token: token,
           p_sig: sig,
         });
 
-        if (error) {
-          showLocked('Prüfung fehlgeschlagen. Bitte später erneut versuchen.');
-          return;
-        }
-
         const row = Array.isArray(data) ? data[0] : data;
-        if (!row?.valid || !row?.found) {
-          showLocked('Ungültiger oder manipulierter Karten-Link.');
+        if (error || !row?.valid || !row?.found) {
+          blockInvalid('Link ungültig oder manipuliert.');
           return;
         }
 
-        document.getElementById('lockedBox').style.display = 'none';
-        document.getElementById('cardBody').style.display = 'block';
-        document.getElementById('cardLabel').textContent = `Karte #${row.card_number} (persönlicher Zugang)`;
+        document.getElementById('cardLabel').textContent = `Kartennummer: ${row.card_number}`;
         document.getElementById('qrImg').src =
-          'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=' + encodeURIComponent(signedUrl);
-
+          'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=' + encodeURIComponent(cleanUrl);
         renderCard(row.stamps);
-        document.getElementById('statusText').textContent = 'Aktuell – QR-Code an der Kasse vorzeigen';
+
+        const status = document.getElementById('statusText');
+        status.classList.remove('err');
+        status.textContent = 'Aktuell – QR-Code an der Kasse vorzeigen';
         document.getElementById('updatedText').textContent =
           (manual ? 'Manuell aktualisiert: ' : 'Aktualisiert: ') + formatTime();
+      } catch {
+        document.getElementById('statusText').textContent = 'Verbindung gerade nicht möglich.';
       } finally {
-        refreshBtn.disabled = false;
-        refreshBtn.textContent = 'Aktualisieren';
+        btn.disabled = false;
+        btn.textContent = 'Aktualisieren';
       }
     };
 
-    document.getElementById('refreshBtn').onclick = () => loadStatus(true);
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
 
+    document.getElementById('refreshBtn').onclick = () => loadStatus(true);
     document.getElementById('saveBtn').onclick = async () => {
-      if (!token || !sig) return;
       if (deferredPrompt) {
         deferredPrompt.prompt();
         await deferredPrompt.userChoice;
@@ -636,10 +282,10 @@
         return;
       }
       try {
-        await navigator.clipboard.writeText(signedUrl);
-        document.getElementById('statusText').textContent = 'Persönlicher Karten-Link kopiert.';
+        await navigator.clipboard.writeText(cleanUrl);
+        document.getElementById('statusText').textContent = 'Link kopiert – in Safari über Teilen → Zum Home-Bildschirm ablegen.';
       } catch (_) {
-        document.getElementById('statusText').textContent = 'Kopieren vom Browser blockiert.';
+        document.getElementById('statusText').textContent = 'Kopieren blockiert.';
       }
     };
 
