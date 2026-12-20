@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Azo Print – Karte freischalten</title>
+  <title>Azo Print – Stempelkarte</title>
   <style>
     body {
       margin: 0;
@@ -17,7 +17,7 @@
     }
     .box {
       width: 100%;
-      max-width: 400px;
+      max-width: 380px;
       background: #fff;
       border: 1px solid #e5e7eb;
       border-radius: 20px;
@@ -27,55 +27,84 @@
     }
     h1 { margin: 0 0 8px; font-size: 20px; }
     p { margin: 0; color: #6b7280; font-size: 14px; }
-    .err { color: #b91c1c; font-weight: 700; margin-top: 12px; }
   </style>
 </head>
 <body>
   <div class="box">
     <h1>Azo Print</h1>
-    <p id="msg">Deine Kartennummer wird vergeben…</p>
-    <div class="err" id="err" style="display:none;"></div>
+    <p id="msg">Deine Karte wird geöffnet…</p>
   </div>
 
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
     const TENANT_SLUG = 'pilot-01';
+    const KEY_NAME = 'azo_card_device_v2';
+    const URL_KEY = 'azo_card_url_v2';
+
     const supabase = createClient(
       'https://dzewqqkridouerilyhmo.supabase.co',
       'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg'
     );
 
-    const STORAGE_KEY = 'azo_device_key_v1';
-    let deviceKey = localStorage.getItem(STORAGE_KEY);
-    if (!deviceKey) {
-      deviceKey = crypto.randomUUID();
-      localStorage.setItem(STORAGE_KEY, deviceKey);
-    }
-
-    const showErr = (text) => {
-      document.getElementById('msg').textContent = 'Freischaltung fehlgeschlagen.';
-      const el = document.getElementById('err');
-      el.textContent = text;
-      el.style.display = 'block';
+    const readCookie = (n) => {
+      const m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)'));
+      return m ? decodeURIComponent(m[1]) : '';
+    };
+    const writeCookie = (n, v) => {
+      document.cookie = `${n}=${encodeURIComponent(v)}; max-age=31536000; path=/; SameSite=Lax; Secure`;
+    };
+    const readIDB = (k) => new Promise((resolve) => {
+      if (!('indexedDB' in window)) return resolve('');
+      const req = indexedDB.open('azo_card_db', 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('kv');
+      req.onsuccess = () => {
+        try {
+          const r = req.result.transaction('kv', 'readonly').objectStore('kv').get(k);
+          r.onsuccess = () => resolve(r.result || '');
+          r.onerror = () => resolve('');
+        } catch { resolve(''); }
+      };
+      req.onerror = () => resolve('');
+    });
+    const writeIDB = (k, v) => {
+      if (!('indexedDB' in window)) return;
+      const req = indexedDB.open('azo_card_db', 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('kv');
+      req.onsuccess = () => {
+        try { req.result.transaction('kv', 'readwrite').objectStore('kv').put(v, k); } catch {}
+      };
     };
 
-    try {
-      const { data, error } = await supabase.rpc('claim_next_card', {
-        p_tenant_slug: TENANT_SLUG,
-        p_device_key: deviceKey,
-      });
+    const base = location.pathname.endsWith('/') ? location.pathname : location.pathname.replace(/[^/]*$/, '');
+    const savedUrl = localStorage.getItem(URL_KEY) || readCookie(URL_KEY) || await readIDB(URL_KEY);
+    if (savedUrl) {
+      location.replace(savedUrl);
+    } else {
+      let deviceKey = localStorage.getItem(KEY_NAME) || readCookie(KEY_NAME) || await readIDB(KEY_NAME);
+      if (!deviceKey) deviceKey = crypto.randomUUID();
+      localStorage.setItem(KEY_NAME, deviceKey);
+      writeCookie(KEY_NAME, deviceKey);
+      writeIDB(KEY_NAME, deviceKey);
 
-      const row = Array.isArray(data) ? data[0] : data;
-      if (error || !row?.ok || !row?.token || !row?.sig) {
-        showErr(error?.message || row?.error || 'Keine Karte verfügbar.');
-      } else {
-        const base = location.pathname.endsWith('/') ? location.pathname : location.pathname.replace(/[^/]*$/, '');
-        const target = `${location.origin}${base}karte.html?t=${encodeURIComponent(row.token)}&sig=${encodeURIComponent(row.sig)}`;
-        location.replace(target);
+      try {
+        const { data, error } = await supabase.rpc('claim_next_card_simple', {
+          p_tenant_slug: TENANT_SLUG,
+          p_device_key: deviceKey,
+        });
+        const row = Array.isArray(data) ? data[0] : data;
+        if (error || !row?.ok || !row?.token || !row?.sig) {
+          location.replace(`${location.origin}${base}karte.html`);
+        } else {
+          const target = `${location.origin}${base}karte.html?t=${encodeURIComponent(row.token)}&sig=${encodeURIComponent(row.sig)}`;
+          localStorage.setItem(URL_KEY, target);
+          writeCookie(URL_KEY, target);
+          writeIDB(URL_KEY, target);
+          location.replace(target);
+        }
+      } catch {
+        location.replace(`${location.origin}${base}karte.html`);
       }
-    } catch (e) {
-      showErr(e?.message || 'Netzwerkfehler');
     }
   </script>
 </body>
