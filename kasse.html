@@ -72,11 +72,23 @@
       document.getElementById('loginBox').style.display = 'block';
       out('Ausgeloggt.');
     };
-
+const extractCardNumber = (rawValue) => {
+  const text = String(rawValue || '').trim();
+  try {
+    const url = new URL(text);
+    const card = url.searchParams.get('card');
+    if (card) return card.trim();
+  } catch (_) {}
+  try {
+    const parsed = JSON.parse(text);
+    if (parsed && parsed.card_number) return String(parsed.card_number).trim();
+  } catch (_) {}
+  return text;
+};
     document.getElementById('bookBtn').onclick = async () => {
       const rawAmount = document.getElementById('amount').value.trim().replace(',', '.');
       const parsed = Number.parseFloat(rawAmount);
-      const cents = Math.round(parsed * 100);
+p_card_number: extractCardNumber(document.getElementById('cardNo').value),
       const receipt = document.getElementById('receipt').value.trim();
 
       if (!Number.isFinite(cents) || cents <= 0) {
