@@ -162,28 +162,28 @@
       renderQr(cardNumber);
       const status = document.getElementById("statusText");
 
-      if (SUPABASE_URL.startsWith("http") && !SUPABASE_URL.includes("DEINE_")) {
-        try {
-          const url = `${SUPABASE_URL}/rest/v1/cards?tenant_id=eq.${encodeURIComponent(TENANT_ID)}&card_number=eq.${encodeURIComponent(cardNumber)}&select=stamps&limit=1`;
-          const res = await fetch(url, {
-            headers: {
-              apikey: SUPABASE_ANON_KEY,
-              Authorization: `Bearer ${SUPABASE_ANON_KEY}`
-            }
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const rows = await res.json();
-          const stamps = rows?.[0]?.stamps ?? 0;
-          renderDots(Number(stamps) || 0);
-          status.textContent = "Live-Stand aus Supabase geladen.";
-          return;
-        } catch (err) {
-          status.textContent = `Hinweis: Live-Abruf nicht aktiv (${err.message}). Zeige Vorschau.`;
-        }
-      } else {
-        status.textContent = "Vorschau-Modus: Supabase-URL/Key eintragen.";
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_card_status`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          body: JSON.stringify({
+            p_tenant_id: TENANT_ID,
+            p_card_number: cardNumber
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+        const stamps = Array.isArray(rows) ? (rows[0]?.stamps ?? 0) : (rows?.stamps ?? 0);
+        renderDots(Number(stamps) || 0);
+        status.textContent = "Live-Stand aus Supabase geladen.";
+      } catch (err) {
+        renderDots(0);
+        status.textContent = `Hinweis: Live-Abruf nicht aktiv (${err.message}). Zeige Vorschau.`;
       }
-      renderDots(0);
     }
 
     document.getElementById("loadBtn").addEventListener("click", () => {
