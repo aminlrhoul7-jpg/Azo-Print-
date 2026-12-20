@@ -73,29 +73,29 @@
       out('Ausgeloggt.');
     };
 const extractCardNumber = (rawValue) => {
-  const text = String(rawValue || '').trim();
-  try {
-    const url = new URL(text);
-    const card = url.searchParams.get('card');
-    if (card) return card.trim();
-  } catch (_) {}
-  try {
-    const parsed = JSON.parse(text);
-    if (parsed && parsed.card_number) return String(parsed.card_number).trim();
-  } catch (_) {}
-  return text;
-};
-    document.getElementById('bookBtn').onclick = async () => {
-      const rawAmount = document.getElementById('amount').value.trim().replace(',', '.');
-      const parsed = Number.parseFloat(rawAmount);
-p_card_number: extractCardNumber(document.getElementById('cardNo').value),
-      const receipt = document.getElementById('receipt').value.trim();
+document.getElementById('bookBtn').onclick = async () => {
+  const rawAmount = document.getElementById('amount').value.trim().replace(',', '.');
+  const parsed = Number.parseFloat(rawAmount);
+  const cents = Math.round(parsed * 100);
+  const receipt = document.getElementById('receipt').value.trim();
 
-      if (!Number.isFinite(cents) || cents <= 0) {
-        return out('Ungültiger Betrag.');
-      }
-      if (!/^\d{3}$/.test(receipt)) {
-        return out('Bon-Endziffern müssen 3 Ziffern sein.');
+  if (!Number.isFinite(cents) || cents <= 0) {
+    return out('Ungültiger Betrag.');
+  }
+  if (!/^\d{3}$/.test(receipt)) {
+    return out('Bon-Endziffern müssen 3 Ziffern sein.');
+  }
+
+  const { data, error } = await supabase.rpc('book_stamp', {
+    p_tenant_slug: 'pilot-01',
+    p_card_number: extractCardNumber(document.getElementById('cardNo').value),
+    p_amount_cents: cents,
+    p_receipt_last3: receipt,
+    p_extra_stamp: false,
+    p_client_request_id: crypto.randomUUID(),
+  });
+  out(error ? error.message : data);
+}; in out('Bon-Endziffern müssen 3 Ziffern sein.');
       }
 
       const { data, error } = await supabase.rpc('book_stamp', {
