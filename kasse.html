@@ -94,9 +94,8 @@
     .primary { background: linear-gradient(135deg, #f9dc87, var(--gold)); color: #1b1108; border: none; }
     .ok { background: linear-gradient(135deg, #10b981, var(--emerald)); color: #052e1d; border: none; }
     .warn { background: linear-gradient(135deg, #f59e0b, var(--warn)); color: #271a03; border: none; }
-    .danger { background: linear-gradient(135deg, #e11d48, var(--danger)); color: #fff; border: none; }
     .grid-3 { display: grid; grid-template-columns: 1.3fr 1fr .9fr; gap: 10px; align-items: end; }
-    .lookup-row { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: end; }
+    .lookup-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
     .actions-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
     .card-summary {
       margin-top: 14px; padding: 14px 16px; border-radius: 16px;
@@ -105,9 +104,6 @@
     }
     .card-summary b { font-size: 18px; font-variant-numeric: tabular-nums; }
     .card-summary span { font-size: 12.5px; color: var(--muted); }
-    .scanner-wrap { margin-top: 12px; display: none; }
-    .scanner-wrap.open { display: block; }
-    video { width: 100%; max-height: 280px; border-radius: 16px; background: #000; object-fit: cover; border: 1px solid var(--line); }
     .toast { margin-top: 14px; padding: 12px 14px; border-radius: 13px; background: var(--toast-bg); border: 1px solid var(--line); color: var(--muted); font-size: 13px; white-space: pre-wrap; }
     .toast.ok-t { color: var(--emerald); border-color: rgba(52,211,153,.35); }
     .toast.err-t { color: var(--danger); border-color: rgba(244,63,94,.4); }
@@ -131,7 +127,7 @@
           </div>
           <div>
             <h1>Azo Kasse</h1>
-            <p class="sub">QR scannen, Stempel vergeben &amp; Prämien einlösen</p>
+            <p class="sub">Nummer eingeben, Stempel vergeben &amp; Prämien einlösen</p>
           </div>
         </div>
         <div class="nav">
@@ -156,24 +152,16 @@
       <div id="appBox" style="display:none;">
         <div class="box">
           <div class="box-head">
-            <h2 class="box-title">Karte prüfen / scannen</h2>
+            <h2 class="box-title">Karte prüfen</h2>
             <span id="cardBadge" class="badge">0001–1000</span>
           </div>
 
           <div class="lookup-row">
             <div>
-              <label for="cardInput">Kartennummer (0001–1000) oder QR-Inhalt</label>
+              <label for="cardInput">Kartennummer (0001–1000)</label>
               <input id="cardInput" type="text" inputmode="numeric" placeholder="z. B. 0001" />
             </div>
             <button id="loadBtn" class="primary" type="button">Laden</button>
-            <button id="scanBtn" type="button">QR-Kamera</button>
-          </div>
-
-          <div id="scannerWrap" class="scanner-wrap">
-            <video id="video" playsinline muted></video>
-            <div style="margin-top:8px;display:flex;justify-content:flex-end;">
-              <button id="stopScanBtn" class="danger" type="button">Kamera stoppen</button>
-            </div>
           </div>
 
           <div class="card-summary">
@@ -235,17 +223,9 @@
     const out = (m, type = '') => { outEl.textContent = m; outEl.className = 'toast' + (type ? ' ' + type : ''); };
 
     let currentCard = null;
-    let stream = null;
-    let scanTimer = null;
 
     const parseCardInput = (raw) => {
-      const text = String(raw || '').trim();
-      if (!text) return '';
-      try {
-        const obj = JSON.parse(text);
-        if (obj?.card) text = String(obj.card);
-      } catch (_) {}
-      const digits = text.replace(/\D/g, '');
+      const digits = String(raw || '').replace(/\D/g, '');
       if (!digits) return '';
       const num = Math.max(1, Math.min(MAX_CARDS, parseInt(digits, 10)));
       return String(num).padStart(4, '0');
@@ -309,67 +289,33 @@
       if (currentStamps < MAX_STAMPS) {
         return out(`Karte #${cardNo} hat erst ${currentStamps} / ${MAX_STAMPS} Stempel.`, 'err-t');
       }
-      const { error } = await supabase.rpc('adjust_card_stamps', {
+      const holderInfo = currentCard?.holder_name ? ` (${currentCard.holder_name})` : '';
+      const confirmed = confirm(`Prämie für Karte #${cardNo}${holderInfo} jetzt einlösen?\nStempel werden auf 0 / ${MAX_STAMPS} zurückgesetzt.`);
+      if (!confirmed) {
+        return out(`Einlösen für Karte #${cardNo} abgebrochen.`);
+      }
+      const { data, error } = await supabase.rpc('adjust_card_stamps', {
         p_card_number: cardNo,
         p_delta: 0,
-        p_mode: 'set',
+        p_mode: 'redeem',
         p_tenant_slug: TENANT_SLUG
       });
       if (error) return out('Einlösen fehlgeschlagen: ' + error.message, 'err-t');
+      const row = Array.isArray(data) ? data[0] : data;
       await loadCard(cardNo);
-      out(`Prämie für Karte #${cardNo} eingelöst – Karte auf 0 / ${MAX_STAMPS} gesetzt.`, 'ok-t');
-    };
-
-    const stopScanner = () => {
-      clearInterval(scanTimer);
-      scanTimer = null;
-      if (stream) {
-        stream.getTracks().forEach((t) => t.stop());
-        stream = null;
-      }
-      document.getElementById('scannerWrap').classList.remove('open');
-    };
-
-    const startScanner = async () => {
-      if (!('BarcodeDetector' in window)) {
-        return out('QR-Kamera wird in diesem Browser nicht unterstützt – Nummer manuell eingeben.', 'err-t');
-      }
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-        const video = document.getElementById('video');
-        video.srcObject = stream;
-        await video.play();
-        document.getElementById('scannerWrap').classList.add('open');
-        const detector = new BarcodeDetector({ formats: ['qr_code'] });
-        scanTimer = setInterval(async () => {
-          if (video.readyState < 2) return;
-          const codes = await detector.detect(video);
-          if (codes?.length) {
-            const val = codes[0].rawValue || '';
-            stopScanner();
-            document.getElementById('cardInput').value = val;
-            await loadCard(val);
-          }
-        }, 400);
-      } catch (err) {
-        stopScanner();
-        out('Kamera konnte nicht gestartet werden: ' + (err?.message || 'Zugriff verweigert'), 'err-t');
-      }
+      out(`Prämie für Karte #${cardNo} eingelöst (${row?.redeemed_count ?? ''}× gesamt) – Karte auf 0 / ${MAX_STAMPS}.`, 'ok-t');
     };
 
     const setSignedIn = (yes) => {
       document.getElementById('loginBox').style.display = yes ? 'none' : 'block';
       document.getElementById('appBox').style.display = yes ? 'block' : 'none';
       document.getElementById('logoutBtn').style.display = yes ? 'inline-flex' : 'none';
-      if (!yes) {
-        stopScanner();
-        renderSummary(null);
-      }
+      if (!yes) renderSummary(null);
     };
 
     const { data: { session } } = await supabase.auth.getSession();
     setSignedIn(Boolean(session?.user));
-    if (session?.user) out('Angemeldet. Kartennummer eingeben oder QR scannen.', 'ok-t');
+    if (session?.user) out('Angemeldet. Kartennummer eingeben.', 'ok-t');
 
     document.getElementById('loginBox').onsubmit = async (e) => {
       e.preventDefault();
@@ -380,7 +326,7 @@
       if (error) return out('Login fehlgeschlagen: ' + error.message, 'err-t');
       document.getElementById('password').value = '';
       setSignedIn(true);
-      out('Angemeldet. Kartennummer eingeben oder QR scannen.', 'ok-t');
+      out('Angemeldet. Kartennummer eingeben.', 'ok-t');
     };
 
     document.getElementById('logoutBtn').onclick = async () => {
@@ -391,8 +337,6 @@
 
     document.getElementById('loadBtn').onclick = () => loadCard();
     document.getElementById('cardInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadCard(); });
-    document.getElementById('scanBtn').onclick = startScanner;
-    document.getElementById('stopScanBtn').onclick = stopScanner;
     document.getElementById('addStampBtn').onclick = () => adjustStamps(1);
     document.getElementById('subStampBtn').onclick = () => adjustStamps(-1);
     document.getElementById('redeemBtn').onclick = redeemReward;
