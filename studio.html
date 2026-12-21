@@ -3,422 +3,284 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b0f19" />
-  <title>White-Label Studio</title>
+  <meta name="theme-color" content="#09090b" />
+  <title>Azo – Studio</title>
   <style>
     :root {
-      --bg:#0b0f19; --card:#111827; --card-2:#172033; --ink:#f8fafc; --muted:#94a3b8;
-      --line:rgba(148,163,184,.18); --gold:#d4af37; --ok:#10b981; --warn:#f59e0b;
+      --bg:#09090b; --surface:#111114; --surface-2:#18181c; --ink:#fafafa; --muted:#a1a1aa;
+      --line:rgba(255,255,255,.08); --accent:#e5b84b; --ok:#34d399; --warn:#fbbf24; --err:#f87171;
     }
     * { box-sizing:border-box; }
     body {
-      margin:0; min-height:100vh; padding:20px 14px 56px;
-      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-      background:radial-gradient(circle at top right, color-mix(in srgb, var(--gold) 16%, transparent), transparent 42%), var(--bg);
-      color:var(--ink);
+      margin:0; min-height:100svh; padding:20px 14px 56px;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;
+      background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased;
     }
-    .wrap { max-width:920px; margin:0 auto; }
+    .wrap { max-width:960px; margin:0 auto; }
     .panel {
-      background:var(--card); border:1px solid var(--line); border-radius:24px;
-      padding:22px; box-shadow:0 24px 64px rgba(0,0,0,.45);
+      background:linear-gradient(180deg, rgba(24,24,28,.96), rgba(17,17,20,.98));
+      border:1px solid var(--line); border-radius:26px; padding:22px;
+      box-shadow:0 30px 80px rgba(0,0,0,.6);
     }
     .head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
-    .brand { display:flex; align-items:center; gap:12px; }
-    .mark {
-      width:42px; height:42px; border-radius:13px; display:grid; place-items:center;
-      background:var(--gold); color:#0b0f19; font-weight:900; font-size:15px;
-    }
-    h1 { margin:0; font-size:20px; letter-spacing:-.01em; }
-    .sub { margin:2px 0 0; font-size:12.5px; color:var(--muted); }
-    .nav { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    .pill {
-      padding:8px 12px; border-radius:999px; font-size:12px; font-weight:700;
-      border:1px solid var(--line); background:var(--card-2); color:var(--ink); text-decoration:none;
-    }
-    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:14px 0 18px; }
-    .stat { background:var(--card-2); border:1px solid var(--line); border-radius:16px; padding:13px 14px; }
-    .stat b { display:block; font-size:21px; }
-    .stat span { font-size:12px; color:var(--muted); }
-    .box { background:var(--card-2); border:1px solid var(--line); border-radius:18px; padding:16px; margin-bottom:14px; }
-    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-    .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
-    label { display:block; font-size:12px; color:var(--muted); font-weight:600; margin-top:8px; }
-    input, button {
-      width:100%; padding:11px 12px; margin-top:5px; border-radius:12px;
-      border:1px solid var(--line); font-family:inherit; font-size:14px;
-    }
-    input { background:var(--bg); color:var(--ink); outline:none; }
-    input:focus { border-color:var(--gold); }
-    button { font-weight:800; cursor:pointer; background:var(--card); color:var(--ink); }
-    button.gold { background:var(--gold); color:#0b0f19; border:none; }
-    button.ok { background:var(--ok); color:#052219; border:none; }
-    button.warn { background:var(--warn); color:#241502; border:none; }
-    button.sm { width:auto; margin:0; padding:7px 10px; font-size:12px; border-radius:10px; }
-    .toolbar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:12px 0; }
-    .toolbar input { flex:1; min-width:200px; margin:0; }
-    .toolbar button { width:auto; margin:0; }
-    .table-wrap { overflow-x:auto; }
+    .brand { display:flex; align-items:center; gap:10px; }
+    .logo { width:40px; height:40px; border-radius:12px; display:grid; place-items:center; background:linear-gradient(135deg,#f3d06d,var(--accent)); color:#09090b; font-weight:900; font-size:15px; }
+    h1 { margin:0; font-size:20px; font-weight:800; }
+    .nav { display:flex; gap:8px; }
+    .pill { padding:7px 12px; border-radius:999px; font-size:12px; font-weight:700; border:1px solid var(--line); background:var(--surface-2); color:var(--ink); text-decoration:none; }
+    .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:14px 0 18px; }
+    .kpi { background:var(--surface-2); border:1px solid var(--line); border-radius:16px; padding:14px; }
+    .kpi b { display:block; font-size:22px; }
+    .kpi span { font-size:12px; color:var(--muted); }
+    .box { background:var(--surface-2); border:1px solid var(--line); border-radius:18px; padding:16px; margin-bottom:14px; }
+    label { display:block; font-size:12px; color:var(--muted); font-weight:600; margin-bottom:5px; }
+    input, button { padding:11px 12px; border-radius:12px; border:1px solid var(--line); font-family:inherit; font-size:14px; }
+    input { width:100%; background:var(--bg); color:var(--ink); outline:none; }
+    input:focus { border-color:var(--accent); }
+    button { font-weight:700; cursor:pointer; background:var(--surface); color:var(--ink); }
+    .primary { background:linear-gradient(135deg,#f3d06d,var(--accent)); color:#09090b; border:none; }
+    .ok { background:var(--ok); color:#052e1d; border:none; }
+    .warn { background:var(--warn); color:#271a03; border:none; }
+    .danger { background:var(--err); color:#fff; border:none; }
+    .sm { padding:7px 10px; font-size:12px; border-radius:10px; }
+    .grid-3 { display:grid; grid-template-columns:1.4fr .8fr 1fr; gap:10px; align-items:end; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+    .table-wrap { overflow-x:auto; margin-top:10px; }
     table { width:100%; border-collapse:collapse; font-size:13px; }
     th, td { padding:10px 8px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap; }
     th { color:var(--muted); font-size:12px; }
     .ready { color:var(--ok); font-weight:800; }
-    .actions { display:flex; gap:6px; flex-wrap:wrap; }
-    .qr-row { display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
-    .qr-row img { width:116px; height:116px; border-radius:12px; background:#fff; padding:6px; }
-    .toast {
-      margin-top:12px; padding:11px 13px; border-radius:12px;
-      background:#0c1322; border:1px solid var(--line); color:#34d399;
-      font-size:12.5px; white-space:pre-wrap; word-break:break-word;
-    }
-    @media (max-width:720px) {
-      .stats { grid-template-columns:repeat(2,1fr); }
-      .grid-2, .grid-3 { grid-template-columns:1fr; }
-    }
+    .acts { display:flex; gap:6px; }
+    .toast { margin-top:12px; padding:12px; border-radius:12px; background:var(--bg); border:1px solid var(--line); color:var(--muted); font-size:13px; white-space:pre-wrap; }
+    .toast.ok-t { color:var(--ok); }
+    .toast.err-t { color:var(--err); }
+    @media (max-width:720px) { .kpis, .grid-3 { grid-template-columns:1fr 1fr; } }
+    @media (max-width:500px) { .kpis, .grid-3 { grid-template-columns:1fr; } }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="panel">
+  <main class="wrap">
+    <section class="panel">
       <div class="head">
         <div class="brand">
-          <div class="mark" id="brandMark">SP</div>
-          <div>
-            <h1 id="studioTitle">Studio</h1>
-            <p class="sub" id="studioSub">White-Label Verwaltung · 0001–0500 · Max. 10 Stempel</p>
-          </div>
+          <div class="logo">AZ</div>
+          <h1>Azo Studio</h1>
         </div>
         <div class="nav">
-          <a class="pill" id="homeLink" href="./index.html">Start</a>
-          <a class="pill" id="posLink" href="./kasse.html">Kasse</a>
-          <a class="pill" id="masterLink" href="./karte.html?master=1">Master 0001</a>
+          <a class="pill" href="./index.html">Start</a>
+          <a class="pill" href="./kasse.html">Kasse</a>
         </div>
       </div>
 
-      <div id="loginBox" class="box">
-        <strong>Mitarbeiter-Login oder Vorführ-Demo</strong>
-        <div class="grid-2">
-          <div>
-            <label for="email">E-Mail</label>
-            <input id="email" type="email" placeholder="team@kunde.de" autocomplete="username" />
-          </div>
-          <div>
-            <label for="password">Passwort</label>
-            <input id="password" type="password" placeholder="Passwort" autocomplete="current-password" />
-          </div>
+      <form id="loginBox" class="box">
+        <div class="grid-3">
+          <div><label for="email">E-Mail</label><input id="email" type="email" autocomplete="username" required /></div>
+          <div><label for="password">Passwort</label><input id="password" type="password" autocomplete="current-password" required /></div>
+          <button class="primary" type="submit">Einloggen</button>
         </div>
-        <div class="grid-2" style="margin-top:6px;">
-          <button id="loginBtn" class="gold" type="button">Live einloggen</button>
-          <button id="demoBtn" type="button">Vorführ-Demo starten</button>
-        </div>
-      </div>
+      </form>
 
       <div id="appBox" style="display:none;">
-        <div class="stats">
-          <div class="stat"><b id="sTotal">0</b><span>Karten aktiv</span></div>
-          <div class="stat"><b id="sReady">0</b><span>Prämie (10/10)</span></div>
-          <div class="stat"><b id="sRedeemed">0</b><span>Einlösungen</span></div>
-          <div class="stat"><b id="sCap">500</b><span>Karten-Limit</span></div>
+        <div class="kpis">
+          <div class="kpi"><b id="kActive">0</b><span>Karten aktiv</span></div>
+          <div class="kpi"><b id="kFree">500</b><span>Freie Nummern</span></div>
+          <div class="kpi"><b id="kReady">0</b><span>Voll (10/10)</span></div>
+          <div class="kpi"><b id="kRedeemed">0</b><span>Einlösungen</span></div>
         </div>
 
         <div class="box">
-          <strong>White-Label &amp; Laden-QR</strong>
           <div class="grid-3">
-            <div>
-              <label for="cfgBrand">Markenname</label>
-              <input id="cfgBrand" type="text" />
-            </div>
-            <div>
-              <label for="cfgSlug">Tenant-Slug</label>
-              <input id="cfgSlug" type="text" />
-            </div>
-            <div>
-              <label for="cfgAccent">Akzentfarbe</label>
-              <input id="cfgAccent" type="color" style="height:42px;padding:4px;" />
-            </div>
+            <div><label for="targetCard">Kartennummer (0001–0500)</label><input id="targetCard" placeholder="z. B. 0002" /></div>
+            <div><label for="stepPts">Punkte / Zielwert (0–10)</label><input id="stepPts" type="number" min="0" max="10" value="1" /></div>
+            <button id="reloadBtn" type="button">Neu laden</button>
           </div>
-          <div class="qr-row" style="margin-top:14px;">
-            <img id="entryQr" alt="Laden-QR-Code" />
-            <div style="flex:1;min-width:220px;">
-              <div style="font-size:13px;font-weight:700;">Einstiegs-QR für Kunden (Auto-Nummer 0002–0500)</div>
-              <div id="entryUrlText" style="font-size:12px;color:var(--muted);word-break:break-all;margin:4px 0 8px;"></div>
-              <div class="actions">
-                <button id="applyBrandBtn" class="gold sm" type="button">Branding anwenden</button>
-                <button id="copyEntryBtn" class="sm" type="button">QR-Link kopieren</button>
-                <button id="exportCsvBtn" class="sm" type="button">CSV Export</button>
-                <button id="logoutBtn" class="sm" type="button">Logout</button>
-              </div>
-            </div>
+          <div class="row">
+            <button id="addBtn" class="ok" type="button">+ Punkte</button>
+            <button id="subBtn" class="warn" type="button">− Punkte</button>
+            <button id="setBtn" type="button">Exakt setzen</button>
+            <button id="linkBtn" type="button">Link kopieren</button>
+            <button id="redeemBtn" class="primary" type="button">Prämie &amp; Reset</button>
+            <button id="delBtn" class="danger" type="button">Löschen</button>
+            <button id="csvBtn" type="button">CSV Export</button>
+            <button id="logoutBtn" type="button">Abmelden</button>
           </div>
         </div>
 
-        <div class="toolbar">
-          <input id="search" type="search" placeholder="Karte suchen (z. B. 0001, 0002)…" />
-          <button id="reloadBtn" type="button">Neu laden</button>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Karte</th>
-                <th>Stempel</th>
-                <th>Einlösungen</th>
-                <th>Inaktiv</th>
-                <th>Aktionen</th>
-              </tr>
-            </thead>
-            <tbody id="rows"></tbody>
-          </table>
+        <div class="box">
+          <input id="search" type="search" placeholder="Karte suchen …" />
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Karte</th><th>Stempel</th><th>Einlösungen</th><th>Inaktiv</th><th>Aktionen</th></tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
-      <div class="toast" id="out">Bereit.</div>
-    </div>
-  </div>
+      <div id="out" class="toast">Bitte anmelden.</div>
+    </section>
+  </main>
 
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-    let CFG = {
-      brandName: 'StampPass Pro',
-      brandMark: 'SP',
-      tenantSlug: 'pilot-01',
-      maxStamps: 10,
-      maxCards: 500,
-      accentHex: '#d4af37',
-      supabaseUrl: 'https://dzewqqkridouerilyhmo.supabase.co',
-      supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg',
-    };
+    const TENANT_SLUG = 'pilot-01';
+    const MAX_STAMPS = 10;
+    const MAX_CARDS = 500;
+    const SUPA_URL = 'https://dzewqqkridouerilyhmo.supabase.co';
+    const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg';
 
-    try {
-      const mod = await import('./config.js');
-      if (mod?.APP_CONFIG) CFG = { ...CFG, ...mod.APP_CONFIG };
-    } catch (_) {}
-
-    const params = new URLSearchParams(location.search);
-    const overrideKey = `wl_studio_${location.pathname}`;
-    let savedOverride = {};
-    try { savedOverride = JSON.parse(localStorage.getItem(overrideKey) || '{}') || {}; } catch (_) {}
-
-    let state = {
-      brandName: params.get('brand') || savedOverride.brandName || CFG.brandName,
-      tenantSlug: params.get('slug') || savedOverride.tenantSlug || CFG.tenantSlug,
-      accentHex: params.get('accent') || savedOverride.accentHex || CFG.accentHex,
-      isDemo: params.get('demo') === '1',
-    };
-
-    const supabase = createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
-    const out = (m) => { document.getElementById('out').textContent = typeof m === 'string' ? m : JSON.stringify(m, null, 2); };
-
-    const baseDir = () => location.pathname.replace(/[^/]*$/, '');
-    const entryUrl = () => {
-      const u = new URL(`${location.origin}${baseDir()}index.html`);
-      u.searchParams.set('qr', '1');
-      if (state.tenantSlug !== 'pilot-01') u.searchParams.set('slug', state.tenantSlug);
-      return u.toString();
-    };
-
-    const applyBranding = () => {
-      const mark = (state.brandName || 'SP').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || 'SP';
-      document.documentElement.style.setProperty('--gold', state.accentHex);
-      document.getElementById('brandMark').textContent = mark;
-      document.getElementById('studioTitle').textContent = `${state.brandName} Studio`;
-      document.getElementById('studioSub').textContent = `Tenant: ${state.tenantSlug} · 0001–${String(CFG.maxCards).padStart(4, '0')} · Max. ${CFG.maxStamps} Stempel`;
-      document.getElementById('sCap').textContent = String(CFG.maxCards);
-
-      document.getElementById('cfgBrand').value = state.brandName;
-      document.getElementById('cfgSlug').value = state.tenantSlug;
-      document.getElementById('cfgAccent').value = state.accentHex;
-
-      const qUrl = entryUrl();
-      document.getElementById('entryUrlText').textContent = qUrl;
-      document.getElementById('entryQr').src =
-        'https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=6&data=' + encodeURIComponent(qUrl);
-
-      const q = state.isDemo ? '?demo=1' : '';
-      document.getElementById('posLink').href = `./kasse.html${q}`;
-      document.getElementById('masterLink').href = `./karte.html?master=1${state.isDemo ? '&demo=1' : ''}`;
-    };
-
-    const demoSeed = () => ([
-      { card_number: '0001', stamps: 3, redeemed_count: 1, days_inactive: 0, public_token: 'demo_0001' },
-      { card_number: '0002', stamps: 6, redeemed_count: 0, days_inactive: 1, public_token: 'demo_0002' },
-      { card_number: '0003', stamps: 10, redeemed_count: 2, days_inactive: 0, public_token: 'demo_0003' },
-    ]);
-
-    const demoKey = () => `wl_demo_cards_${state.tenantSlug}`;
+    const supabase = createClient(SUPA_URL, SUPA_KEY);
     let cards = [];
 
-    const readDemoCards = () => {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(demoKey()) || 'null');
-        if (Array.isArray(parsed) && parsed.length) return parsed;
-      } catch (_) {}
-      const seeded = demoSeed();
-      try { localStorage.setItem(demoKey(), JSON.stringify(seeded)); } catch (_) {}
-      return seeded;
+    const outEl = document.getElementById('out');
+    const out = (m, type = '') => {
+      outEl.textContent = m;
+      outEl.className = 'toast' + (type ? ' ' + type : '');
     };
-
-    const writeDemoCards = (list) => {
-      try { localStorage.setItem(demoKey(), JSON.stringify(list)); } catch (_) {}
+    const clamp = (n) => Math.max(0, Math.min(MAX_STAMPS, Math.trunc(Number(n) || 0)));
+    const normCard = (v) => {
+      const d = String(v || '').replace(/\D/g, '');
+      if (!d) return '';
+      return String(Math.max(1, Math.min(MAX_CARDS, parseInt(d, 10)))).padStart(4, '0');
     };
+    const baseDir = () => location.pathname.replace(/[^/]*$/, '');
 
     const render = () => {
-      const q = document.getElementById('search').value.trim().toLowerCase();
-      const list = cards.filter((c) => !q || String(c.card_number).toLowerCase().includes(q));
+      const q = document.getElementById('search').value.trim();
       const tbody = document.getElementById('rows');
       tbody.innerHTML = '';
 
-      for (const c of list) {
-        const stamps = Math.max(0, Math.min(CFG.maxStamps, Number(c.stamps) || 0));
+      cards.filter((c) => !q || String(c.card_number).includes(q)).forEach((c) => {
+        const s = clamp(c.stamps);
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td><b>#${c.card_number}</b></td>
-          <td class="${stamps >= CFG.maxStamps ? 'ready' : ''}">${stamps} / ${CFG.maxStamps}</td>
+          <td class="${s >= MAX_STAMPS ? 'ready' : ''}">${s} / ${MAX_STAMPS}</td>
           <td>${Number(c.redeemed_count) || 0}</td>
           <td>${Number(c.days_inactive) || 0} d</td>
-          <td class="actions">
-            <button type="button" class="sm" data-act="link" data-card="${c.card_number}">Link</button>
-            <button type="button" class="ok sm" data-act="add" data-card="${c.card_number}">+1</button>
-            <button type="button" class="warn sm" data-act="reset" data-card="${c.card_number}">Reset</button>
+          <td class="acts">
+            <button class="sm" data-a="pick" data-c="${c.card_number}">Wählen</button>
+            <button class="ok sm" data-a="add" data-c="${c.card_number}">+1</button>
+            <button class="warn sm" data-a="sub" data-c="${c.card_number}">−1</button>
+            <button class="danger sm" data-a="del" data-c="${c.card_number}">Löschen</button>
           </td>
         `;
-        tr.querySelectorAll('button').forEach((btn) => {
-          btn.onclick = () => onCardAction(btn.dataset.act, btn.dataset.card);
+        tr.querySelectorAll('button').forEach((b) => {
+          b.onclick = () => rowAction(b.dataset.a, b.dataset.c);
         });
         tbody.appendChild(tr);
-      }
+      });
 
-      document.getElementById('sTotal').textContent = String(cards.length);
-      document.getElementById('sReady').textContent = String(cards.filter((c) => Number(c.stamps) >= CFG.maxStamps).length);
-      document.getElementById('sRedeemed').textContent = String(cards.reduce((a, c) => a + (Number(c.redeemed_count) || 0), 0));
+      document.getElementById('kActive').textContent = String(cards.length);
+      document.getElementById('kFree').textContent = String(Math.max(0, MAX_CARDS - cards.length));
+      document.getElementById('kReady').textContent = String(cards.filter((c) => clamp(c.stamps) >= MAX_STAMPS).length);
+      document.getElementById('kRedeemed').textContent = String(cards.reduce((a, c) => a + (Number(c.redeemed_count) || 0), 0));
     };
 
     const loadCards = async () => {
-      if (state.isDemo) {
-        cards = readDemoCards();
-        render();
-        out(`Demo-Studio aktiv (${state.tenantSlug}) · ${cards.length} Karten geladen.`);
-        return;
-      }
-      const { data, error } = await supabase.rpc('list_studio_cards', { p_tenant_slug: state.tenantSlug });
-      if (error) return out('Karten konnten nicht geladen werden (Login prüfen).');
+      const { data, error } = await supabase.rpc('list_studio_cards', { p_tenant_slug: TENANT_SLUG });
+      if (error) return out('Karten konnten nicht geladen werden.', 'err-t');
       cards = Array.isArray(data) ? data : [];
       render();
-      out(`Live-Studio synchronisiert (${state.tenantSlug}) · ${cards.length} Karten.`);
+      out(`${cards.length} Karten geladen.`, 'ok-t');
     };
 
-    const onCardAction = async (act, cardNo) => {
-      if (state.isDemo) {
-        const list = readDemoCards();
-        const item = list.find((x) => x.card_number === cardNo);
-        if (!item) return;
-        if (act === 'add') item.stamps = Math.min(CFG.maxStamps, (Number(item.stamps) || 0) + 1);
-        if (act === 'reset') { item.stamps = 0; item.redeemed_count = (Number(item.redeemed_count) || 0) + 1; }
-        if (act === 'link') {
-          const url = `${location.origin}${baseDir()}karte.html?demo=1&card=${cardNo}`;
-          try { await navigator.clipboard.writeText(url); } catch (_) {}
-          return out(`Demo-Link kopiert (#${cardNo}): ${url}`);
-        }
-        writeDemoCards(list);
-        await loadCards();
-        return out(`Demo aktualisiert: Karte #${cardNo} (${act}).`);
-      }
-
-      if (act === 'link') {
-        const { data, error } = await supabase.rpc('issue_card_link', { p_tenant_slug: state.tenantSlug, p_card_number: cardNo });
-        const row = Array.isArray(data) ? data[0] : data;
-        if (error || !row?.token || !row?.sig) return out('Link konnte nicht erstellt werden.');
-        const url = `${location.origin}${baseDir()}karte.html?t=${encodeURIComponent(row.token)}&sig=${encodeURIComponent(row.sig)}`;
-        try { await navigator.clipboard.writeText(url); } catch (_) {}
-        return out(`Link kopiert (#${cardNo}):\n${url}`);
-      }
-      if (act === 'add') {
-        const { error } = await supabase.rpc('book_stamp_claim', { p_tenant_slug: state.tenantSlug, p_card_number: cardNo, p_add_stamps: 1 });
-        if (error) return out('Buchung fehlgeschlagen.');
-        await loadCards();
-        return out(`+1 Stempel gebucht auf Karte #${cardNo}.`);
-      }
-      if (act === 'reset') {
-        const { error } = await supabase.rpc('redeem_reward', { p_tenant_slug: state.tenantSlug, p_card_number: cardNo });
-        if (error) return out('Reset fehlgeschlagen.');
-        await loadCards();
-        return out(`Prämie eingelöst & Reset für Karte #${cardNo}.`);
-      }
-    };
-
-    const showApp = async () => {
-      document.getElementById('loginBox').style.display = 'none';
-      document.getElementById('appBox').style.display = 'block';
-      applyBranding();
+    const adjust = async (rawCard, mode, val) => {
+      const c = normCard(rawCard);
+      if (!c) return out('Bitte eine gültige Kartennummer eingeben.', 'err-t');
+      const { data, error } = await supabase.rpc('adjust_card_stamps', {
+        p_tenant_slug: TENANT_SLUG,
+        p_card_number: c,
+        p_delta: val,
+        p_mode: mode
+      });
+      if (error) return out('Änderung fehlgeschlagen.', 'err-t');
+      const row = Array.isArray(data) ? data[0] : data;
       await loadCards();
+      out(`Karte #${c}: ${row?.stamps ?? 0} / ${MAX_STAMPS} Stempel.`, 'ok-t');
     };
 
-    applyBranding();
+    const removeCard = async (rawCard) => {
+      const c = normCard(rawCard);
+      if (!c) return out('Bitte eine gültige Kartennummer eingeben.', 'err-t');
+      if (!confirm(`Karte #${c} wirklich löschen?`)) return;
+      const { error } = await supabase.rpc('delete_studio_card', {
+        p_tenant_slug: TENANT_SLUG,
+        p_card_number: c
+      });
+      if (error) return out('Löschen fehlgeschlagen.', 'err-t');
+      await loadCards();
+      out(`Karte #${c} gelöscht.`, 'ok-t');
+    };
 
-    const { data: sess } = await supabase.auth.getSession();
-    if (sess?.session?.user || state.isDemo) {
-      await showApp();
-    }
+    const rowAction = async (a, c) => {
+      document.getElementById('targetCard').value = c;
+      if (a === 'pick') return out(`Karte #${c} ausgewählt.`);
+      if (a === 'add') return adjust(c, 'delta', 1);
+      if (a === 'sub') return adjust(c, 'delta', -1);
+      if (a === 'del') return removeCard(c);
+    };
 
-    document.getElementById('loginBtn').onclick = async () => {
+    const setSignedIn = async (yes) => {
+      document.getElementById('loginBox').style.display = yes ? 'none' : 'block';
+      document.getElementById('appBox').style.display = yes ? 'block' : 'none';
+      if (yes) await loadCards();
+    };
+
+    const { data: { session } } = await supabase.auth.getSession();
+    await setSignedIn(Boolean(session?.user));
+
+    document.getElementById('loginBox').onsubmit = async (e) => {
+      e.preventDefault();
+      out('Anmeldung läuft …');
       const { error } = await supabase.auth.signInWithPassword({
         email: document.getElementById('email').value.trim(),
-        password: document.getElementById('password').value,
+        password: document.getElementById('password').value
       });
-      if (error) return out('Login fehlgeschlagen.');
-      state.isDemo = false;
-      await showApp();
-    };
-
-    document.getElementById('demoBtn').onclick = async () => {
-      state.isDemo = true;
-      await showApp();
+      if (error) return out('Login fehlgeschlagen.', 'err-t');
+      await setSignedIn(true);
     };
 
     document.getElementById('logoutBtn').onclick = async () => {
-      if (!state.isDemo) await supabase.auth.signOut();
-      location.href = `${location.origin}${baseDir()}studio.html`;
+      await supabase.auth.signOut();
+      await setSignedIn(false);
+      out('Abgemeldet.');
     };
 
-    document.getElementById('applyBrandBtn').onclick = async () => {
-      state.brandName = document.getElementById('cfgBrand').value.trim() || CFG.brandName;
-      state.tenantSlug = document.getElementById('cfgSlug').value.trim() || CFG.tenantSlug;
-      state.accentHex = document.getElementById('cfgAccent').value || CFG.accentHex;
-      try {
-        localStorage.setItem(overrideKey, JSON.stringify({
-          brandName: state.brandName,
-          tenantSlug: state.tenantSlug,
-          accentHex: state.accentHex,
-        }));
-      } catch (_) {}
-      applyBranding();
+    document.getElementById('addBtn').onclick = () => adjust(document.getElementById('targetCard').value, 'delta', Math.max(1, clamp(document.getElementById('stepPts').value)));
+    document.getElementById('subBtn').onclick = () => adjust(document.getElementById('targetCard').value, 'delta', -Math.max(1, clamp(document.getElementById('stepPts').value)));
+    document.getElementById('setBtn').onclick = () => adjust(document.getElementById('targetCard').value, 'set', clamp(document.getElementById('stepPts').value));
+    document.getElementById('delBtn').onclick = () => removeCard(document.getElementById('targetCard').value);
+    document.getElementById('redeemBtn').onclick = async () => {
+      const c = normCard(document.getElementById('targetCard').value);
+      if (!c) return out('Bitte eine gültige Kartennummer eingeben.', 'err-t');
+      const { error } = await supabase.rpc('redeem_reward', { p_card_number: c, p_tenant_slug: TENANT_SLUG });
+      if (error) return out('Reset fehlgeschlagen.', 'err-t');
       await loadCards();
-      out(`Branding gespeichert für Tenant "${state.tenantSlug}".`);
+      out(`Prämie eingelöst & Reset für #${c}.`, 'ok-t');
     };
-
-    document.getElementById('copyEntryBtn').onclick = async () => {
-      const url = entryUrl();
+    document.getElementById('linkBtn').onclick = async () => {
+      const c = normCard(document.getElementById('targetCard').value);
+      if (!c) return out('Bitte eine gültige Kartennummer eingeben.', 'err-t');
+      const { data, error } = await supabase.rpc('issue_card_link', { p_tenant_slug: TENANT_SLUG, p_card_number: c });
+      const row = Array.isArray(data) ? data[0] : data;
+      if (error || !row?.token || !row?.sig) return out('Link konnte nicht erstellt werden.', 'err-t');
+      const url = `${location.origin}${baseDir()}karte.html?t=${encodeURIComponent(row.token)}&sig=${encodeURIComponent(row.sig)}`;
       try { await navigator.clipboard.writeText(url); } catch (_) {}
-      out(`Laden-QR-Link kopiert:\n${url}`);
+      out(`Link kopiert:\n${url}`, 'ok-t');
     };
-
-    document.getElementById('exportCsvBtn').onclick = () => {
-      const header = 'tenant,card_number,stamps,max_stamps,redeemed_count,days_inactive';
-      const lines = cards.map((c) => [
-        state.tenantSlug, c.card_number, c.stamps, CFG.maxStamps, c.redeemed_count || 0, c.days_inactive || 0
-      ].join(','));
-      const blob = new Blob([[header, ...lines].join('\n')], { type: 'text/csv;charset=utf-8;' });
+    document.getElementById('csvBtn').onclick = () => {
+      const csv = ['card_number,stamps,redeemed_count,days_inactive', ...cards.map((c) => `${c.card_number},${c.stamps},${c.redeemed_count || 0},${c.days_inactive || 0}`)].join('\n');
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${state.tenantSlug}-cards.csv`;
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = 'azo-karten.csv';
       a.click();
-      URL.revokeObjectURL(a.href);
-      out(`CSV exportiert (${cards.length} Karten).`);
     };
-
-    document.getElementById('search').oninput = render;
     document.getElementById('reloadBtn').onclick = loadCards;
+    document.getElementById('search').oninput = render;
   </script>
 </body>
 </html>
