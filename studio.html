@@ -6,7 +6,7 @@
   <title>AzoStudio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -44,6 +44,32 @@
     .preview-title { font-size: 14px; font-weight: 700; color: var(--gold-bright); }
     .preview-msg { font-size: 13px; line-height: 1.4; }
     .preview-cta { align-self: flex-start; padding: 8px 13px; border-radius: 10px; background: linear-gradient(180deg, #fff0bd 0%, var(--gold) 55%, #b38324 100%); color: #141009; font-size: 12px; font-weight: 800; }
+    .flyer-layout { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 18px; align-items: start; }
+    .flyer-stage { display: flex; justify-content: center; background: rgba(0,0,0,0.22); border: 1px dashed var(--border); border-radius: 20px; padding: 14px; }
+    .flyer-sheet {
+      width: 100%; aspect-ratio: 148 / 210; position: relative; overflow: hidden; border-radius: 18px;
+      padding: 20px 16px 16px; display: flex; flex-direction: column; justify-content: space-between;
+      color: var(--text); border: 1.5px solid var(--border);
+      background:
+        radial-gradient(circle at 50% 16%, rgba(228, 189, 97, 0.28), transparent 52%),
+        radial-gradient(circle at 16% 88%, rgba(139, 99, 20, 0.26), transparent 48%),
+        linear-gradient(165deg, var(--surface-2), var(--surface) 62%, #090a0e);
+      box-shadow: 0 22px 48px rgba(0,0,0,0.45), 0 8px 0 -4px var(--gold-deep);
+    }
+    .flyer-badge { align-self: center; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: rgba(228, 189, 97, 0.14); color: var(--gold-bright); font-size: 9px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+    .flyer-brand { margin: 8px 0 2px; text-align: center; font-family: "Cormorant Garamond", Georgia, serif; font-size: 46px; font-weight: 700; letter-spacing: 0.22em; line-height: 1; background: linear-gradient(180deg, #fff6da 0%, var(--gold) 52%, var(--gold-deep) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .flyer-tag { text-align: center; font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 18px; margin: 4px 0 0; }
+    .flyer-box { background: rgba(18, 21, 28, 0.78); border: 1px solid var(--border); border-radius: 14px; padding: 12px; text-align: center; }
+    html[data-theme="light"] .flyer-box { background: rgba(255, 255, 255, 0.82); }
+    .flyer-head { font-size: 12.5px; font-weight: 800; color: var(--gold-bright); margin-bottom: 4px; }
+    .flyer-copy { font-size: 10.5px; line-height: 1.45; color: var(--muted); margin: 0 0 8px; }
+    .flyer-stamps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 8px; }
+    .flyer-stamp { aspect-ratio: 1; border-radius: 6px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-family: "Cormorant Garamond", Georgia, serif; font-size: 12px; font-weight: 700; color: var(--gold); background: rgba(228,189,97,0.12); }
+    .flyer-reward { padding: 6px 8px; border-radius: 8px; font-size: 10.5px; font-weight: 800; color: #141009; background: linear-gradient(180deg, #fff0bd 0%, var(--gold) 55%, #b38324 100%); }
+    .flyer-cta-card { background: rgba(18, 21, 28, 0.9); border: 1px solid var(--gold); border-radius: 14px; padding: 10px; display: grid; grid-template-columns: 1fr 64px; gap: 8px; align-items: center; }
+    html[data-theme="light"] .flyer-cta-card { background: rgba(255, 255, 255, 0.92); }
+    .flyer-url { font-size: 8.5px; word-break: break-all; color: var(--gold); text-decoration: underline; }
+    .flyer-qr { width: 64px; height: 64px; border-radius: 8px; background: #fff; padding: 4px; display: flex; align-items: center; justify-content: center; }
     .pin-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
     .pin-badge { font-size: 11px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--gold); font-weight: 600; }
     .tag-plus { color: var(--ok); font-weight: 700; } .tag-minus { color: var(--err); font-weight: 700; } .tag-redeem { color: var(--gold); font-weight: 700; }
@@ -52,10 +78,8 @@
     th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,0.06); }
     .stack { display: flex; flex-direction: column; gap: 10px; }
     .hidden { display: none; }
-    @media (max-width: 640px) {
-      .topbar { grid-template-columns: 1fr auto; }
-      .title { grid-column: 1 / -1; order: -1; }
-    }
+    @media (max-width: 780px) { .flyer-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .topbar { grid-template-columns: 1fr auto; } .title { grid-column: 1 / -1; order: -1; } }
   </style>
 </head>
 <body>
@@ -71,6 +95,7 @@
         <button id="logoutBtn" type="button" class="hidden">Logout</button>
       </div>
     </header>
+
     <section class="card" id="loginCard">
       <h2>Studio-Login</h2>
       <form id="loginForm" class="row">
@@ -80,6 +105,7 @@
       </form>
       <div id="loginMsg" class="err" style="margin-top:8px;"></div>
     </section>
+
     <div id="studioContent" class="stack hidden">
       <section class="kpis">
         <div class="kpi"><div class="val" id="kpiActive">0</div><div class="lbl">Aktive Karten</div></div>
@@ -87,6 +113,7 @@
         <div class="kpi"><div class="val" id="kpiReady">0</div><div class="lbl">Voll (10/10)</div></div>
         <div class="kpi"><div class="val" id="kpiRedeemed">0</div><div class="lbl">Einlösungen gesamt</div></div>
       </section>
+
       <div class="grid-2">
         <section class="card">
           <h2>24/7 Live</h2>
@@ -96,6 +123,7 @@
             <div class="row"><button type="submit" class="btn-gold">Speichern</button><span id="liveMsg" class="muted"></span></div>
           </form>
         </section>
+
         <section class="card">
           <h2>Broadcast &amp; Vorschau</h2>
           <form id="broadcastForm" class="stack">
@@ -117,6 +145,54 @@
           </form>
         </section>
       </div>
+
+      <section class="card" id="flyerSection">
+        <h2>A5-Flyer Editor &amp; Download</h2>
+        <div class="flyer-layout">
+          <div class="flyer-stage">
+            <article class="flyer-sheet" id="flyerPreview">
+              <span class="flyer-badge" id="fBadgeView">24/7 LIVE · DIGITALE KARTE</span>
+              <div>
+                <div class="flyer-brand" id="fBrandView">AZO</div>
+                <p class="flyer-tag" id="fTagView">Heute lohnt sich der Besuch.</p>
+              </div>
+              <div class="flyer-box">
+                <div class="flyer-head" id="fHeadView">Deine Stempelkarte immer dabei</div>
+                <p class="flyer-copy" id="fCopyView">Komm vorbei, hol dir deinen nächsten Stempel und sichere dir deine Prämie.</p>
+                <div class="flyer-stamps">
+                  <div class="flyer-stamp">1</div><div class="flyer-stamp">2</div><div class="flyer-stamp">3</div><div class="flyer-stamp">4</div><div class="flyer-stamp">5</div>
+                  <div class="flyer-stamp">6</div><div class="flyer-stamp">7</div><div class="flyer-stamp">8</div><div class="flyer-stamp">9</div><div class="flyer-stamp">★</div>
+                </div>
+                <div class="flyer-reward" id="fRewardView">10 STEMPEL = PRÄMIE</div>
+              </div>
+              <div class="flyer-cta-card">
+                <div>
+                  <div style="font-size:10px;font-weight:800;margin-bottom:2px;">Direkt zur Stempelkarte</div>
+                  <a class="flyer-url" id="fUrlView" href="https://aminlrhoul7-jpg.github.io/Azo-Print-/karte.html" target="_blank" rel="noopener">https://aminlrhoul7-jpg.github.io/Azo-Print-/karte.html</a>
+                </div>
+                <div class="flyer-qr" id="fQrBox"></div>
+              </div>
+            </article>
+          </div>
+
+          <div class="stack">
+            <input id="fBadgeInput" type="text" value="24/7 LIVE · DIGITALE KARTE" placeholder="Badge oben" />
+            <input id="fBrandInput" type="text" value="AZO" placeholder="Markenname" />
+            <input id="fTagInput" type="text" value="Heute lohnt sich der Besuch." placeholder="Unterzeile" />
+            <input id="fHeadInput" type="text" value="Deine Stempelkarte immer dabei" placeholder="Überschrift" />
+            <textarea id="fCopyInput" rows="2" placeholder="Flyer-Text">Komm vorbei, hol dir deinen nächsten Stempel und sichere dir deine Prämie.</textarea>
+            <input id="fRewardInput" type="text" value="10 STEMPEL = PRÄMIE" placeholder="Prämien-Zeile" />
+            <input id="fUrlInput" type="url" value="https://aminlrhoul7-jpg.github.io/Azo-Print-/karte.html" placeholder="Ziel-Link zur Stempelkarte" />
+            <div class="row">
+              <button type="button" class="btn-gold" id="dlPngBtn">PNG herunterladen</button>
+              <button type="button" id="dlHtmlBtn">HTML exportieren</button>
+              <a class="nav-pill" id="openCardDirect" href="https://aminlrhoul7-jpg.github.io/Azo-Print-/karte.html" target="_blank" rel="noopener">Karte öffnen ↗</a>
+            </div>
+            <span id="flyerMsg" class="muted"></span>
+          </div>
+        </div>
+      </section>
+
       <section class="card">
         <div class="row" style="justify-content:space-between;margin-bottom:10px;">
           <h2 style="margin:0;">Kartenübersicht</h2>
@@ -124,6 +200,7 @@
         </div>
         <div style="overflow:auto;"><table><thead><tr><th>Nr.</th><th>Name</th><th>Stempel</th><th>Einlösungen</th><th>Inaktiv (Tage)</th><th>Aktionen</th></tr></thead><tbody id="cardsTbody"></tbody></table></div>
       </section>
+
       <section class="card">
         <div class="row" style="justify-content:space-between;margin-bottom:12px;">
           <h2 style="margin:0;">Audit-Protokoll <span class="pin-badge" id="pinStatusBadge">PIN fehlt</span></h2>
@@ -147,6 +224,7 @@
       </section>
     </div>
   </main>
+
   <script>
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
@@ -161,6 +239,95 @@
     const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     const cleanWhere = raw => (String(raw || "").trim().split("·")[0].trim()) || "Studio";
 
+    function buildQrSvg(text) {
+      const seed = [...String(text || "azo")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+      const size = 15, cells = [];
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const corner = (x < 3 && y < 3) || (x >= size - 3 && y < 3) || (x < 3 && y >= size - 3);
+          const on = corner ? !((x === 1 && y === 1) || (x === size - 2 && y === 1) || (x === 1 && y === size - 2))
+            : (((seed >> ((x + y * 5) % 24)) ^ (x * 7 + y * 13)) & 1) === 1;
+          if (on) cells.push(`<rect x="${x}" y="${y}" width="1" height="1" fill="#141009"/>`);
+        }
+      }
+      return `<svg viewBox="0 0 ${size} ${size}" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">${cells.join("")}</svg>`;
+    }
+
+    function getFlyerState() {
+      const rawUrl = (document.getElementById("fUrlInput").value || "").trim() || "https://aminlrhoul7-jpg.github.io/Azo-Print-/karte.html";
+      const safeUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : "https://aminlrhoul7-jpg.github.io/Azo-Print-/karte.html";
+      return {
+        badge: document.getElementById("fBadgeInput").value.trim() || "24/7 LIVE · DIGITALE KARTE",
+        brand: document.getElementById("fBrandInput").value.trim() || "AZO",
+        tag: document.getElementById("fTagInput").value.trim() || "Heute lohnt sich der Besuch.",
+        head: document.getElementById("fHeadInput").value.trim() || "Deine Stempelkarte immer dabei",
+        copy: document.getElementById("fCopyInput").value.trim() || "Komm vorbei, hol dir deinen nächsten Stempel und sichere dir deine Prämie.",
+        reward: document.getElementById("fRewardInput").value.trim() || "10 STEMPEL = PRÄMIE",
+        url: safeUrl
+      };
+    }
+
+    function syncFlyer() {
+      const st = getFlyerState();
+      document.getElementById("fBadgeView").textContent = st.badge;
+      document.getElementById("fBrandView").textContent = st.brand;
+      document.getElementById("fTagView").textContent = st.tag;
+      document.getElementById("fHeadView").textContent = st.head;
+      document.getElementById("fCopyView").textContent = st.copy;
+      document.getElementById("fRewardView").textContent = st.reward;
+      const a = document.getElementById("fUrlView"); a.href = st.url; a.textContent = st.url;
+      document.getElementById("openCardDirect").href = st.url;
+      document.getElementById("fQrBox").innerHTML = buildQrSvg(st.url);
+    }
+
+    ["fBadgeInput","fBrandInput","fTagInput","fHeadInput","fCopyInput","fRewardInput","fUrlInput"].forEach(id =>
+      document.getElementById(id).addEventListener("input", syncFlyer)
+    );
+    syncFlyer();
+
+    document.getElementById("dlPngBtn").addEventListener("click", () => {
+      const st = getFlyerState();
+      const W = 1748, H = 2480; // DIN A5 bei 300 DPI
+      const canvas = document.createElement("canvas"); canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext("2d");
+      const isLight = document.documentElement.getAttribute("data-theme") === "light";
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, isLight ? "#efe8d8" : "#1c212d");
+      bgGrad.addColorStop(0.6, isLight ? "#ffffff" : "#12151c");
+      bgGrad.addColorStop(1, isLight ? "#e6dcc8" : "#07080b");
+      ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = isLight ? "#9e761e" : "#e4bd61"; ctx.lineWidth = 10; ctx.strokeRect(70, 70, W - 140, H - 140);
+      ctx.fillStyle = isLight ? "#9e761e" : "#e4bd61"; ctx.textAlign = "center";
+      ctx.font = "700 42px Inter, sans-serif"; ctx.fillText(st.badge.toUpperCase(), W / 2, 260);
+      ctx.font = "700 260px Georgia, serif"; ctx.fillText(st.brand, W / 2, 560);
+      ctx.font = "italic 76px Georgia, serif"; ctx.fillStyle = isLight ? "#181510" : "#f7f3ea"; ctx.fillText(st.tag, W / 2, 700);
+      ctx.fillStyle = isLight ? "rgba(255,255,255,0.9)" : "rgba(18,21,28,0.92)";
+      ctx.fillRect(150, 860, W - 300, 820);
+      ctx.strokeStyle = "#e4bd61"; ctx.lineWidth = 5; ctx.strokeRect(150, 860, W - 300, 820);
+      ctx.fillStyle = "#e4bd61"; ctx.font = "800 56px Inter, sans-serif"; ctx.fillText(st.head, W / 2, 975);
+      ctx.fillStyle = isLight ? "#4d463c" : "#aca598"; ctx.font = "500 42px Inter, sans-serif"; ctx.fillText(st.copy.slice(0, 72), W / 2, 1055);
+      for (let i = 0; i < 10; i++) {
+        const col = i % 5, row = Math.floor(i / 5);
+        const x = 230 + col * 265, y = 1140 + row * 195;
+        ctx.fillStyle = "#e4bd61"; ctx.fillRect(x, y, 210, 150);
+        ctx.fillStyle = "#141009"; ctx.font = "700 64px Georgia, serif"; ctx.fillText(i === 9 ? "★" : String(i + 1), x + 105, y + 98);
+      }
+      ctx.fillStyle = "#e4bd61"; ctx.fillRect(230, 1820, W - 460, 170);
+      ctx.fillStyle = "#141009"; ctx.font = "800 66px Inter, sans-serif"; ctx.fillText(st.reward, W / 2, 1928);
+      ctx.fillStyle = isLight ? "#181510" : "#f7f3ea"; ctx.font = "600 34px Inter, sans-serif"; ctx.fillText(st.url, W / 2, 2160);
+      const a = document.createElement("a"); a.download = "azo-flyer-a5.png"; a.href = canvas.toDataURL("image/png"); a.click();
+      document.getElementById("flyerMsg").textContent = "PNG heruntergeladen (azo-flyer-a5.png).";
+    });
+
+    document.getElementById("dlHtmlBtn").addEventListener("click", () => {
+      const st = getFlyerState();
+      const html = `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${esc(st.brand)} Flyer A5</title><style>@page{size:A5 portrait;margin:0}body{margin:0;display:grid;place-items:center;min-height:100vh;background:#07080b;font-family:Inter,sans-serif}.card{width:148mm;height:210mm;padding:14mm;border:2px solid #e4bd61;border-radius:16px;background:#12151c;color:#f7f3ea;display:flex;flex-direction:column;justify-content:space-between;text-align:center}h1{font-family:Georgia,serif;font-size:56px;letter-spacing:.2em;color:#e4bd61;margin:0}.cta{display:inline-block;padding:12px 20px;border-radius:12px;background:#e4bd61;color:#141009;font-weight:800;text-decoration:none}</style></head><body><div class="card"><div><div style="font-size:11px;color:#e4bd61">${esc(st.badge)}</div><h1>${esc(st.brand)}</h1><p style="font-style:italic;font-size:20px">${esc(st.tag)}</p></div><div><h2 style="color:#e4bd61">${esc(st.head)}</h2><p>${esc(st.copy)}</p><div style="padding:10px;border-radius:10px;background:#e4bd61;color:#141009;font-weight:800">${esc(st.reward)}</div></div><div><a class="cta" href="${esc(st.url)}">Stempelkarte öffnen</a><div style="font-size:10px;margin-top:8px;word-break:break-all">${esc(st.url)}</div></div></div></body></html>`;
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = "flyer-a5.html"; a.click(); URL.revokeObjectURL(url);
+      document.getElementById("flyerMsg").textContent = "HTML exportiert (flyer-a5.html).";
+    });
+
     function normalizeAction(raw) {
       const t = String(raw || "").trim();
       if (/einl/i.test(t) || /redeem/i.test(t)) return { label: "Prämie eingelöst", cls: "tag-redeem" };
@@ -168,7 +335,6 @@
       if (m) { const v = Number(m[1]); return { label: v > 0 ? `+${v} Stempel` : `${v} Stempel`, cls: v > 0 ? "tag-plus" : "tag-minus" }; }
       return { label: t || "Aktion", cls: "" };
     }
-
     function updatePreview() {
       document.getElementById("prevTitle").textContent = document.getElementById("bcTitle").value.trim() || "Heute lohnt sich der Besuch!";
       document.getElementById("prevMsg").textContent = document.getElementById("bcMessage").value.trim() || "Wir vermissen dich! Komm heute vorbei und sichere dir deinen nächsten Stempel.";
@@ -186,23 +352,18 @@
       if (!ok) { auditMsg.textContent = "Falsche PIN."; auditMsg.className = "err"; return null; }
       return pin;
     }
-
     function buildAuditShareText() {
       return ["AZO Audit-Protokoll (" + new Date().toLocaleString("de-DE") + ")", "", ...auditCache.map(r => `${new Date(r.created_at).toLocaleString("de-DE")} | ${r.actor_email || "–"} | ${r.target || "–"} | ${normalizeAction(r.action).label} | ${cleanWhere(r.where_from)}`)].join("\n");
     }
-
     document.getElementById("shareAuditBtn").addEventListener("click", async () => {
-      const auditMsg = document.getElementById("auditMsg");
-      if (!(await verifyAuditPin())) return;
+      const auditMsg = document.getElementById("auditMsg"); if (!(await verifyAuditPin())) return;
       if (!auditCache.length) { auditMsg.textContent = "Kein Audit vorhanden."; auditMsg.className = "err"; return; }
       const text = buildAuditShareText();
       if (navigator.share) { try { await navigator.share({ title: "AZO Audit-Protokoll", text }); auditMsg.textContent = "PIN bestätigt – geteilt."; auditMsg.className = "ok"; return; } catch (e) { if (e?.name === "AbortError") return; } }
       try { await navigator.clipboard.writeText(text); auditMsg.textContent = "PIN bestätigt – kopiert."; auditMsg.className = "ok"; } catch { auditMsg.textContent = "Teilen nicht unterstützt."; auditMsg.className = "err"; }
     });
-
     document.getElementById("csvAuditBtn").addEventListener("click", async () => {
-      const auditMsg = document.getElementById("auditMsg");
-      if (!(await verifyAuditPin())) return;
+      const auditMsg = document.getElementById("auditMsg"); if (!(await verifyAuditPin())) return;
       if (!auditCache.length) { auditMsg.textContent = "Kein Audit für CSV."; auditMsg.className = "err"; return; }
       const rows = [["Wann", "Wer", "Karte", "Aktionen", "Wo"], ...auditCache.map(r => [new Date(r.created_at).toLocaleString("de-DE"), r.actor_email || "", r.target || "", normalizeAction(r.action).label, cleanWhere(r.where_from)])];
       const blob = new Blob(["\ufeff" + rows.map(c => c.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";")).join("\n")], { type: "text/csv;charset=utf-8;" });
@@ -210,22 +371,18 @@
       a.href = url; a.download = `azo-audit-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(url);
       auditMsg.textContent = "PIN bestätigt – CSV geladen."; auditMsg.className = "ok";
     });
-
     document.getElementById("resetAuditBtn").addEventListener("click", async () => {
-      const auditMsg = document.getElementById("auditMsg");
-      const pin = await verifyAuditPin(); if (!pin) return;
+      const auditMsg = document.getElementById("auditMsg"); const pin = await verifyAuditPin(); if (!pin) return;
       auditMsg.textContent = "Lösche…";
       const { data, error } = await sb.rpc("reset_studio_audit_with_pin", { p_tenant_slug: TENANT_SLUG, p_pin: pin });
       const row = Array.isArray(data) ? data[0] : data;
       if (error || !row?.ok) { auditMsg.textContent = error?.message || row?.error || "Fehler"; auditMsg.className = "err"; return; }
-      document.getElementById("auditActionPin").value = "";
-      auditMsg.textContent = "Audit gelöscht – Nachweis gespeichert."; auditMsg.className = "ok";
+      document.getElementById("auditActionPin").value = ""; auditMsg.textContent = "Audit gelöscht – Nachweis gespeichert."; auditMsg.className = "ok";
       await loadAudit();
     });
 
     async function loadLive24() { const { data } = await sb.rpc("get_studio_live24", { p_tenant_slug: TENANT_SLUG }); const r = Array.isArray(data) ? data[0] : data; if (r) { document.getElementById("liveText").value = r.text || ""; document.getElementById("liveUrl").value = r.url || ""; } }
     async function loadBroadcast() { const { data } = await sb.rpc("get_studio_broadcast", { p_tenant_slug: TENANT_SLUG }); const r = Array.isArray(data) ? data[0] : data; if (r) { document.getElementById("bcTitle").value = r.title || ""; document.getElementById("bcMessage").value = r.message || ""; document.getElementById("bcCta").value = r.cta_text || ""; document.getElementById("bcGroup").value = r.target_group || "all"; updatePreview(); } }
-
     async function loadCards() {
       const studioMsg = document.getElementById("studioMsg");
       const { data, error } = await sb.rpc("list_studio_cards", { p_tenant_slug: TENANT_SLUG });
@@ -238,26 +395,20 @@
       document.getElementById("cardsTbody").innerHTML = rows.map(r => `<tr><td><strong>#${esc(r.card_number)}</strong></td><td>${esc(r.holder_name || "–")}</td><td>${Number(r.stamps)} / 10</td><td>${Number(r.redeemed_count)}×</td><td>${Number(r.days_inactive)}</td><td><button type="button" class="btn-err" data-del="${esc(r.card_number)}">Löschen</button></td></tr>`).join("");
       studioMsg.textContent = `${rows.length} Karten`; studioMsg.className = "ok";
     }
-
     async function loadPinStatus() {
       const { data, error } = await sb.rpc("has_studio_audit_pin", { p_tenant_slug: TENANT_SLUG });
-      if (error) return;
-      hasPin = Boolean(data);
+      if (error) return; hasPin = Boolean(data);
       document.getElementById("pinStatusBadge").textContent = hasPin ? "PIN aktiv" : "PIN fehlt";
       document.getElementById("pinBoxTitle").textContent = hasPin ? "Audit-PIN ändern (alte PIN nötig)" : "4-stellige Audit-PIN erstellen";
-      const oldInput = document.getElementById("oldPinInput");
-      oldInput.classList.toggle("hidden", !hasPin); oldInput.required = hasPin;
+      const oldInput = document.getElementById("oldPinInput"); oldInput.classList.toggle("hidden", !hasPin); oldInput.required = hasPin;
     }
-
     async function loadAudit() {
       const { data, error } = await sb.rpc("list_studio_audit", { p_tenant_slug: TENANT_SLUG, p_limit: 150 });
-      if (error) return;
-      auditCache = Array.isArray(data) ? data : [];
+      if (error) return; auditCache = Array.isArray(data) ? data : [];
       document.getElementById("auditTbody").innerHTML = auditCache.length
         ? auditCache.map(r => { const act = normalizeAction(r.action); return `<tr><td>${esc(new Date(r.created_at).toLocaleString("de-DE"))}</td><td>${esc(r.actor_email || "–")}</td><td><strong>${esc(r.target || "–")}</strong></td><td><span class="${act.cls}">${esc(act.label)}</span></td><td>${esc(cleanWhere(r.where_from))}</td></tr>`; }).join("")
         : `<tr><td colspan="5" class="muted">Keine Einträge vorhanden.</td></tr>`;
     }
-
     async function refreshAll() { await Promise.all([loadLive24(), loadBroadcast(), loadCards(), loadPinStatus(), loadAudit()]); }
 
     document.getElementById("cardsTbody").addEventListener("click", async (e) => {
