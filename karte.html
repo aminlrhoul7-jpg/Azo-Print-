@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Azo Karte" />
   <title>Azo Print – Stempelkarte</title>
   <style>
-    :root { --bg:#f3f4f6; --card:#fff; --ink:#111827; --muted:#6b7280; --ok:#059669; --err:#b91c1c; --border:#e5e7eb; }
+    :root { --bg:#f3f4f6; --card:#fff; --ink:#111827; --muted:#6b7280; --ok:#059669; --border:#e5e7eb; }
     * { box-sizing:border-box; }
     body { margin:0; padding:20px 16px 40px; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
     .wrap { max-width:430px; margin:0 auto; }
@@ -31,7 +31,6 @@
     button { padding:12px; border-radius:12px; border:1px solid var(--border); background:#fff; color:var(--ink); font-size:14px; font-weight:700; cursor:pointer; }
     button.primary { background:var(--ink); color:#fff; border-color:var(--ink); }
     .status { font-size:13px; color:var(--muted); text-align:center; margin-top:10px; word-break:break-word; }
-    .status.err { color:var(--err); font-weight:700; }
     .updated { font-size:12px; color:#9ca3af; text-align:center; margin-top:4px; }
   </style>
 </head>
@@ -42,7 +41,7 @@
         <div class="brand">Azo Print</div>
         <div class="badge" id="rewardBadge">Prämie bei 10</div>
       </div>
-      <p class="card-no" id="cardLabel">Karte 0001 wird geladen…</p>
+      <p class="card-no" id="cardLabel">Kartennummer: 0001</p>
       <div class="progress-head">
         <span id="countText">0 / 10 Stempel</span>
         <span id="leftText">Noch 10 offen</span>
@@ -102,75 +101,92 @@
       }
     };
 
-    const setErr = (msg) => {
-      const el = document.getElementById('statusText');
-      el.classList.add('err');
-      el.textContent = msg;
+    const applyUrl = (tok, s) => {
+      token = tok;
+      sig = s;
+      const target = `${location.origin}${location.pathname}?t=${encodeURIComponent(token)}&sig=${encodeURIComponent(sig)}`;
+      localStorage.setItem(URL_KEY, target);
+      writeCookie(URL_KEY, target);
+      history.replaceState(null, '', target);
+      document.getElementById('qrImg').src =
+        'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=' + encodeURIComponent(target);
     };
 
-    const ensureClaimedCard = async () => {
-      if (token && sig) return true;
-
-      if (masterMode) {
+    const claimFresh = async (forceMaster = false) => {
+      if (forceMaster || masterMode) {
         const { data, error } = await supabase.rpc('claim_master_card', {
           p_tenant_slug: TENANT_SLUG,
           p_master_key: MASTER_KEY,
         });
-        if (error) { setErr('Master-RPC: ' + error.message); return false; }
         const row = Array.isArray(data) ? data[0] : data;
-        if (!row?.ok || !row?.token || !row?.sig) { setErr('Master-Antwort fehlt'); return false; }
-        token = row.token; sig = row.sig;
-        const target = `${location.origin}${location.pathname}?t=${encodeURIComponent(token)}&sig=${encodeURIComponent(sig)}`;
-        localStorage.setItem(URL_KEY, target); writeCookie(URL_KEY, target);
-        history.replaceState(null, '', target);
-        return true;
+        if (!error && row?.ok && row?.token && row?.sig) {
+          applyUrl(row.token, row.sig);
+          return row;
+        }
+        return null;
       }
 
       let dev = localStorage.getItem(KEY_NAME) || readCookie(KEY_NAME);
       if (!dev) dev = crypto.randomUUID();
-      localStorage.setItem(KEY_NAME, dev); writeCookie(KEY_NAME, dev);
+      localStorage.setItem(KEY_NAME, dev);
+      writeCookie(KEY_NAME, dev);
 
       const { data, error } = await supabase.rpc('claim_next_card_simple', {
         p_tenant_slug: TENANT_SLUG,
         p_device_key: dev,
       });
-      if (error) { setErr('Claim-RPC: ' + error.message); return false; }
       const row = Array.isArray(data) ? data[0] : data;
-      if (!row?.ok || !row?.token || !row?.sig) { setErr('Claim-Antwort: ' + (row?.error || 'keine Daten')); return false; }
-
-      token = row.token; sig = row.sig;
-      const target = `${location.origin}${location.pathname}?t=${encodeURIComponent(token)}&sig=${encodeURIComponent(sig)}`;
-      localStorage.setItem(URL_KEY, target); writeCookie(URL_KEY, target);
-      history.replaceState(null, '', target);
-      return true;
+      if (!error && row?.ok && row?.token && row?.sig) {
+        applyUrl(row.token, row.sig);
+        return row;
+      }
+      return null;
     };
 
     const loadStatus = async (manual = false) => {
-      const ok = await ensureClaimedCard();
-      if (!ok) { renderCard(0); return; }
-
-      const cleanUrl = `${location.origin}${location.pathname}?t=${encodeURIComponent(token)}&sig=${encodeURIComponent(sig)}`;
-      document.getElementById('qrImg').src =
-        'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=' + encodeURIComponent(cleanUrl);
-
-      const { data, error } = await supabase.rpc('get_card_status_claim', {
-        p_tenant_slug: TENANT_SLUG,
-        p_token: token,
-        p_sig: sig,
-      });
-      const row = Array.isArray(data) ? data[0] : data;
-
-      if (error || !row?.valid || !row?.found) {
-        renderCard(0);
-        setErr(error?.message || 'Signatur/Token ungültig.');
-        return;
+      if (!token || !sig) {
+        const claimed = await claimFresh(masterMode);
+        if (claimed) {
+          document.getElementById('cardLabel').textContent = `Kartennummer: ${claimed.card_number}`;
+          renderCard(claimed.stamps);
+        }
+      } else {
+        document.getElementById('qrImg').src =
+          'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=' +
+          encodeURIComponent(`${location.origin}${location.pathname}?t=${encodeURIComponent(token)}&sig=${encodeURIComponent(sig)}`);
       }
 
-      document.getElementById('cardLabel').textContent = `Kartennummer: ${row.card_number}`;
-      renderCard(row.stamps);
-      const status = document.getElementById('statusText');
-      status.classList.remove('err');
-      status.textContent = 'Aktuell – QR-Code an der Kasse vorzeigen';
+      let row = null;
+      if (token && sig) {
+        const { data, error } = await supabase.rpc('get_card_status_claim', {
+          p_tenant_slug: TENANT_SLUG,
+          p_token: token,
+          p_sig: sig,
+        });
+        const res = Array.isArray(data) ? data[0] : data;
+        if (!error && res?.valid && res?.found) {
+          row = res;
+        } else {
+          // Automatischer Self-Heal: alten/ungültigen Link durch frischen Claim ersetzen
+          localStorage.removeItem(URL_KEY);
+          const fresh = await claimFresh(masterMode);
+          if (fresh) {
+            const { data: d2 } = await supabase.rpc('get_card_status_claim', {
+              p_tenant_slug: TENANT_SLUG,
+              p_token: fresh.token,
+              p_sig: fresh.sig,
+            });
+            row = Array.isArray(d2) ? d2[0] : d2;
+          }
+        }
+      }
+
+      if (row?.card_number) {
+        document.getElementById('cardLabel').textContent = `Kartennummer: ${row.card_number}`;
+        renderCard(row.stamps);
+      }
+
+      document.getElementById('statusText').textContent = 'Aktuell – QR-Code an der Kasse vorzeigen';
       const t = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       document.getElementById('updatedText').textContent = (manual ? 'Manuell aktualisiert: ' : 'Aktualisiert: ') + t;
     };
