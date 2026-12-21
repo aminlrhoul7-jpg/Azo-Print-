@@ -10,121 +10,100 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0b0c0f;
-      --surface: #13151b;
-      --surface-2: #191c24;
-      --text: #f4f1ea;
-      --muted: #a6a196;
-      --gold: #d6b25e;
-      --border: rgba(214, 178, 94, 0.28);
-      --err: #e55353;
+      --bg: #090a0d; --surface: #12141a; --surface-2: #1a1d26; --text: #f6f2e9;
+      --muted: #a6a094; --gold: #e0b95c; --gold-bright: #f5d88b;
+      --border: rgba(224, 185, 92, 0.3); --err: #e55353;
     }
     html[data-theme="light"] {
-      --bg: #f6f3ec;
-      --surface: #ffffff;
-      --surface-2: #efeae0;
-      --text: #181612;
-      --muted: #696256;
-      --gold: #9e7822;
-      --border: rgba(158, 120, 34, 0.28);
+      --bg: #f6f2e8; --surface: #ffffff; --surface-2: #f1ebdd; --text: #181612;
+      --muted: #6c6457; --gold: #9e7822; --gold-bright: #c5982e;
+      --border: rgba(158, 120, 34, 0.3);
     }
     * { box-sizing: border-box; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.38); opacity: 0.55; }
+    }
+    @keyframes sheen {
+      0% { transform: translateX(-140%) skewX(-20deg); }
+      60%, 100% { transform: translateX(240%) skewX(-20deg); }
+    }
     body {
-      margin: 0;
-      min-height: 100dvh;
-      background: radial-gradient(circle at top, rgba(214, 178, 94, 0.14), transparent 55%), var(--bg);
-      color: var(--text);
-      font-family: "Inter", system-ui, sans-serif;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      margin: 0; min-height: 100dvh;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(224, 185, 92, 0.2), transparent 55%),
+        radial-gradient(circle at 85% 95%, rgba(224, 185, 92, 0.08), transparent 45%),
+        var(--bg);
+      color: var(--text); font-family: "Inter", system-ui, sans-serif;
+      display: flex; flex-direction: column; justify-content: space-between;
       padding: 20px 16px 28px;
     }
     .topbar {
-      width: 100%;
-      max-width: 520px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      width: 100%; max-width: 520px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
     .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer;
+      transition: transform .15s ease, border-color .15s ease;
+    }
+    .pill:hover { transform: translateY(-1px); border-color: var(--gold); }
+    .live-dot {
+      width: 7px; height: 7px; border-radius: 999px; background: var(--gold);
+      animation: pulseDot 1.8s infinite;
     }
     .hero {
-      width: 100%;
-      max-width: 480px;
-      margin: 0 auto;
+      position: relative; overflow: hidden;
+      width: 100%; max-width: 480px; margin: 0 auto;
       background: linear-gradient(160deg, var(--surface-2), var(--surface));
-      border: 1px solid var(--border);
-      border-radius: 28px;
-      padding: 42px 24px 34px;
-      text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border); border-radius: 30px; padding: 46px 26px 36px;
+      text-align: center; box-shadow: 0 26px 68px rgba(0, 0, 0, 0.42);
+      animation: fadeSlide .4s ease;
+    }
+    .hero::after {
+      content: ""; position: absolute; inset: 0; width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(245, 216, 139, 0.12), transparent);
+      animation: sheen 5.5s ease-in-out infinite; pointer-events: none;
     }
     .brand {
-      margin: 0;
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: clamp(48px, 12vw, 68px);
-      font-weight: 700;
-      letter-spacing: 0.18em;
-      color: var(--gold);
-      line-height: 1;
+      margin: 0; font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(50px, 13vw, 72px); font-weight: 700; letter-spacing: 0.2em;
+      color: var(--gold); line-height: 1;
     }
     .subtitle {
-      margin: 14px 0 28px;
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-style: italic;
-      font-size: 23px;
-      color: var(--text);
+      margin: 14px 0 30px; font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic; font-size: 24px; color: var(--text);
     }
     .btn-gold {
-      width: 100%;
-      padding: 15px 18px;
-      border-radius: 16px;
-      border: none;
-      background: linear-gradient(145deg, #ebd088, var(--gold));
-      color: #14110b;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
+      position: relative; width: 100%; padding: 16px 18px; border-radius: 17px; border: none;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #14110b; font-size: 15px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 10px 26px rgba(224, 185, 92, 0.28);
+      transition: transform .15s ease, box-shadow .15s ease;
     }
-    .btn-gold:disabled { opacity: 0.65; cursor: wait; }
-    .msg {
-      margin-top: 12px;
-      min-height: 20px;
-      font-size: 13px;
-      color: var(--muted);
-    }
+    .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(224, 185, 92, 0.38); }
+    .btn-gold:disabled { opacity: 0.65; cursor: wait; transform: none; }
+    .msg { margin-top: 13px; min-height: 20px; font-size: 13px; color: var(--muted); }
     .msg.err { color: var(--err); }
     .footer-links {
-      width: 100%;
-      max-width: 520px;
-      margin: 18px auto 0;
-      display: flex;
-      justify-content: center;
-      gap: 18px;
-      font-size: 12px;
+      width: 100%; max-width: 520px; margin: 18px auto 0;
+      display: flex; justify-content: center; gap: 14px; font-size: 12px;
     }
-    .footer-links a { color: var(--muted); text-decoration: none; }
-    .footer-links a:hover { color: var(--gold); }
+    .footer-links a {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid transparent;
+      color: var(--muted); text-decoration: none; transition: color .15s ease, border-color .15s ease;
+    }
+    .footer-links a:hover { color: var(--gold); border-color: var(--border); }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <a class="pill" id="live24Link" href="./index.html">24/7 Live</a>
+    <a class="pill" id="live24Link" href="./index.html"><span class="live-dot"></span><span id="live24Text">24/7 Live</span></a>
     <button class="pill" id="themeBtn" type="button">Hell / Dunkel</button>
   </header>
 
@@ -146,11 +125,11 @@
     const TENANT_SLUG = "pilot-01";
     const STORAGE_KEY = `azo_card_${TENANT_SLUG}`;
     const DEVICE_KEY_STORAGE = `azo_device_key_${TENANT_SLUG}`;
-
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const themeBtn = document.getElementById("themeBtn");
     const live24Link = document.getElementById("live24Link");
+    const live24Text = document.getElementById("live24Text");
     const openCardBtn = document.getElementById("openCardBtn");
     const msgEl = document.getElementById("msg");
 
@@ -174,19 +153,15 @@
     }
 
     function readLocalCard() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : null;
-      } catch {
-        return null;
-      }
+      try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : null; }
+      catch { return null; }
     }
 
     async function loadLive24() {
       const { data, error } = await sb.rpc("get_studio_live24", { p_tenant_slug: TENANT_SLUG });
       if (error || !data) return;
       const row = Array.isArray(data) ? data[0] : data;
-      if (row?.text) live24Link.textContent = row.text;
+      if (row?.text) live24Text.textContent = row.text;
       if (row?.url) live24Link.href = row.url;
     }
 
@@ -222,12 +197,8 @@
       }
 
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        token: row.token,
-        sig: row.sig,
-        card_number: row.card_number,
-        holder_name: "",
-        stamps: 0,
-        redeemed_count: 0
+        token: row.token, sig: row.sig, card_number: row.card_number,
+        holder_name: "", stamps: 0, redeemed_count: 0
       }));
 
       location.href = `./karte.html?t=${encodeURIComponent(row.token)}&sig=${encodeURIComponent(row.sig)}`;
