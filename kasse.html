@@ -1,22 +1,51 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#16131d" />
+  <meta name="theme-color" content="#121018" />
   <title>Azo – Kasse</title>
   <style>
-    :root {
+    :root,
+    :root[data-theme="dark"] {
       --bg: #121018;
+      --glow-1: rgba(255, 123, 84, 0.22);
+      --glow-2: rgba(245, 185, 66, 0.20);
+      --glow-3: rgba(167, 139, 250, 0.18);
       --surface: rgba(28, 24, 38, 0.92);
       --surface-2: rgba(40, 34, 54, 0.85);
+      --input-bg: rgba(14, 12, 20, 0.78);
+      --readout-bg: linear-gradient(145deg, #241e33, #171322);
+      --btn-ghost: rgba(255, 255, 255, 0.06);
       --ink: #fdfbf7;
       --muted: #b8aec9;
       --line: rgba(255, 224, 178, 0.14);
+      --shadow: 0 32px 84px rgba(0, 0, 0, 0.55);
       --gold: #f5b942;
       --coral: #ff7b54;
       --emerald: #34d399;
       --warn: #fbbf24;
+      --err: #fb7185;
+    }
+    :root[data-theme="light"] {
+      --bg: #f6f4ef;
+      --glow-1: rgba(255, 123, 84, 0.16);
+      --glow-2: rgba(245, 185, 66, 0.24);
+      --glow-3: rgba(167, 139, 250, 0.10);
+      --surface: rgba(255, 255, 255, 0.96);
+      --surface-2: #efece4;
+      --input-bg: #ffffff;
+      --readout-bg: linear-gradient(145deg, #fffaf0, #f3ede0);
+      --btn-ghost: rgba(20, 20, 22, 0.05);
+      --ink: #141416;
+      --muted: #5c5a63;
+      --line: rgba(20, 20, 22, 0.11);
+      --shadow: 0 24px 60px rgba(20, 20, 22, 0.12);
+      --gold: #d8a632;
+      --coral: #f06d46;
+      --emerald: #059669;
+      --warn: #d97706;
+      --err: #dc2626;
     }
     * { box-sizing: border-box; }
     body {
@@ -25,12 +54,13 @@
       padding: 20px 14px 64px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background:
-        radial-gradient(700px circle at 10% -5%, rgba(255, 123, 84, 0.22), transparent 52%),
-        radial-gradient(680px circle at 92% 8%, rgba(245, 185, 66, 0.20), transparent 50%),
-        radial-gradient(620px circle at 50% 105%, rgba(167, 139, 250, 0.18), transparent 55%),
+        radial-gradient(700px circle at 10% -5%, var(--glow-1), transparent 52%),
+        radial-gradient(680px circle at 92% 8%, var(--glow-2), transparent 50%),
+        radial-gradient(620px circle at 50% 105%, var(--glow-3), transparent 55%),
         var(--bg);
       color: var(--ink);
       -webkit-font-smoothing: antialiased;
+      transition: background-color .2s ease, color .2s ease;
     }
     .wrap { max-width: 640px; margin: 0 auto; }
     .panel {
@@ -38,10 +68,17 @@
       border: 1px solid var(--line);
       border-radius: 28px;
       padding: 22px;
-      box-shadow: 0 32px 84px rgba(0, 0, 0, 0.55);
+      box-shadow: var(--shadow);
       backdrop-filter: blur(14px);
     }
-    .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
     .brand { display: flex; align-items: center; gap: 12px; }
     .logo {
       width: 46px; height: 46px; border-radius: 15px;
@@ -52,11 +89,35 @@
     }
     h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
     .sub { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
-    .nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .pill {
       padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
       border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
       text-decoration: none; cursor: pointer;
+    }
+    .theme-switch {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      gap: 2px;
+    }
+    .theme-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .theme-btn[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
     }
     .box {
       background: var(--surface-2); border: 1px solid var(--line);
@@ -67,10 +128,15 @@
       padding: 12px 14px; border-radius: 13px; border: 1px solid var(--line);
       font-family: inherit; font-size: 15px;
     }
-    input { width: 100%; background: rgba(14, 12, 20, 0.78); color: var(--ink); outline: none; }
+    input { width: 100%; background: var(--input-bg); color: var(--ink); outline: none; }
     input:focus { border-color: var(--gold); }
-    button { font-weight: 700; cursor: pointer; background: rgba(255,255,255,0.06); color: var(--ink); transition: transform .1s ease; }
+    button {
+      font-weight: 700; cursor: pointer;
+      background: var(--btn-ghost); color: var(--ink);
+      transition: transform .1s ease, opacity .15s ease;
+    }
     button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.6; cursor: wait; }
     .primary { background: linear-gradient(135deg, var(--coral), var(--gold)); color: #1b1108; border: none; }
     .ok { background: linear-gradient(135deg, #10b981, var(--emerald)); color: #052e1d; border: none; }
     .warn { background: linear-gradient(135deg, #f59e0b, var(--warn)); color: #271a03; border: none; }
@@ -78,24 +144,24 @@
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; }
     .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
     .card-readout {
-      margin-top: 12px;
+      margin-top: 14px;
       padding: 14px 16px;
       border-radius: 16px;
-      background: linear-gradient(145deg, #241e33, #171322);
+      background: var(--readout-bg);
       border: 1px solid rgba(245, 185, 66, 0.35);
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
     }
-    .card-readout b { font-size: 20px; color: var(--gold); }
+    .card-readout b { font-size: 20px; color: var(--gold); font-variant-numeric: tabular-nums; }
     .toast {
       margin-top: 14px; padding: 12px 14px; border-radius: 13px;
-      background: rgba(14, 12, 20, 0.85); border: 1px solid var(--line);
+      background: var(--input-bg); border: 1px solid var(--line);
       color: var(--muted); font-size: 13px; white-space: pre-wrap;
     }
     .toast.ok-t { color: var(--emerald); border-color: rgba(52,211,153,.35); }
-    .toast.err-t { color: #fb7185; border-color: rgba(244,63,94,.4); }
+    .toast.err-t { color: var(--err); border-color: rgba(244,63,94,.4); }
     @media (max-width: 640px) { .grid-3, .grid-2, .row { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -111,6 +177,10 @@
           </div>
         </div>
         <div class="nav">
+          <div class="theme-switch" role="group" aria-label="Farbmodus">
+            <button id="themeDarkBtn" class="theme-btn" type="button" aria-pressed="true">Dunkel</button>
+            <button id="themeLightBtn" class="theme-btn" type="button" aria-pressed="false">Hell</button>
+          </div>
           <a class="pill" href="./index.html">Start</a>
           <a class="pill" href="./studio.html">Studio</a>
         </div>
@@ -167,9 +237,41 @@
     const MAX_CARDS = 500;
     const SUPA_URL = 'https://dzewqqkridouerilyhmo.supabase.co';
     const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg';
+    const STORAGE_THEME = 'azo_theme_v1';
+
+    const rootEl = document.documentElement;
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    const darkBtn = document.getElementById('themeDarkBtn');
+    const lightBtn = document.getElementById('themeLightBtn');
+
+    const applyTheme = (mode) => {
+      const theme = mode === 'light' ? 'light' : 'dark';
+      rootEl.setAttribute('data-theme', theme);
+      darkBtn.setAttribute('aria-pressed', String(theme === 'dark'));
+      lightBtn.setAttribute('aria-pressed', String(theme === 'light'));
+      if (themeMeta) themeMeta.setAttribute('content', theme === 'light' ? '#f6f4ef' : '#121018');
+      try { localStorage.setItem(STORAGE_THEME, theme); } catch (_) {}
+    };
+
+    let savedTheme = '';
+    try { savedTheme = localStorage.getItem(STORAGE_THEME) || ''; } catch (_) {}
+    if (!savedTheme && window.matchMedia?.('(prefers-color-scheme: light)').matches) {
+      savedTheme = 'light';
+    }
+    applyTheme(savedTheme || 'dark');
+
+    darkBtn.addEventListener('click', () => applyTheme('dark'));
+    lightBtn.addEventListener('click', () => applyTheme('light'));
 
     const supabase = createClient(SUPA_URL, SUPA_KEY);
     const outEl = document.getElementById('out');
+    const actionButtons = [
+      document.getElementById('addBtn'),
+      document.getElementById('subBtn'),
+      document.getElementById('redeemBtn')
+    ];
+
+    const setBusy = (busy) => actionButtons.forEach((b) => { b.disabled = busy; });
     const out = (m, type = '') => {
       outEl.textContent = m;
       outEl.className = 'toast' + (type ? ' ' + type : '');
@@ -189,18 +291,24 @@
     const adjust = async (delta) => {
       const c = normCard(document.getElementById('cardNum').value);
       if (!c) return out('Bitte eine Kartennummer eingeben.', 'err-t');
+      document.getElementById('cardNum').value = c;
       const val = delta * clampPts(document.getElementById('pts').value);
-      const { data, error } = await supabase.rpc('adjust_card_stamps', {
-        p_card_number: c,
-        p_delta: val,
-        p_mode: 'delta',
-        p_tenant_slug: TENANT_SLUG
-      });
-      if (error) return out('Buchung fehlgeschlagen: ' + error.message, 'err-t');
-      const row = Array.isArray(data) ? data[0] : data;
-      const st = row?.stamps ?? 0;
-      updateReadout(c, st);
-      out(`Karte #${c}: ${st} / ${MAX_STAMPS} Stempel.`, 'ok-t');
+      setBusy(true);
+      try {
+        const { data, error } = await supabase.rpc('adjust_card_stamps', {
+          p_card_number: c,
+          p_delta: val,
+          p_mode: 'delta',
+          p_tenant_slug: TENANT_SLUG
+        });
+        if (error) return out('Buchung fehlgeschlagen: ' + error.message, 'err-t');
+        const row = Array.isArray(data) ? data[0] : data;
+        const st = row?.stamps ?? 0;
+        updateReadout(c, st);
+        out(`Karte #${c}: ${st} / ${MAX_STAMPS} Stempel.`, 'ok-t');
+      } finally {
+        setBusy(false);
+      }
     };
 
     const setSignedIn = async (session) => {
@@ -238,10 +346,16 @@
     document.getElementById('redeemBtn').onclick = async () => {
       const c = normCard(document.getElementById('cardNum').value);
       if (!c) return out('Bitte eine Kartennummer eingeben.', 'err-t');
-      const { error } = await supabase.rpc('redeem_reward', { p_card_number: c, p_tenant_slug: TENANT_SLUG });
-      if (error) return out('Einlösen fehlgeschlagen: ' + error.message, 'err-t');
-      updateReadout(c, 0);
-      out(`Prämie eingelöst & Reset für #${c}.`, 'ok-t');
+      document.getElementById('cardNum').value = c;
+      setBusy(true);
+      try {
+        const { error } = await supabase.rpc('redeem_reward', { p_card_number: c, p_tenant_slug: TENANT_SLUG });
+        if (error) return out('Einlösen fehlgeschlagen: ' + error.message, 'err-t');
+        updateReadout(c, 0);
+        out(`Prämie eingelöst & Reset für #${c}.`, 'ok-t');
+      } finally {
+        setBusy(false);
+      }
     };
   </script>
 </body>
