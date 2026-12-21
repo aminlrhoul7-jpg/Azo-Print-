@@ -10,84 +10,53 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0b0c0f;
-      --surface: #13151b;
-      --surface-2: #191c24;
-      --text: #f4f1ea;
-      --muted: #a6a196;
-      --gold: #d6b25e;
-      --border: rgba(214, 178, 94, 0.28);
-      --ok: #38c172;
-      --err: #e55353;
+      --bg: #0b0c0f; --surface: #13151b; --surface-2: #191c24; --text: #f4f1ea;
+      --muted: #a6a196; --gold: #d6b25e; --border: rgba(214, 178, 94, 0.28);
+      --ok: #38c172; --err: #e55353;
     }
     html[data-theme="light"] {
-      --bg: #f6f3ec;
-      --surface: #ffffff;
-      --surface-2: #efeae0;
-      --text: #181612;
-      --muted: #696256;
-      --gold: #9e7822;
-      --border: rgba(158, 120, 34, 0.28);
+      --bg: #f6f3ec; --surface: #ffffff; --surface-2: #efeae0; --text: #181612;
+      --muted: #696256; --gold: #9e7822; --border: rgba(158, 120, 34, 0.28);
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0;
-      min-height: 100dvh;
-      background: var(--bg);
-      color: var(--text);
-      font-family: "Inter", system-ui, sans-serif;
-      padding: 20px 14px 48px;
-      display: flex;
-      justify-content: center;
+      margin: 0; min-height: 100dvh; background: var(--bg); color: var(--text);
+      font-family: "Inter", system-ui, sans-serif; padding: 20px 14px 48px;
+      display: flex; justify-content: center;
     }
     .app { width: 100%; max-width: 960px; display: flex; flex-direction: column; gap: 16px; }
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .title {
-      margin: 0;
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: 32px;
-      color: var(--gold);
-    }
+    .title { margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 32px; color: var(--gold); }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
-    .kpi {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-    }
+    .kpi { background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
     .kpi .val { font-size: 26px; font-weight: 700; color: var(--gold); }
     .kpi .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px;
-    }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 18px; }
     h2 { margin: 0 0 12px; font-size: 17px; }
     input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 14px;
-      font-family: inherit;
+      width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 14px; font-family: inherit;
     }
     button {
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
+      padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-weight: 600; font-size: 13px; cursor: pointer;
     }
     .btn-gold { background: var(--gold); color: #14110b; border: none; font-weight: 700; }
     .btn-err { border-color: rgba(229, 83, 83, 0.5); color: var(--err); }
+    .preview-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 6px; }
+    .preview-box {
+      background: linear-gradient(150deg, rgba(214, 178, 94, 0.2), var(--surface-2));
+      border: 1px solid var(--gold); border-radius: 16px; padding: 13px 14px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .preview-title { font-size: 14px; font-weight: 700; color: var(--gold); }
+    .preview-msg { font-size: 13px; line-height: 1.35; }
+    .preview-cta {
+      align-self: flex-start; padding: 6px 11px; border-radius: 9px;
+      background: var(--gold); color: #14110b; font-size: 12px; font-weight: 700;
+    }
     .muted { color: var(--muted); font-size: 13px; }
     .ok { color: var(--ok); font-size: 13px; }
     .err { color: var(--err); font-size: 13px; }
@@ -143,7 +112,7 @@
         </section>
 
         <section class="card">
-          <h2>Broadcast</h2>
+          <h2>Broadcast &amp; Vorschau</h2>
           <form id="broadcastForm" class="stack">
             <input id="bcTitle" type="text" placeholder="Titel" />
             <textarea id="bcMessage" rows="2" placeholder="Nachricht"></textarea>
@@ -154,6 +123,16 @@
                 <option value="inactive_14d">Inaktiv 14+ Tage</option>
               </select>
             </div>
+
+            <div>
+              <div class="preview-label">Kunden-Vorschau auf der Stempelkarte</div>
+              <div class="preview-box">
+                <div class="preview-title" id="prevTitle">Heute lohnt sich der Besuch!</div>
+                <div class="preview-msg" id="prevMsg">Wir vermissen dich! Komm heute vorbei und sichere dir deinen nächsten Stempel.</div>
+                <span class="preview-cta" id="prevCta">Meine Karte öffnen</span>
+              </div>
+            </div>
+
             <div class="row">
               <button type="submit" class="btn-gold">Broadcast senden</button>
               <span id="bcMsg" class="muted"></span>
@@ -173,36 +152,9 @@
         <div style="overflow:auto;">
           <table>
             <thead>
-              <tr>
-                <th>Nr.</th>
-                <th>Name</th>
-                <th>Stempel</th>
-                <th>Einlösungen</th>
-                <th>Inaktiv (Tage)</th>
-                <th>Aktionen</th>
-              </tr>
+              <tr><th>Nr.</th><th>Name</th><th>Stempel</th><th>Einlösungen</th><th>Inaktiv (Tage)</th><th>Aktionen</th></tr>
             </thead>
             <tbody id="cardsTbody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-          <h2 style="margin:0;">Audit-Protokoll</h2>
-          <button id="resetAuditBtn" type="button" class="btn-err">Audit zurücksetzen</button>
-        </div>
-        <div style="overflow:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Zeit</th>
-                <th>Aktion</th>
-                <th>Ziel</th>
-                <th>Akteur</th>
-              </tr>
-            </thead>
-            <tbody id="auditTbody"></tbody>
           </table>
         </div>
       </section>
@@ -224,8 +176,6 @@
     const refreshAllBtn = document.getElementById("refreshAllBtn");
     const studioMsg = document.getElementById("studioMsg");
     const cardsTbody = document.getElementById("cardsTbody");
-    const auditTbody = document.getElementById("auditTbody");
-    const resetAuditBtn = document.getElementById("resetAuditBtn");
 
     const liveForm = document.getElementById("liveForm");
     const liveText = document.getElementById("liveText");
@@ -238,6 +188,16 @@
     const bcCta = document.getElementById("bcCta");
     const bcGroup = document.getElementById("bcGroup");
     const bcMsg = document.getElementById("bcMsg");
+    const prevTitle = document.getElementById("prevTitle");
+    const prevMsg = document.getElementById("prevMsg");
+    const prevCta = document.getElementById("prevCta");
+
+    function updatePreview() {
+      prevTitle.textContent = bcTitle.value.trim() || "Heute lohnt sich der Besuch!";
+      prevMsg.textContent = bcMessage.value.trim() || "Wir vermissen dich! Komm heute vorbei und sichere dir deinen nächsten Stempel.";
+      prevCta.textContent = bcCta.value.trim() || "Meine Karte öffnen";
+    }
+    [bcTitle, bcMessage, bcCta].forEach(el => el.addEventListener("input", updatePreview));
 
     function applyTheme(theme) {
       document.documentElement.setAttribute("data-theme", theme);
@@ -255,10 +215,7 @@
     async function loadLive24() {
       const { data } = await sb.rpc("get_studio_live24", { p_tenant_slug: TENANT_SLUG });
       const row = Array.isArray(data) ? data[0] : data;
-      if (row) {
-        liveText.value = row.text || "";
-        liveUrl.value = row.url || "";
-      }
+      if (row) { liveText.value = row.text || ""; liveUrl.value = row.url || ""; }
     }
 
     async function loadBroadcast() {
@@ -269,25 +226,18 @@
         bcMessage.value = row.message || "";
         bcCta.value = row.cta_text || "";
         bcGroup.value = row.target_group || "all";
+        updatePreview();
       }
     }
 
     async function loadCards() {
       const { data, error } = await sb.rpc("list_studio_cards", { p_tenant_slug: TENANT_SLUG });
-      if (error) {
-        studioMsg.textContent = `Karten konnten nicht geladen werden: ${error.message}`;
-        studioMsg.className = "err";
-        return;
-      }
+      if (error) { studioMsg.textContent = error.message; studioMsg.className = "err"; return; }
       const rows = Array.isArray(data) ? data : [];
-      const active = rows.length;
-      const ready = rows.filter(r => Number(r.stamps) >= 10).length;
-      const redeemed = rows.reduce((sum, r) => sum + Number(r.redeemed_count || 0), 0);
-
-      document.getElementById("kpiActive").textContent = String(active);
-      document.getElementById("kpiFree").textContent = String(Math.max(0, 1000 - active));
-      document.getElementById("kpiReady").textContent = String(ready);
-      document.getElementById("kpiRedeemed").textContent = String(redeemed);
+      document.getElementById("kpiActive").textContent = String(rows.length);
+      document.getElementById("kpiFree").textContent = String(Math.max(0, 1000 - rows.length));
+      document.getElementById("kpiReady").textContent = String(rows.filter(r => Number(r.stamps) >= 10).length);
+      document.getElementById("kpiRedeemed").textContent = String(rows.reduce((s, r) => s + Number(r.redeemed_count || 0), 0));
 
       cardsTbody.innerHTML = rows.map(r => `
         <tr>
@@ -303,60 +253,34 @@
           </td>
         </tr>
       `).join("");
-
       studioMsg.textContent = `${rows.length} Karten`;
       studioMsg.className = "ok";
     }
 
-    async function loadAudit() {
-      const { data, error } = await sb.rpc("list_studio_audit", { p_tenant_slug: TENANT_SLUG, p_limit: 100 });
-      if (error) return;
-      const rows = Array.isArray(data) ? data : [];
-      auditTbody.innerHTML = rows.map(r => `
-        <tr>
-          <td>${esc(new Date(r.created_at).toLocaleString("de-DE"))}</td>
-          <td>${esc(r.action)}</td>
-          <td>${esc(r.target || "–")}</td>
-          <td>${esc(r.actor_email || "–")}</td>
-        </tr>
-      `).join("");
-    }
-
     async function refreshAll() {
-      await Promise.all([loadLive24(), loadBroadcast(), loadCards(), loadAudit()]);
+      await Promise.all([loadLive24(), loadBroadcast(), loadCards()]);
     }
 
     cardsTbody.addEventListener("click", async (e) => {
       const btn = e.target.closest("button[data-act]");
       if (!btn) return;
-      const act = btn.dataset.act;
-      const no = btn.dataset.no;
-
-      if (act === "plus") {
-        await sb.rpc("adjust_card_stamps", { p_card_number: no, p_delta: 1, p_mode: "delta", p_tenant_slug: TENANT_SLUG });
-      } else if (act === "redeem") {
-        await sb.rpc("adjust_card_stamps", { p_card_number: no, p_delta: 0, p_mode: "redeem", p_tenant_slug: TENANT_SLUG });
-      } else if (act === "del") {
-        await sb.rpc("delete_studio_card", { p_tenant_slug: TENANT_SLUG, p_card_number: no });
-      }
-      await Promise.all([loadCards(), loadAudit()]);
+      const { act, no } = btn.dataset;
+      if (act === "plus") await sb.rpc("adjust_card_stamps", { p_card_number: no, p_delta: 1, p_mode: "delta", p_tenant_slug: TENANT_SLUG });
+      if (act === "redeem") await sb.rpc("adjust_card_stamps", { p_card_number: no, p_delta: 0, p_mode: "redeem", p_tenant_slug: TENANT_SLUG });
+      if (act === "del") await sb.rpc("delete_studio_card", { p_tenant_slug: TENANT_SLUG, p_card_number: no });
+      await loadCards();
     });
 
     liveForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      liveMsg.textContent = "Speichere…";
-      const { error } = await sb.rpc("save_studio_live24", {
-        p_tenant_slug: TENANT_SLUG,
-        p_text: liveText.value.trim(),
-        p_url: liveUrl.value.trim()
-      });
+      const { error } = await sb.rpc("save_studio_live24", { p_tenant_slug: TENANT_SLUG, p_text: liveText.value.trim(), p_url: liveUrl.value.trim() });
       liveMsg.textContent = error ? error.message : "Gespeichert";
       liveMsg.className = error ? "err" : "ok";
-      await loadAudit();
     });
 
     broadcastForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      updatePreview();
       bcMsg.textContent = "Sende…";
       const { data, error } = await sb.rpc("send_studio_broadcast", {
         p_tenant_slug: TENANT_SLUG,
@@ -366,22 +290,8 @@
         p_target_group: bcGroup.value
       });
       const row = Array.isArray(data) ? data[0] : data;
-      if (error) {
-        bcMsg.textContent = error.message;
-        bcMsg.className = "err";
-      } else if (!row?.ok) {
-        bcMsg.textContent = "Tageslimit (3/24h) erreicht";
-        bcMsg.className = "err";
-      } else {
-        bcMsg.textContent = `Gesendet (${row.recipients_count} Karten)`;
-        bcMsg.className = "ok";
-      }
-      await loadAudit();
-    });
-
-    resetAuditBtn.addEventListener("click", async () => {
-      await sb.rpc("reset_studio_audit", { p_tenant_slug: TENANT_SLUG });
-      await loadAudit();
+      bcMsg.textContent = error ? error.message : `Gesendet (${row?.recipients_count ?? 0} Karten)`;
+      bcMsg.className = error ? "err" : "ok";
     });
 
     refreshAllBtn.addEventListener("click", refreshAll);
@@ -393,17 +303,11 @@
         email: document.getElementById("emailInput").value.trim(),
         password: document.getElementById("passwordInput").value
       });
-      if (error) {
-        loginMsg.textContent = error.message;
-        return;
-      }
+      if (error) { loginMsg.textContent = error.message; return; }
       await checkSession();
     });
 
-    logoutBtn.addEventListener("click", async () => {
-      await sb.auth.signOut();
-      await checkSession();
-    });
+    logoutBtn.addEventListener("click", async () => { await sb.auth.signOut(); await checkSession(); });
 
     async function checkSession() {
       const { data: { session } } = await sb.auth.getSession();
@@ -411,11 +315,8 @@
       loginCard.classList.toggle("hidden", loggedIn);
       studioContent.classList.toggle("hidden", !loggedIn);
       logoutBtn.classList.toggle("hidden", !loggedIn);
-      if (loggedIn) {
-        await refreshAll();
-      }
+      if (loggedIn) await refreshAll();
     }
-
     checkSession();
   </script>
 </body>
