@@ -1,20 +1,45 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#09090b" />
   <title>Azo – Stempelkarte</title>
   <style>
-    :root {
+    :root,
+    :root[data-theme="dark"] {
       --bg: #09090b;
+      --bg-glow-1: rgba(229, 184, 75, 0.14);
+      --bg-glow-2: rgba(255, 255, 255, 0.04);
+      --card-top: rgba(24, 24, 28, 0.96);
+      --card-bot: rgba(17, 17, 20, 0.98);
       --surface-2: #18181c;
+      --surface-2-hover: #202026;
       --ink: #fafafa;
       --muted: #a1a1aa;
       --line: rgba(255, 255, 255, 0.08);
+      --shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
       --accent: #e5b84b;
       --accent-ink: #09090b;
+      --ok: #34d399;
       --err: #f87171;
+    }
+    :root[data-theme="light"] {
+      --bg: #f6f4ef;
+      --bg-glow-1: rgba(229, 184, 75, 0.24);
+      --bg-glow-2: rgba(24, 24, 27, 0.04);
+      --card-top: rgba(255, 255, 255, 0.97);
+      --card-bot: rgba(250, 248, 243, 0.99);
+      --surface-2: #efece4;
+      --surface-2-hover: #e5e0d5;
+      --ink: #141416;
+      --muted: #5c5a63;
+      --line: rgba(20, 20, 22, 0.11);
+      --shadow: 0 24px 60px rgba(20, 20, 22, 0.12);
+      --accent: #d8a632;
+      --accent-ink: #141416;
+      --ok: #059669;
+      --err: #dc2626;
     }
     * { box-sizing: border-box; }
     body {
@@ -23,54 +48,158 @@
       padding: 24px 16px 40px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background:
-        radial-gradient(600px circle at 80% -10%, rgba(229, 184, 75, 0.14), transparent 55%),
+        radial-gradient(600px circle at 80% -10%, var(--bg-glow-1), transparent 55%),
+        radial-gradient(500px circle at 10% 110%, var(--bg-glow-2), transparent 50%),
         var(--bg);
       color: var(--ink);
       display: grid;
       place-items: center;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color .2s ease, color .2s ease;
     }
     .card {
       width: 100%;
       max-width: 440px;
-      background: linear-gradient(180deg, rgba(24,24,28,.96), rgba(17,17,20,.98));
+      background: linear-gradient(180deg, var(--card-top), var(--card-bot));
       border: 1px solid var(--line);
       border-radius: 28px;
       padding: 28px 24px 24px;
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
     }
-    .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
     .logo {
-      width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center;
-      background: linear-gradient(135deg, #f3d06d, var(--accent)); color: var(--accent-ink);
-      font-weight: 900; font-size: 20px;
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #f3d06d, var(--accent));
+      color: var(--accent-ink);
+      font-weight: 900;
+      font-size: 20px;
+      letter-spacing: -0.04em;
+      box-shadow: 0 10px 24px rgba(229, 184, 75, 0.25);
+      flex-shrink: 0;
     }
-    h1 { margin: 0; font-size: 26px; font-weight: 800; }
-    .sub { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); }
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+    .sub {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .theme-switch {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .theme-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background .15s ease, color .15s ease;
+    }
+    .theme-btn[aria-pressed="true"] {
+      background: var(--card-top);
+      color: var(--ink);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
     .btn {
-      width: 100%; padding: 15px 18px; border-radius: 16px; font-family: inherit;
-      font-size: 15px; font-weight: 700; text-decoration: none; display: flex;
-      align-items: center; justify-content: center; cursor: pointer; border: 1px solid var(--line);
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 16px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform .12s ease, opacity .15s ease, background .15s ease;
+      border: 1px solid var(--line);
     }
-    .btn-primary { background: linear-gradient(135deg, #f3d06d, var(--accent)); color: var(--accent-ink); border: none; }
+    .btn:active { transform: scale(0.985); }
+    .btn-primary {
+      background: linear-gradient(135deg, #f3d06d, var(--accent));
+      color: var(--accent-ink);
+      border: none;
+      box-shadow: 0 12px 28px rgba(229, 184, 75, 0.22);
+    }
     .btn-primary:disabled { opacity: 0.7; cursor: wait; }
-    .btn-secondary { background: var(--surface-2); color: var(--ink); }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-    .divider { height: 1px; background: var(--line); margin: 20px 0 14px; }
-    .status { text-align: center; font-size: 12.5px; color: var(--muted); min-height: 18px; }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--ink);
+    }
+    .btn-secondary:hover { background: var(--surface-2-hover); }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .divider {
+      height: 1px;
+      background: var(--line);
+      margin: 20px 0 14px;
+    }
+    .status {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      min-height: 18px;
+    }
     .status.err { color: var(--err); }
+    .status.ok { color: var(--ok); }
   </style>
 </head>
 <body>
   <main class="card">
-    <div class="brand">
-      <div class="logo">AZ</div>
-      <div>
-        <h1>Azo</h1>
-        <p class="sub">10 Stempel = Prämie</p>
+    <div class="brand-row">
+      <div class="brand">
+        <div class="logo">AZ</div>
+        <div>
+          <h1>Azo</h1>
+          <p class="sub">10 Stempel = Prämie</p>
+        </div>
+      </div>
+
+      <div class="theme-switch" role="group" aria-label="Farbmodus">
+        <button id="themeDarkBtn" class="theme-btn" type="button" aria-pressed="true">Dunkel</button>
+        <button id="themeLightBtn" class="theme-btn" type="button" aria-pressed="false">Hell</button>
       </div>
     </div>
 
-    <button id="openCardBtn" class="btn btn-primary" type="button">Meine Stempelkarte öffnen</button>
+    <button id="openCardBtn" class="btn btn-primary" type="button">
+      Meine Stempelkarte öffnen
+    </button>
 
     <div class="grid-2">
       <a class="btn btn-secondary" href="./kasse.html">Kasse</a>
@@ -91,37 +220,77 @@
     const supabase = createClient(SUPA_URL, SUPA_KEY);
     const STORAGE_LINK = 'azo_card_link_v1';
     const STORAGE_DEVICE = 'azo_device_key_v1';
+    const STORAGE_THEME = 'azo_theme_v1';
+
+    const rootEl = document.documentElement;
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    const darkBtn = document.getElementById('themeDarkBtn');
+    const lightBtn = document.getElementById('themeLightBtn');
+
+    const applyTheme = (mode) => {
+      const theme = mode === 'light' ? 'light' : 'dark';
+      rootEl.setAttribute('data-theme', theme);
+      darkBtn.setAttribute('aria-pressed', String(theme === 'dark'));
+      lightBtn.setAttribute('aria-pressed', String(theme === 'light'));
+      if (themeMeta) themeMeta.setAttribute('content', theme === 'light' ? '#f6f4ef' : '#09090b');
+      try { localStorage.setItem(STORAGE_THEME, theme); } catch (_) {}
+    };
+
+    let savedTheme = '';
+    try { savedTheme = localStorage.getItem(STORAGE_THEME) || ''; } catch (_) {}
+    if (!savedTheme && window.matchMedia?.('(prefers-color-scheme: light)').matches) {
+      savedTheme = 'light';
+    }
+    applyTheme(savedTheme || 'dark');
+
+    darkBtn.addEventListener('click', () => applyTheme('dark'));
+    lightBtn.addEventListener('click', () => applyTheme('light'));
 
     const statusEl = document.getElementById('status');
     const openBtn = document.getElementById('openCardBtn');
+    let claiming = false;
 
     const setStatus = (msg, cls = '') => {
       statusEl.textContent = msg;
       statusEl.className = 'status' + (cls ? ' ' + cls : '');
     };
+
     const resetUi = () => {
+      claiming = false;
       openBtn.disabled = false;
       setStatus('Herzlich willkommen');
     };
+
     window.addEventListener('pageshow', resetUi);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') resetUi();
+    });
 
     const getDeviceKey = () => {
       let k = '';
       try { k = localStorage.getItem(STORAGE_DEVICE) || ''; } catch (_) {}
       if (!k) {
-        k = (crypto?.randomUUID ? crypto.randomUUID() : 'dev-' + Date.now() + '-' + Math.random().toString(16).slice(2));
+        k = (crypto?.randomUUID
+          ? crypto.randomUUID()
+          : 'dev-' + Date.now() + '-' + Math.random().toString(16).slice(2));
         try { localStorage.setItem(STORAGE_DEVICE, k); } catch (_) {}
       }
       return k;
     };
 
     const baseDir = () => location.pathname.replace(/[^/]*$/, '');
+
     const goToCard = (saved) => {
-      location.replace(`${location.origin}${baseDir()}karte.html?t=${encodeURIComponent(saved.token)}&sig=${encodeURIComponent(saved.sig)}`);
+      const url = `${location.origin}${baseDir()}karte.html?t=${encodeURIComponent(saved.token)}&sig=${encodeURIComponent(saved.sig)}`;
+      location.replace(url);
     };
 
     const openOrClaimCard = async () => {
+      if (claiming) return;
+      claiming = true;
       openBtn.disabled = true;
+      setStatus('Karte wird geöffnet …');
+
       try {
         let saved = null;
         try { saved = JSON.parse(localStorage.getItem(STORAGE_LINK) || 'null'); } catch (_) {}
@@ -134,24 +303,37 @@
           p_tenant_slug: TENANT_SLUG,
           p_device_key: getDeviceKey()
         });
+
         const row = Array.isArray(data) ? data[0] : data;
         if (error || !row?.ok || !row?.token || !row?.sig) {
-          setStatus(row?.error === 'limit_500_reached' ? 'Alle 500 Karten sind vergeben.' : 'Verbindungsfehler.', 'err');
+          const msg = row?.error === 'limit_500_reached'
+            ? 'Alle 500 Karten sind aktuell vergeben.'
+            : 'Verbindungsfehler. Bitte erneut tippen.';
+          setStatus(msg, 'err');
+          claiming = false;
           openBtn.disabled = false;
           return;
         }
 
-        const linkData = { token: row.token, sig: row.sig, card_number: row.card_number };
+        const linkData = {
+          token: row.token,
+          sig: row.sig,
+          card_number: row.card_number
+        };
         try { localStorage.setItem(STORAGE_LINK, JSON.stringify(linkData)); } catch (_) {}
+
         goToCard(linkData);
       } catch (_) {
-        setStatus('Bitte erneut tippen.', 'err');
+        setStatus('Karte konnte nicht geöffnet werden. Bitte nochmal versuchen.', 'err');
+        claiming = false;
         openBtn.disabled = false;
       }
     };
 
     openBtn.addEventListener('click', openOrClaimCard);
-    if (new URLSearchParams(location.search).get('qr') === '1') {
+
+    const params = new URLSearchParams(location.search);
+    if (params.get('qr') === '1') {
       openOrClaimCard();
     }
   </script>
