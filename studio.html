@@ -44,32 +44,35 @@
     .preview-title { font-size: 14px; font-weight: 700; color: var(--gold-bright); }
     .preview-msg { font-size: 13px; line-height: 1.4; }
     .preview-cta { align-self: flex-start; padding: 8px 13px; border-radius: 10px; background: linear-gradient(180deg, #fff0bd 0%, var(--gold) 55%, #b38324 100%); color: #141009; font-size: 12px; font-weight: 800; }
-    .flyer-layout { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 18px; align-items: start; }
-    .flyer-stage { display: flex; justify-content: center; background: rgba(0,0,0,0.22); border: 1px dashed var(--border); border-radius: 20px; padding: 14px; }
-    .flyer-sheet {
-      width: 100%; aspect-ratio: 148 / 210; position: relative; overflow: hidden; border-radius: 18px;
-      padding: 20px 16px 16px; display: flex; flex-direction: column; justify-content: space-between;
-      color: var(--text); border: 1.5px solid var(--border);
-      background:
-        radial-gradient(circle at 50% 16%, rgba(228, 189, 97, 0.28), transparent 52%),
-        radial-gradient(circle at 16% 88%, rgba(139, 99, 20, 0.26), transparent 48%),
-        linear-gradient(165deg, var(--surface-2), var(--surface) 62%, #090a0e);
-      box-shadow: 0 22px 48px rgba(0,0,0,0.45), 0 8px 0 -4px var(--gold-deep);
+
+    .palette-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .swatch-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      padding: 8px 6px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 11px; font-weight: 700; cursor: pointer;
     }
-    .flyer-badge { align-self: center; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: rgba(228, 189, 97, 0.14); color: var(--gold-bright); font-size: 9px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
-    .flyer-brand { margin: 8px 0 2px; text-align: center; font-family: "Cormorant Garamond", Georgia, serif; font-size: 46px; font-weight: 700; letter-spacing: 0.22em; line-height: 1; background: linear-gradient(180deg, #fff6da 0%, var(--gold) 52%, var(--gold-deep) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .flyer-tag { text-align: center; font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 18px; margin: 4px 0 0; }
-    .flyer-box { background: rgba(18, 21, 28, 0.78); border: 1px solid var(--border); border-radius: 14px; padding: 12px; text-align: center; }
-    html[data-theme="light"] .flyer-box { background: rgba(255, 255, 255, 0.82); }
-    .flyer-head { font-size: 12.5px; font-weight: 800; color: var(--gold-bright); margin-bottom: 4px; }
-    .flyer-copy { font-size: 10.5px; line-height: 1.45; color: var(--muted); margin: 0 0 8px; }
-    .flyer-stamps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 8px; }
-    .flyer-stamp { aspect-ratio: 1; border-radius: 6px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-family: "Cormorant Garamond", Georgia, serif; font-size: 12px; font-weight: 700; color: var(--gold); background: rgba(228,189,97,0.12); }
-    .flyer-reward { padding: 6px 8px; border-radius: 8px; font-size: 10.5px; font-weight: 800; color: #141009; background: linear-gradient(180deg, #fff0bd 0%, var(--gold) 55%, #b38324 100%); }
-    .flyer-cta-card { background: rgba(18, 21, 28, 0.9); border: 1px solid var(--gold); border-radius: 14px; padding: 10px; display: grid; grid-template-columns: 1fr 64px; gap: 8px; align-items: center; }
-    html[data-theme="light"] .flyer-cta-card { background: rgba(255, 255, 255, 0.92); }
-    .flyer-url { font-size: 8.5px; word-break: break-all; color: var(--gold); text-decoration: underline; }
-    .flyer-qr { width: 64px; height: 64px; border-radius: 8px; background: #fff; padding: 4px; display: flex; align-items: center; justify-content: center; }
+    .swatch-btn.active { border-color: var(--gold-bright); box-shadow: 0 0 0 2px rgba(228,189,97,0.35); }
+    .swatch-dot { width: 24px; height: 24px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,0.35); }
+
+    .flyer-layout { display: grid; grid-template-columns: minmax(290px, 360px) 1fr; gap: 18px; align-items: start; }
+    .flyer-stage { display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,0.22); border: 1px dashed var(--border); border-radius: 20px; padding: 14px; }
+    .flyer-sheet {
+      width: 100%; aspect-ratio: 148 / 210; position: relative; overflow: hidden; border-radius: 20px;
+      padding: 24px 18px 20px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center;
+      background: var(--f-bg); color: var(--f-text); border: 1.5px solid var(--f-accent);
+      box-shadow: 0 24px 52px rgba(0,0,0,0.48), inset 0 0 0 1px rgba(255,255,255,0.08);
+    }
+    .flyer-inner-frame { position: absolute; inset: 8px; border-radius: 15px; border: 1px solid var(--f-frame); pointer-events: none; }
+    .flyer-badge { position: relative; z-index: 1; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--f-frame); background: rgba(255,255,255,0.06); color: var(--f-accent-bright); font-size: 9px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
+    .flyer-brand { position: relative; z-index: 1; margin: 6px 0 2px; font-family: "Cormorant Garamond", Georgia, serif; font-size: 52px; font-weight: 700; letter-spacing: 0.24em; line-height: 0.98; background: linear-gradient(180deg, var(--f-accent-bright) 0%, var(--f-accent) 60%, var(--f-accent-deep) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .flyer-tag { position: relative; z-index: 1; font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 18px; margin: 4px 0 0; color: var(--f-text); opacity: 0.92; }
+    .flyer-box { position: relative; z-index: 1; width: 100%; background: var(--f-panel); border: 1px solid var(--f-frame); border-radius: 16px; padding: 14px 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; backdrop-filter: blur(6px); }
+    .flyer-head { font-size: 12.5px; font-weight: 800; color: var(--f-accent-bright); margin: 0; letter-spacing: 0.02em; }
+    .flyer-copy { font-size: 10.5px; line-height: 1.48; color: var(--f-muted); margin: 0; max-width: 92%; }
+    .flyer-qr-big { width: 126px; height: 126px; border-radius: 14px; background: #fff; padding: 8px; border: 1.5px solid var(--f-accent); box-shadow: 0 10px 24px rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center; }
+    .flyer-reward { width: 100%; padding: 7px 10px; border-radius: 10px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; color: var(--f-btn-text); background: linear-gradient(180deg, var(--f-accent-bright) 0%, var(--f-accent) 58%, var(--f-accent-deep) 100%); }
+    .flyer-link-only { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; padding: 10px 20px; border-radius: 999px; text-decoration: none; background: linear-gradient(180deg, var(--f-accent-bright) 0%, var(--f-accent) 58%, var(--f-accent-deep) 100%); color: var(--f-btn-text); font-size: 11.5px; font-weight: 800; letter-spacing: 0.04em; box-shadow: 0 6px 18px rgba(0,0,0,0.35); }
+
     .pin-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
     .pin-badge { font-size: 11px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--gold); font-weight: 600; }
     .tag-plus { color: var(--ok); font-weight: 700; } .tag-minus { color: var(--err); font-weight: 700; } .tag-redeem { color: var(--gold); font-weight: 700; }
@@ -78,7 +81,7 @@
     th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,0.06); }
     .stack { display: flex; flex-direction: column; gap: 10px; }
     .hidden { display: none; }
-    @media (max-width: 780px) { .flyer-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 780px) { .flyer-layout { grid-template-columns: 1fr; } .palette-row { grid-template-columns: repeat(3, 1fr); } }
     @media (max-width: 640px) { .topbar { grid-template-columns: 1fr auto; } .title { grid-column: 1 / -1; order: -1; } }
   </style>
 </head>
@@ -150,45 +153,44 @@
         <h2>A5-Flyer Editor &amp; Download</h2>
         <div class="flyer-layout">
           <div class="flyer-stage">
+            <div class="preview-label" style="margin:0;">Vorschau (DIN A5)</div>
             <article class="flyer-sheet" id="flyerPreview">
-              <span class="flyer-badge" id="fBadgeView">24/7 LIVE · DIGITALE KARTE</span>
+              <div class="flyer-inner-frame"></div>
+              <span class="flyer-badge" id="fBadgeView">DIGITALE STEMPELKARTE</span>
               <div>
                 <div class="flyer-brand" id="fBrandView">AZO</div>
-                <p class="flyer-tag" id="fTagView">Heute lohnt sich der Besuch.</p>
+                <p class="flyer-tag" id="fTagView">DeinLaden-Slogan</p>
               </div>
               <div class="flyer-box">
-                <div class="flyer-head" id="fHeadView">Deine Stempelkarte immer dabei</div>
+                <p class="flyer-head" id="fHeadView">Deine Stempelkarte immer dabei</p>
                 <p class="flyer-copy" id="fCopyView">Komm vorbei, hol dir deinen nächsten Stempel und sichere dir deine Prämie.</p>
-                <div class="flyer-stamps">
-                  <div class="flyer-stamp">1</div><div class="flyer-stamp">2</div><div class="flyer-stamp">3</div><div class="flyer-stamp">4</div><div class="flyer-stamp">5</div>
-                  <div class="flyer-stamp">6</div><div class="flyer-stamp">7</div><div class="flyer-stamp">8</div><div class="flyer-stamp">9</div><div class="flyer-stamp">★</div>
-                </div>
+                <div class="flyer-qr-big" id="fQrBox"></div>
                 <div class="flyer-reward" id="fRewardView">10 STEMPEL = PRÄMIE</div>
               </div>
-              <div class="flyer-cta-card">
-                <div>
-                  <div style="font-size:10px;font-weight:800;margin-bottom:2px;">Direkt zur Stempelkarte</div>
-                  <a class="flyer-url" id="fUrlView" href="https://aminlrhoul7-jpg.github.io/Azo-Print-/karte.html" target="_blank" rel="noopener">https://aminlrhoul7-jpg.github.io/Azo-Print-/karte.html</a>
-                </div>
-                <div class="flyer-qr" id="fQrBox"></div>
-              </div>
+              <a class="flyer-link-only" id="fUrlView" href="https://aminlrhoul7-jpg.github.io/Azo-Print-/karte.html" target="_blank" rel="noopener">Direkt zur Stempelkarte</a>
             </article>
           </div>
 
           <div class="stack">
-            <input id="fBadgeInput" type="text" value="24/7 LIVE · DIGITALE KARTE" placeholder="Badge oben" />
+            <div class="preview-label" style="margin:0;">Luxus-Farbwelt (5 Stile)</div>
+            <div class="palette-row" id="paletteRow">
+              <button type="button" class="swatch-btn active" data-theme="obsidian"><span class="swatch-dot" style="background:linear-gradient(135deg,#0d1017,#e4bd61)"></span>Obsidian</button>
+              <button type="button" class="swatch-btn" data-theme="ivory"><span class="swatch-dot" style="background:linear-gradient(135deg,#f6f1e6,#9e761e)"></span>Ivory</button>
+              <button type="button" class="swatch-btn" data-theme="emerald"><span class="swatch-dot" style="background:linear-gradient(135deg,#0c241d,#d4b26a)"></span>Emerald</button>
+              <button type="button" class="swatch-btn" data-theme="burgundy"><span class="swatch-dot" style="background:linear-gradient(135deg,#240d14,#e5b39b)"></span>Burgundy</button>
+              <button type="button" class="swatch-btn" data-theme="sapphire"><span class="swatch-dot" style="background:linear-gradient(135deg,#0c172b,#cfd8ea)"></span>Sapphire</button>
+            </div>
+            <input id="fBadgeInput" type="text" value="DIGITALE STEMPELKARTE" placeholder="Badge oben" />
             <input id="fBrandInput" type="text" value="AZO" placeholder="Markenname" />
-            <input id="fTagInput" type="text" value="Heute lohnt sich der Besuch." placeholder="Unterzeile" />
+            <input id="fTagInput" type="text" value="DeinLaden-Slogan" placeholder="Slogan" />
             <input id="fHeadInput" type="text" value="Deine Stempelkarte immer dabei" placeholder="Überschrift" />
             <textarea id="fCopyInput" rows="2" placeholder="Flyer-Text">Komm vorbei, hol dir deinen nächsten Stempel und sichere dir deine Prämie.</textarea>
             <input id="fRewardInput" type="text" value="10 STEMPEL = PRÄMIE" placeholder="Prämien-Zeile" />
-            <input id="fUrlInput" type="url" value="https://aminlrhoul7-jpg.github.io/Azo-Print-/karte.html" placeholder="Ziel-Link zur Stempelkarte" />
+            <input id="fUrlInput" type="url" value="https://aminlrhoul7-jpg.github.io/Azo-Print-/karte.html" placeholder="Ziel-Link (nur für QR &amp; Klick)" />
             <div class="row">
               <button type="button" class="btn-gold" id="dlPngBtn">PNG herunterladen</button>
-              <button type="button" id="dlHtmlBtn">HTML exportieren</button>
-              <a class="nav-pill" id="openCardDirect" href="https://aminlrhoul7-jpg.github.io/Azo-Print-/karte.html" target="_blank" rel="noopener">Karte öffnen ↗</a>
+              <span id="flyerMsg" class="muted"></span>
             </div>
-            <span id="flyerMsg" class="muted"></span>
           </div>
         </div>
       </section>
@@ -231,7 +233,40 @@
     const TENANT_SLUG = "pilot-01";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    let hasPin = false, auditCache = [];
+    const LUX_THEMES = {
+      obsidian: {
+        bgTop: "#1d222e", bgMid: "#10131a", bgBot: "#06070a",
+        text: "#f7f3ea", muted: "#b7b0a1", panel: "rgba(18,21,28,0.82)",
+        accent: "#e4bd61", accentBright: "#fff2c6", accentDeep: "#8b6314",
+        frame: "rgba(228,189,97,0.38)", btnText: "#141009"
+      },
+      ivory: {
+        bgTop: "#fbf7ef", bgMid: "#f2ead9", bgBot: "#e5d9c1",
+        text: "#1b1610", muted: "#685d4e", panel: "rgba(255,252,246,0.88)",
+        accent: "#9e761e", accentBright: "#cfa645", accentDeep: "#5e430b",
+        frame: "rgba(158,118,30,0.36)", btnText: "#fff9ec"
+      },
+      emerald: {
+        bgTop: "#16382e", bgMid: "#0c221b", bgBot: "#06130f",
+        text: "#f2f7f4", muted: "#a5bdb3", panel: "rgba(12,34,27,0.84)",
+        accent: "#d4b26a", accentBright: "#f7e5b5", accentDeep: "#7a5d22",
+        frame: "rgba(212,178,106,0.38)", btnText: "#0b1a15"
+      },
+      burgundy: {
+        bgTop: "#36141f", bgMid: "#210b12", bgBot: "#110509",
+        text: "#f9f1f3", muted: "#c7aeb5", panel: "rgba(33,11,18,0.85)",
+        accent: "#e5b39b", accentBright: "#ffe2d4", accentDeep: "#8c5742",
+        frame: "rgba(229,179,155,0.38)", btnText: "#1c080f"
+      },
+      sapphire: {
+        bgTop: "#152747", bgMid: "#0d182d", bgBot: "#060c18",
+        text: "#f2f5fb", muted: "#a9b7d0", panel: "rgba(13,24,45,0.85)",
+        accent: "#cfd8ea", accentBright: "#ffffff", accentDeep: "#6e7f9e",
+        frame: "rgba(207,216,234,0.38)", btnText: "#0b1426"
+      }
+    };
+
+    let hasPin = false, auditCache = [], currentLux = "obsidian";
     const themeBtn = document.getElementById("themeBtn");
     function applyTheme(theme) { document.documentElement.setAttribute("data-theme", theme); localStorage.setItem("azo_theme", theme); }
     applyTheme(localStorage.getItem("azo_theme") || "dark");
@@ -239,27 +274,63 @@
     const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     const cleanWhere = raw => (String(raw || "").trim().split("·")[0].trim()) || "Studio";
 
-    function buildQrSvg(text) {
-      const seed = [...String(text || "azo")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
-      const size = 15, cells = [];
-      for (let y = 0; y < size; y++) {
-        for (let x = 0; x < size; x++) {
-          const corner = (x < 3 && y < 3) || (x >= size - 3 && y < 3) || (x < 3 && y >= size - 3);
-          const on = corner ? !((x === 1 && y === 1) || (x === size - 2 && y === 1) || (x === 1 && y === size - 2))
-            : (((seed >> ((x + y * 5) % 24)) ^ (x * 7 + y * 13)) & 1) === 1;
-          if (on) cells.push(`<rect x="${x}" y="${y}" width="1" height="1" fill="#141009"/>`);
+    function applyLuxVars() {
+      const t = LUX_THEMES[currentLux] || LUX_THEMES.obsidian;
+      const sheet = document.getElementById("flyerPreview");
+      sheet.style.setProperty("--f-bg", `radial-gradient(circle at 50% 18%, ${t.frame}, transparent 55%), linear-gradient(165deg, ${t.bgTop} 0%, ${t.bgMid} 58%, ${t.bgBot} 100%)`);
+      sheet.style.setProperty("--f-text", t.text);
+      sheet.style.setProperty("--f-muted", t.muted);
+      sheet.style.setProperty("--f-panel", t.panel);
+      sheet.style.setProperty("--f-accent", t.accent);
+      sheet.style.setProperty("--f-accent-bright", t.accentBright);
+      sheet.style.setProperty("--f-accent-deep", t.accentDeep);
+      sheet.style.setProperty("--f-frame", t.frame);
+      sheet.style.setProperty("--f-btn-text", t.btnText);
+    }
+
+    document.querySelectorAll("#paletteRow .swatch-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentLux = btn.dataset.theme;
+        document.querySelectorAll("#paletteRow .swatch-btn").forEach(b => b.classList.toggle("active", b === btn));
+        applyLuxVars();
+      });
+    });
+
+    function getQrMatrix(text) {
+      const size = 17;
+      const seed = [...String(text || "azo")].reduce((a, c) => ((a << 5) - a + c.charCodeAt(0)) >>> 0, 1337);
+      const grid = Array.from({ length: size }, () => Array(size).fill(false));
+      const drawFinder = (ox, oy) => {
+        for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) {
+          const border = x === 0 || y === 0 || x === 4 || y === 4;
+          const center = x === 2 && y === 2;
+          grid[oy + y][ox + x] = border || center;
         }
+      };
+      drawFinder(0, 0); drawFinder(size - 5, 0); drawFinder(0, size - 5);
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+        const inFinder = (x < 6 && y < 6) || (x >= size - 6 && y < 6) || (x < 6 && y >= size - 6);
+        if (inFinder) continue;
+        grid[y][x] = (((seed >>> ((x * 3 + y * 7) % 24)) ^ (x * 11 + y * 17)) & 1) === 1;
       }
-      return `<svg viewBox="0 0 ${size} ${size}" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">${cells.join("")}</svg>`;
+      return grid;
+    }
+
+    function buildQrSvg(text) {
+      const grid = getQrMatrix(text), size = grid.length, rects = [];
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+        if (grid[y][x]) rects.push(`<rect x="${x}" y="${y}" width="1" height="1" fill="#141009"/>`);
+      }
+      return `<svg viewBox="0 0 ${size} ${size}" width="100%" height="100%" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">${rects.join("")}</svg>`;
     }
 
     function getFlyerState() {
       const rawUrl = (document.getElementById("fUrlInput").value || "").trim() || "https://aminlrhoul7-jpg.github.io/Azo-Print-/karte.html";
       const safeUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : "https://aminlrhoul7-jpg.github.io/Azo-Print-/karte.html";
       return {
-        badge: document.getElementById("fBadgeInput").value.trim() || "24/7 LIVE · DIGITALE KARTE",
+        badge: document.getElementById("fBadgeInput").value.trim() || "DIGITALE STEMPELKARTE",
         brand: document.getElementById("fBrandInput").value.trim() || "AZO",
-        tag: document.getElementById("fTagInput").value.trim() || "Heute lohnt sich der Besuch.",
+        tag: document.getElementById("fTagInput").value.trim() || "DeinLaden-Slogan",
         head: document.getElementById("fHeadInput").value.trim() || "Deine Stempelkarte immer dabei",
         copy: document.getElementById("fCopyInput").value.trim() || "Komm vorbei, hol dir deinen nächsten Stempel und sichere dir deine Prämie.",
         reward: document.getElementById("fRewardInput").value.trim() || "10 STEMPEL = PRÄMIE",
@@ -268,6 +339,7 @@
     }
 
     function syncFlyer() {
+      applyLuxVars();
       const st = getFlyerState();
       document.getElementById("fBadgeView").textContent = st.badge;
       document.getElementById("fBrandView").textContent = st.brand;
@@ -275,8 +347,9 @@
       document.getElementById("fHeadView").textContent = st.head;
       document.getElementById("fCopyView").textContent = st.copy;
       document.getElementById("fRewardView").textContent = st.reward;
-      const a = document.getElementById("fUrlView"); a.href = st.url; a.textContent = st.url;
-      document.getElementById("openCardDirect").href = st.url;
+      const linkBtn = document.getElementById("fUrlView");
+      linkBtn.href = st.url;
+      linkBtn.textContent = "Direkt zur Stempelkarte";
       document.getElementById("fQrBox").innerHTML = buildQrSvg(st.url);
     }
 
@@ -285,47 +358,99 @@
     );
     syncFlyer();
 
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = String(text || "").split(/\s+/).filter(Boolean);
+      let line = "", curY = y;
+      for (const w of words) {
+        const test = line ? `${line} ${w}` : w;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          ctx.fillText(line, x, curY);
+          line = w; curY += lineHeight;
+        } else line = test;
+      }
+      if (line) ctx.fillText(line, x, curY);
+      return curY;
+    }
+
     document.getElementById("dlPngBtn").addEventListener("click", () => {
       const st = getFlyerState();
-      const W = 1748, H = 2480; // DIN A5 bei 300 DPI
+      const t = LUX_THEMES[currentLux] || LUX_THEMES.obsidian;
+      const W = 1748, H = 2480;
       const canvas = document.createElement("canvas"); canvas.width = W; canvas.height = H;
       const ctx = canvas.getContext("2d");
-      const isLight = document.documentElement.getAttribute("data-theme") === "light";
-      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-      bgGrad.addColorStop(0, isLight ? "#efe8d8" : "#1c212d");
-      bgGrad.addColorStop(0.6, isLight ? "#ffffff" : "#12151c");
-      bgGrad.addColorStop(1, isLight ? "#e6dcc8" : "#07080b");
-      ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = isLight ? "#9e761e" : "#e4bd61"; ctx.lineWidth = 10; ctx.strokeRect(70, 70, W - 140, H - 140);
-      ctx.fillStyle = isLight ? "#9e761e" : "#e4bd61"; ctx.textAlign = "center";
-      ctx.font = "700 42px Inter, sans-serif"; ctx.fillText(st.badge.toUpperCase(), W / 2, 260);
-      ctx.font = "700 260px Georgia, serif"; ctx.fillText(st.brand, W / 2, 560);
-      ctx.font = "italic 76px Georgia, serif"; ctx.fillStyle = isLight ? "#181510" : "#f7f3ea"; ctx.fillText(st.tag, W / 2, 700);
-      ctx.fillStyle = isLight ? "rgba(255,255,255,0.9)" : "rgba(18,21,28,0.92)";
-      ctx.fillRect(150, 860, W - 300, 820);
-      ctx.strokeStyle = "#e4bd61"; ctx.lineWidth = 5; ctx.strokeRect(150, 860, W - 300, 820);
-      ctx.fillStyle = "#e4bd61"; ctx.font = "800 56px Inter, sans-serif"; ctx.fillText(st.head, W / 2, 975);
-      ctx.fillStyle = isLight ? "#4d463c" : "#aca598"; ctx.font = "500 42px Inter, sans-serif"; ctx.fillText(st.copy.slice(0, 72), W / 2, 1055);
-      for (let i = 0; i < 10; i++) {
-        const col = i % 5, row = Math.floor(i / 5);
-        const x = 230 + col * 265, y = 1140 + row * 195;
-        ctx.fillStyle = "#e4bd61"; ctx.fillRect(x, y, 210, 150);
-        ctx.fillStyle = "#141009"; ctx.font = "700 64px Georgia, serif"; ctx.fillText(i === 9 ? "★" : String(i + 1), x + 105, y + 98);
-      }
-      ctx.fillStyle = "#e4bd61"; ctx.fillRect(230, 1820, W - 460, 170);
-      ctx.fillStyle = "#141009"; ctx.font = "800 66px Inter, sans-serif"; ctx.fillText(st.reward, W / 2, 1928);
-      ctx.fillStyle = isLight ? "#181510" : "#f7f3ea"; ctx.font = "600 34px Inter, sans-serif"; ctx.fillText(st.url, W / 2, 2160);
-      const a = document.createElement("a"); a.download = "azo-flyer-a5.png"; a.href = canvas.toDataURL("image/png"); a.click();
-      document.getElementById("flyerMsg").textContent = "PNG heruntergeladen (azo-flyer-a5.png).";
-    });
 
-    document.getElementById("dlHtmlBtn").addEventListener("click", () => {
-      const st = getFlyerState();
-      const html = `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${esc(st.brand)} Flyer A5</title><style>@page{size:A5 portrait;margin:0}body{margin:0;display:grid;place-items:center;min-height:100vh;background:#07080b;font-family:Inter,sans-serif}.card{width:148mm;height:210mm;padding:14mm;border:2px solid #e4bd61;border-radius:16px;background:#12151c;color:#f7f3ea;display:flex;flex-direction:column;justify-content:space-between;text-align:center}h1{font-family:Georgia,serif;font-size:56px;letter-spacing:.2em;color:#e4bd61;margin:0}.cta{display:inline-block;padding:12px 20px;border-radius:12px;background:#e4bd61;color:#141009;font-weight:800;text-decoration:none}</style></head><body><div class="card"><div><div style="font-size:11px;color:#e4bd61">${esc(st.badge)}</div><h1>${esc(st.brand)}</h1><p style="font-style:italic;font-size:20px">${esc(st.tag)}</p></div><div><h2 style="color:#e4bd61">${esc(st.head)}</h2><p>${esc(st.copy)}</p><div style="padding:10px;border-radius:10px;background:#e4bd61;color:#141009;font-weight:800">${esc(st.reward)}</div></div><div><a class="cta" href="${esc(st.url)}">Stempelkarte öffnen</a><div style="font-size:10px;margin-top:8px;word-break:break-all">${esc(st.url)}</div></div></div></body></html>`;
-      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-      const url = URL.createObjectURL(blob), a = document.createElement("a");
-      a.href = url; a.download = "flyer-a5.html"; a.click(); URL.revokeObjectURL(url);
-      document.getElementById("flyerMsg").textContent = "HTML exportiert (flyer-a5.html).";
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, t.bgTop); bgGrad.addColorStop(0.58, t.bgMid); bgGrad.addColorStop(1, t.bgBot);
+      ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+
+      const glow = ctx.createRadialGradient(W / 2, 420, 40, W / 2, 420, 920);
+      glow.addColorStop(0, t.frame); glow.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+
+      roundRectPath(ctx, 64, 64, W - 128, H - 128, 72);
+      ctx.strokeStyle = t.accent; ctx.lineWidth = 8; ctx.stroke();
+      roundRectPath(ctx, 104, 104, W - 208, H - 208, 56);
+      ctx.strokeStyle = t.frame; ctx.lineWidth = 3; ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = t.accentBright; ctx.font = "700 38px Inter, sans-serif";
+      ctx.fillText(st.badge.toUpperCase(), W / 2, 260);
+
+      const brandGrad = ctx.createLinearGradient(0, 340, 0, 620);
+      brandGrad.addColorStop(0, t.accentBright); brandGrad.addColorStop(0.55, t.accent); brandGrad.addColorStop(1, t.accentDeep);
+      ctx.fillStyle = brandGrad; ctx.font = "700 250px Georgia, serif";
+      ctx.fillText(st.brand, W / 2, 575);
+
+      ctx.fillStyle = t.text; ctx.font = "italic 72px Georgia, serif";
+      ctx.fillText(st.tag, W / 2, 710);
+
+      roundRectPath(ctx, 176, 825, W - 352, 1140, 54);
+      ctx.fillStyle = t.panel; ctx.fill();
+      ctx.strokeStyle = t.frame; ctx.lineWidth = 4; ctx.stroke();
+
+      ctx.fillStyle = t.accentBright; ctx.font = "800 54px Inter, sans-serif";
+      ctx.fillText(st.head, W / 2, 935);
+
+      ctx.fillStyle = t.muted; ctx.font = "500 42px Inter, sans-serif";
+      wrapCanvasText(ctx, st.copy, W / 2, 1015, W - 470, 56);
+
+      const grid = getQrMatrix(st.url), size = grid.length, qrBox = 590, cell = qrBox / size;
+      const qx = (W - qrBox) / 2, qy = 1130;
+      roundRectPath(ctx, qx - 36, qy - 36, qrBox + 72, qrBox + 72, 42);
+      ctx.fillStyle = "#ffffff"; ctx.fill();
+      ctx.strokeStyle = t.accent; ctx.lineWidth = 6; ctx.stroke();
+      ctx.fillStyle = "#141009";
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+        if (grid[y][x]) ctx.fillRect(qx + x * cell, qy + y * cell, Math.ceil(cell), Math.ceil(cell));
+      }
+
+      const rewGrad = ctx.createLinearGradient(0, 1790, 0, 1920);
+      rewGrad.addColorStop(0, t.accentBright); rewGrad.addColorStop(0.58, t.accent); rewGrad.addColorStop(1, t.accentDeep);
+      roundRectPath(ctx, 250, 1795, W - 500, 122, 32);
+      ctx.fillStyle = rewGrad; ctx.fill();
+      ctx.fillStyle = t.btnText; ctx.font = "800 50px Inter, sans-serif";
+      ctx.fillText(st.reward, W / 2, 1875);
+
+      roundRectPath(ctx, 410, 2085, W - 820, 134, 67);
+      ctx.fillStyle = rewGrad; ctx.fill();
+      ctx.fillStyle = t.btnText; ctx.font = "800 50px Inter, sans-serif";
+      ctx.fillText("Direkt zur Stempelkarte", W / 2, 2170);
+
+      const a = document.createElement("a");
+      a.download = `azo-flyer-a5-${currentLux}.png`;
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+      document.getElementById("flyerMsg").textContent = `PNG gespeichert (${currentLux}).`;
     });
 
     function normalizeAction(raw) {
