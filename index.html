@@ -73,7 +73,6 @@
     .theme-switch { display: inline-flex; padding: 2px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); gap: 2px; }
     .theme-btn { border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px; cursor: pointer; }
     .theme-btn[aria-pressed="true"] { background: var(--surface); color: var(--ink); }
-
     .vip-hero {
       position: relative; overflow: hidden;
       background: var(--vip-bg);
@@ -106,24 +105,17 @@
     .logo svg { width: 30px; height: 30px; }
     h1 { margin: 0; font-size: 26px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.1; }
     .sub { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); }
-    .vip-chip {
-      width: 44px; height: 32px; border-radius: 9px;
-      background: linear-gradient(135deg, var(--gold-bright), var(--gold) 65%, #9f6d10);
-      border: 1px solid rgba(255, 250, 220, 0.55);
-      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
-      position: relative; flex-shrink: 0;
+    .vip-emblem {
+      width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex-shrink: 0;
+      background: rgba(245, 185, 66, 0.12); border: 1px solid rgba(245, 185, 66, 0.34); color: var(--gold);
     }
-    .vip-chip::before {
-      content: ""; position: absolute; inset: 8px 6px;
-      border: 1px solid rgba(35, 22, 5, 0.38); border-radius: 4px;
-    }
+    .vip-emblem svg { width: 24px; height: 24px; }
     .vip-foot {
       margin-top: 16px; padding-top: 11px; border-top: 1px solid rgba(245, 185, 66, 0.22);
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
       font-size: 12px; font-weight: 700; color: var(--gold); letter-spacing: 0.08em; text-transform: uppercase;
       position: relative; z-index: 1;
     }
-
     .btn {
       width: 100%; padding: 15px 18px; border-radius: 16px; font-family: inherit; font-size: 15px; font-weight: 800;
       text-decoration: none; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 1px solid var(--line);
@@ -171,7 +163,16 @@
             <p class="sub">10 Stempel = Prämie</p>
           </div>
         </div>
-        <div class="vip-chip" aria-hidden="true"></div>
+        <div class="vip-emblem" aria-hidden="true">
+          <svg viewBox="0 0 28 24" fill="currentColor">
+            <path d="M3 19.5h22v2.2H3V19.5zm1.3-2.1L2.2 6.8l5.6 4.7L14 3.5l6.2 8 5.6-4.7-2.1 10.6H4.3z"/>
+            <circle cx="2.2" cy="5.4" r="1.7"/>
+            <circle cx="8.3" cy="9.6" r="1.6"/>
+            <circle cx="14" cy="2.3" r="1.8"/>
+            <circle cx="19.7" cy="9.6" r="1.6"/>
+            <circle cx="25.8" cy="5.4" r="1.7"/>
+          </svg>
+        </div>
       </div>
       <div class="vip-foot">
         <span>0001–1000</span>
@@ -232,15 +233,12 @@
 
     (async () => {
       try {
-        const { data, error } = await withTimeout(
-          supabase.rpc('get_studio_live24', { p_tenant_slug: TENANT_SLUG }),
-          6000
-        );
+        const { data, error } = await withTimeout(supabase.rpc('get_studio_live24', { p_tenant_slug: TENANT_SLUG }), 6000);
         const row = Array.isArray(data) ? data[0] : data;
         if (!error && row) {
           const a = document.getElementById('live24Anchor');
           if (row.text) a.textContent = row.text;
-          if (row.url) a.href = row.url;
+          if (row.url && !/kasse\.html/i.test(row.url)) a.href = row.url;
         }
       } catch (_) {}
     })();
@@ -252,7 +250,6 @@
     const writeCookie = (name, val) => {
       document.cookie = `${name}=${encodeURIComponent(val)}; max-age=31536000; path=/; SameSite=Lax`;
     };
-
     const getDeviceKey = () => {
       let k = '';
       try { k = localStorage.getItem(STORAGE_DEVICE) || ''; } catch (_) {}
@@ -262,13 +259,11 @@
       writeCookie(STORAGE_DEVICE, k);
       return k;
     };
-
     const readSavedLink = () => {
       try { const s = JSON.parse(localStorage.getItem(STORAGE_LINK) || 'null'); if (s?.token && s?.sig) return s; } catch (_) {}
       try { const c = JSON.parse(readCookie(STORAGE_LINK) || 'null'); if (c?.token && c?.sig) return c; } catch (_) {}
       return null;
     };
-
     const writeSavedLink = (obj) => {
       const raw = JSON.stringify(obj);
       try { localStorage.setItem(STORAGE_LINK, raw); } catch (_) {}
@@ -287,10 +282,11 @@
     resetUi();
 
     const goToCard = (saved) => {
-      const target = new URL('./karte.html', location.href);
-      target.searchParams.set('t', saved.token);
-      target.searchParams.set('sig', saved.sig);
-      location.href = target.toString();
+      const dir = location.pathname.replace(/[^/]*$/, '');
+      const url = new URL(`${location.origin}${dir}karte.html`);
+      url.searchParams.set('t', String(saved.token));
+      url.searchParams.set('sig', String(saved.sig));
+      location.assign(url.toString());
     };
 
     const openOrClaimCard = async () => {
@@ -299,22 +295,18 @@
       try {
         const saved = readSavedLink();
         if (saved?.token && saved?.sig) { goToCard(saved); return; }
-
-        const deviceKey = getDeviceKey();
         const { data, error } = await withTimeout(
-          supabase.rpc('claim_next_card_simple', { p_tenant_slug: TENANT_SLUG, p_device_key: deviceKey }),
+          supabase.rpc('claim_next_card_simple', { p_tenant_slug: TENANT_SLUG, p_device_key: getDeviceKey() }),
           12000
         );
         const row = Array.isArray(data) ? data[0] : data;
-
         if (error) {
           setStatus('Karte konnte nicht geladen werden: ' + (error.message || 'Bitte erneut tippen.'), 'err');
           claiming = false; openBtn.disabled = false; return;
         }
         if (!row?.ok || !row?.token || !row?.sig) {
           const isFull = row?.error === 'limit_1000_reached' || row?.error === 'limit_500_reached';
-          const reason = isFull ? 'Alle 1000 Karten sind aktuell vergeben.' : (row?.error || 'Karte konnte nicht erstellt werden.');
-          setStatus(reason, 'err');
+          setStatus(isFull ? 'Alle 1000 Karten sind aktuell vergeben.' : (row?.error || 'Karte konnte nicht erstellt werden.'), 'err');
           claiming = false; openBtn.disabled = false; return;
         }
         const linkData = { token: row.token, sig: row.sig, card_number: row.card_number };
