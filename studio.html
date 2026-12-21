@@ -346,6 +346,22 @@
     </div>
   </div>
 
+  <div id="nameModal" class="modal-bg" aria-hidden="true">
+    <div class="modal narrow">
+      <div class="head" style="margin-bottom:12px;">
+        <h2 id="nameModalTitle" style="margin:0;font-size:17px;">Name bearbeiten</h2>
+        <button id="closeNameBtn" class="sm" type="button">Schließen</button>
+      </div>
+      <form id="nameForm">
+        <label for="nameInput">Kartenname (leer lassen zum Löschen)</label>
+        <input id="nameInput" type="text" maxlength="80" placeholder="z. B. Max Mustermann" />
+        <div class="row">
+          <button class="primary" type="submit">Name speichern</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
@@ -356,6 +372,7 @@
     const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg';
     const STORAGE_THEME = 'azo_theme_v1';
     const STORAGE_AUDIT_PIN = 'azo_audit_pin_v1';
+    const STORAGE_NAME_RESET = 'azo_holder_names_reset_v1';
 
     const rootEl = document.documentElement;
     const themeMeta = document.querySelector('meta[name="theme-color"]');
@@ -383,6 +400,7 @@
     let auditLogs = [];
     let isSignedIn = false;
     let pinMode = 'reset';
+    let editingCardNumber = '';
 
     const outEl = document.getElementById('out');
     const out = (m, type = '') => { outEl.textContent = m; outEl.className = 'toast' + (type ? ' ' + type : ''); };
@@ -408,6 +426,29 @@
     const syncPinButtonLabel = () => {
       const btn = document.getElementById('auditPinSetBtn');
       btn.textContent = getSavedAuditPin() ? 'PIN ändern' : '4-stellige PIN festlegen';
+    };
+
+    const runOneTimeNameReset = async () => {
+      try {
+        if (localStorage.getItem(STORAGE_NAME_RESET) === 'done') return '';
+      } catch (_) {}
+
+      let dbResetDone = false;
+      for (const fn of ['reset_studio_holder_names', 'clear_studio_card_names']) {
+        const { error } = await supabase.rpc(fn, { p_tenant_slug: TENANT_SLUG });
+        if (!error) { dbResetDone = true; break; }
+      }
+      if (!dbResetDone) {
+        const { error } = await supabase.rpc('set_card_holder_name', { p_tenant_slug: TENANT_SLUG, p_card_number: '*', p_holder_name: '' });
+        if (!error) dbResetDone = true;
+      }
+      try {
+        Object.keys(localStorage).forEach((k) => {
+          if (/holder|name/i.test(k) && k !== STORAGE_NAME_RESET) localStorage.removeItem(k);
+        });
+        localStorage.setItem(STORAGE_NAME_RESET, 'done');
+      } catch (_) {}
+      return dbResetDone ? 'Gespeicherte Kartennamen einmalig zurückgesetzt.' : '';
     };
 
     const loadLive24 = async () => {
@@ -579,6 +620,50 @@
       out('Audit-Protokoll komplett zurückgesetzt.', 'ok-t');
     };
 
+    const nameModal = document.getElementById('nameModal');
+    const nameInput = document.getElementById('nameInput');
+    document.getElementById('closeNameBtn').onclick = () => nameModal.classList.remove('open');
+
+    const openNameModal = (cardNumber) => {
+      const c = normCard(cardNumber);
+      if (!c) return;
+      editingCardNumber = c;
+      const existing = cards.find((item) => item.card_number === c);
+      document.getElementById('nameModalTitle').textContent = `Name für Karte #${c} bearbeiten`;
+      nameInput.value = existing?.holder_name || '';
+      nameModal.classList.add('open');
+      nameInput.focus();
+    };
+
+    document.getElementById('nameForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const c = editingCardNumber;
+      if (!c) return;
+      const holderName = nameInput.value.trim();
+      let error = null;
+
+      const primary = await supabase.rpc('set_card_holder_name', {
+        p_tenant_slug: TENANT_SLUG,
+        p_card_number: c,
+        p_holder_name: holderName
+      });
+      error = primary.error;
+      if (error) {
+        const fallback = await supabase.rpc('update_studio_card_name', {
+          p_tenant_slug: TENANT_SLUG,
+          p_card_number: c,
+          p_holder_name: holderName
+        });
+        error = fallback.error;
+      }
+      if (error) {
+        return out('Name konnte nicht gespeichert werden (RPC fehlt ggf. in Supabase): ' + error.message, 'err-t');
+      }
+      nameModal.classList.remove('open');
+      await Promise.all([loadCards(), loadAudit()]);
+      out(holderName ? `Karte #${c}: Name auf „${holderName}“ geändert.` : `Karte #${c}: Name gelöscht.`, 'ok-t');
+    };
+
     document.getElementById('bcSendBtn').onclick = async () => {
       const { data, error } = await supabase.rpc('send_studio_broadcast', {
         p_tenant_slug: TENANT_SLUG,
@@ -608,6 +693,7 @@
           <td>${Number(c.redeemed_count) || 0}</td>
           <td>${Number(c.days_inactive) || 0} d</td>
           <td class="acts">
+            <button class="sm" data-a="name" data-c="${c.card_number}">Name</button>
             <button class="ok sm" data-a="add" data-c="${c.card_number}">+1</button>
             <button class="warn sm" data-a="sub" data-c="${c.card_number}">−1</button>
             <button class="danger sm" data-a="del" data-c="${c.card_number}">Löschen</button>
@@ -652,6 +738,7 @@
     };
 
     const rowAction = async (a, c) => {
+      if (a === 'name') return openNameModal(c);
       if (a === 'add') return adjust(c, 1);
       if (a === 'sub') return adjust(c, -1);
       if (a === 'del') return removeCard(c);
@@ -666,11 +753,14 @@
       if (!yes) {
         document.getElementById('posterModal').classList.remove('open');
         pinModal.classList.remove('open');
+        nameModal.classList.remove('open');
       }
       if (yes) {
         syncPinButtonLabel();
+        const resetMsg = await runOneTimeNameReset();
         await Promise.all([loadCards(), loadAudit(), loadLive24()]);
         await loadBroadcast();
+        if (resetMsg) out(resetMsg, 'ok-t');
       }
     };
 
