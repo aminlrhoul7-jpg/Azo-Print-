@@ -217,7 +217,7 @@
         <div style="overflow:auto;">
           <table>
             <thead>
-              <tr><th>Zeit</th><th>Aktion</th><th>Ziel</th><th>Akteur</th></tr>
+              <tr><th>Wann</th><th>Wer</th><th>Karte</th><th>Wie (Aktion)</th><th>Wo</th></tr>
             </thead>
             <tbody id="auditTbody"></tbody>
           </table>
@@ -354,11 +354,12 @@
         ? rows.map(r => `
           <tr>
             <td>${esc(new Date(r.created_at).toLocaleString("de-DE"))}</td>
-            <td>${esc(r.action)}</td>
-            <td>${esc(r.target || "–")}</td>
             <td>${esc(r.actor_email || "–")}</td>
+            <td><strong>${esc(r.target || "–")}</strong></td>
+            <td>${esc(r.action)}</td>
+            <td>${esc(r.where_from || "Studio")}</td>
           </tr>`).join("")
-        : `<tr><td colspan="4" class="muted">Keine Einträge vorhanden.</td></tr>`;
+        : `<tr><td colspan="5" class="muted">Keine Einträge vorhanden.</td></tr>`;
     }
 
     async function refreshAll() {
