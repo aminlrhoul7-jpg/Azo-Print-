@@ -9,6 +9,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+  <script>
+    if (typeof window.qrcode !== "function") {
+      document.write('<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"><\/script>');
+    }
+  </script>
   <style>
     :root {
       --bg: #07080b; --surface: #12151c; --surface-2: #1c212d; --text: #f7f3ea;
@@ -46,12 +51,12 @@
     .preview-msg { font-size: 13px; line-height: 1.4; }
     .preview-cta { align-self: flex-start; padding: 8px 13px; border-radius: 10px; background: linear-gradient(180deg, #fff0bd 0%, var(--gold) 55%, #b38324 100%); color: #141009; font-size: 12px; font-weight: 800; }
 
-    .palette-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-    .swatch-btn { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 6px; border-radius: 14px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 11px; font-weight: 700; cursor: pointer; }
+    .palette-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch-btn { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 10px; border-radius: 14px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 11.5px; font-weight: 700; cursor: pointer; }
     .swatch-btn.active { border-color: var(--gold-bright); box-shadow: 0 0 0 2px rgba(228,189,97,0.35); }
-    .swatch-dot { width: 24px; height: 24px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,0.35); }
+    .swatch-dot { width: 16px; height: 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.35); flex-shrink: 0; }
 
-    .flyer-layout { display: grid; grid-template-columns: minmax(290px, 360px) 1fr; gap: 18px; align-items: start; }
+    .flyer-layout { display: grid; grid-template-columns: minmax(295px, 365px) 1fr; gap: 18px; align-items: start; }
     .flyer-stage { display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,0.22); border: 1px dashed var(--border); border-radius: 20px; padding: 14px; }
     .flyer-sheet {
       width: 100%; aspect-ratio: 148 / 210; position: relative; overflow: hidden; border-radius: 20px;
@@ -61,14 +66,15 @@
     }
     .flyer-inner-frame { position: absolute; inset: 8px; border-radius: 15px; border: 1px solid var(--f-frame); pointer-events: none; }
     .flyer-badge { position: relative; z-index: 1; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--f-frame); background: rgba(255,255,255,0.06); color: var(--f-accent-bright); font-size: 9px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
-    .flyer-crown { position: relative; z-index: 1; width: 64px; height: 42px; margin: 4px auto 0; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.4)); }
-    .flyer-brand { position: relative; z-index: 1; margin: 2px 0 2px; font-family: "Cormorant Garamond", Georgia, serif; font-size: 46px; font-weight: 700; letter-spacing: 0.24em; line-height: 0.98; background: linear-gradient(180deg, var(--f-accent-bright) 0%, var(--f-accent) 60%, var(--f-accent-deep) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .flyer-crown { position: relative; z-index: 1; width: 62px; height: 40px; margin: 2px auto 0; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.4)); }
+    .flyer-brand { position: relative; z-index: 1; margin: 2px 0 2px; font-family: "Cormorant Garamond", Georgia, serif; font-size: 48px; font-weight: 700; letter-spacing: 0.24em; line-height: 0.98; background: linear-gradient(180deg, var(--f-accent-bright) 0%, var(--f-accent) 60%, var(--f-accent-deep) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
     .flyer-tag { position: relative; z-index: 1; font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 17px; margin: 2px 0 0; color: var(--f-text); opacity: 0.92; }
-    .flyer-box { position: relative; z-index: 1; width: 100%; background: var(--f-panel); border: 1px solid var(--f-frame); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-    .flyer-head { font-size: 11.5px; font-weight: 800; color: var(--f-accent-bright); margin: 0; }
-    .flyer-copy { font-size: 9.2px; line-height: 1.42; color: var(--f-muted); margin: 0; white-space: pre-line; text-align: left; width: 100%; }
-    .flyer-qr-small { width: 102px; height: 102px; border-radius: 12px; background: #fff; padding: 7px; border: 1.5px solid var(--f-accent); box-shadow: 0 8px 20px rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center; }
-    .flyer-reward { width: 100%; padding: 8px 10px; border-radius: 10px; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; color: var(--f-btn-text); background: linear-gradient(180deg, var(--f-accent-bright) 0%, var(--f-accent) 58%, var(--f-accent-deep) 100%); }
+    .flyer-box { position: relative; z-index: 1; width: 100%; background: var(--f-panel); border: 1px solid var(--f-frame); border-radius: 16px; padding: 14px 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .flyer-head { font-family: "Cormorant Garamond", Georgia, serif; font-size: 20px; font-weight: 700; letter-spacing: 0.03em; color: var(--f-accent-bright); margin: 0; line-height: 1.15; }
+    .flyer-devices { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 18px; font-weight: 700; color: var(--f-text); margin: 2px 0 0; }
+    .flyer-qr-wrap { width: 122px; height: 122px; border-radius: 14px; background: #ffffff; padding: 8px; border: 1.5px solid var(--f-accent); box-shadow: 0 10px 24px rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center; }
+    .flyer-qr-caption { font-size: 9.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--f-muted); }
+    .flyer-reward { position: relative; z-index: 1; width: 100%; padding: 10px 12px; border-radius: 12px; font-family: "Cormorant Garamond", Georgia, serif; font-size: 23px; font-weight: 700; letter-spacing: 0.05em; color: var(--f-btn-text); background: linear-gradient(180deg, var(--f-accent-bright) 0%, var(--f-accent) 58%, var(--f-accent-deep) 100%); box-shadow: 0 6px 18px rgba(0,0,0,0.32); }
 
     .pin-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
     .pin-badge { font-size: 11px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--gold); font-weight: 600; }
@@ -78,7 +84,7 @@
     th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,0.06); }
     .stack { display: flex; flex-direction: column; gap: 10px; }
     .hidden { display: none; }
-    @media (max-width: 780px) { .flyer-layout { grid-template-columns: 1fr; } .palette-row { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 780px) { .flyer-layout { grid-template-columns: 1fr; } }
     @media (max-width: 640px) { .topbar { grid-template-columns: 1fr auto; } .title { grid-column: 1 / -1; order: -1; } }
   </style>
 </head>
@@ -160,32 +166,32 @@
                 <p class="flyer-tag" id="fTagView">DeinLaden-Slogan</p>
               </div>
               <div class="flyer-box">
-                <p class="flyer-head" id="fHeadView">Deine Stempelkarte immer dabei
-                   in 3 Schritten</p>
-                <p class="flyer-copy" id="fCopyView">iPhone (Safari): 1. QR-Code mit der Kamera scannen oder den Link antippen. 2. Unten auf das Teilen-Symbol (Kästchen mit Pfeil nach oben) tippen. 3. „Zum Home-Bildschirm“ wählen und oben rechts auf „Hinzufügen“ tippen.
-Samsung / Android (Chrome): 1. QR-Code mit der Kamera scannen oder den Link antippen. 2. Oben rechts auf die drei Punkte (⋮) tippen. 3. „Zum Startbildschirm hinzufügen“ wählen und bestätigen.</p>
-                <div class="flyer-qr-small" id="fQrBox"></div>
-                <div class="flyer-reward" id="fRewardView">10</div>
+                <p class="flyer-head" id="fHeadView">Deine Stempelkarte</p>
+                <p class="flyer-devices" id="fDevicesView">Für iPhone und Samsung</p>
+                <div class="flyer-qr-wrap" id="fQrBox"></div>
+                <div class="flyer-qr-caption" id="fQrCaptionView">QR-Code zur AZO Startseite</div>
               </div>
+              <div class="flyer-reward" id="fRewardView">10 Stempel = Prämie</div>
             </article>
           </div>
 
           <div class="stack">
-            <div class="preview-label" style="margin:0;">Luxus-Farbwelt (5 Stile)</div>
+            <div class="preview-label" style="margin:0;">LUXUS-FARBWELT VIP (6 STILE)</div>
             <div class="palette-row" id="paletteRow">
               <button type="button" class="swatch-btn active" data-theme="obsidian"><span class="swatch-dot" style="background:linear-gradient(135deg,#0d1017,#e4bd61)"></span>Obsidian</button>
               <button type="button" class="swatch-btn" data-theme="ivory"><span class="swatch-dot" style="background:linear-gradient(135deg,#f6f1e6,#9e761e)"></span>Ivory</button>
               <button type="button" class="swatch-btn" data-theme="emerald"><span class="swatch-dot" style="background:linear-gradient(135deg,#0c241d,#d4b26a)"></span>Emerald</button>
               <button type="button" class="swatch-btn" data-theme="burgundy"><span class="swatch-dot" style="background:linear-gradient(135deg,#240d14,#e5b39b)"></span>Burgundy</button>
               <button type="button" class="swatch-btn" data-theme="sapphire"><span class="swatch-dot" style="background:linear-gradient(135deg,#0c172b,#cfd8ea)"></span>Sapphire</button>
+              <button type="button" class="swatch-btn" data-theme="royal"><span class="swatch-dot" style="background:linear-gradient(135deg,#3b2908,#fff0bd)"></span>Royal Gold</button>
             </div>
             <input id="fBadgeInput" type="text" value="DIGITALE STEMPELKARTE" placeholder="Badge oben" />
             <input id="fBrandInput" type="text" value="AZO" placeholder="Markenname" />
             <input id="fTagInput" type="text" value="DeinLaden-Slogan" placeholder="Slogan" />
-            <input id="fHeadInput" type="text" value="Deine Stempelkarte immer dabei in 3 Schritten" placeholder="Überschrift" />
-            <textarea id="fCopyInput" rows="5" placeholder="Anleitung für iPhone &amp; Samsung">iPhone (Safari): 1. QR-Code mit der Kamera scannen oder den Link antippen. 2. Unten auf das Teilen-Symbol (Kästchen mit Pfeil nach oben) tippen. 3. „Zum Home-Bildschirm“ wählen und oben rechts auf „Hinzufügen“ tippen.
-Samsung / Android (Chrome): 1. QR-Code mit der Kamera scannen oder den Link antippen. 2. Oben rechts auf die drei Punkte (⋮) tippen. 3. „Zum Startbildschirm hinzufügen“ wählen und bestätigen.</textarea>
-            <input id="fRewardInput" type="text" value="10" placeholder="Prämien-Wert / Zahl" />
+            <input id="fHeadInput" type="text" value="Deine Stempelkarte" placeholder="Überschrift" />
+            <input id="fDevicesInput" type="text" value="Für iPhone und Samsung" placeholder="Gerätezeile über QR-Code" />
+            <input id="fQrCaptionInput" type="text" value="QR-Code zur AZO Startseite" placeholder="Beschriftung unter QR-Code" />
+            <input id="fRewardInput" type="text" value="10 Stempel = Prämie" placeholder="Prämien-Zeile" />
             <input id="fUrlInput" type="url" value="https://aminlrhoul7-jpg.github.io/Azo-Print-/index.html" placeholder="Ziel-Link (AZO Startseite)" />
             <div class="row">
               <button type="button" class="btn-gold" id="dlPngBtn">PNG herunterladen</button>
@@ -235,11 +241,12 @@ Samsung / Android (Chrome): 1. QR-Code mit der Kamera scannen oder den Link anti
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const LUX_THEMES = {
-      obsidian: { bgTop: "#1d222e", bgMid: "#10131a", bgBot: "#06070a", text: "#f7f3ea", muted: "#b7b0a1", panel: "rgba(18,21,28,0.82)", accent: "#e4bd61", accentBright: "#fff2c6", accentDeep: "#8b6314", frame: "rgba(228,189,97,0.38)", btnText: "#141009" },
-      ivory:    { bgTop: "#fbf7ef", bgMid: "#f2ead9", bgBot: "#e5d9c1", text: "#1b1610", muted: "#685d4e", panel: "rgba(255,252,246,0.88)", accent: "#9e761e", accentBright: "#cfa645", accentDeep: "#5e430b", frame: "rgba(158,118,30,0.36)", btnText: "#fff9ec" },
-      emerald:  { bgTop: "#16382e", bgMid: "#0c221b", bgBot: "#06130f", text: "#f2f7f4", muted: "#a5bdb3", panel: "rgba(12,34,27,0.84)", accent: "#d4b26a", accentBright: "#f7e5b5", accentDeep: "#7a5d22", frame: "rgba(212,178,106,0.38)", btnText: "#0b1a15" },
-      burgundy: { bgTop: "#36141f", bgMid: "#210b12", bgBot: "#110509", text: "#f9f1f3", muted: "#c7aeb5", panel: "rgba(33,11,18,0.85)", accent: "#e5b39b", accentBright: "#ffe2d4", accentDeep: "#8c5742", frame: "rgba(229,179,155,0.38)", btnText: "#1c080f" },
-      sapphire: { bgTop: "#152747", bgMid: "#0d182d", bgBot: "#060c18", text: "#f2f5fb", muted: "#a9b7d0", panel: "rgba(13,24,45,0.85)", accent: "#cfd8ea", accentBright: "#ffffff", accentDeep: "#6e7f9e", frame: "rgba(207,216,234,0.38)", btnText: "#0b1426" }
+      obsidian: { bgTop: "#1d222e", bgMid: "#10131a", bgBot: "#06070a", text: "#f7f3ea", muted: "#b7b0a1", panel: "rgba(18,21,28,0.84)", accent: "#e4bd61", accentBright: "#fff2c6", accentDeep: "#8b6314", frame: "rgba(228,189,97,0.38)", btnText: "#141009" },
+      ivory:    { bgTop: "#fbf7ef", bgMid: "#f2ead9", bgBot: "#e5d9c1", text: "#1b1610", muted: "#685d4e", panel: "rgba(255,252,246,0.9)", accent: "#9e761e", accentBright: "#cfa645", accentDeep: "#5e430b", frame: "rgba(158,118,30,0.36)", btnText: "#fff9ec" },
+      emerald:  { bgTop: "#16382e", bgMid: "#0c221b", bgBot: "#06130f", text: "#f2f7f4", muted: "#a5bdb3", panel: "rgba(12,34,27,0.86)", accent: "#d4b26a", accentBright: "#f7e5b5", accentDeep: "#7a5d22", frame: "rgba(212,178,106,0.38)", btnText: "#0b1a15" },
+      burgundy: { bgTop: "#36141f", bgMid: "#210b12", bgBot: "#110509", text: "#f9f1f3", muted: "#c7aeb5", panel: "rgba(33,11,18,0.86)", accent: "#e5b39b", accentBright: "#ffe2d4", accentDeep: "#8c5742", frame: "rgba(229,179,155,0.38)", btnText: "#1c080f" },
+      sapphire: { bgTop: "#152747", bgMid: "#0d182d", bgBot: "#060c18", text: "#f2f5fb", muted: "#a9b7d0", panel: "rgba(13,24,45,0.86)", accent: "#cfd8ea", accentBright: "#ffffff", accentDeep: "#6e7f9e", frame: "rgba(207,216,234,0.38)", btnText: "#0b1426" },
+      royal:    { bgTop: "#4a330a", bgMid: "#261a05", bgBot: "#100b02", text: "#fff7e2", muted: "#dcc898", panel: "rgba(38,26,5,0.88)", accent: "#f0c869", accentBright: "#fff5d2", accentDeep: "#9a6c16", frame: "rgba(240,200,105,0.45)", btnText: "#1b1203" }
     };
 
     let hasPin = false, auditCache = [], currentLux = "obsidian";
@@ -283,20 +290,26 @@ Samsung / Android (Chrome): 1. QR-Code mit der Kamera scannen oder den Link anti
       });
     });
 
-    function buildRealQrDataUrl(text) {
+    function createQrInstance(text) {
       if (typeof window.qrcode !== "function") return null;
       const qr = window.qrcode(0, "M");
       qr.addData(text);
       qr.make();
+      return qr;
+    }
+
+    function buildRealQrDataUrl(text) {
+      const qr = createQrInstance(text);
+      if (!qr) return null;
       const count = qr.getModuleCount();
-      const scale = 10, margin = 2;
+      const scale = 12, margin = 4;
       const size = (count + margin * 2) * scale;
       const c = document.createElement("canvas");
       c.width = size; c.height = size;
       const ctx = c.getContext("2d");
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, size, size);
-      ctx.fillStyle = "#141009";
+      ctx.fillStyle = "#111111";
       for (let r = 0; r < count; r++) {
         for (let col = 0; col < count; col++) {
           if (qr.isDark(r, col)) ctx.fillRect((col + margin) * scale, (r + margin) * scale, scale, scale);
@@ -312,9 +325,10 @@ Samsung / Android (Chrome): 1. QR-Code mit der Kamera scannen oder den Link anti
         badge: document.getElementById("fBadgeInput").value.trim() || "DIGITALE STEMPELKARTE",
         brand: document.getElementById("fBrandInput").value.trim() || "AZO",
         tag: document.getElementById("fTagInput").value.trim() || "DeinLaden-Slogan",
-        head: document.getElementById("fHeadInput").value.trim() || "Deine Stempelkarte immer dabei in 3 Schritten",
-        copy: document.getElementById("fCopyInput").value.trim() || "",
-        reward: document.getElementById("fRewardInput").value.trim() || "10",
+        head: document.getElementById("fHeadInput").value.trim() || "Deine Stempelkarte",
+        devices: document.getElementById("fDevicesInput").value.trim() || "Für iPhone und Samsung",
+        qrCaption: document.getElementById("fQrCaptionInput").value.trim() || "QR-Code zur AZO Startseite",
+        reward: document.getElementById("fRewardInput").value.trim() || "10 Stempel = Prämie",
         url: safeUrl
       };
     }
@@ -326,7 +340,8 @@ Samsung / Android (Chrome): 1. QR-Code mit der Kamera scannen oder den Link anti
       document.getElementById("fBrandView").textContent = st.brand;
       document.getElementById("fTagView").textContent = st.tag;
       document.getElementById("fHeadView").textContent = st.head;
-      document.getElementById("fCopyView").textContent = st.copy;
+      document.getElementById("fDevicesView").textContent = st.devices;
+      document.getElementById("fQrCaptionView").textContent = st.qrCaption;
       document.getElementById("fRewardView").textContent = st.reward;
 
       const qrBox = document.getElementById("fQrBox");
@@ -334,11 +349,11 @@ Samsung / Android (Chrome): 1. QR-Code mit der Kamera scannen oder den Link anti
       if (built) {
         qrBox.innerHTML = `<img src="${built.url}" alt="QR-Code zur AZO Startseite" style="width:100%;height:100%;object-fit:contain;border-radius:6px;" />`;
       } else {
-        qrBox.innerHTML = `<span style="color:#141009;font-size:10px;font-weight:700;">QR lädt…</span>`;
+        qrBox.innerHTML = `<span style="color:#141009;font-size:10px;font-weight:700;">QR nicht verfügbar</span>`;
       }
     }
 
-    ["fBadgeInput","fBrandInput","fTagInput","fHeadInput","fCopyInput","fRewardInput","fUrlInput"].forEach(id =>
+    ["fBadgeInput","fBrandInput","fTagInput","fHeadInput","fDevicesInput","fQrCaptionInput","fRewardInput","fUrlInput"].forEach(id =>
       document.getElementById(id).addEventListener("input", syncFlyer)
     );
     syncFlyer();
@@ -349,22 +364,8 @@ Samsung / Android (Chrome): 1. QR-Code mit der Kamera scannen oder den Link anti
       ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
     }
 
-    function wrapCanvasLines(ctx, text, x, y, maxWidth, lineHeight) {
-      const paragraphs = String(text || "").split(/\n+/);
-      let curY = y;
-      for (const p of paragraphs) {
-        const words = p.trim().split(/\s+/).filter(Boolean);
-        let line = "";
-        for (const w of words) {
-          const test = line ? `${line} ${w}` : w;
-          if (ctx.measureText(test).width > maxWidth && line) { ctx.fillText(line, x, curY); line = w; curY += lineHeight; }
-          else line = test;
-        }
-        if (line) { ctx.fillText(line, x, curY); curY += lineHeight * 1.15; }
-      }
-    }
-
-    document.getElementById("dlPngBtn").addEventListener("click", () => {
+    document.getElementById("dlPngBtn").addEventListener("click", async () => {
+      if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch {} }
       const st = getFlyerState();
       const t = LUX_THEMES[currentLux] || LUX_THEMES.obsidian;
       const W = 1748, H = 2480;
@@ -393,50 +394,54 @@ Samsung / Android (Chrome): 1. QR-Code mit der Kamera scannen oder den Link anti
 
       const brandGrad = ctx.createLinearGradient(0, 460, 0, 670);
       brandGrad.addColorStop(0, t.accentBright); brandGrad.addColorStop(0.55, t.accent); brandGrad.addColorStop(1, t.accentDeep);
-      ctx.fillStyle = brandGrad; ctx.font = "700 215px Georgia, serif";
-      ctx.fillText(st.brand, W / 2, 635);
+      ctx.fillStyle = brandGrad; ctx.font = "700 220px 'Cormorant Garamond', Georgia, serif";
+      ctx.fillText(st.brand, W / 2, 640);
 
-      ctx.fillStyle = t.text; ctx.font = "italic 66px Georgia, serif";
-      ctx.fillText(st.tag, W / 2, 740);
+      ctx.fillStyle = t.text; ctx.font = "italic 68px 'Cormorant Garamond', Georgia, serif";
+      ctx.fillText(st.tag, W / 2, 745);
 
-      roundRectPath(ctx, 166, 815, W - 332, 1465, 54);
+      roundRectPath(ctx, 176, 825, W - 352, 1175, 54);
       ctx.fillStyle = t.panel; ctx.fill();
       ctx.strokeStyle = t.frame; ctx.lineWidth = 4; ctx.stroke();
 
-      ctx.fillStyle = t.accentBright; ctx.font = "800 48px Inter, sans-serif";
-      ctx.fillText(st.head, W / 2, 910);
+      ctx.fillStyle = t.accentBright; ctx.font = "700 84px 'Cormorant Garamond', Georgia, serif";
+      ctx.fillText(st.head, W / 2, 945);
 
-      ctx.textAlign = "left";
-      ctx.fillStyle = t.muted; ctx.font = "500 36px Inter, sans-serif";
-      wrapCanvasLines(ctx, st.copy, 235, 995, W - 470, 48);
+      ctx.fillStyle = t.text; ctx.font = "italic 72px 'Cormorant Garamond', Georgia, serif";
+      ctx.fillText(st.devices, W / 2, 1040);
 
       const built = buildRealQrDataUrl(st.url);
-      const qrBox = 450, qx = (W - qrBox) / 2, qy = 1525;
-      roundRectPath(ctx, qx - 28, qy - 28, qrBox + 56, qrBox + 56, 36);
+      const qrOuter = 680, qx = (W - qrOuter) / 2, qy = 1110;
+      roundRectPath(ctx, qx, qy, qrOuter, qrOuter, 44);
       ctx.fillStyle = "#ffffff"; ctx.fill();
       ctx.strokeStyle = t.accent; ctx.lineWidth = 6; ctx.stroke();
       if (built) {
         const { qr, count } = built;
-        const cell = qrBox / count;
-        ctx.fillStyle = "#141009";
+        const quiet = 3;
+        const cell = (qrOuter - 48) / (count + quiet * 2);
+        const startX = qx + 24 + quiet * cell;
+        const startY = qy + 24 + quiet * cell;
+        ctx.fillStyle = "#111111";
         for (let r = 0; r < count; r++) for (let c = 0; c < count; c++) {
-          if (qr.isDark(r, c)) ctx.fillRect(qx + c * cell, qy + r * cell, Math.ceil(cell), Math.ceil(cell));
+          if (qr.isDark(r, c)) ctx.fillRect(startX + c * cell, startY + r * cell, Math.ceil(cell), Math.ceil(cell));
         }
       }
 
-      ctx.textAlign = "center";
-      const rewGrad = ctx.createLinearGradient(0, 2060, 0, 2200);
+      ctx.fillStyle = t.muted; ctx.font = "700 36px Inter, sans-serif";
+      ctx.fillText(st.qrCaption.toUpperCase(), W / 2, 1895);
+
+      const rewGrad = ctx.createLinearGradient(0, 2060, 0, 2230);
       rewGrad.addColorStop(0, t.accentBright); rewGrad.addColorStop(0.58, t.accent); rewGrad.addColorStop(1, t.accentDeep);
-      roundRectPath(ctx, 250, 2065, W - 500, 145, 34);
+      roundRectPath(ctx, 220, 2065, W - 440, 165, 42);
       ctx.fillStyle = rewGrad; ctx.fill();
-      ctx.fillStyle = t.btnText; ctx.font = "800 76px Inter, sans-serif";
-      ctx.fillText(st.reward, W / 2, 2163);
+      ctx.fillStyle = t.btnText; ctx.font = "700 94px 'Cormorant Garamond', Georgia, serif";
+      ctx.fillText(st.reward, W / 2, 2178);
 
       const a = document.createElement("a");
       a.download = `azo-flyer-a5-${currentLux}.png`;
       a.href = canvas.toDataURL("image/png");
       a.click();
-      document.getElementById("flyerMsg").textContent = `PNG gespeichert (${currentLux}).`;
+      document.getElementById("flyerMsg").textContent = built ? `PNG gespeichert (${currentLux}, gültiger QR).` : `PNG gespeichert (${currentLux}, QR-Skript prüfen).`;
     });
 
     function normalizeAction(raw) {
