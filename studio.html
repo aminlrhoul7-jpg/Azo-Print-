@@ -55,98 +55,59 @@
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0;
-      min-height: 100svh;
-      padding: 20px 14px 64px;
+      margin: 0; min-height: 100svh; padding: 20px 14px 64px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background:
         radial-gradient(700px circle at 10% -5%, var(--glow-1), transparent 52%),
         radial-gradient(680px circle at 92% 8%, var(--glow-2), transparent 50%),
         radial-gradient(620px circle at 50% 105%, var(--glow-3), transparent 55%),
         var(--bg);
-      color: var(--ink);
-      -webkit-font-smoothing: antialiased;
-      transition: background-color .2s ease, color .2s ease;
+      color: var(--ink); -webkit-font-smoothing: antialiased;
     }
     .wrap { max-width: 980px; margin: 0 auto; }
     .panel {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 28px;
-      padding: 22px;
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(14px);
+      background: var(--surface); border: 1px solid var(--line); border-radius: 28px;
+      padding: 22px; box-shadow: var(--shadow); backdrop-filter: blur(14px);
     }
     .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
     .brand { display: flex; align-items: center; gap: 12px; }
     .logo {
-      width: 46px; height: 46px; border-radius: 15px;
-      display: grid; place-items: center;
-      background: linear-gradient(135deg, var(--coral), var(--gold));
-      color: #1a120b; font-weight: 900; font-size: 17px;
-      box-shadow: 0 10px 26px rgba(255, 123, 84, 0.3);
+      width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--coral), var(--gold)); color: #1a120b; font-weight: 900; font-size: 17px;
     }
-    h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+    h1 { margin: 0; font-size: 22px; font-weight: 800; }
     .sub { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
     .nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .pill {
       padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
-      border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
-      text-decoration: none; cursor: pointer;
+      border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); text-decoration: none; cursor: pointer;
     }
     .pill.accent { background: linear-gradient(135deg, rgba(245,185,66,.22), rgba(255,123,84,.22)); border-color: rgba(245,185,66,.4); }
-    .theme-switch {
-      display: inline-flex; padding: 2px; border-radius: 999px;
-      background: var(--surface-2); border: 1px solid var(--line); gap: 2px;
-    }
-    .theme-btn {
-      border: none; background: transparent; color: var(--muted);
-      font-family: inherit; font-size: 11px; font-weight: 700;
-      padding: 6px 10px; border-radius: 999px; cursor: pointer;
-    }
-    .theme-btn[aria-pressed="true"] {
-      background: var(--surface); color: var(--ink); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-    }
+    .theme-switch { display: inline-flex; padding: 2px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); gap: 2px; }
+    .theme-btn { border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: 999px; cursor: pointer; }
+    .theme-btn[aria-pressed="true"] { background: var(--surface); color: var(--ink); }
     .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0 18px; }
-    .kpi {
-      background: var(--surface-2); border: 1px solid var(--line);
-      border-radius: 18px; padding: 15px; position: relative; overflow: hidden;
-    }
+    .kpi { background: var(--surface-2); border: 1px solid var(--line); border-radius: 18px; padding: 15px; position: relative; overflow: hidden; }
     .kpi::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--coral), var(--gold)); }
     .kpi.k2::before { background: linear-gradient(90deg, var(--violet), #60a5fa); }
     .kpi.k3::before { background: linear-gradient(90deg, var(--emerald), #2dd4bf); }
     .kpi.k4::before { background: linear-gradient(90deg, var(--gold), #fde047); }
     .kpi b { display: block; font-size: 25px; margin-top: 2px; font-variant-numeric: tabular-nums; }
     .kpi span { font-size: 12px; color: var(--muted); }
-    .box {
-      background: var(--surface-2); border: 1px solid var(--line);
-      border-radius: 20px; padding: 18px; margin-bottom: 14px;
-    }
+    .box { background: var(--surface-2); border: 1px solid var(--line); border-radius: 20px; padding: 18px; margin-bottom: 14px; }
     .box-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
     .box-title { font-size: 15px; font-weight: 800; margin: 0; }
-    .badge {
-      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
-      background: rgba(52, 211, 153, 0.16); color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.3);
-    }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(52, 211, 153, 0.16); color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.3); }
     .badge.cool { background: rgba(251, 191, 36, 0.16); color: var(--warn); border-color: rgba(251, 191, 36, 0.35); }
-    .preview-card {
-      margin-top: 14px; background: var(--preview-bg);
-      border: 1px solid rgba(245, 185, 66, 0.38); border-radius: 16px; padding: 15px 16px;
-    }
+    .preview-card { margin-top: 14px; background: var(--preview-bg); border: 1px solid rgba(245, 185, 66, 0.38); border-radius: 16px; padding: 15px 16px; }
     .preview-title { font-size: 16px; font-weight: 800; margin: 0 0 4px; color: var(--ink); }
     .preview-msg { font-size: 13.5px; color: var(--muted); margin: 0 0 12px; line-height: 1.45; white-space: pre-wrap; }
-    .preview-btn {
-      display: inline-block; padding: 8px 14px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--coral), var(--gold));
-      color: #1a120b; font-size: 12.5px; font-weight: 800;
-    }
+    .preview-btn { display: inline-block; padding: 8px 14px; border-radius: 10px; background: linear-gradient(135deg, var(--coral), var(--gold)); color: #1a120b; font-size: 12.5px; font-weight: 800; }
     label { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
     input, textarea, button, select { padding: 11px 13px; border-radius: 13px; border: 1px solid var(--line); font-family: inherit; font-size: 14px; }
     input, textarea, select { width: 100%; background: var(--input-bg); color: var(--ink); outline: none; }
     textarea { resize: vertical; min-height: 74px; line-height: 1.45; }
-    input:focus, textarea:focus, select:focus { border-color: var(--gold); }
-    button { font-weight: 700; cursor: pointer; background: var(--btn-ghost); color: var(--ink); transition: transform .1s ease, opacity .15s ease; }
-    button:active { transform: scale(0.98); }
+    button { font-weight: 700; cursor: pointer; background: var(--btn-ghost); color: var(--ink); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     .primary { background: linear-gradient(135deg, var(--coral), var(--gold)); color: #1b1108; border: none; }
     .ok { background: linear-gradient(135deg, #10b981, var(--emerald)); color: #052e1d; border: none; }
@@ -163,39 +124,19 @@
     th { color: var(--muted); font-size: 12px; }
     .ready { color: var(--emerald); font-weight: 800; }
     .acts { display: flex; gap: 6px; }
-    .toast {
-      margin-top: 14px; padding: 12px 14px; border-radius: 13px;
-      background: var(--toast-bg); border: 1px solid var(--line);
-      color: var(--muted); font-size: 13px; white-space: pre-wrap;
-    }
+    .toast { margin-top: 14px; padding: 12px 14px; border-radius: 13px; background: var(--toast-bg); border: 1px solid var(--line); color: var(--muted); font-size: 13px; white-space: pre-wrap; }
     .toast.ok-t { color: var(--emerald); border-color: rgba(52,211,153,.35); }
     .toast.err-t { color: var(--danger); border-color: rgba(244,63,94,.4); }
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(6, 5, 10, 0.78);
-      backdrop-filter: blur(8px); display: none; place-items: center;
-      padding: 16px; z-index: 50;
-    }
+    .modal-bg { position: fixed; inset: 0; background: rgba(6, 5, 10, 0.78); backdrop-filter: blur(8px); display: none; place-items: center; padding: 16px; z-index: 50; }
     .modal-bg.open { display: grid; }
-    .modal {
-      width: 100%; max-width: 820px; max-height: 92svh; overflow: auto;
-      background: var(--modal-bg); border: 1px solid var(--line); border-radius: 26px;
-      padding: 20px; box-shadow: 0 36px 90px rgba(0, 0, 0, 0.55);
-    }
+    .modal { width: 100%; max-width: 820px; max-height: 92svh; overflow: auto; background: var(--modal-bg); border: 1px solid var(--line); border-radius: 26px; padding: 20px; }
     .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
-    .poster-preview {
-      background: linear-gradient(155deg, #fffaf0 0%, #ffe8d6 100%);
-      color: #1f1722; border-radius: 18px; padding: 26px 20px;
-      text-align: center; box-shadow: 0 18px 40px rgba(0,0,0,.22); border: 4px solid #f5b942;
-    }
+    .poster-preview { background: linear-gradient(155deg, #fffaf0 0%, #ffe8d6 100%); color: #1f1722; border-radius: 18px; padding: 26px 20px; text-align: center; border: 4px solid #f5b942; }
     .poster-preview.a6 { max-width: 280px; margin: 0 auto; padding: 20px 16px; }
-    .poster-badge {
-      display: inline-block; padding: 5px 12px; border-radius: 999px;
-      background: #1f1722; color: #f5b942; font-size: 11px; font-weight: 800;
-      letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px;
-    }
-    .poster-title { margin: 0; font-size: 26px; font-weight: 900; letter-spacing: -0.03em; color: #1f1722; }
-    .poster-sub { margin: 8px 0 16px; font-size: 14px; color: #4a3f4d; line-height: 1.4; }
-    .poster-qr { display: inline-block; background: #fff; padding: 10px; border-radius: 16px; box-shadow: 0 8px 20px rgba(0,0,0,.1); }
+    .poster-badge { display: inline-block; padding: 5px 12px; border-radius: 999px; background: #1f1722; color: #f5b942; font-size: 11px; font-weight: 800; margin-bottom: 10px; }
+    .poster-title { margin: 0; font-size: 26px; font-weight: 900; color: #1f1722; }
+    .poster-sub { margin: 8px 0 16px; font-size: 14px; color: #4a3f4d; }
+    .poster-qr { display: inline-block; background: #fff; padding: 10px; border-radius: 16px; }
     .poster-qr img { display: block; width: 170px; height: 170px; }
     .poster-preview.a6 .poster-qr img { width: 138px; height: 138px; }
     .poster-foot { margin-top: 14px; font-size: 13px; font-weight: 700; color: #c2410c; }
@@ -204,7 +145,7 @@
       body { background: #fff !important; padding: 0 !important; }
       .wrap, .modal-controls, .modal-head { display: none !important; }
       .modal-bg { position: static; background: none; display: block !important; padding: 0; }
-      .modal { border: none; box-shadow: none; background: none; max-width: none; max-height: none; padding: 0; }
+      .modal { border: none; background: none; max-width: none; max-height: none; padding: 0; }
       .modal-grid { display: block !important; }
       .poster-preview { box-shadow: none; margin: 0 auto; border-radius: 0; width: 148mm; min-height: 210mm; display: flex; flex-direction: column; justify-content: center; align-items: center; }
       .poster-preview.a6 { width: 105mm; min-height: 148mm; max-width: none; }
@@ -255,14 +196,8 @@
             <span class="badge">Dauerhaft</span>
           </div>
           <div class="grid-2">
-            <div>
-              <label for="live24Text">24/7 Live Text</label>
-              <input id="live24Text" value="24/7 Live" />
-            </div>
-            <div>
-              <label for="live24Link">24/7 Live Link</label>
-              <input id="live24Link" value="https://aminlrhoul7-jpg.github.io/Azo-Print-/index.html" />
-            </div>
+            <div><label for="live24Text">24/7 Live Text</label><input id="live24Text" value="24/7 Live" /></div>
+            <div><label for="live24Link">24/7 Live Link</label><input id="live24Link" value="https://aminlrhoul7-jpg.github.io/Azo-Print-/index.html" /></div>
           </div>
           <div class="row">
             <button id="live24SaveBtn" class="primary" type="button">24/7 Live speichern</button>
@@ -271,58 +206,47 @@
 
         <div class="box">
           <div class="box-head">
-            <h2 class="box-title">Live-Broadcast (ruhige Tage / inaktive Kunden)</h2>
-            <span id="bcBadge" class="badge">Herzlich willkommen</span>
+            <h2 class="box-title">Live-Broadcast (ruhige Tage / kein Stempel seit 14 Tagen)</h2>
+            <span id="bcBadge" class="badge">0 / 3 heute</span>
           </div>
           <div class="grid-3">
             <div>
               <label for="bcGroup">Zielgruppe</label>
               <select id="bcGroup">
                 <option value="all">Alle Kunden (ruhige Tage)</option>
-                <option value="inactive_14d">Länger als 14 Tage nicht da</option>
+                <option value="inactive_14d">14 Tage kein Stempel</option>
               </select>
             </div>
-            <div>
-              <label for="bcCta">Button-Text</label>
-              <input id="bcCta" value="Meine Karte öffnen" />
-            </div>
+            <div><label for="bcCta">Button-Text</label><input id="bcCta" value="Meine Karte öffnen" /></div>
             <div>
               <label>Erreichte Karten</label>
               <div id="bcCount" style="padding:11px 13px;border-radius:13px;background:var(--input-bg);border:1px solid var(--line);font-size:14px;font-weight:700;color:var(--gold);">0 Kunden</div>
             </div>
           </div>
-          <div style="margin-top:10px;">
-            <label for="bcTitle">Überschrift</label>
-            <input id="bcTitle" value="Heute lohnt sich der Besuch!" />
-          </div>
-          <div style="margin-top:10px;">
-            <label for="bcMsg">Nachricht (frei editierbar)</label>
-            <textarea id="bcMsg">Wir vermissen dich! Komm heute vorbei und sichere dir deinen nächsten Stempel.</textarea>
-          </div>
+          <div style="margin-top:10px;"><label for="bcTitle">Überschrift</label><input id="bcTitle" value="Heute lohnt sich der Besuch!" /></div>
+          <div style="margin-top:10px;"><label for="bcMsg">Nachricht (frei editierbar)</label><textarea id="bcMsg">Wir vermissen dich! Komm heute vorbei und sichere dir deinen nächsten Stempel.</textarea></div>
           <div class="preview-card">
             <h3 class="preview-title" id="pvBcTitle">Heute lohnt sich der Besuch!</h3>
             <p class="preview-msg" id="pvBcMsg">Wir vermissen dich! Komm heute vorbei und sichere dir deinen nächsten Stempel.</p>
             <span class="preview-btn" id="pvBcCta">Meine Karte öffnen</span>
           </div>
           <div class="row" style="align-items:center;">
-            <button id="bcSendBtn" class="violet" type="button">Broadcast senden (24h-Cooldown)</button>
+            <button id="bcSendBtn" class="violet" type="button">Broadcast senden (max. 3× / 24h)</button>
             <span id="bcMeta" style="font-size:12px;color:var(--muted);">–</span>
           </div>
         </div>
 
         <div class="box">
           <div class="grid-3">
-            <div><label for="targetCard">Kartennummer (0001–0500)</label><input id="targetCard" placeholder="z. B. 0002" /></div>
-            <div><label for="stepPts">Punkte / Zielwert (0–10)</label><input id="stepPts" type="number" min="0" max="10" value="1" /></div>
+            <div><label for="targetCard">Kartennummer (0001–0500)</label><input id="targetCard" placeholder="z. B. 0001" /></div>
+            <div><label for="stepPts">Punkte (aktuell)</label><input id="stepPts" type="number" min="0" max="10" value="0" /></div>
             <button id="reloadBtn" type="button">Neu laden</button>
           </div>
           <div class="row">
             <button id="addBtn" class="ok" type="button">+ Punkte</button>
             <button id="subBtn" class="warn" type="button">− Punkte</button>
-            <button id="setBtn" type="button">Exakt setzen</button>
             <button id="redeemBtn" class="primary" type="button">Prämie &amp; Reset</button>
             <button id="delBtn" class="danger" type="button">Löschen</button>
-            <button id="csvBtn" type="button">CSV Export</button>
             <button id="logoutBtn" type="button">Abmelden</button>
           </div>
         </div>
@@ -332,7 +256,7 @@
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Karte</th><th>Stempel</th><th>Einlösungen</th><th>Inaktiv</th><th>Aktionen</th></tr>
+                <tr><th>Karte</th><th>Stempel</th><th>Einlösungen</th><th>Kein Stempel</th><th>Aktionen</th></tr>
               </thead>
               <tbody id="rows"></tbody>
             </table>
@@ -342,7 +266,10 @@
         <div class="box">
           <div class="box-head">
             <h2 class="box-title">Audit-Protokoll</h2>
-            <button id="auditReloadBtn" class="sm" type="button">Aktualisieren</button>
+            <div class="row" style="margin-top:0;">
+              <button id="auditShareBtn" class="primary sm" type="button">Audit komplett teilen</button>
+              <button id="auditReloadBtn" class="sm" type="button">Aktualisieren</button>
+            </div>
           </div>
           <div class="table-wrap">
             <table>
@@ -368,21 +295,12 @@
       <div class="modal-grid">
         <div class="modal-controls">
           <label for="pFormat">Format</label>
-          <select id="pFormat">
-            <option value="a5">A5 (148 × 210 mm)</option>
-            <option value="a6">A6 (105 × 148 mm)</option>
-          </select>
-          <label for="pBadge" style="margin-top:10px;">Kleines Label</label>
-          <input id="pBadge" value="AZO TREUEKARTE" />
-          <label for="pTitle" style="margin-top:10px;">Überschrift</label>
-          <input id="pTitle" value="Scannen &amp; sammeln" />
-          <label for="pSub" style="margin-top:10px;">Untertitel</label>
-          <textarea id="pSub">Hol dir mit einem Scan deine digitale Stempelkarte. 10 Stempel = Prämie!</textarea>
-          <label for="pFoot" style="margin-top:10px;">Fußzeile</label>
-          <input id="pFoot" value="Kein App-Download nötig" />
-          <div class="row">
-            <button id="printPosterBtn" class="primary" type="button">Drucken / als PDF</button>
-          </div>
+          <select id="pFormat"><option value="a5">A5 (148 × 210 mm)</option><option value="a6">A6 (105 × 148 mm)</option></select>
+          <label for="pBadge" style="margin-top:10px;">Kleines Label</label><input id="pBadge" value="AZO TREUEKARTE" />
+          <label for="pTitle" style="margin-top:10px;">Überschrift</label><input id="pTitle" value="Scannen &amp; sammeln" />
+          <label for="pSub" style="margin-top:10px;">Untertitel</label><textarea id="pSub">Hol dir mit einem Scan deine digitale Stempelkarte. 10 Stempel = Prämie!</textarea>
+          <label for="pFoot" style="margin-top:10px;">Fußzeile</label><input id="pFoot" value="Kein App-Download nötig" />
+          <div class="row"><button id="printPosterBtn" class="primary" type="button">Drucken / als PDF</button></div>
         </div>
         <div id="posterPreview" class="poster-preview">
           <div id="pvBadge" class="poster-badge">AZO TREUEKARTE</div>
@@ -430,12 +348,10 @@
 
     const supabase = createClient(SUPA_URL, SUPA_KEY);
     let cards = [];
+    let auditLogs = [];
 
     const outEl = document.getElementById('out');
-    const out = (m, type = '') => {
-      outEl.textContent = m;
-      outEl.className = 'toast' + (type ? ' ' + type : '');
-    };
+    const out = (m, type = '') => { outEl.textContent = m; outEl.className = 'toast' + (type ? ' ' + type : ''); };
     const clamp = (n) => Math.max(0, Math.min(MAX_STAMPS, Math.trunc(Number(n) || 0)));
     const normCard = (v) => {
       const d = String(v || '').replace(/\D/g, '');
@@ -445,20 +361,25 @@
     const baseDir = () => location.pathname.replace(/[^/]*$/, '');
     const customerQrUrl = `${location.origin}${baseDir()}index.html?qr=1`;
 
-    const loadLive24 = () => {
-      try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_LIVE24) || 'null');
-        if (raw?.text) document.getElementById('live24Text').value = raw.text;
-        if (raw?.url) document.getElementById('live24Link').value = raw.url;
-      } catch (_) {}
-    };
-    loadLive24();
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_LIVE24) || 'null');
+      if (raw?.text) document.getElementById('live24Text').value = raw.text;
+      if (raw?.url) document.getElementById('live24Link').value = raw.url;
+    } catch (_) {}
 
     document.getElementById('live24SaveBtn').onclick = () => {
       const text = (document.getElementById('live24Text').value || '').trim() || '24/7 Live';
       const url = (document.getElementById('live24Link').value || '').trim() || DEFAULT_LIVE24_URL;
       try { localStorage.setItem(STORAGE_LIVE24, JSON.stringify({ text, url })); } catch (_) {}
       out(`24/7 Live gespeichert: ${text}`, 'ok-t');
+    };
+
+    const syncTargetCardPoints = (rawCard) => {
+      const c = normCard(rawCard);
+      if (!c) return;
+      document.getElementById('targetCard').value = c;
+      const found = cards.find((x) => String(x.card_number) === c);
+      document.getElementById('stepPts').value = found ? String(clamp(found.stamps)) : '0';
     };
 
     const updatePoster = () => {
@@ -499,18 +420,17 @@
         if (b.target_group) document.getElementById('bcGroup').value = b.target_group;
       }
       updateBroadcastPreview();
+      const nowMs = Date.now();
+      const sent24h = auditLogs.filter((l) => l.action === 'broadcast_sent' && l.created_at && (nowMs - new Date(l.created_at).getTime()) < 86400000).length;
       const badge = document.getElementById('bcBadge');
       const btn = document.getElementById('bcSendBtn');
       const meta = document.getElementById('bcMeta');
-      const cd = b.cooldown_until ? new Date(b.cooldown_until) : null;
-      if (cd && cd.getTime() > Date.now()) {
-        const hrs = Math.ceil((cd.getTime() - Date.now()) / 3600000);
-        badge.textContent = `Cooldown (${hrs} h)`;
+      badge.textContent = `${sent24h} / 3 heute`;
+      if (sent24h >= 3) {
         badge.className = 'badge cool';
         btn.disabled = true;
-        meta.textContent = `Nächster Broadcast ab: ${cd.toLocaleString('de-DE')}`;
+        meta.textContent = 'Tageslimit (3× / 24h) erreicht.';
       } else {
-        badge.textContent = 'Herzlich willkommen';
         badge.className = 'badge';
         btn.disabled = false;
         meta.textContent = b.sent_at ? `Zuletzt: ${new Date(b.sent_at).toLocaleString('de-DE')}` : 'Noch kein Broadcast gesendet';
@@ -518,13 +438,15 @@
     };
 
     const loadAudit = async () => {
-      const { data, error } = await supabase.rpc('list_studio_audit', { p_tenant_slug: TENANT_SLUG, p_limit: 50 });
+      const { data, error } = await supabase.rpc('list_studio_audit', { p_tenant_slug: TENANT_SLUG, p_limit: 200 });
       const tbody = document.getElementById('auditRows');
       tbody.innerHTML = '';
       if (error || !Array.isArray(data) || data.length === 0) {
+        auditLogs = [];
         tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">Noch keine Audit-Einträge.</td></tr>';
         return;
       }
+      auditLogs = data;
       data.forEach((l) => {
         const tr = document.createElement('tr');
         const ts = l.created_at ? new Date(l.created_at).toLocaleString('de-DE') : '–';
@@ -532,6 +454,31 @@
         tr.innerHTML = `<td>${ts}</td><td><b>${l.action || '–'}</b></td><td>${l.target || '–'}</td><td>${l.actor_email || '–'}</td><td>${det}</td>`;
         tbody.appendChild(tr);
       });
+    };
+
+    document.getElementById('auditShareBtn').onclick = async () => {
+      if (!auditLogs.length) return out('Kein Audit-Protokoll zum Teilen vorhanden.', 'err-t');
+      const text = auditLogs.map((l) => {
+        const ts = l.created_at ? new Date(l.created_at).toLocaleString('de-DE') : '–';
+        return `${ts} | ${l.action || ''} | ${l.target || ''} | ${l.actor_email || ''} | ${JSON.stringify(l.details || {})}`;
+      }).join('\n');
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: 'Azo Audit-Protokoll komplett', text });
+          out('Audit-Protokoll geteilt.', 'ok-t');
+          return;
+        }
+      } catch (_) {}
+      try {
+        await navigator.clipboard.writeText(text);
+        out('Audit-Protokoll komplett in die Zwischenablage kopiert.', 'ok-t');
+      } catch (_) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+        a.download = 'azo-audit-komplett.txt';
+        a.click();
+        out('Audit-Protokoll als Datei heruntergeladen.', 'ok-t');
+      }
     };
 
     document.getElementById('bcSendBtn').onclick = async () => {
@@ -544,12 +491,12 @@
       });
       if (error) return out('Broadcast fehlgeschlagen: ' + error.message, 'err-t');
       const res = Array.isArray(data) ? data[0] : data;
-      if (!res?.ok && res?.error === 'cooldown_active') {
-        await loadBroadcast();
-        return out('24h-Cooldown ist noch aktiv.', 'err-t');
+      await loadAudit();
+      await loadBroadcast();
+      if (!res?.ok && res?.error === 'daily_limit_3_reached') {
+        return out('Tageslimit von 3 Broadcasts pro 24h ist erreicht.', 'err-t');
       }
-      await Promise.all([loadBroadcast(), loadAudit()]);
-      out(`Live-Broadcast gesendet (${res?.recipients_count ?? 0} Karten erreicht, 24h-Cooldown aktiv).`, 'ok-t');
+      out(`Broadcast gesendet (${res?.recipients_count ?? 0} Karten, ${res?.sent_24h ?? 1}/3 heute).`, 'ok-t');
     };
 
     const render = () => {
@@ -586,17 +533,20 @@
       if (error) return out('Karten konnten nicht geladen werden: ' + error.message, 'err-t');
       cards = Array.isArray(data) ? data : [];
       render();
+      const cur = document.getElementById('targetCard').value.trim();
+      if (cur) syncTargetCardPoints(cur);
       out(`${cards.length} Karten geladen.`, 'ok-t');
     };
 
-    const adjust = async (rawCard, mode, val) => {
+    const adjust = async (rawCard, delta) => {
       const c = normCard(rawCard);
       if (!c) return out('Bitte eine gültige Kartennummer eingeben.', 'err-t');
-      document.getElementById('targetCard').value = c;
-      const { data, error } = await supabase.rpc('adjust_card_stamps', { p_card_number: c, p_delta: val, p_mode: mode, p_tenant_slug: TENANT_SLUG });
+      const { data, error } = await supabase.rpc('adjust_card_stamps', { p_card_number: c, p_delta: delta, p_mode: 'delta', p_tenant_slug: TENANT_SLUG });
       if (error) return out('Änderung fehlgeschlagen: ' + error.message, 'err-t');
       const row = Array.isArray(data) ? data[0] : data;
       await Promise.all([loadCards(), loadAudit()]);
+      syncTargetCardPoints(c);
+      await loadBroadcast();
       out(`Karte #${c}: ${row?.stamps ?? 0} / ${MAX_STAMPS} Stempel.`, 'ok-t');
     };
 
@@ -607,21 +557,25 @@
       const { error } = await supabase.rpc('delete_studio_card', { p_tenant_slug: TENANT_SLUG, p_card_number: c });
       if (error) return out('Löschen fehlgeschlagen: ' + error.message, 'err-t');
       await Promise.all([loadCards(), loadAudit()]);
+      await loadBroadcast();
       out(`Karte #${c} gelöscht.`, 'ok-t');
     };
 
     const rowAction = async (a, c) => {
-      document.getElementById('targetCard').value = c;
-      if (a === 'pick') return out(`Karte #${c} ausgewählt.`);
-      if (a === 'add') return adjust(c, 'delta', 1);
-      if (a === 'sub') return adjust(c, 'delta', -1);
+      syncTargetCardPoints(c);
+      if (a === 'pick') return out(`Karte #${c} ausgewählt (${document.getElementById('stepPts').value} Stempel).`);
+      if (a === 'add') return adjust(c, 1);
+      if (a === 'sub') return adjust(c, -1);
       if (a === 'del') return removeCard(c);
     };
 
     const setSignedIn = async (yes) => {
       document.getElementById('loginBox').style.display = yes ? 'none' : 'block';
       document.getElementById('appBox').style.display = yes ? 'block' : 'none';
-      if (yes) await Promise.all([loadCards(), loadBroadcast(), loadAudit()]);
+      if (yes) {
+        await Promise.all([loadCards(), loadAudit()]);
+        await loadBroadcast();
+      }
     };
 
     const { data: { session } } = await supabase.auth.getSession();
@@ -638,33 +592,25 @@
       await setSignedIn(true);
     };
 
-    document.getElementById('logoutBtn').onclick = async () => {
-      await supabase.auth.signOut();
-      await setSignedIn(false);
-      out('Abgemeldet.');
-    };
-
-    document.getElementById('addBtn').onclick = () => adjust(document.getElementById('targetCard').value, 'delta', Math.max(1, clamp(document.getElementById('stepPts').value)));
-    document.getElementById('subBtn').onclick = () => adjust(document.getElementById('targetCard').value, 'delta', -Math.max(1, clamp(document.getElementById('stepPts').value)));
-    document.getElementById('setBtn').onclick = () => adjust(document.getElementById('targetCard').value, 'set', clamp(document.getElementById('stepPts').value));
+    document.getElementById('logoutBtn').onclick = async () => { await supabase.auth.signOut(); await setSignedIn(false); out('Abgemeldet.'); };
+    document.getElementById('addBtn').onclick = () => adjust(document.getElementById('targetCard').value, Math.max(1, clamp(document.getElementById('stepPts').value)));
+    document.getElementById('subBtn').onclick = () => adjust(document.getElementById('targetCard').value, -Math.max(1, clamp(document.getElementById('stepPts').value)));
     document.getElementById('delBtn').onclick = () => removeCard(document.getElementById('targetCard').value);
     document.getElementById('redeemBtn').onclick = async () => {
       const c = normCard(document.getElementById('targetCard').value);
       if (!c) return out('Bitte eine gültige Kartennummer eingeben.', 'err-t');
-      document.getElementById('targetCard').value = c;
       const { error } = await supabase.rpc('redeem_reward', { p_card_number: c, p_tenant_slug: TENANT_SLUG });
       if (error) return out('Reset fehlgeschlagen: ' + error.message, 'err-t');
       await Promise.all([loadCards(), loadAudit()]);
+      syncTargetCardPoints(c);
+      await loadBroadcast();
       out(`Prämie eingelöst & Reset für #${c}.`, 'ok-t');
     };
-    document.getElementById('csvBtn').onclick = () => {
-      const csv = ['card_number,stamps,redeemed_count,days_inactive', ...cards.map((c) => `${c.card_number},${c.stamps},${c.redeemed_count || 0},${c.days_inactive || 0}`)].join('\n');
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-      a.download = 'azo-karten.csv';
-      a.click();
+    document.getElementById('reloadBtn').onclick = async () => {
+      await Promise.all([loadCards(), loadAudit()]);
+      syncTargetCardPoints(document.getElementById('targetCard').value);
+      await loadBroadcast();
     };
-    document.getElementById('reloadBtn').onclick = () => Promise.all([loadCards(), loadBroadcast(), loadAudit()]);
     document.getElementById('auditReloadBtn').onclick = loadAudit;
     document.getElementById('search').oninput = render;
   </script>
