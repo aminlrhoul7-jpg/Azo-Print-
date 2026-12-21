@@ -253,6 +253,10 @@
         </div>
 
         <div class="box">
+          <div class="box-head">
+            <h2 class="box-title">Karten</h2>
+            <button id="cardsReloadBtn" class="sm" type="button">Aktualisieren</button>
+          </div>
           <input id="search" type="search" placeholder="Karte oder Name suchen (z. B. 0001) …" />
           <div class="table-wrap">
             <table>
@@ -372,7 +376,6 @@
     const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg';
     const STORAGE_THEME = 'azo_theme_v1';
     const STORAGE_AUDIT_PIN = 'azo_audit_pin_v1';
-    const STORAGE_NAME_RESET = 'azo_holder_names_reset_v1';
 
     const rootEl = document.documentElement;
     const themeMeta = document.querySelector('meta[name="theme-color"]');
@@ -428,29 +431,6 @@
       btn.textContent = getSavedAuditPin() ? 'PIN ändern' : '4-stellige PIN festlegen';
     };
 
-    const runOneTimeNameReset = async () => {
-      try {
-        if (localStorage.getItem(STORAGE_NAME_RESET) === 'done') return '';
-      } catch (_) {}
-
-      let dbResetDone = false;
-      for (const fn of ['reset_studio_holder_names', 'clear_studio_card_names']) {
-        const { error } = await supabase.rpc(fn, { p_tenant_slug: TENANT_SLUG });
-        if (!error) { dbResetDone = true; break; }
-      }
-      if (!dbResetDone) {
-        const { error } = await supabase.rpc('set_card_holder_name', { p_tenant_slug: TENANT_SLUG, p_card_number: '*', p_holder_name: '' });
-        if (!error) dbResetDone = true;
-      }
-      try {
-        Object.keys(localStorage).forEach((k) => {
-          if (/holder|name/i.test(k) && k !== STORAGE_NAME_RESET) localStorage.removeItem(k);
-        });
-        localStorage.setItem(STORAGE_NAME_RESET, 'done');
-      } catch (_) {}
-      return dbResetDone ? 'Gespeicherte Kartennamen einmalig zurückgesetzt.' : '';
-    };
-
     const loadLive24 = async () => {
       const { data, error } = await supabase.rpc('get_studio_live24', { p_tenant_slug: TENANT_SLUG });
       if (error || !data) return;
@@ -502,7 +482,7 @@
       const { data, error } = await supabase.rpc('get_studio_broadcast', { p_tenant_slug: TENANT_SLUG });
       if (error || !data) return;
       const b = Array.isArray(data) ? data[0] : data;
-      if (b.found) {
+      if (b?.found) {
         if (b.title) document.getElementById('bcTitle').value = b.title;
         if (b.message) document.getElementById('bcMsg').value = b.message;
         if (b.target_group) document.getElementById('bcGroup').value = b.target_group;
@@ -518,7 +498,7 @@
         badge.className = 'badge cool'; btn.disabled = true; meta.textContent = 'Tageslimit (3× / 24h) erreicht.';
       } else {
         badge.className = 'badge'; btn.disabled = false;
-        meta.textContent = b.sent_at ? `Zuletzt: ${new Date(b.sent_at).toLocaleString('de-DE')}` : 'Noch kein Broadcast gesendet';
+        meta.textContent = b?.sent_at ? `Zuletzt: ${new Date(b.sent_at).toLocaleString('de-DE')}` : 'Noch kein Broadcast gesendet';
       }
     };
 
@@ -640,25 +620,12 @@
       const c = editingCardNumber;
       if (!c) return;
       const holderName = nameInput.value.trim();
-      let error = null;
-
-      const primary = await supabase.rpc('set_card_holder_name', {
+      const { error } = await supabase.rpc('set_card_holder_name', {
         p_tenant_slug: TENANT_SLUG,
         p_card_number: c,
         p_holder_name: holderName
       });
-      error = primary.error;
-      if (error) {
-        const fallback = await supabase.rpc('update_studio_card_name', {
-          p_tenant_slug: TENANT_SLUG,
-          p_card_number: c,
-          p_holder_name: holderName
-        });
-        error = fallback.error;
-      }
-      if (error) {
-        return out('Name konnte nicht gespeichert werden (RPC fehlt ggf. in Supabase): ' + error.message, 'err-t');
-      }
+      if (error) return out('Name konnte nicht gespeichert werden: ' + error.message, 'err-t');
       nameModal.classList.remove('open');
       await Promise.all([loadCards(), loadAudit()]);
       out(holderName ? `Karte #${c}: Name auf „${holderName}“ geändert.` : `Karte #${c}: Name gelöscht.`, 'ok-t');
@@ -683,25 +650,30 @@
       const q = document.getElementById('search').value.trim().toLowerCase();
       const tbody = document.getElementById('rows');
       tbody.innerHTML = '';
-      cards.filter((c) => !q || String(c.card_number).includes(q) || String(c.holder_name || '').toLowerCase().includes(q)).forEach((c) => {
-        const s = clamp(c.stamps);
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td><b>#${c.card_number}</b></td>
-          <td>${c.holder_name ? c.holder_name : '–'}</td>
-          <td class="${s >= MAX_STAMPS ? 'ready' : ''}">${s} / ${MAX_STAMPS}</td>
-          <td>${Number(c.redeemed_count) || 0}</td>
-          <td>${Number(c.days_inactive) || 0} d</td>
-          <td class="acts">
-            <button class="sm" data-a="name" data-c="${c.card_number}">Name</button>
-            <button class="ok sm" data-a="add" data-c="${c.card_number}">+1</button>
-            <button class="warn sm" data-a="sub" data-c="${c.card_number}">−1</button>
-            <button class="danger sm" data-a="del" data-c="${c.card_number}">Löschen</button>
-          </td>
-        `;
-        tr.querySelectorAll('button').forEach((b) => { b.onclick = () => rowAction(b.dataset.a, b.dataset.c); });
-        tbody.appendChild(tr);
-      });
+      const filtered = cards.filter((c) => !q || String(c.card_number).includes(q) || String(c.holder_name || '').toLowerCase().includes(q));
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">Keine Karten gefunden.</td></tr>';
+      } else {
+        filtered.forEach((c) => {
+          const s = clamp(c.stamps);
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><b>#${c.card_number}</b></td>
+            <td>${c.holder_name ? c.holder_name : '–'}</td>
+            <td class="${s >= MAX_STAMPS ? 'ready' : ''}">${s} / ${MAX_STAMPS}</td>
+            <td>${Number(c.redeemed_count) || 0}</td>
+            <td>${Number(c.days_inactive) || 0} d</td>
+            <td class="acts">
+              <button class="sm" data-a="name" data-c="${c.card_number}">Name</button>
+              <button class="ok sm" data-a="add" data-c="${c.card_number}">+1</button>
+              <button class="warn sm" data-a="sub" data-c="${c.card_number}">−1</button>
+              <button class="danger sm" data-a="del" data-c="${c.card_number}">Löschen</button>
+            </td>
+          `;
+          tr.querySelectorAll('button').forEach((b) => { b.onclick = () => rowAction(b.dataset.a, b.dataset.c); });
+          tbody.appendChild(tr);
+        });
+      }
       document.getElementById('kActive').textContent = String(cards.length);
       document.getElementById('kFree').textContent = String(Math.max(0, MAX_CARDS - cards.length));
       document.getElementById('kReady').textContent = String(cards.filter((c) => clamp(c.stamps) >= MAX_STAMPS).length);
@@ -710,11 +682,37 @@
     };
 
     const loadCards = async () => {
-      const { data, error } = await supabase.rpc('list_studio_cards', { p_tenant_slug: TENANT_SLUG });
-      if (error) return out('Karten konnten nicht geladen werden: ' + error.message, 'err-t');
-      cards = Array.isArray(data) ? data : [];
+      const rpcRes = await supabase.rpc('list_studio_cards', { p_tenant_slug: TENANT_SLUG });
+      if (!rpcRes.error && Array.isArray(rpcRes.data)) {
+        cards = rpcRes.data;
+        render();
+        out(`${cards.length} Karten geladen.`, 'ok-t');
+        return;
+      }
+
+      // Fallback ohne created_at
+      const { data: tenantRow } = await supabase.from('tenants').select('id').eq('slug', TENANT_SLUG).maybeSingle();
+      if (tenantRow?.id) {
+        const { data: directRows, error: directErr } = await supabase
+          .from('cards')
+          .select('card_number, holder_name, stamps, redeemed_count, last_stamp_at, updated_at')
+          .eq('tenant_id', tenantRow.id)
+          .order('card_number', { ascending: true });
+        if (!directErr && Array.isArray(directRows)) {
+          cards = directRows.map((r) => {
+            const ref = r.last_stamp_at || r.updated_at;
+            const days = ref ? Math.max(0, Math.floor((Date.now() - new Date(ref).getTime()) / 86400000)) : 0;
+            return { ...r, days_inactive: days };
+          });
+          render();
+          out(`${cards.length} Karten geladen (direkt).`, 'ok-t');
+          return;
+        }
+      }
+
+      cards = [];
       render();
-      out(`${cards.length} Karten geladen.`, 'ok-t');
+      out('Karten konnten nicht geladen werden: ' + (rpcRes.error?.message || 'unbekannt'), 'err-t');
     };
 
     const adjust = async (rawCard, delta) => {
@@ -757,10 +755,8 @@
       }
       if (yes) {
         syncPinButtonLabel();
-        const resetMsg = await runOneTimeNameReset();
         await Promise.all([loadCards(), loadAudit(), loadLive24()]);
         await loadBroadcast();
-        if (resetMsg) out(resetMsg, 'ok-t');
       }
     };
 
@@ -779,6 +775,7 @@
     };
 
     document.getElementById('logoutBtn').onclick = async () => { await supabase.auth.signOut(); await setSignedIn(false); out('Abgemeldet.'); };
+    document.getElementById('cardsReloadBtn').onclick = loadCards;
     document.getElementById('auditReloadBtn').onclick = async () => { await loadAudit(); await loadBroadcast(); };
     document.getElementById('search').oninput = render;
   </script>
