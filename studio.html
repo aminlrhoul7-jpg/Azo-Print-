@@ -70,7 +70,7 @@
     .flyer-brand { position: relative; z-index: 1; margin: 2px 0 2px; font-family: "Cormorant Garamond", Georgia, serif; font-size: 48px; font-weight: 700; letter-spacing: 0.24em; line-height: 0.98; background: linear-gradient(180deg, var(--f-accent-bright) 0%, var(--f-accent) 60%, var(--f-accent-deep) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
     .flyer-tag { position: relative; z-index: 1; font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 17px; margin: 2px 0 0; color: var(--f-text); opacity: 0.92; }
     .flyer-box { position: relative; z-index: 1; width: 100%; background: var(--f-panel); border: 1px solid var(--f-frame); border-radius: 16px; padding: 14px 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-    .flyer-head { font-family: "Cormorant Garamond", Georgia, serif; font-size: 20px; font-weight: 700; letter-spacing: 0.03em; color: var(--f-accent-bright); margin: 0; line-height: 1.15; }
+    .flyer-head { font-family: "Cormorant Garamond", Georgia, serif; font-size: 20px; font-weight: 700; letter-spacing: 0.06em; color: var(--f-accent-bright); margin: 0; line-height: 1.15; text-transform: uppercase; }
     .flyer-devices { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 18px; font-weight: 700; color: var(--f-text); margin: 2px 0 0; }
     .flyer-qr-wrap { width: 122px; height: 122px; border-radius: 14px; background: #ffffff; padding: 8px; border: 1.5px solid var(--f-accent); box-shadow: 0 10px 24px rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center; }
     .flyer-qr-caption { font-size: 9.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--f-muted); }
@@ -166,7 +166,7 @@
                 <p class="flyer-tag" id="fTagView">DeinLaden-Slogan</p>
               </div>
               <div class="flyer-box">
-                <p class="flyer-head" id="fHeadView">Deine Stempelkarte</p>
+                <p class="flyer-head" id="fHeadView">EINFACH EINSCANNEN</p>
                 <p class="flyer-devices" id="fDevicesView">Für iPhone und Samsung</p>
                 <div class="flyer-qr-wrap" id="fQrBox"></div>
                 <div class="flyer-qr-caption" id="fQrCaptionView">QR-Code zur AZO Startseite</div>
@@ -188,11 +188,11 @@
             <input id="fBadgeInput" type="text" value="DIGITALE STEMPELKARTE" placeholder="Badge oben" />
             <input id="fBrandInput" type="text" value="AZO" placeholder="Markenname" />
             <input id="fTagInput" type="text" value="DeinLaden-Slogan" placeholder="Slogan" />
-            <input id="fHeadInput" type="text" value="Deine Stempelkarte" placeholder="Überschrift" />
+            <input id="fHeadInput" type="text" value="EINFACH EINSCANNEN" placeholder="Überschrift" />
             <input id="fDevicesInput" type="text" value="Für iPhone und Samsung" placeholder="Gerätezeile über QR-Code" />
             <input id="fQrCaptionInput" type="text" value="QR-Code zur AZO Startseite" placeholder="Beschriftung unter QR-Code" />
             <input id="fRewardInput" type="text" value="10 Stempel = Prämie" placeholder="Prämien-Zeile" />
-            <input id="fUrlInput" type="url" value="https://aminlrhoul7-jpg.github.io/Azo-Print-/index.html" placeholder="Ziel-Link (AZO Startseite)" />
+            <input id="fUrlInput" type="url" value="https://shorturl.at/sB9AW" placeholder="Ziel-Link (AZO Kurzlink)" />
             <div class="row">
               <button type="button" class="btn-gold" id="dlPngBtn">PNG herunterladen</button>
               <span id="flyerMsg" class="muted"></span>
@@ -237,7 +237,7 @@
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
     const TENANT_SLUG = "pilot-01";
-    const DEFAULT_START_URL = "https://aminlrhoul7-jpg.github.io/Azo-Print-/index.html";
+    const DEFAULT_START_URL = "https://shorturl.at/sB9AW";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const LUX_THEMES = {
@@ -325,7 +325,7 @@
         badge: document.getElementById("fBadgeInput").value.trim() || "DIGITALE STEMPELKARTE",
         brand: document.getElementById("fBrandInput").value.trim() || "AZO",
         tag: document.getElementById("fTagInput").value.trim() || "DeinLaden-Slogan",
-        head: document.getElementById("fHeadInput").value.trim() || "Deine Stempelkarte",
+        head: document.getElementById("fHeadInput").value.trim() || "EINFACH EINSCANNEN",
         devices: document.getElementById("fDevicesInput").value.trim() || "Für iPhone und Samsung",
         qrCaption: document.getElementById("fQrCaptionInput").value.trim() || "QR-Code zur AZO Startseite",
         reward: document.getElementById("fRewardInput").value.trim() || "10 Stempel = Prämie",
@@ -405,7 +405,7 @@
       ctx.strokeStyle = t.frame; ctx.lineWidth = 4; ctx.stroke();
 
       ctx.fillStyle = t.accentBright; ctx.font = "700 84px 'Cormorant Garamond', Georgia, serif";
-      ctx.fillText(st.head, W / 2, 945);
+      ctx.fillText(st.head.toUpperCase(), W / 2, 945);
 
       ctx.fillStyle = t.text; ctx.font = "italic 72px 'Cormorant Garamond', Georgia, serif";
       ctx.fillText(st.devices, W / 2, 1040);
@@ -441,7 +441,7 @@
       a.download = `azo-flyer-a5-${currentLux}.png`;
       a.href = canvas.toDataURL("image/png");
       a.click();
-      document.getElementById("flyerMsg").textContent = built ? `PNG gespeichert (${currentLux}, gültiger QR).` : `PNG gespeichert (${currentLux}, QR-Skript prüfen).`;
+      document.getElementById("flyerMsg").textContent = built ? `PNG gespeichert (${currentLux}, QR -> shorturl.at/sB9AW).` : `PNG gespeichert (${currentLux}, QR-Skript prüfen).`;
     });
 
     function normalizeAction(raw) {
