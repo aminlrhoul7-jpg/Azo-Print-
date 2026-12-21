@@ -8,77 +8,30 @@
     :root { --bg:#f3f4f6; --card:#fff; --ink:#111827; --muted:#6b7280; --border:#e5e7eb; }
     * { box-sizing:border-box; }
     body {
-      margin:0;
-      min-height:100vh;
-      display:grid;
-      place-items:center;
-      padding:20px;
+      margin:0; min-height:100vh; display:grid; place-items:center; padding:20px;
       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-      background:var(--bg);
-      color:var(--ink);
+      background:var(--bg); color:var(--ink);
     }
     .box {
-      width:100%;
-      max-width:400px;
-      background:var(--card);
-      border:1px solid var(--border);
-      border-radius:20px;
-      padding:24px;
-      text-align:center;
-      box-shadow:0 10px 30px rgba(17,24,39,.06);
+      width:100%; max-width:400px; background:var(--card); border:1px solid var(--border);
+      border-radius:20px; padding:24px; text-align:center; box-shadow:0 10px 30px rgba(17,24,39,.06);
     }
     h1 { margin:0 0 6px; font-size:21px; }
     p { margin:0; color:var(--muted); font-size:14px; }
-    .num {
-      margin:14px 0 6px;
-      font-size:32px;
-      font-weight:800;
-      letter-spacing:.06em;
-    }
-    .qr-wrap {
-      margin-top:16px;
-      padding-top:16px;
-      border-top:1px dashed var(--border);
-      display:none;
-    }
+    .num { margin:14px 0 6px; font-size:32px; font-weight:800; letter-spacing:.06em; }
+    .qr-wrap { margin-top:16px; padding-top:16px; border-top:1px dashed var(--border); display:none; }
     .qr-wrap.show { display:block; }
-    .qr-wrap img {
-      width:220px;
-      height:220px;
-      border-radius:12px;
-      border:1px solid var(--border);
-      padding:8px;
-      background:#fff;
-    }
-    .url-txt {
-      margin-top:10px;
-      font-size:12px;
-      color:var(--muted);
-      word-break:break-all;
-    }
-    .actions {
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:8px;
-      margin-top:14px;
-    }
-    button {
-      padding:11px;
-      border-radius:10px;
-      border:1px solid var(--border);
-      background:#fff;
-      color:var(--ink);
-      font-size:14px;
-      font-weight:700;
-      cursor:pointer;
-    }
+    .qr-wrap img { width:220px; height:220px; border-radius:12px; border:1px solid var(--border); padding:8px; background:#fff; }
+    .url-txt { margin-top:10px; font-size:12px; color:var(--muted); word-break:break-all; }
+    .actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px; }
+    button { padding:11px; border-radius:10px; border:1px solid var(--border); background:#fff; color:var(--ink); font-size:14px; font-weight:700; cursor:pointer; }
     button.primary { background:var(--ink); color:#fff; border-color:var(--ink); }
   </style>
 </head>
 <body>
   <div class="box">
     <h1>Azo Print</h1>
-    <p id="msg">Deine Nummer (0001–1000) wird zugeteilt…</p>
+    <p id="msg">Deine Nummer wird zugeteilt…</p>
     <div class="num" id="numBox" style="display:none;"></div>
 
     <div class="qr-wrap" id="qrBox">
@@ -96,8 +49,9 @@
 
     const TENANT_SLUG = 'pilot-01';
     const START_URL = 'https://aminlrhoul7-jpg.github.io/Azo-Print-/';
-    const KEY_NAME = 'azo_card_device_v2';
-    const URL_KEY = 'azo_card_url_v2';
+    const MASTER_KEY = 'azo-master-0001';
+    const KEY_NAME = 'azo_card_device_v3';
+    const URL_KEY = 'azo_card_url_v3';
 
     const supabase = createClient(
       'https://dzewqqkridouerilyhmo.supabase.co',
@@ -106,9 +60,10 @@
 
     const params = new URLSearchParams(location.search);
     const qrMode = params.get('qr') === '1';
+    const masterMode = params.get('master') === '1';
 
-    const qrImg = document.getElementById('qrImg');
-    qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=8&data=' + encodeURIComponent(START_URL);
+    document.getElementById('qrImg').src =
+      'https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=8&data=' + encodeURIComponent(START_URL);
     document.getElementById('urlTxt').textContent = START_URL;
     document.getElementById('copyBtn').onclick = async () => {
       try { await navigator.clipboard.writeText(START_URL); } catch (_) {}
@@ -152,24 +107,32 @@
       const base = location.pathname.endsWith('/') ? location.pathname : location.pathname.replace(/[^/]*$/, '');
       const savedUrl = localStorage.getItem(URL_KEY) || readCookie(URL_KEY) || await readIDB(URL_KEY);
 
-      if (savedUrl) {
+      if (masterMode) {
+        localStorage.setItem(KEY_NAME, MASTER_KEY);
+        writeCookie(KEY_NAME, MASTER_KEY);
+        writeIDB(KEY_NAME, MASTER_KEY);
+      }
+
+      if (savedUrl && !masterMode) {
         location.replace(savedUrl);
       } else {
-        let deviceKey = localStorage.getItem(KEY_NAME) || readCookie(KEY_NAME) || await readIDB(KEY_NAME);
+        let deviceKey = masterMode
+          ? MASTER_KEY
+          : (localStorage.getItem(KEY_NAME) || readCookie(KEY_NAME) || await readIDB(KEY_NAME));
         if (!deviceKey) deviceKey = crypto.randomUUID();
+
         localStorage.setItem(KEY_NAME, deviceKey);
         writeCookie(KEY_NAME, deviceKey);
         writeIDB(KEY_NAME, deviceKey);
 
         try {
-          const { data, error } = await supabase.rpc('claim_next_card_simple', {
-            p_tenant_slug: TENANT_SLUG,
-            p_device_key: deviceKey,
-          });
-          const row = Array.isArray(data) ? data[0] : data;
+          const { data, error } = masterMode
+            ? await supabase.rpc('claim_master_card', { p_tenant_slug: TENANT_SLUG, p_master_key: MASTER_KEY })
+            : await supabase.rpc('claim_next_card_simple', { p_tenant_slug: TENANT_SLUG, p_device_key: deviceKey });
 
+          const row = Array.isArray(data) ? data[0] : data;
           if (error || !row?.ok || !row?.token || !row?.sig) {
-            location.replace(`${location.origin}${base}karte.html`);
+            location.replace(`${location.origin}${base}karte.html?master=1`);
           } else {
             const numEl = document.getElementById('numBox');
             numEl.textContent = `#${row.card_number}`;
@@ -183,7 +146,7 @@
             location.replace(target);
           }
         } catch {
-          location.replace(`${location.origin}${base}karte.html`);
+          location.replace(`${location.origin}${base}karte.html?master=1`);
         }
       }
     }
