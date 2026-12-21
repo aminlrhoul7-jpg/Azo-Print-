@@ -66,9 +66,10 @@
     .brand { display: flex; align-items: flex-start; gap: 12px; flex: 1 1 220px; min-width: 0; }
     .logo {
       width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center;
-      background: linear-gradient(135deg, #f9dc87, var(--gold)); color: #1a120b; font-weight: 900; font-size: 17px; flex-shrink: 0;
+      background: linear-gradient(135deg, #f9dc87, var(--gold)); color: #1a120b; flex-shrink: 0;
       box-shadow: 0 8px 24px rgba(245, 185, 66, 0.24);
     }
+    .logo svg { width: 26px; height: 26px; }
     .brand-copy { flex: 1 1 auto; min-width: 0; }
     .name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .title {
@@ -130,7 +131,16 @@
   <main class="card">
     <div class="top">
       <div class="brand">
-        <div class="logo">AZ</div>
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 28 24" fill="currentColor">
+            <path d="M3 19.5h22v2.2H3V19.5zm1.3-2.1L2.2 6.8l5.6 4.7L14 3.5l6.2 8 5.6-4.7-2.1 10.6H4.3z"/>
+            <circle cx="2.2" cy="5.4" r="1.7"/>
+            <circle cx="8.3" cy="9.6" r="1.6"/>
+            <circle cx="14" cy="2.3" r="1.8"/>
+            <circle cx="19.7" cy="9.6" r="1.6"/>
+            <circle cx="25.8" cy="5.4" r="1.7"/>
+          </svg>
+        </div>
         <div class="brand-copy">
           <div id="nameDisplayRow" class="name-row">
             <div id="holderNameTitle" class="title">Mein Name</div>
