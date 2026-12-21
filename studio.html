@@ -148,7 +148,6 @@
     .poster-qr img { display: block; width: 170px; height: 170px; }
     .poster-preview.a6 .poster-qr img { width: 138px; height: 138px; }
     .poster-foot { margin-top: 14px; font-size: 13px; font-weight: 700; color: #9a6b0d; }
-    .hint { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.45; }
     @media (max-width: 760px) { .kpis, .grid-3, .grid-2, .modal-grid { grid-template-columns: 1fr; } }
     @media print {
       body { background: #fff !important; padding: 0 !important; }
@@ -178,7 +177,7 @@
           </div>
           <div>
             <h1>Azo Studio</h1>
-            <p class="sub">Karten, 24/7 Live, Broadcast, Audit, Benutzer &amp; Aufsteller</p>
+            <p class="sub">Karten, 24/7 Live, Broadcast, Audit &amp; Aufsteller</p>
           </div>
         </div>
         <div class="nav">
@@ -195,8 +194,8 @@
 
       <form id="loginBox" class="box">
         <div class="grid-3">
-          <div><label for="email">E-Mail</label><input id="email" type="email" autocomplete="username" value="Testacc@test.de" required /></div>
-          <div><label for="password">Passwort</label><input id="password" type="password" autocomplete="current-password" value="Test001" required /></div>
+          <div><label for="email">E-Mail</label><input id="email" type="email" autocomplete="username" required /></div>
+          <div><label for="password">Passwort</label><input id="password" type="password" autocomplete="current-password" required /></div>
           <button class="primary" type="submit">Einloggen</button>
         </div>
       </form>
@@ -284,37 +283,9 @@
             </table>
           </div>
         </div>
-
-        <div class="box">
-          <div class="box-head">
-            <h2 class="box-title">Benutzer verwalten (Studio &amp; Kasse)</h2>
-            <span class="badge">Offen</span>
-          </div>
-          <form id="userAddForm" class="grid-3">
-            <div><label for="newUserEmail">Benutzer E-Mail</label><input id="newUserEmail" type="email" placeholder="team@azo.de" required /></div>
-            <div>
-              <label for="newUserRole">Rolle</label>
-              <select id="newUserRole">
-                <option value="Kasse">Kasse</option>
-                <option value="Studio">Studio</option>
-                <option value="Admin">Admin</option>
-              </select>
-            </div>
-            <button class="ok" type="submit">Benutzer hinzufügen</button>
-          </form>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>E-Mail</th><th>Rolle</th><th>Status</th><th>Aktion</th></tr>
-              </thead>
-              <tbody id="userRows"></tbody>
-            </table>
-          </div>
-          <div class="hint">Hinweis: Neue Team-E-Mails werden hier im Studio sofort gepflegt. Für den echten Supabase-Login muss der Account zusätzlich unter <strong>Authentication → Users</strong> existieren.</div>
-        </div>
       </div>
 
-      <div id="out" class="toast">Bitte anmelden (Testacc@test.de / Test001).</div>
+      <div id="out" class="toast">Bitte anmelden.</div>
     </section>
   </main>
 
@@ -362,7 +333,11 @@
         <button id="closePinBtn" class="sm" type="button">Schließen</button>
       </div>
       <form id="pinForm">
-        <label for="pinInput">4-stellige Zahl (0–9)</label>
+        <div id="pinConfirmWrap" style="display:none;margin-bottom:10px;">
+          <label for="pinConfirmInput">Aktuelle 4-stellige PIN bestätigen</label>
+          <input id="pinConfirmInput" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" placeholder="••••" />
+        </div>
+        <label id="pinInputLabel" for="pinInput">4-stellige Zahl (0–9)</label>
         <input id="pinInput" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" placeholder="••••" required />
         <div class="row">
           <button id="pinSubmitBtn" class="danger" type="submit">Bestätigen</button>
@@ -381,9 +356,6 @@
     const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg';
     const STORAGE_THEME = 'azo_theme_v1';
     const STORAGE_AUDIT_PIN = 'azo_audit_pin_v1';
-    const STORAGE_USERS = 'azo_studio_users_v1';
-    const DEFAULT_EMAIL = 'testacc@test.de';
-    const DEFAULT_PASS = 'Test001';
 
     const rootEl = document.documentElement;
     const themeMeta = document.querySelector('meta[name="theme-color"]');
@@ -423,66 +395,19 @@
     const baseDir = () => location.pathname.replace(/[^/]*$/, '');
     const customerQrUrl = `${location.origin}${baseDir()}index.html?qr=1`;
 
-    const getAuditPin = () => {
+    const getSavedAuditPin = () => {
       try {
         const p = localStorage.getItem(STORAGE_AUDIT_PIN) || '';
-        return /^\d{4}$/.test(p) ? p : '1234';
-      } catch (_) { return '1234'; }
+        return /^\d{4}$/.test(p) ? p : '';
+      } catch (_) { return ''; }
     };
-    const setAuditPin = (pin) => {
+    const setSavedAuditPin = (pin) => {
       try { localStorage.setItem(STORAGE_AUDIT_PIN, pin); } catch (_) {}
     };
 
-    const loadUsers = () => {
-      try {
-        const list = JSON.parse(localStorage.getItem(STORAGE_USERS) || 'null');
-        if (Array.isArray(list) && list.length) return list;
-      } catch (_) {}
-      return [{ email: 'Testacc@test.de', role: 'Admin', active: true }];
-    };
-    const saveUsers = (list) => {
-      try { localStorage.setItem(STORAGE_USERS, JSON.stringify(list)); } catch (_) {}
-    };
-    let users = loadUsers();
-
-    const renderUsers = () => {
-      const tbody = document.getElementById('userRows');
-      tbody.innerHTML = '';
-      if (!users.length) {
-        tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">Keine Benutzer hinterlegt.</td></tr>';
-        return;
-      }
-      users.forEach((u, idx) => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td><b>${u.email}</b></td>
-          <td>${u.role || 'Kasse'}</td>
-          <td class="ready">Aktiv</td>
-          <td class="acts"><button class="danger sm" type="button" data-idx="${idx}">Entfernen</button></td>
-        `;
-        tr.querySelector('button').onclick = () => {
-          users.splice(idx, 1);
-          saveUsers(users);
-          renderUsers();
-          out(`Benutzer ${u.email} entfernt.`, 'ok-t');
-        };
-        tbody.appendChild(tr);
-      });
-    };
-
-    document.getElementById('userAddForm').onsubmit = (e) => {
-      e.preventDefault();
-      const email = document.getElementById('newUserEmail').value.trim();
-      const role = document.getElementById('newUserRole').value;
-      if (!email) return;
-      if (users.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
-        return out('Dieser Benutzer existiert bereits.', 'err-t');
-      }
-      users.push({ email, role, active: true });
-      saveUsers(users);
-      renderUsers();
-      document.getElementById('newUserEmail').value = '';
-      out(`Benutzer ${email} (${role}) hinzugefügt.`, 'ok-t');
+    const syncPinButtonLabel = () => {
+      const btn = document.getElementById('auditPinSetBtn');
+      btn.textContent = getSavedAuditPin() ? 'PIN ändern' : '4-stellige PIN festlegen';
     };
 
     const loadLive24 = async () => {
@@ -591,14 +516,35 @@
 
     const pinModal = document.getElementById('pinModal');
     const pinInput = document.getElementById('pinInput');
+    const pinConfirmWrap = document.getElementById('pinConfirmWrap');
+    const pinConfirmInput = document.getElementById('pinConfirmInput');
+    const pinInputLabel = document.getElementById('pinInputLabel');
+
     const openPinModal = (mode) => {
+      const existingPin = getSavedAuditPin();
+      if (mode === 'reset' && !existingPin) {
+        return out('Bitte zuerst eine 4-stellige Audit-PIN festlegen.', 'err-t');
+      }
       pinMode = mode;
       pinInput.value = '';
-      document.getElementById('pinModalTitle').textContent = mode === 'set' ? 'Neue 4-stellige Audit-PIN festlegen' : 'Audit-Reset: 4-stellige PIN eingeben';
-      document.getElementById('pinSubmitBtn').textContent = mode === 'set' ? 'PIN speichern' : 'Audit zurücksetzen';
-      document.getElementById('pinSubmitBtn').className = mode === 'set' ? 'primary' : 'danger';
+      pinConfirmInput.value = '';
+      const needConfirmCurrent = mode === 'set' && Boolean(existingPin);
+      pinConfirmWrap.style.display = needConfirmCurrent ? 'block' : 'none';
+      pinConfirmInput.required = needConfirmCurrent;
+
+      if (mode === 'set') {
+        document.getElementById('pinModalTitle').textContent = needConfirmCurrent ? 'PIN bestätigen & ändern' : '4-stellige Audit-PIN festlegen';
+        pinInputLabel.textContent = needConfirmCurrent ? 'Neue 4-stellige PIN (0–9)' : '4-stellige Zahl (0–9)';
+        document.getElementById('pinSubmitBtn').textContent = needConfirmCurrent ? 'PIN ändern' : 'PIN speichern';
+        document.getElementById('pinSubmitBtn').className = 'primary';
+      } else {
+        document.getElementById('pinModalTitle').textContent = 'Audit-Reset: 4-stellige PIN eingeben';
+        pinInputLabel.textContent = 'Aktuelle 4-stellige PIN';
+        document.getElementById('pinSubmitBtn').textContent = 'Audit zurücksetzen';
+        document.getElementById('pinSubmitBtn').className = 'danger';
+      }
       pinModal.classList.add('open');
-      pinInput.focus();
+      (needConfirmCurrent ? pinConfirmInput : pinInput).focus();
     };
     document.getElementById('closePinBtn').onclick = () => pinModal.classList.remove('open');
     document.getElementById('auditPinSetBtn').onclick = () => openPinModal('set');
@@ -607,13 +553,23 @@
     document.getElementById('pinForm').onsubmit = async (e) => {
       e.preventDefault();
       const entered = pinInput.value.trim();
+      const existingPin = getSavedAuditPin();
       if (!/^\d{4}$/.test(entered)) return out('Bitte genau 4 Ziffern eingeben.', 'err-t');
+
       if (pinMode === 'set') {
-        setAuditPin(entered);
+        if (existingPin) {
+          const confirmed = pinConfirmInput.value.trim();
+          if (confirmed !== existingPin) {
+            return out('Aktuelle PIN falsch – Änderung abgebrochen.', 'err-t');
+          }
+        }
+        setSavedAuditPin(entered);
+        syncPinButtonLabel();
         pinModal.classList.remove('open');
-        return out('4-stellige Audit-PIN gespeichert.', 'ok-t');
+        return out(existingPin ? '4-stellige Audit-PIN geändert.' : '4-stellige Audit-PIN gespeichert.', 'ok-t');
       }
-      if (entered !== getAuditPin()) {
+
+      if (entered !== existingPin) {
         return out('Falsche 4-stellige PIN. Audit-Reset abgebrochen.', 'err-t');
       }
       pinModal.classList.remove('open');
@@ -707,9 +663,12 @@
       document.getElementById('appBox').style.display = yes ? 'block' : 'none';
       document.getElementById('logoutBtn').style.display = yes ? 'inline-flex' : 'none';
       document.getElementById('openPosterBtn').style.display = yes ? 'inline-flex' : 'none';
-      if (!yes) document.getElementById('posterModal').classList.remove('open');
+      if (!yes) {
+        document.getElementById('posterModal').classList.remove('open');
+        pinModal.classList.remove('open');
+      }
       if (yes) {
-        renderUsers();
+        syncPinButtonLabel();
         await Promise.all([loadCards(), loadAudit(), loadLive24()]);
         await loadBroadcast();
       }
@@ -724,13 +683,8 @@
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
       const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) {
-        if (email.toLowerCase() === DEFAULT_EMAIL && password === DEFAULT_PASS) {
-          await setSignedIn(true);
-          return out('Mit Testacc@test.de angemeldet (lokaler Fallback – Supabase-User prüfen).', 'ok-t');
-        }
-        return out('Login fehlgeschlagen: ' + error.message, 'err-t');
-      }
+      if (error) return out('Login fehlgeschlagen: ' + error.message, 'err-t');
+      document.getElementById('password').value = '';
       await setSignedIn(true);
     };
 
