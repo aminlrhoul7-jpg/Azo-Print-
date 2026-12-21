@@ -62,33 +62,37 @@
       width: 100%; max-width: 450px; background: var(--surface); border: 1px solid var(--line);
       border-radius: 28px; padding: 24px 20px 22px; box-shadow: var(--shadow); backdrop-filter: blur(14px);
     }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 18px; }
-    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: flex-start; gap: 12px; flex: 1 1 220px; min-width: 0; }
     .logo {
       width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center;
       background: linear-gradient(135deg, #f9dc87, var(--gold)); color: #1a120b; font-weight: 900; font-size: 17px; flex-shrink: 0;
       box-shadow: 0 8px 24px rgba(245, 185, 66, 0.24);
     }
-    .name-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
-    .title { font-weight: 800; font-size: 20px; letter-spacing: -0.02em; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-copy { flex: 1 1 auto; min-width: 0; }
+    .name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .title {
+      font-weight: 800; font-size: 20px; letter-spacing: -0.02em; line-height: 1.2;
+      overflow-wrap: anywhere; word-break: break-word;
+    }
     .edit-btn {
-      padding: 4px 8px; border-radius: 9px; font-size: 11px; font-weight: 700;
+      padding: 4px 9px; border-radius: 9px; font-size: 11px; font-weight: 700;
       border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); cursor: pointer; flex-shrink: 0;
     }
     .edit-btn:hover { color: var(--ink); }
-    .name-edit { display: none; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .name-edit { display: none; align-items: center; gap: 6px; margin-bottom: 4px; width: 100%; }
     .name-edit.open { display: flex; }
     .name-input {
-      flex: 1; min-width: 0; padding: 6px 10px; border-radius: 10px;
+      flex: 1; min-width: 0; padding: 7px 10px; border-radius: 10px;
       border: 1px solid var(--line); background: var(--input-bg); color: var(--ink);
       font-family: inherit; font-size: 14px; font-weight: 700; outline: none;
     }
     .save-btn {
-      padding: 6px 10px; border-radius: 10px; border: none;
+      padding: 7px 12px; border-radius: 10px; border: none;
       background: linear-gradient(135deg, #f9dc87, var(--gold)); color: #1a120b;
       font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; flex-shrink: 0;
     }
-    .card-no { font-size: 13px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .card-no { font-size: 13px; color: var(--muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
     .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
     .pill { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(245, 185, 66, 0.15); color: var(--gold); border: 1px solid rgba(245, 185, 66, 0.38); white-space: nowrap; }
     .pill.ready { background: rgba(52, 211, 153, 0.18); color: var(--emerald); border-color: rgba(52, 211, 153, 0.4); }
@@ -127,7 +131,7 @@
     <div class="top">
       <div class="brand">
         <div class="logo">AZ</div>
-        <div style="min-width:0;">
+        <div class="brand-copy">
           <div id="nameDisplayRow" class="name-row">
             <div id="holderNameTitle" class="title">Mein Name</div>
             <button id="editNameBtn" class="edit-btn" type="button" aria-label="Namen bearbeiten">Bearbeiten</button>
@@ -167,7 +171,7 @@
 
     <div id="actionsRow" class="actions">
       <button id="refreshBtn" class="secondary" type="button">Aktualisieren</button>
-      <a class="btn" href="./index.html">Azo</a>
+      <a class="btn" href="./index.html">Start</a>
     </div>
 
     <a id="live24Anchor" class="live-link" href="./index.html">24/7 Live</a>
@@ -186,6 +190,7 @@
     const STORAGE_DEVICE = 'azo_device_key_v1';
     const STORAGE_THEME = 'azo_theme_v1';
     const STORAGE_HOLDER_NAME = 'azo_holder_name_v1';
+    const STORAGE_NAME_LOCKED = 'azo_holder_name_locked_v1';
 
     const rootEl = document.documentElement;
     const themeMeta = document.querySelector('meta[name="theme-color"]');
@@ -218,8 +223,13 @@
     const params = new URLSearchParams(location.search);
     let token = params.get('t') || '';
     let sig = params.get('sig') || '';
+    let nameLocked = false;
 
-    const applyHolderName = (name) => {
+    const syncEditButtonVisibility = () => {
+      editNameBtn.style.display = nameLocked ? 'none' : 'inline-flex';
+    };
+
+    const applyHolderName = (name, lock = false) => {
       const cleaned = String(name || '').trim().slice(0, 40);
       const display = cleaned || 'Mein Name';
       holderNameTitle.textContent = display;
@@ -229,11 +239,22 @@
         if (cleaned) localStorage.setItem(STORAGE_HOLDER_NAME, cleaned);
         else localStorage.removeItem(STORAGE_HOLDER_NAME);
       } catch (_) {}
+      if (lock && cleaned) {
+        nameLocked = true;
+        try { localStorage.setItem(STORAGE_NAME_LOCKED, '1'); } catch (_) {}
+      }
+      syncEditButtonVisibility();
     };
 
-    try { applyHolderName(localStorage.getItem(STORAGE_HOLDER_NAME) || ''); } catch (_) {}
+    try {
+      nameLocked = localStorage.getItem(STORAGE_NAME_LOCKED) === '1';
+      applyHolderName(localStorage.getItem(STORAGE_HOLDER_NAME) || '', nameLocked);
+    } catch (_) {
+      syncEditButtonVisibility();
+    }
 
     const openNameEditor = () => {
+      if (nameLocked) return;
       nameDisplayRow.style.display = 'none';
       nameEditRow.classList.add('open');
       holderNameInput.focus();
@@ -241,8 +262,13 @@
     };
 
     const saveNameEditor = async () => {
+      if (nameLocked) return;
       const cleaned = (holderNameInput.value || '').trim().slice(0, 40);
-      applyHolderName(cleaned);
+      if (!cleaned) {
+        holderNameInput.focus();
+        return;
+      }
+      applyHolderName(cleaned, true);
       nameEditRow.classList.remove('open');
       nameDisplayRow.style.display = 'flex';
       if (token && sig) {
@@ -262,7 +288,7 @@
     holderNameInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') saveNameEditor();
       if (e.key === 'Escape') {
-        try { applyHolderName(localStorage.getItem(STORAGE_HOLDER_NAME) || ''); } catch (_) {}
+        try { applyHolderName(localStorage.getItem(STORAGE_HOLDER_NAME) || '', nameLocked); } catch (_) {}
         nameEditRow.classList.remove('open');
         nameDisplayRow.style.display = 'flex';
       }
@@ -405,7 +431,7 @@
         const row = Array.isArray(data) ? data[0] : data;
         if (!error && row?.ok && row?.card_number) {
           setReclaimMode(false);
-          if (row.holder_name) applyHolderName(row.holder_name);
+          if (row.holder_name) applyHolderName(row.holder_name, true);
           renderCard(row.card_number, row.stamps, row.redeemed_count || 0);
           setStatus('Aktuell mit der Kasse synchronisiert.', 'ok');
           refreshBtn.disabled = false;
@@ -421,7 +447,7 @@
         const fresh = await claimFresh();
         if (fresh) {
           setReclaimMode(false);
-          if (fresh.holder_name) applyHolderName(fresh.holder_name);
+          if (fresh.holder_name) applyHolderName(fresh.holder_name, true);
           renderCard(fresh.card_number, fresh.stamps ?? 0, 0);
           setStatus(`Karte #${fresh.card_number} wurde zugewiesen.`, 'ok');
           refreshBtn.disabled = false;
