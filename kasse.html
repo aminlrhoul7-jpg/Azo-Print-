@@ -117,14 +117,8 @@
       box-shadow: 0 16px 38px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 245, 210, 0.25);
     }
     .vip-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; position: relative; z-index: 1; }
-    .vip-label { font-size: 10.5px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
-    .vip-card-no { font-size: 22px; font-weight: 900; letter-spacing: 0.04em; color: var(--gold); margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .vip-card-no { font-size: 22px; font-weight: 900; letter-spacing: 0.04em; color: var(--gold); font-variant-numeric: tabular-nums; }
     .vip-holder { font-size: 13.5px; color: var(--ink); margin-top: 2px; font-weight: 600; }
-    .vip-emblem {
-      width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex-shrink: 0;
-      background: rgba(245, 185, 66, 0.12); border: 1px solid rgba(245, 185, 66, 0.34); color: var(--gold);
-    }
-    .vip-emblem svg { width: 24px; height: 24px; }
     .vip-foot {
       margin-top: 14px; padding-top: 11px; border-top: 1px solid rgba(245, 185, 66, 0.22);
       display: flex; justify-content: space-between; align-items: baseline; gap: 12px; position: relative; z-index: 1;
@@ -197,19 +191,8 @@
           <section class="vip-pass" aria-label="Kartenübersicht">
             <div class="vip-top">
               <div>
-                <div class="vip-label">Azo Kasse</div>
                 <div id="summaryCard" class="vip-card-no">KARTE –</div>
                 <div id="summaryHolder" class="vip-holder">Kein Name hinterlegt</div>
-              </div>
-              <div class="vip-emblem" aria-hidden="true">
-                <svg viewBox="0 0 28 24" fill="currentColor">
-                  <path d="M3 19.5h22v2.2H3V19.5zm1.3-2.1L2.2 6.8l5.6 4.7L14 3.5l6.2 8 5.6-4.7-2.1 10.6H4.3z"/>
-                  <circle cx="2.2" cy="5.4" r="1.7"/>
-                  <circle cx="8.3" cy="9.6" r="1.6"/>
-                  <circle cx="14" cy="2.3" r="1.8"/>
-                  <circle cx="19.7" cy="9.6" r="1.6"/>
-                  <circle cx="25.8" cy="5.4" r="1.7"/>
-                </svg>
               </div>
             </div>
             <div class="vip-foot">
