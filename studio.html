@@ -88,6 +88,9 @@
       font-size: 11px; padding: 3px 9px; border-radius: 999px;
       border: 1px solid var(--border); color: var(--gold); font-weight: 600;
     }
+    .tag-plus { color: var(--ok); font-weight: 700; }
+    .tag-minus { color: var(--err); font-weight: 700; }
+    .tag-redeem { color: var(--gold); font-weight: 700; }
     .muted { color: var(--muted); font-size: 13px; }
     .ok { color: var(--ok); font-size: 13px; }
     .err { color: var(--err); font-size: 13px; }
@@ -194,6 +197,10 @@
       <section class="card">
         <div class="row" style="justify-content:space-between;margin-bottom:12px;">
           <h2 style="margin:0;">Audit-Protokoll <span class="pin-badge" id="pinStatusBadge">PIN fehlt</span></h2>
+          <div class="row">
+            <button id="shareAuditBtn" type="button">↗ Audit teilen</button>
+            <button id="csvAuditBtn" type="button">CSV exportieren</button>
+          </div>
         </div>
 
         <div class="pin-box stack">
@@ -217,7 +224,7 @@
         <div style="overflow:auto;">
           <table>
             <thead>
-              <tr><th>Wann</th><th>Wer</th><th>Karte</th><th>Wie (Aktion)</th><th>Wo</th></tr>
+              <tr><th>Wann</th><th>Wer</th><th>Karte</th><th>Aktionen</th><th>Wo</th></tr>
             </thead>
             <tbody id="auditTbody"></tbody>
           </table>
@@ -242,6 +249,8 @@
     const studioMsg = document.getElementById("studioMsg");
     const cardsTbody = document.getElementById("cardsTbody");
     const auditTbody = document.getElementById("auditTbody");
+    const shareAuditBtn = document.getElementById("shareAuditBtn");
+    const csvAuditBtn = document.getElementById("csvAuditBtn");
 
     const liveForm = document.getElementById("liveForm");
     const liveText = document.getElementById("liveText");
@@ -270,6 +279,7 @@
     const auditMsg = document.getElementById("auditMsg");
 
     let hasPin = false;
+    let auditCache = [];
 
     function updatePreview() {
       prevTitle.textContent = bcTitle.value.trim() || "Heute lohnt sich der Besuch!";
@@ -291,6 +301,81 @@
     function esc(s) {
       return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     }
+
+    function normalizeAction(raw) {
+      const text = String(raw || "").trim();
+      if (/einl/i.test(text) || /redeem/i.test(text)) {
+        return { label: "Prämie eingelöst", cls: "tag-redeem" };
+      }
+      const match = text.match(/([+-]\d+)\s*Stempel/i);
+      if (match) {
+        const val = Number(match[1]);
+        if (val > 0) return { label: `+${val} Stempel`, cls: "tag-plus" };
+        if (val < 0) return { label: `${val} Stempel`, cls: "tag-minus" };
+      }
+      return { label: text || "Aktion", cls: "" };
+    }
+
+    function buildAuditShareText() {
+      const lines = ["AZO Audit-Protokoll (" + new Date().toLocaleString("de-DE") + ")", ""];
+      for (const r of auditCache) {
+        const act = normalizeAction(r.action).label;
+        const when = new Date(r.created_at).toLocaleString("de-DE");
+        lines.push(`${when} | ${r.actor_email || "–"} | ${r.target || "–"} | ${act} | ${r.where_from || "Studio"}`);
+      }
+      return lines.join("\n");
+    }
+
+    shareAuditBtn.addEventListener("click", async () => {
+      if (!auditCache.length) {
+        auditMsg.textContent = "Kein Audit zum Teilen vorhanden.";
+        auditMsg.className = "err";
+        return;
+      }
+      const text = buildAuditShareText();
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "AZO Audit-Protokoll", text });
+          auditMsg.textContent = "Audit geteilt.";
+          auditMsg.className = "ok";
+          return;
+        } catch (e) {
+          if (e?.name === "AbortError") return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        auditMsg.textContent = "Audit in Zwischenablage kopiert.";
+        auditMsg.className = "ok";
+      } catch {
+        auditMsg.textContent = "Teilen nicht unterstützt.";
+        auditMsg.className = "err";
+      }
+    });
+
+    csvAuditBtn.addEventListener("click", () => {
+      if (!auditCache.length) return;
+      const header = ["Wann", "Wer", "Karte", "Aktionen", "Wo"];
+      const rows = auditCache.map(r => [
+        new Date(r.created_at).toLocaleString("de-DE"),
+        r.actor_email || "",
+        r.target || "",
+        normalizeAction(r.action).label,
+        r.where_from || "Studio"
+      ]);
+      const csv = [header, ...rows]
+        .map(cols => cols.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";"))
+        .join("\n");
+      const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `azo-audit-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      auditMsg.textContent = "CSV heruntergeladen.";
+      auditMsg.className = "ok";
+    });
 
     async function loadLive24() {
       const { data } = await sb.rpc("get_studio_live24", { p_tenant_slug: TENANT_SLUG });
@@ -347,18 +432,22 @@
     }
 
     async function loadAudit() {
-      const { data, error } = await sb.rpc("list_studio_audit", { p_tenant_slug: TENANT_SLUG, p_limit: 100 });
+      const { data, error } = await sb.rpc("list_studio_audit", { p_tenant_slug: TENANT_SLUG, p_limit: 150 });
       if (error) return;
       const rows = Array.isArray(data) ? data : [];
+      auditCache = rows;
       auditTbody.innerHTML = rows.length
-        ? rows.map(r => `
-          <tr>
-            <td>${esc(new Date(r.created_at).toLocaleString("de-DE"))}</td>
-            <td>${esc(r.actor_email || "–")}</td>
-            <td><strong>${esc(r.target || "–")}</strong></td>
-            <td>${esc(r.action)}</td>
-            <td>${esc(r.where_from || "Studio")}</td>
-          </tr>`).join("")
+        ? rows.map(r => {
+            const act = normalizeAction(r.action);
+            return `
+              <tr>
+                <td>${esc(new Date(r.created_at).toLocaleString("de-DE"))}</td>
+                <td>${esc(r.actor_email || "–")}</td>
+                <td><strong>${esc(r.target || "–")}</strong></td>
+                <td><span class="${act.cls}">${esc(act.label)}</span></td>
+                <td>${esc(r.where_from || "Studio")}</td>
+              </tr>`;
+          }).join("")
         : `<tr><td colspan="5" class="muted">Keine Einträge vorhanden.</td></tr>`;
     }
 
