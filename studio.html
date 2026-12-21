@@ -171,6 +171,7 @@
           <button id="openPosterBtn" class="pill accent" type="button">A5 / A6 Aufsteller</button>
           <a class="pill" href="./index.html">Start</a>
           <a class="pill" href="./kasse.html">Kasse</a>
+          <button id="logoutBtn" class="pill" type="button" style="display:none;">Abmelden</button>
         </div>
       </div>
 
@@ -237,21 +238,6 @@
         </div>
 
         <div class="box">
-          <div class="grid-3">
-            <div><label for="targetCard">Kartennummer (0001–0500)</label><input id="targetCard" placeholder="z. B. 0001" /></div>
-            <div><label for="stepPts">Punkte (aktuell)</label><input id="stepPts" type="number" min="0" max="10" value="0" /></div>
-            <button id="reloadBtn" type="button">Neu laden</button>
-          </div>
-          <div class="row">
-            <button id="addBtn" class="ok" type="button">+ Punkte</button>
-            <button id="subBtn" class="warn" type="button">− Punkte</button>
-            <button id="redeemBtn" class="primary" type="button">Prämie &amp; Reset</button>
-            <button id="delBtn" class="danger" type="button">Löschen</button>
-            <button id="logoutBtn" type="button">Abmelden</button>
-          </div>
-        </div>
-
-        <div class="box">
           <input id="search" type="search" placeholder="Karte suchen (z. B. 0001, 0002) …" />
           <div class="table-wrap">
             <table>
@@ -269,6 +255,7 @@
             <div class="row" style="margin-top:0;">
               <button id="auditShareBtn" class="primary sm" type="button">Audit komplett teilen</button>
               <button id="auditReloadBtn" class="sm" type="button">Aktualisieren</button>
+              <button id="auditResetBtn" class="danger sm" type="button">Audit komplett reset</button>
             </div>
           </div>
           <div class="table-wrap">
@@ -374,14 +361,6 @@
       out(`24/7 Live gespeichert: ${text}`, 'ok-t');
     };
 
-    const syncTargetCardPoints = (rawCard) => {
-      const c = normCard(rawCard);
-      if (!c) return;
-      document.getElementById('targetCard').value = c;
-      const found = cards.find((x) => String(x.card_number) === c);
-      document.getElementById('stepPts').value = found ? String(clamp(found.stamps)) : '0';
-    };
-
     const updatePoster = () => {
       const fmt = document.getElementById('pFormat').value;
       document.getElementById('posterPreview').className = 'poster-preview' + (fmt === 'a6' ? ' a6' : '');
@@ -481,6 +460,15 @@
       }
     };
 
+    document.getElementById('auditResetBtn').onclick = async () => {
+      if (!confirm('Audit-Protokoll wirklich komplett zurücksetzen?')) return;
+      const { error } = await supabase.rpc('reset_studio_audit', { p_tenant_slug: TENANT_SLUG });
+      if (error) return out('Audit-Reset fehlgeschlagen: ' + error.message, 'err-t');
+      await loadAudit();
+      await loadBroadcast();
+      out('Audit-Protokoll komplett zurückgesetzt.', 'ok-t');
+    };
+
     document.getElementById('bcSendBtn').onclick = async () => {
       const { data, error } = await supabase.rpc('send_studio_broadcast', {
         p_tenant_slug: TENANT_SLUG,
@@ -512,7 +500,6 @@
           <td>${Number(c.redeemed_count) || 0}</td>
           <td>${Number(c.days_inactive) || 0} d</td>
           <td class="acts">
-            <button class="sm" data-a="pick" data-c="${c.card_number}">Wählen</button>
             <button class="ok sm" data-a="add" data-c="${c.card_number}">+1</button>
             <button class="warn sm" data-a="sub" data-c="${c.card_number}">−1</button>
             <button class="danger sm" data-a="del" data-c="${c.card_number}">Löschen</button>
@@ -533,8 +520,6 @@
       if (error) return out('Karten konnten nicht geladen werden: ' + error.message, 'err-t');
       cards = Array.isArray(data) ? data : [];
       render();
-      const cur = document.getElementById('targetCard').value.trim();
-      if (cur) syncTargetCardPoints(cur);
       out(`${cards.length} Karten geladen.`, 'ok-t');
     };
 
@@ -545,7 +530,6 @@
       if (error) return out('Änderung fehlgeschlagen: ' + error.message, 'err-t');
       const row = Array.isArray(data) ? data[0] : data;
       await Promise.all([loadCards(), loadAudit()]);
-      syncTargetCardPoints(c);
       await loadBroadcast();
       out(`Karte #${c}: ${row?.stamps ?? 0} / ${MAX_STAMPS} Stempel.`, 'ok-t');
     };
@@ -562,8 +546,6 @@
     };
 
     const rowAction = async (a, c) => {
-      syncTargetCardPoints(c);
-      if (a === 'pick') return out(`Karte #${c} ausgewählt (${document.getElementById('stepPts').value} Stempel).`);
       if (a === 'add') return adjust(c, 1);
       if (a === 'sub') return adjust(c, -1);
       if (a === 'del') return removeCard(c);
@@ -572,6 +554,7 @@
     const setSignedIn = async (yes) => {
       document.getElementById('loginBox').style.display = yes ? 'none' : 'block';
       document.getElementById('appBox').style.display = yes ? 'block' : 'none';
+      document.getElementById('logoutBtn').style.display = yes ? 'inline-flex' : 'none';
       if (yes) {
         await Promise.all([loadCards(), loadAudit()]);
         await loadBroadcast();
@@ -593,25 +576,7 @@
     };
 
     document.getElementById('logoutBtn').onclick = async () => { await supabase.auth.signOut(); await setSignedIn(false); out('Abgemeldet.'); };
-    document.getElementById('addBtn').onclick = () => adjust(document.getElementById('targetCard').value, Math.max(1, clamp(document.getElementById('stepPts').value)));
-    document.getElementById('subBtn').onclick = () => adjust(document.getElementById('targetCard').value, -Math.max(1, clamp(document.getElementById('stepPts').value)));
-    document.getElementById('delBtn').onclick = () => removeCard(document.getElementById('targetCard').value);
-    document.getElementById('redeemBtn').onclick = async () => {
-      const c = normCard(document.getElementById('targetCard').value);
-      if (!c) return out('Bitte eine gültige Kartennummer eingeben.', 'err-t');
-      const { error } = await supabase.rpc('redeem_reward', { p_card_number: c, p_tenant_slug: TENANT_SLUG });
-      if (error) return out('Reset fehlgeschlagen: ' + error.message, 'err-t');
-      await Promise.all([loadCards(), loadAudit()]);
-      syncTargetCardPoints(c);
-      await loadBroadcast();
-      out(`Prämie eingelöst & Reset für #${c}.`, 'ok-t');
-    };
-    document.getElementById('reloadBtn').onclick = async () => {
-      await Promise.all([loadCards(), loadAudit()]);
-      syncTargetCardPoints(document.getElementById('targetCard').value);
-      await loadBroadcast();
-    };
-    document.getElementById('auditReloadBtn').onclick = loadAudit;
+    document.getElementById('auditReloadBtn').onclick = async () => { await loadAudit(); await loadBroadcast(); };
     document.getElementById('search').oninput = render;
   </script>
 </body>
