@@ -2,249 +2,332 @@
 <html lang="de" data-theme="dark">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0d0b12" />
-  <title>Azo – Meine Stempelkarte</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>AZO Stempelkarte</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root,
-    :root[data-theme="dark"] {
-      --bg: #0c0a11;
-      --glow-1: rgba(245, 185, 66, 0.24);
-      --glow-2: rgba(255, 123, 84, 0.14);
-      --glow-3: rgba(167, 139, 250, 0.14);
-      --surface: rgba(24, 20, 34, 0.96);
-      --surface-2: rgba(36, 30, 50, 0.9);
-      --ink: #fdfbf7;
-      --muted: #b8aec9;
-      --line: rgba(245, 185, 66, 0.26);
-      --shadow: 0 36px 96px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 240, 200, 0.12);
-      --gold: #f5b942;
-      --gold-bright: #ffe39b;
-      --ok: #34d399;
-      --err: #fb7185;
-      --vip-bg:
-        radial-gradient(520px circle at 10% 0%, rgba(255, 227, 155, 0.22), transparent 55%),
-        radial-gradient(460px circle at 95% 100%, rgba(255, 123, 84, 0.18), transparent 55%),
-        linear-gradient(145deg, #272038 0%, #171322 52%, #22192c 100%);
+    :root {
+      --bg: #0b0c0f;
+      --surface: #13151b;
+      --surface-2: #191c24;
+      --text: #f4f1ea;
+      --muted: #a6a196;
+      --gold: #d6b25e;
+      --gold-soft: rgba(214, 178, 94, 0.16);
+      --border: rgba(214, 178, 94, 0.28);
+      --ok: #38c172;
+      --err: #e55353;
     }
-    :root[data-theme="light"] {
-      --bg: #f4f1ea;
-      --glow-1: rgba(201, 150, 36, 0.24);
-      --glow-2: rgba(240, 109, 70, 0.14);
-      --glow-3: rgba(124, 58, 237, 0.08);
-      --surface: rgba(255, 255, 255, 0.98);
-      --surface-2: #f1ede3;
-      --ink: #141416;
-      --muted: #5c5a63;
-      --line: rgba(180, 140, 42, 0.28);
-      --shadow: 0 26px 70px rgba(20, 20, 22, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-      --gold: #c99624;
-      --gold-bright: #f5d076;
-      --ok: #059669;
-      --err: #dc2626;
-      --vip-bg:
-        radial-gradient(500px circle at 12% 0%, rgba(245, 185, 66, 0.26), transparent 55%),
-        radial-gradient(460px circle at 95% 100%, rgba(240, 109, 70, 0.14), transparent 55%),
-        linear-gradient(145deg, #fffdf8 0%, #f5efe1 55%, #ece3cf 100%);
+    html[data-theme="light"] {
+      --bg: #f6f3ec;
+      --surface: #ffffff;
+      --surface-2: #efeae0;
+      --text: #181612;
+      --muted: #696256;
+      --gold: #9e7822;
+      --gold-soft: rgba(158, 120, 34, 0.12);
+      --border: rgba(158, 120, 34, 0.28);
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0; min-height: 100svh; padding: 24px 16px 44px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background:
-        radial-gradient(760px circle at 12% -6%, var(--glow-1), transparent 52%),
-        radial-gradient(660px circle at 92% 8%, var(--glow-2), transparent 50%),
-        radial-gradient(600px circle at 50% 106%, var(--glow-3), transparent 55%),
-        var(--bg);
-      color: var(--ink); display: grid; place-items: center; -webkit-font-smoothing: antialiased;
+      margin: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at top, rgba(214, 178, 94, 0.12), transparent 55%), var(--bg);
+      color: var(--text);
+      font-family: "Inter", system-ui, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px 40px;
+    }
+    .app { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 16px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer;
     }
     .card {
-      width: 100%; max-width: 452px; background: var(--surface); border: 1px solid var(--line);
-      border-radius: 30px; padding: 24px 22px; box-shadow: var(--shadow); backdrop-filter: blur(16px);
+      background: linear-gradient(160deg, var(--surface-2), var(--surface));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
     }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
-    .tag { font-size: 11.5px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
-    .pill {
-      padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 700;
-      border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); text-decoration: none;
+    .header-brand {
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
+      padding-bottom: 16px; border-bottom: 1px solid var(--border);
     }
-    .theme-switch { display: inline-flex; padding: 2px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); gap: 2px; }
-    .theme-btn { border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px; cursor: pointer; }
-    .theme-btn[aria-pressed="true"] { background: var(--surface); color: var(--ink); }
-    .pass {
-      position: relative; overflow: hidden; background: var(--vip-bg);
-      border: 1px solid rgba(245, 185, 66, 0.44); border-radius: 24px; padding: 24px 22px;
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 245, 210, 0.28);
+    .brand-title {
+      margin: 0;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 32px; letter-spacing: 0.08em; color: var(--gold); line-height: 1.05;
     }
-    .card-no { font-size: 28px; font-weight: 900; letter-spacing: 0.03em; color: var(--gold); font-variant-numeric: tabular-nums; }
-    .holder { font-size: 14.5px; color: var(--ink); margin-top: 4px; font-weight: 600; }
-    .stamps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 22px 0 18px; }
-    .slot {
-      aspect-ratio: 1; border-radius: 16px; display: grid; place-items: center; font-weight: 900; font-size: 14px;
-      border: 1px solid var(--line); background: rgba(0, 0, 0, 0.22); color: var(--muted);
+    .holder-row {
+      display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px;
+      width: 100%;
     }
-    .slot.done {
-      background: linear-gradient(145deg, var(--gold-bright), var(--gold) 65%, #c78b18);
-      color: #191108; border-color: rgba(255, 250, 220, 0.65);
-      box-shadow: 0 6px 18px rgba(245, 185, 66, 0.22);
+    .holder-display {
+      font-size: 15px; font-weight: 600; color: var(--text);
+      padding: 5px 12px; border-radius: 999px;
+      background: var(--gold-soft); border: 1px solid var(--border);
     }
-    .meta {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      padding-top: 14px; border-top: 1px solid rgba(245, 185, 66, 0.22);
-      font-size: 13.5px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums;
+    .holder-edit-btn {
+      background: transparent; border: 1px solid var(--border); color: var(--gold);
+      border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .reward-note {
-      margin-top: 16px; padding: 14px 16px; border-radius: 18px;
-      background: var(--surface-2); border: 1px solid var(--line);
-      text-align: center; font-size: 13px; color: var(--muted); line-height: 1.45;
+    .holder-form {
+      display: none; width: 100%; gap: 8px; margin-top: 4px;
     }
-    .reward-note strong { color: var(--gold-bright); font-weight: 800; }
-    .status { margin-top: 14px; text-align: center; font-size: 12px; color: var(--muted); min-height: 18px; word-break: break-word; }
-    .status.ok { color: var(--ok); font-weight: 700; }
-    .status.err { color: var(--err); font-weight: 700; }
+    .holder-form.active { display: flex; }
+    .holder-input {
+      flex: 1; min-width: 0; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px;
+    }
+    .btn-gold {
+      background: var(--gold); color: #12100b; border: none; border-radius: 12px;
+      padding: 10px 14px; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .meta-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 14px; font-size: 13px; color: var(--muted);
+    }
+    .card-no { font-weight: 700; color: var(--text); letter-spacing: 0.06em; }
+    .stamps-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+      margin: 20px 0 14px;
+    }
+    .stamp {
+      aspect-ratio: 1; border-radius: 16px;
+      border: 1px dashed var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      display: flex; align-items: center; justify-content: center;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 20px; font-weight: 700; color: var(--muted);
+    }
+    .stamp.filled {
+      border-style: solid; border-color: var(--gold);
+      background: linear-gradient(145deg, #ebd088, var(--gold));
+      color: #16130d;
+      box-shadow: 0 6px 18px rgba(214, 178, 94, 0.25);
+    }
+    .status-line {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      font-size: 12px; color: var(--muted); padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .status-msg.ok { color: var(--ok); }
+    .status-msg.err { color: var(--err); }
+    .actions { display: flex; gap: 10px; margin-top: 12px; }
+    .btn-sec {
+      flex: 1; padding: 11px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
   </style>
 </head>
 <body>
-  <main class="card">
-    <div class="top">
-      <span class="tag">AZO Stempelkarte</span>
-      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-        <div class="theme-switch" role="group" aria-label="Farbmodus">
-          <button id="themeDarkBtn" class="theme-btn" type="button" aria-pressed="true">Dunkel</button>
-          <button id="themeLightBtn" class="theme-btn" type="button" aria-pressed="false">Hell</button>
-        </div>
-        <a class="pill" href="./index.html">Start</a>
-      </div>
+  <main class="app">
+    <div class="topbar">
+      <a class="pill" href="./index.html">Start</a>
+      <button class="pill" id="themeBtn" type="button">Hell / Dunkel</button>
     </div>
 
-    <section class="pass">
-      <div id="cardNo" class="card-no">KARTE –</div>
-      <div id="holder" class="holder">Wird geladen …</div>
+    <section class="card">
+      <header class="header-brand">
+        <h1 class="brand-title">AZO STEMPELKARTE</h1>
+        <div class="holder-row">
+          <span class="holder-display" id="holderDisplay">Name eintragen…</span>
+          <button class="holder-edit-btn" id="editNameBtn" type="button">Bearbeiten</button>
+        </div>
+        <form class="holder-form" id="holderForm">
+          <input class="holder-input" id="holderInput" type="text" maxlength="60" placeholder="Dein Name für die Stempelkarte" autocomplete="name" />
+          <button class="btn-gold" type="submit">Speichern</button>
+        </form>
+      </header>
 
-      <div id="stampsGrid" class="stamps"></div>
+      <div class="meta-row">
+        <span>Karte <strong class="card-no" id="cardNumber">#----</strong></span>
+        <span id="counterText">0 / 10 Stempel</span>
+        <span id="redeemedText">0× eingelöst</span>
+      </div>
 
-      <div class="meta">
-        <span id="stampCount">0 / 10 Stempel</span>
-        <span id="redeemedCount">0× eingelöst</span>
+      <div class="stamps-grid" id="stampsGrid"></div>
+
+      <div class="status-line">
+        <span id="syncSource">Karte lokal geladen</span>
+        <span class="status-msg" id="statusMsg">Bereit</span>
+      </div>
+
+      <div class="actions">
+        <button class="btn-sec" id="refreshBtn" type="button">Mit Kasse synchronisieren</button>
       </div>
     </section>
-
-    <div class="reward-note">
-      <strong>10 Stempel = Prämie</strong><br />
-      Nenne an der Kasse einfach deine Kartennummer.
-    </div>
-
-    <div id="status" class="status">Karte wird geprüft …</div>
   </main>
 
-  <script type="module">
-    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+  <script>
+    const SUPABASE_URL = "https://DEIN-PROJEKT.supabase.co";
+    const SUPABASE_ANON_KEY = "DEIN_SUPABASE_ANON_KEY";
+    const TENANT_SLUG = "pilot-01";
+    const STORAGE_KEY = `azo_card_${TENANT_SLUG}`;
 
-    const SUPA_URL = 'https://dzewqqkridouerilyhmo.supabase.co';
-    const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg';
-    const STORAGE_LINK = 'azo_card_link_v1';
-    const STORAGE_THEME = 'azo_theme_v1';
-    const MAX_STAMPS = 10;
-
-    const rootEl = document.documentElement;
-    const themeMeta = document.querySelector('meta[name="theme-color"]');
-    const darkBtn = document.getElementById('themeDarkBtn');
-    const lightBtn = document.getElementById('themeLightBtn');
-    const applyTheme = (mode) => {
-      const theme = mode === 'light' ? 'light' : 'dark';
-      rootEl.setAttribute('data-theme', theme);
-      darkBtn.setAttribute('aria-pressed', String(theme === 'dark'));
-      lightBtn.setAttribute('aria-pressed', String(theme === 'light'));
-      if (themeMeta) themeMeta.setAttribute('content', theme === 'light' ? '#f4f1ea' : '#0d0b12');
-      try { localStorage.setItem(STORAGE_THEME, theme); } catch (_) {}
-    };
-    let savedTheme = '';
-    try { savedTheme = localStorage.getItem(STORAGE_THEME) || ''; } catch (_) {}
-    if (!savedTheme && window.matchMedia?.('(prefers-color-scheme: light)').matches) savedTheme = 'light';
-    applyTheme(savedTheme || 'dark');
-    darkBtn.addEventListener('click', () => applyTheme('dark'));
-    lightBtn.addEventListener('click', () => applyTheme('light'));
-
-    const statusEl = document.getElementById('status');
-    const setStatus = (msg, cls = '') => { statusEl.textContent = msg; statusEl.className = 'status' + (cls ? ' ' + cls : ''); };
-
-    const grid = document.getElementById('stampsGrid');
-    const renderStamps = (count) => {
-      const s = Math.max(0, Math.min(MAX_STAMPS, Number(count) || 0));
-      grid.innerHTML = '';
-      for (let i = 1; i <= MAX_STAMPS; i++) {
-        const el = document.createElement('div');
-        el.className = 'slot' + (i <= s ? ' done' : '');
-        el.textContent = i <= s ? '★' : String(i);
-        grid.appendChild(el);
-      }
-      document.getElementById('stampCount').textContent = `${s} / ${MAX_STAMPS} Stempel`;
-    };
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const params = new URLSearchParams(location.search);
-    let token = params.get('t') || '';
-    let sig = params.get('sig') || '';
-    let saved = null;
-    try { saved = JSON.parse(localStorage.getItem(STORAGE_LINK) || 'null'); } catch (_) {}
-    if (!token && saved?.token) token = saved.token;
-    if (!sig && saved?.sig) sig = saved.sig;
+    let token = params.get("t") || "";
+    let sig = params.get("sig") || "";
 
-    if (!token || !sig) {
-      renderStamps(saved?.stamps ?? 0);
-      document.getElementById('cardNo').textContent = saved?.card_number ? `KARTE #${saved.card_number}` : 'KARTE –';
-      document.getElementById('holder').textContent = saved?.holder_name || 'Persönliche Stempelkarte';
-      document.getElementById('redeemedCount').textContent = `${Number(saved?.redeemed_count) || 0}× eingelöst`;
-      setStatus('Kein Karten-Link gefunden. Bitte über Start eine Karte öffnen.', 'err');
-    } else {
-      const supabase = createClient(SUPA_URL, SUPA_KEY);
-      let row = null;
-      let rpcError = null;
+    const themeBtn = document.getElementById("themeBtn");
+    const holderDisplay = document.getElementById("holderDisplay");
+    const editNameBtn = document.getElementById("editNameBtn");
+    const holderForm = document.getElementById("holderForm");
+    const holderInput = document.getElementById("holderInput");
+    const cardNumberEl = document.getElementById("cardNumber");
+    const counterText = document.getElementById("counterText");
+    const redeemedText = document.getElementById("redeemedText");
+    const stampsGrid = document.getElementById("stampsGrid");
+    const syncSource = document.getElementById("syncSource");
+    const statusMsg = document.getElementById("statusMsg");
+    const refreshBtn = document.getElementById("refreshBtn");
 
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("azo_theme", theme);
+    }
+    applyTheme(localStorage.getItem("azo_theme") || "dark");
+    themeBtn.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+    });
+
+    function readLocalCard() {
       try {
-        const { data, error } = await supabase.rpc('get_card_by_token', { p_token: token, p_sig: sig });
-        if (error) rpcError = error;
-        else row = Array.isArray(data) ? data[0] : data;
-      } catch (err) {
-        rpcError = err;
-      }
-
-      if (row) {
-        const cardNumber = row.card_number || saved?.card_number || '–';
-        const holderName = row.holder_name || 'Persönliche Stempelkarte';
-        const stamps = Number(row.stamps) || 0;
-        const redeemedCount = Number(row.redeemed_count) || 0;
-
-        document.getElementById('cardNo').textContent = `KARTE #${cardNumber}`;
-        document.getElementById('holder').textContent = holderName;
-        renderStamps(stamps);
-        document.getElementById('redeemedCount').textContent = `${redeemedCount}× eingelöst`;
-        setStatus('Aktuell synchronisiert', 'ok');
-
-        try {
-          localStorage.setItem(STORAGE_LINK, JSON.stringify({
-            ...(saved || {}),
-            token,
-            sig,
-            card_number: cardNumber,
-            holder_name: holderName,
-            stamps,
-            redeemed_count: redeemedCount
-          }));
-        } catch (_) {}
-      } else {
-        document.getElementById('cardNo').textContent = saved?.card_number ? `KARTE #${saved.card_number}` : 'KARTE –';
-        document.getElementById('holder').textContent = saved?.holder_name || 'Persönliche Stempelkarte';
-        renderStamps(saved?.stamps ?? 0);
-        document.getElementById('redeemedCount').textContent = `${Number(saved?.redeemed_count) || 0}× eingelöst`;
-        const missingFn = String(rpcError?.message || '').includes('get_card_by_token');
-        setStatus(
-          missingFn
-            ? 'Lokale Karte aktiv (SQL-Funktion noch nicht angelegt).'
-            : (rpcError?.message ? ('Hinweis: ' + rpcError.message) : 'Karte lokal geladen.'),
-          missingFn ? '' : 'err'
-        );
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
       }
     }
+
+    function writeLocalCard(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch {}
+    }
+
+    function setStatus(text, kind = "") {
+      statusMsg.textContent = text;
+      statusMsg.className = `status-msg ${kind}`.trim();
+    }
+
+    function renderCard(data, sourceLabel = "Karte lokal geladen") {
+      const cardNo = data.card_number || "----";
+      const stamps = Math.max(0, Math.min(10, Number(data.stamps || 0)));
+      const redeemed = Math.max(0, Number(data.redeemed_count || 0));
+      const name = (data.holder_name || "").trim();
+
+      cardNumberEl.textContent = `#${cardNo}`;
+      counterText.textContent = `${stamps} / 10 Stempel`;
+      redeemedText.textContent = `${redeemed}× eingelöst`;
+      holderDisplay.textContent = name || "Name eintragen…";
+      holderInput.value = name;
+      syncSource.textContent = sourceLabel;
+
+      stampsGrid.innerHTML = "";
+      for (let i = 1; i <= 10; i++) {
+        const el = document.createElement("div");
+        el.className = `stamp ${i <= stamps ? "filled" : ""}`;
+        el.textContent = i <= stamps ? "★" : String(i);
+        stampsGrid.appendChild(el);
+      }
+
+      writeLocalCard({
+        token,
+        sig,
+        card_number: cardNo,
+        holder_name: name,
+        stamps,
+        redeemed_count: redeemed,
+        updated_at: new Date().toISOString()
+      });
+    }
+
+    editNameBtn.addEventListener("click", () => {
+      holderForm.classList.toggle("active");
+      if (holderForm.classList.contains("active")) {
+        holderInput.focus();
+      }
+    });
+
+    holderForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const cleanName = holderInput.value.trim().slice(0, 60);
+      const local = readLocalCard() || {};
+
+      // Sofort lokal speichern
+      renderCard({ ...local, holder_name: cleanName }, "Karte lokal geladen");
+      holderForm.classList.remove("active");
+
+      if (!token || !sig) {
+        setStatus("Lokal gespeichert (kein Token)", "ok");
+        return;
+      }
+
+      setStatus("Speichere Namen…");
+      const { data, error } = await sb.rpc("set_card_holder_name", {
+        p_token: token,
+        p_sig: sig,
+        p_holder_name: cleanName
+      });
+
+      if (error) {
+        setStatus("Lokal gespeichert, Sync offen", "err");
+        return;
+      }
+      const row = Array.isArray(data) ? data[0] : data;
+      if (row) {
+        renderCard(row, "Mit Kasse synchronisiert");
+        setStatus("Name gespeichert", "ok");
+      }
+    });
+
+    async function syncFromServer() {
+      const local = readLocalCard();
+      if (!token && local?.token) token = local.token;
+      if (!sig && local?.sig) sig = local.sig;
+
+      if (local) {
+        renderCard(local, "Karte lokal geladen");
+      }
+
+      if (!token || !sig) {
+        setStatus("Lokale Karte aktiv", "ok");
+        return;
+      }
+
+      setStatus("Synchronisiere…");
+      const { data, error } = await sb.rpc("get_card_by_token", {
+        p_token: token,
+        p_sig: sig
+      });
+
+      if (error) {
+        setStatus("Offline – lokale Karte aktiv", "err");
+        return;
+      }
+      const row = Array.isArray(data) ? data[0] : data;
+      if (!row) {
+        setStatus("Karte nicht gefunden", "err");
+        return;
+      }
+      renderCard(row, "Mit Kasse synchronisiert");
+      setStatus("Aktuell synchronisiert", "ok");
+    }
+
+    refreshBtn.addEventListener("click", syncFromServer);
+    syncFromServer();
   </script>
 </body>
 </html>
