@@ -96,45 +96,28 @@
     }
     .pill.accent { background: linear-gradient(135deg, rgba(245,185,66,.22), rgba(255,123,84,.22)); border-color: rgba(245,185,66,.4); }
     .theme-switch {
-      display: inline-flex;
-      padding: 2px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      gap: 2px;
+      display: inline-flex; padding: 2px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--line); gap: 2px;
     }
     .theme-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 6px 10px;
-      border-radius: 999px;
-      cursor: pointer;
+      border: none; background: transparent; color: var(--muted);
+      font-family: inherit; font-size: 11px; font-weight: 700;
+      padding: 6px 10px; border-radius: 999px; cursor: pointer;
     }
     .theme-btn[aria-pressed="true"] {
-      background: var(--surface);
-      color: var(--ink);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      background: var(--surface); color: var(--ink); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
     }
-
     .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0 18px; }
     .kpi {
       background: var(--surface-2); border: 1px solid var(--line);
       border-radius: 18px; padding: 15px; position: relative; overflow: hidden;
     }
-    .kpi::before {
-      content: ""; position: absolute; inset: 0 0 auto 0; height: 3px;
-      background: linear-gradient(90deg, var(--coral), var(--gold));
-    }
+    .kpi::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--coral), var(--gold)); }
     .kpi.k2::before { background: linear-gradient(90deg, var(--violet), #60a5fa); }
     .kpi.k3::before { background: linear-gradient(90deg, var(--emerald), #2dd4bf); }
     .kpi.k4::before { background: linear-gradient(90deg, var(--gold), #fde047); }
     .kpi b { display: block; font-size: 25px; margin-top: 2px; font-variant-numeric: tabular-nums; }
     .kpi span { font-size: 12px; color: var(--muted); }
-
     .box {
       background: var(--surface-2); border: 1px solid var(--line);
       border-radius: 20px; padding: 18px; margin-bottom: 14px;
@@ -146,13 +129,9 @@
       background: rgba(52, 211, 153, 0.16); color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.3);
     }
     .badge.cool { background: rgba(251, 191, 36, 0.16); color: var(--warn); border-color: rgba(251, 191, 36, 0.35); }
-
     .preview-card {
-      margin-top: 14px;
-      background: var(--preview-bg);
-      border: 1px solid rgba(245, 185, 66, 0.38);
-      border-radius: 16px;
-      padding: 15px 16px;
+      margin-top: 14px; background: var(--preview-bg);
+      border: 1px solid rgba(245, 185, 66, 0.38); border-radius: 16px; padding: 15px 16px;
     }
     .preview-title { font-size: 16px; font-weight: 800; margin: 0 0 4px; color: var(--ink); }
     .preview-msg { font-size: 13.5px; color: var(--muted); margin: 0 0 12px; line-height: 1.45; white-space: pre-wrap; }
@@ -161,30 +140,23 @@
       background: linear-gradient(135deg, var(--coral), var(--gold));
       color: #1a120b; font-size: 12.5px; font-weight: 800;
     }
-
     label { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
-    input, textarea, button, select {
-      padding: 11px 13px; border-radius: 13px; border: 1px solid var(--line);
-      font-family: inherit; font-size: 14px;
-    }
+    input, textarea, button, select { padding: 11px 13px; border-radius: 13px; border: 1px solid var(--line); font-family: inherit; font-size: 14px; }
     input, textarea, select { width: 100%; background: var(--input-bg); color: var(--ink); outline: none; }
     textarea { resize: vertical; min-height: 74px; line-height: 1.45; }
     input:focus, textarea:focus, select:focus { border-color: var(--gold); }
     button { font-weight: 700; cursor: pointer; background: var(--btn-ghost); color: var(--ink); transition: transform .1s ease, opacity .15s ease; }
     button:active { transform: scale(0.98); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
-
     .primary { background: linear-gradient(135deg, var(--coral), var(--gold)); color: #1b1108; border: none; }
     .ok { background: linear-gradient(135deg, #10b981, var(--emerald)); color: #052e1d; border: none; }
     .warn { background: linear-gradient(135deg, #f59e0b, var(--warn)); color: #271a03; border: none; }
     .violet { background: linear-gradient(135deg, #8b5cf6, var(--violet)); color: #ffffff; border: none; }
     .danger { background: linear-gradient(135deg, #e11d48, var(--danger)); color: #fff; border: none; }
     .sm { padding: 7px 11px; font-size: 12px; border-radius: 10px; }
-
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: 1.4fr .8fr 1fr; gap: 10px; align-items: end; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-
     .table-wrap { overflow-x: auto; margin-top: 10px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 11px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
@@ -198,7 +170,6 @@
     }
     .toast.ok-t { color: var(--emerald); border-color: rgba(52,211,153,.35); }
     .toast.err-t { color: var(--danger); border-color: rgba(244,63,94,.4); }
-
     .modal-bg {
       position: fixed; inset: 0; background: rgba(6, 5, 10, 0.78);
       backdrop-filter: blur(8px); display: none; place-items: center;
@@ -214,8 +185,7 @@
     .poster-preview {
       background: linear-gradient(155deg, #fffaf0 0%, #ffe8d6 100%);
       color: #1f1722; border-radius: 18px; padding: 26px 20px;
-      text-align: center; box-shadow: 0 18px 40px rgba(0,0,0,.22);
-      border: 4px solid #f5b942;
+      text-align: center; box-shadow: 0 18px 40px rgba(0,0,0,.22); border: 4px solid #f5b942;
     }
     .poster-preview.a6 { max-width: 280px; margin: 0 auto; padding: 20px 16px; }
     .poster-badge {
@@ -229,7 +199,6 @@
     .poster-qr img { display: block; width: 170px; height: 170px; }
     .poster-preview.a6 .poster-qr img { width: 138px; height: 138px; }
     .poster-foot { margin-top: 14px; font-size: 13px; font-weight: 700; color: #c2410c; }
-
     @media (max-width: 760px) { .kpis, .grid-3, .grid-2, .modal-grid { grid-template-columns: 1fr; } }
     @media print {
       body { background: #fff !important; padding: 0 !important; }
@@ -250,7 +219,7 @@
           <div class="logo">AZ</div>
           <div>
             <h1>Azo Studio</h1>
-            <p class="sub">Karten, Live-Broadcast, Audit &amp; Aufsteller</p>
+            <p class="sub">Karten, 24/7 Live, Broadcast, Audit &amp; Aufsteller</p>
           </div>
         </div>
         <div class="nav">
@@ -282,10 +251,29 @@
 
         <div class="box">
           <div class="box-head">
+            <h2 class="box-title">24/7 Live</h2>
+            <span class="badge">Dauerhaft</span>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="live24Text">24/7 Live Text</label>
+              <input id="live24Text" value="24/7 Live" />
+            </div>
+            <div>
+              <label for="live24Link">24/7 Live Link</label>
+              <input id="live24Link" value="https://aminlrhoul7-jpg.github.io/Azo-Print-/index.html" />
+            </div>
+          </div>
+          <div class="row">
+            <button id="live24SaveBtn" class="primary" type="button">24/7 Live speichern</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="box-head">
             <h2 class="box-title">Live-Broadcast (ruhige Tage / inaktive Kunden)</h2>
             <span id="bcBadge" class="badge">Herzlich willkommen</span>
           </div>
-
           <div class="grid-3">
             <div>
               <label for="bcGroup">Zielgruppe</label>
@@ -303,7 +291,6 @@
               <div id="bcCount" style="padding:11px 13px;border-radius:13px;background:var(--input-bg);border:1px solid var(--line);font-size:14px;font-weight:700;color:var(--gold);">0 Kunden</div>
             </div>
           </div>
-
           <div style="margin-top:10px;">
             <label for="bcTitle">Überschrift</label>
             <input id="bcTitle" value="Heute lohnt sich der Besuch!" />
@@ -312,13 +299,11 @@
             <label for="bcMsg">Nachricht (frei editierbar)</label>
             <textarea id="bcMsg">Wir vermissen dich! Komm heute vorbei und sichere dir deinen nächsten Stempel.</textarea>
           </div>
-
           <div class="preview-card">
             <h3 class="preview-title" id="pvBcTitle">Heute lohnt sich der Besuch!</h3>
             <p class="preview-msg" id="pvBcMsg">Wir vermissen dich! Komm heute vorbei und sichere dir deinen nächsten Stempel.</p>
             <span class="preview-btn" id="pvBcCta">Meine Karte öffnen</span>
           </div>
-
           <div class="row" style="align-items:center;">
             <button id="bcSendBtn" class="violet" type="button">Broadcast senden (24h-Cooldown)</button>
             <span id="bcMeta" style="font-size:12px;color:var(--muted);">–</span>
@@ -399,14 +384,11 @@
             <button id="printPosterBtn" class="primary" type="button">Drucken / als PDF</button>
           </div>
         </div>
-
         <div id="posterPreview" class="poster-preview">
           <div id="pvBadge" class="poster-badge">AZO TREUEKARTE</div>
           <h3 id="pvTitle" class="poster-title">Scannen &amp; sammeln</h3>
           <p id="pvSub" class="poster-sub">Hol dir mit einem Scan deine digitale Stempelkarte. 10 Stempel = Prämie!</p>
-          <div class="poster-qr">
-            <img id="pvQr" alt="QR-Code für Kunden" />
-          </div>
+          <div class="poster-qr"><img id="pvQr" alt="QR-Code für Kunden" /></div>
           <div id="pvFoot" class="poster-foot">Kein App-Download nötig</div>
         </div>
       </div>
@@ -422,6 +404,8 @@
     const SUPA_URL = 'https://dzewqqkridouerilyhmo.supabase.co';
     const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg';
     const STORAGE_THEME = 'azo_theme_v1';
+    const STORAGE_LIVE24 = 'azo_live24_v1';
+    const DEFAULT_LIVE24_URL = 'https://aminlrhoul7-jpg.github.io/Azo-Print-/index.html';
 
     const rootEl = document.documentElement;
     const themeMeta = document.querySelector('meta[name="theme-color"]');
@@ -439,11 +423,8 @@
 
     let savedTheme = '';
     try { savedTheme = localStorage.getItem(STORAGE_THEME) || ''; } catch (_) {}
-    if (!savedTheme && window.matchMedia?.('(prefers-color-scheme: light)').matches) {
-      savedTheme = 'light';
-    }
+    if (!savedTheme && window.matchMedia?.('(prefers-color-scheme: light)').matches) savedTheme = 'light';
     applyTheme(savedTheme || 'dark');
-
     darkBtn.addEventListener('click', () => applyTheme('dark'));
     lightBtn.addEventListener('click', () => applyTheme('light'));
 
@@ -464,6 +445,22 @@
     const baseDir = () => location.pathname.replace(/[^/]*$/, '');
     const customerQrUrl = `${location.origin}${baseDir()}index.html?qr=1`;
 
+    const loadLive24 = () => {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_LIVE24) || 'null');
+        if (raw?.text) document.getElementById('live24Text').value = raw.text;
+        if (raw?.url) document.getElementById('live24Link').value = raw.url;
+      } catch (_) {}
+    };
+    loadLive24();
+
+    document.getElementById('live24SaveBtn').onclick = () => {
+      const text = (document.getElementById('live24Text').value || '').trim() || '24/7 Live';
+      const url = (document.getElementById('live24Link').value || '').trim() || DEFAULT_LIVE24_URL;
+      try { localStorage.setItem(STORAGE_LIVE24, JSON.stringify({ text, url })); } catch (_) {}
+      out(`24/7 Live gespeichert: ${text}`, 'ok-t');
+    };
+
     const updatePoster = () => {
       const fmt = document.getElementById('pFormat').value;
       document.getElementById('posterPreview').className = 'poster-preview' + (fmt === 'a6' ? ' a6' : '');
@@ -480,9 +477,7 @@
 
     const updateBroadcastPreview = () => {
       const grp = document.getElementById('bcGroup').value;
-      const cnt = grp === 'inactive_14d'
-        ? cards.filter((c) => Number(c.days_inactive) > 14).length
-        : cards.length;
+      const cnt = grp === 'inactive_14d' ? cards.filter((c) => Number(c.days_inactive) > 14).length : cards.length;
       document.getElementById('bcCount').textContent = `${cnt} Kunde${cnt === 1 ? '' : 'n'}`;
       document.getElementById('pvBcTitle').textContent = document.getElementById('bcTitle').value || 'Heute lohnt sich der Besuch!';
       document.getElementById('pvBcMsg').textContent = document.getElementById('bcMsg').value || '';
@@ -561,7 +556,6 @@
       const q = document.getElementById('search').value.trim();
       const tbody = document.getElementById('rows');
       tbody.innerHTML = '';
-
       cards.filter((c) => !q || String(c.card_number).includes(q)).forEach((c) => {
         const s = clamp(c.stamps);
         const tr = document.createElement('tr');
@@ -580,7 +574,6 @@
         tr.querySelectorAll('button').forEach((b) => { b.onclick = () => rowAction(b.dataset.a, b.dataset.c); });
         tbody.appendChild(tr);
       });
-
       document.getElementById('kActive').textContent = String(cards.length);
       document.getElementById('kFree').textContent = String(Math.max(0, MAX_CARDS - cards.length));
       document.getElementById('kReady').textContent = String(cards.filter((c) => clamp(c.stamps) >= MAX_STAMPS).length);
@@ -600,12 +593,7 @@
       const c = normCard(rawCard);
       if (!c) return out('Bitte eine gültige Kartennummer eingeben.', 'err-t');
       document.getElementById('targetCard').value = c;
-      const { data, error } = await supabase.rpc('adjust_card_stamps', {
-        p_card_number: c,
-        p_delta: val,
-        p_mode: mode,
-        p_tenant_slug: TENANT_SLUG
-      });
+      const { data, error } = await supabase.rpc('adjust_card_stamps', { p_card_number: c, p_delta: val, p_mode: mode, p_tenant_slug: TENANT_SLUG });
       if (error) return out('Änderung fehlgeschlagen: ' + error.message, 'err-t');
       const row = Array.isArray(data) ? data[0] : data;
       await Promise.all([loadCards(), loadAudit()]);
@@ -616,10 +604,7 @@
       const c = normCard(rawCard);
       if (!c) return out('Bitte eine gültige Kartennummer eingeben.', 'err-t');
       if (!confirm(`Karte #${c} wirklich löschen?`)) return;
-      const { error } = await supabase.rpc('delete_studio_card', {
-        p_tenant_slug: TENANT_SLUG,
-        p_card_number: c
-      });
+      const { error } = await supabase.rpc('delete_studio_card', { p_tenant_slug: TENANT_SLUG, p_card_number: c });
       if (error) return out('Löschen fehlgeschlagen: ' + error.message, 'err-t');
       await Promise.all([loadCards(), loadAudit()]);
       out(`Karte #${c} gelöscht.`, 'ok-t');
