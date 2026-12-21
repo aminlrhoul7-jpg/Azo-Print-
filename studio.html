@@ -1,817 +1,731 @@
--- =========================================================
--- AZO STUDIO - KOMPLETTES SQL (0 AKTIV / 1000 FREI, NAMEN-FIX)
--- =========================================================
-
-create extension if not exists pgcrypto with schema extensions;
-
--- 1. Tenants anlegen / pilot-01 sicherstellen
-create table if not exists public.tenants (
-  id uuid primary key default gen_random_uuid(),
-  slug text unique not null,
-  brand_name text not null default 'Azo Pilot 01',
-  created_at timestamptz not null default now()
-);
-
-do $$
-declare
-  v_has_brand boolean;
-  v_has_name boolean;
-begin
-  select exists (
-    select 1 from information_schema.columns
-    where table_schema = 'public' and table_name = 'tenants' and column_name = 'brand_name'
-  ) into v_has_brand;
-
-  select exists (
-    select 1 from information_schema.columns
-    where table_schema = 'public' and table_name = 'tenants' and column_name = 'name'
-  ) into v_has_name;
-
-  if v_has_brand and v_has_name then
-    insert into public.tenants (slug, brand_name, name)
-    values ('pilot-01', 'Azo Pilot 01', 'Azo Pilot 01')
-    on conflict (slug) do nothing;
-  elsif v_has_brand then
-    insert into public.tenants (slug, brand_name)
-    values ('pilot-01', 'Azo Pilot 01')
-    on conflict (slug) do nothing;
-  elsif v_has_name then
-    insert into public.tenants (slug, name)
-    values ('pilot-01', 'Azo Pilot 01')
-    on conflict (slug) do nothing;
-  else
-    insert into public.tenants (slug)
-    values ('pilot-01')
-    on conflict (slug) do nothing;
-  end if;
-end $$;
-
--- 2. Karten-Tabelle & fehlende Spalten ergänzen
-create table if not exists public.cards (
-  id uuid primary key default gen_random_uuid(),
-  tenant_id uuid not null references public.tenants(id) on delete cascade,
-  card_number text not null,
-  holder_name text,
-  stamps integer not null default 0 check (stamps >= 0 and stamps <= 10),
-  redeemed_count integer not null default 0 check (redeemed_count >= 0),
-  device_key text,
-  card_token text,
-  card_sig text,
-  last_stamp_at timestamptz,
-  updated_at timestamptz not null default now(),
-  constraint cards_tenant_id_card_number_key unique (tenant_id, card_number)
-);
-
-alter table public.cards
-  add column if not exists holder_name text,
-  add column if not exists redeemed_count integer not null default 0,
-  add column if not exists device_key text,
-  add column if not exists card_token text,
-  add column if not exists card_sig text,
-  add column if not exists last_stamp_at timestamptz,
-  add column if not exists updated_at timestamptz not null default now();
-
-alter table public.cards
-  drop constraint if exists cards_stamps_check;
-
-alter table public.cards
-  add constraint cards_stamps_check check (stamps >= 0 and stamps <= 10);
-
--- 3. Studio-Tabellen
-create table if not exists public.studio_live24 (
-  tenant_id uuid primary key references public.tenants(id) on delete cascade,
-  text text not null default '24/7 Live',
-  url text not null default './index.html',
-  updated_at timestamptz not null default now()
-);
-
-create table if not exists public.studio_broadcasts (
-  id uuid primary key default gen_random_uuid(),
-  tenant_id uuid not null references public.tenants(id) on delete cascade,
-  title text not null,
-  message text not null,
-  cta_text text not null default 'Meine Karte öffnen',
-  target_group text not null default 'all',
-  recipients_count integer not null default 0,
-  sent_at timestamptz not null default now()
-);
-
-create table if not exists public.studio_audit (
-  id uuid primary key default gen_random_uuid(),
-  tenant_id uuid not null references public.tenants(id) on delete cascade,
-  action text not null,
-  target text not null default '-',
-  actor_email text,
-  details jsonb not null default '{}'::jsonb,
-  created_at timestamptz not null default now()
-);
-
-create index if not exists idx_studio_audit_tenant_created
-  on public.studio_audit (tenant_id, created_at desc);
-
--- 4. RLS aktivieren
-alter table public.tenants enable row level security;
-alter table public.cards enable row level security;
-alter table public.studio_live24 enable row level security;
-alter table public.studio_broadcasts enable row level security;
-alter table public.studio_audit enable row level security;
-
--- 5. Bestehende RPCs sicher entfernen (verhindert 42P13 / Überladungen)
-do $$
-declare
-  r record;
-  v_names text[] := array[
-    'list_studio_cards',
-    'set_card_holder_name',
-    'reset_studio_holder_names',
-    'adjust_card_stamps',
-    'delete_studio_card',
-    'get_studio_live24',
-    'save_studio_live24',
-    'get_studio_broadcast',
-    'send_studio_broadcast',
-    'list_studio_audit',
-    'reset_studio_audit',
-    'claim_next_card_simple',
-    'get_card_by_link'
-  ];
-begin
-  for r in
-    select p.oid::regprocedure as sig
-    from pg_proc p
-    join pg_namespace n on n.oid = p.pronamespace
-    where n.nspname = 'public'
-      and p.proname = any(v_names)
-  loop
-    execute format('drop function if exists %s cascade;', r.sig);
-  end loop;
-end $$;
-
--- 6. Hilfsfunktionen
-create or replace function public._azo_tenant_id(p_tenant_slug text)
-returns uuid
-language sql
-stable
-security definer
-set search_path = public, extensions
-as $$
-  select id from public.tenants where slug = p_tenant_slug limit 1;
-$$;
-
-create or replace function public._azo_log_audit(
-  p_tenant_id uuid,
-  p_action text,
-  p_target text,
-  p_details jsonb default '{}'::jsonb
-)
-returns void
-language plpgsql
-security definer
-set search_path = public, extensions
-as $$
-declare
-  v_email text;
-begin
-  select coalesce(auth.jwt() ->> 'email', 'studio') into v_email;
-  insert into public.studio_audit (tenant_id, action, target, actor_email, details)
-  values (p_tenant_id, p_action, coalesce(p_target, '-'), v_email, coalesce(p_details, '{}'::jsonb));
-end;
-$$;
-
-create or replace function public._azo_next_free_card_number(p_tenant_id uuid)
-returns text
-language plpgsql
-security definer
-set search_path = public, extensions
-as $$
-declare
-  v_next_num integer;
-begin
-  select gs.n
-    into v_next_num
-  from generate_series(1, 1000) as gs(n)
-  where not exists (
-    select 1
-    from public.cards as c
-    where c.tenant_id = p_tenant_id
-      and c.card_number = lpad(gs.n::text, 4, '0')
-  )
-  order by gs.n asc
-  limit 1;
-
-  if v_next_num is null then
-    return null;
-  end if;
-
-  return lpad(v_next_num::text, 4, '0');
-end;
-$$;
-
--- 7. QR-Vergabe: nächste freie Nummer 0001..1000
-create or replace function public.claim_next_card_simple(
-  p_tenant_slug text,
-  p_device_key text default null
-)
-returns table (
-  ok boolean,
-  error text,
-  card_number text,
-  token text,
-  sig text,
-  stamps integer
-)
-language plpgsql
-security definer
-set search_path = public, extensions
-as $$
-#variable_conflict use_variable
-declare
-  v_tenant_id uuid;
-  v_card text;
-  v_token text;
-  v_sig text;
-  v_stamps integer := 0;
-  v_clean_device text := nullif(btrim(coalesce(p_device_key, '')), '');
-begin
-  v_tenant_id := public._azo_tenant_id(p_tenant_slug);
-
-  if v_tenant_id is null then
-    return query select false, 'tenant_not_found'::text, null::text, null::text, null::text, 0;
-    return;
-  end if;
-
-  if v_clean_device is not null then
-    select c.card_number, coalesce(c.stamps, 0), c.card_token, c.card_sig
-      into v_card, v_stamps, v_token, v_sig
-    from public.cards as c
-    where c.tenant_id = v_tenant_id
-      and c.device_key = v_clean_device
-    limit 1;
-  end if;
-
-  if v_card is null then
-    perform pg_advisory_xact_lock(hashtext(p_tenant_slug || ':claim_1000'));
-    v_card := public._azo_next_free_card_number(v_tenant_id);
-
-    if v_card is null then
-      return query select false, 'limit_1000_reached'::text, null::text, null::text, null::text, 0;
-      return;
-    end if;
-
-    v_token := encode(extensions.gen_random_bytes(12), 'hex');
-    v_sig := encode(
-      extensions.digest((v_tenant_id::text || ':' || v_card || ':' || v_token)::bytea, 'sha256'),
-      'hex'
-    );
-    v_stamps := 0;
-
-    insert into public.cards as c (
-      tenant_id, card_number, holder_name, stamps, redeemed_count,
-      device_key, card_token, card_sig, updated_at
-    )
-    values (
-      v_tenant_id, v_card, null, 0, 0,
-      v_clean_device, v_token, v_sig, now()
-    )
-    on conflict (tenant_id, card_number) do nothing;
-
-    perform public._azo_log_audit(
-      v_tenant_id,
-      'card_claimed_qr',
-      '#' || v_card,
-      jsonb_build_object('range', '0001-1000')
-    );
-  else
-    if v_token is null or v_token = '' then
-      v_token := encode(extensions.gen_random_bytes(12), 'hex');
-    end if;
-    if v_sig is null or v_sig = '' then
-      v_sig := encode(
-        extensions.digest((v_tenant_id::text || ':' || v_card)::bytea, 'sha256'),
-        'hex'
-      );
-    end if;
-  end if;
-
-  return query select true, null::text, v_card, v_token, v_sig, v_stamps;
-end;
-$$;
-
--- 8. Karte per Link laden (inkl. holder_name für karte.html)
-create or replace function public.get_card_by_link(
-  p_tenant_slug text,
-  p_token text,
-  p_sig text
-)
-returns table (
-  ok boolean,
-  card_number text,
-  holder_name text,
-  stamps integer,
-  redeemed_count integer
-)
-language plpgsql
-security definer
-set search_path = public, extensions
-as $$
-declare
-  v_tenant_id uuid := public._azo_tenant_id(p_tenant_slug);
-  v_sql text;
-  v_name_expr text := 'nullif(btrim(c.holder_name::text), '''')';
-begin
-  if v_tenant_id is null or coalesce(btrim(p_token), '') = '' then
-    return query select false, null::text, null::text, 0, 0;
-    return;
-  end if;
-
-  if exists (
-    select 1 from information_schema.columns
-    where table_schema = 'public' and table_name = 'cards' and column_name = 'customer_name'
-  ) then
-    v_name_expr := format('coalesce(%s, nullif(btrim(c.customer_name::text), ''''))', v_name_expr);
-  end if;
-
-  if exists (
-    select 1 from information_schema.columns
-    where table_schema = 'public' and table_name = 'cards' and column_name = 'name'
-  ) then
-    v_name_expr := format('coalesce(%s, nullif(btrim(c.name::text), ''''))', v_name_expr);
-  end if;
-
-  v_sql := format(
-    $q$
-    select
-      true as ok,
-      c.card_number::text,
-      %s as holder_name,
-      coalesce(c.stamps, 0)::integer,
-      coalesce(c.redeemed_count, 0)::integer
-    from public.cards as c
-    where c.tenant_id = $1
-      and c.card_token = $2
-    limit 1
-    $q$,
-    v_name_expr
-  );
-
-  return query execute v_sql using v_tenant_id, btrim(p_token);
-end;
-$$;
-
--- 9. Karten laden (inkl. Fallback auf customer_name / name)
-create or replace function public.list_studio_cards(p_tenant_slug text)
-returns table (
-  card_number text,
-  holder_name text,
-  stamps integer,
-  redeemed_count integer,
-  days_inactive integer
-)
-language plpgsql
-security definer
-set search_path = public, extensions
-as $$
-declare
-  v_tenant_id uuid := public._azo_tenant_id(p_tenant_slug);
-  v_sql text;
-  v_name_expr text := 'nullif(btrim(c.holder_name::text), '''')';
-begin
-  if auth.uid() is null then
-    raise exception 'Nicht authentifiziert';
-  end if;
-  if v_tenant_id is null then
-    raise exception 'Tenant nicht gefunden';
-  end if;
-
-  if exists (
-    select 1 from information_schema.columns
-    where table_schema = 'public' and table_name = 'cards' and column_name = 'customer_name'
-  ) then
-    v_name_expr := format('coalesce(%s, nullif(btrim(c.customer_name::text), ''''))', v_name_expr);
-  end if;
-
-  if exists (
-    select 1 from information_schema.columns
-    where table_schema = 'public' and table_name = 'cards' and column_name = 'name'
-  ) then
-    v_name_expr := format('coalesce(%s, nullif(btrim(c.name::text), ''''))', v_name_expr);
-  end if;
-
-  v_sql := format(
-    $q$
-    select
-      c.card_number::text,
-      %s as holder_name,
-      coalesce(c.stamps, 0)::integer,
-      coalesce(c.redeemed_count, 0)::integer,
-      greatest(
-        0,
-        floor(
-          extract(epoch from (now() - coalesce(c.last_stamp_at, c.updated_at, now()))) / 86400
-        )
-      )::integer as days_inactive
-    from public.cards as c
-    where c.tenant_id = $1
-    order by c.card_number asc
-    $q$,
-    v_name_expr
-  );
-
-  return query execute v_sql using v_tenant_id;
-end;
-$$;
-
--- 10. Kartennamen unbegrenzt ändern / löschen
-create or replace function public.set_card_holder_name(
-  p_tenant_slug text,
-  p_card_number text,
-  p_holder_name text
-)
-returns table (
-  card_number text,
-  holder_name text
-)
-language plpgsql
-security definer
-set search_path = public, extensions
-as $$
-declare
-  v_tenant_id uuid := public._azo_tenant_id(p_tenant_slug);
-  v_clean_name text := nullif(btrim(coalesce(p_holder_name, '')), '');
-  v_card text := lpad(regexp_replace(coalesce(p_card_number, ''), '\D', '', 'g'), 4, '0');
-begin
-  if v_tenant_id is null then
-    raise exception 'Tenant nicht gefunden';
-  end if;
-
-  if p_card_number = '*' then
-    if auth.uid() is null then
-      raise exception 'Nicht authentifiziert';
-    end if;
-    update public.cards
-    set holder_name = null,
-        updated_at = now()
-    where tenant_id = v_tenant_id;
-
-    perform public._azo_log_audit(v_tenant_id, 'holder_names_cleared', 'ALL', '{}'::jsonb);
-    return query select '*'::text, null::text;
-    return;
-  end if;
-
-  insert into public.cards (tenant_id, card_number, holder_name, stamps, redeemed_count, updated_at)
-  values (v_tenant_id, v_card, v_clean_name, 0, 0, now())
-  on conflict (tenant_id, card_number)
-  do update set
-    holder_name = excluded.holder_name,
-    updated_at = now()
-  returning cards.card_number::text, cards.holder_name::text
-  into card_number, holder_name;
-
-  perform public._azo_log_audit(
-    v_tenant_id,
-    'holder_name_updated',
-    '#' || v_card,
-    jsonb_build_object('holder_name', coalesce(v_clean_name, ''))
-  );
-
-  return next;
-end;
-$$;
-
--- 11. Alle Kartennamen zurücksetzen
-create or replace function public.reset_studio_holder_names(p_tenant_slug text)
-returns integer
-language plpgsql
-security definer
-set search_path = public, extensions
-as $$
-declare
-  v_tenant_id uuid := public._azo_tenant_id(p_tenant_slug);
-  v_count integer := 0;
-begin
-  if auth.uid() is null then
-    raise exception 'Nicht authentifiziert';
-  end if;
-  if v_tenant_id is null then
-    raise exception 'Tenant nicht gefunden';
-  end if;
-
-  update public.cards
-  set holder_name = null,
-      updated_at = now()
-  where tenant_id = v_tenant_id
-    and holder_name is not null;
-
-  get diagnostics v_count = row_count;
-  perform public._azo_log_audit(
-    v_tenant_id,
-    'holder_names_reset',
-    'ALL',
-    jsonb_build_object('cleared_cards', v_count)
-  );
-  return v_count;
-end;
-$$;
-
--- 12. Stempel anpassen
-create or replace function public.adjust_card_stamps(
-  p_card_number text,
-  p_delta integer,
-  p_mode text default 'delta',
-  p_tenant_slug text default 'pilot-01'
-)
-returns table (
-  card_number text,
-  stamps integer
-)
-language plpgsql
-security definer
-set search_path = public, extensions
-as $$
-declare
-  v_tenant_id uuid := public._azo_tenant_id(p_tenant_slug);
-  v_card text := lpad(regexp_replace(coalesce(p_card_number, ''), '\D', '', 'g'), 4, '0');
-  v_next integer;
-begin
-  if auth.uid() is null then
-    raise exception 'Nicht authentifiziert';
-  end if;
-  if v_tenant_id is null then
-    raise exception 'Tenant nicht gefunden';
-  end if;
-
-  select greatest(0, least(10,
-    case when p_mode = 'set' then coalesce(p_delta, 0)
-         else coalesce(c.stamps, 0) + coalesce(p_delta, 0)
-    end
-  ))
-  into v_next
-  from public.cards c
-  where c.tenant_id = v_tenant_id and c.card_number = v_card;
-
-  if v_next is null then
-    v_next := greatest(0, least(10, coalesce(p_delta, 0)));
-  end if;
-
-  insert into public.cards (tenant_id, card_number, stamps, last_stamp_at, updated_at)
-  values (v_tenant_id, v_card, v_next, now(), now())
-  on conflict (tenant_id, card_number)
-  do update set
-    stamps = excluded.stamps,
-    last_stamp_at = now(),
-    updated_at = now()
-  returning cards.card_number::text, cards.stamps::integer into card_number, stamps;
-
-  perform public._azo_log_audit(
-    v_tenant_id,
-    'stamps_adjusted',
-    '#' || v_card,
-    jsonb_build_object('delta', p_delta, 'stamps', stamps)
-  );
-
-  return next;
-end;
-$$;
-
--- 13. Karte löschen
-create or replace function public.delete_studio_card(
-  p_tenant_slug text,
-  p_card_number text
-)
-returns void
-language plpgsql
-security definer
-set search_path = public, extensions
-as $$
-declare
-  v_tenant_id uuid := public._azo_tenant_id(p_tenant_slug);
-  v_card text := lpad(regexp_replace(coalesce(p_card_number, ''), '\D', '', 'g'), 4, '0');
-begin
-  if auth.uid() is null then
-    raise exception 'Nicht authentifiziert';
-  end if;
-  if v_tenant_id is null then
-    raise exception 'Tenant nicht gefunden';
-  end if;
-
-  delete from public.cards
-  where tenant_id = v_tenant_id and card_number = v_card;
-
-  perform public._azo_log_audit(v_tenant_id, 'card_deleted', '#' || v_card, '{}'::jsonb);
-end;
-$$;
-
--- 14. 24/7 Live
-create or replace function public.get_studio_live24(p_tenant_slug text)
-returns table (text text, url text)
-language plpgsql
-security definer
-set search_path = public, extensions
-as $$
-declare
-  v_tenant_id uuid := public._azo_tenant_id(p_tenant_slug);
-begin
-  return query
-  select l.text, l.url
-  from public.studio_live24 l
-  where l.tenant_id = v_tenant_id;
-end;
-$$;
-
-create or replace function public.save_studio_live24(
-  p_tenant_slug text,
-  p_text text,
-  p_url text
-)
-returns void
-language plpgsql
-security definer
-set search_path = public, extensions
-as $$
-declare
-  v_tenant_id uuid := public._azo_tenant_id(p_tenant_slug);
-begin
-  if auth.uid() is null then
-    raise exception 'Nicht authentifiziert';
-  end if;
-
-  insert into public.studio_live24 (tenant_id, text, url, updated_at)
-  values (v_tenant_id, coalesce(p_text, '24/7 Live'), coalesce(p_url, './index.html'), now())
-  on conflict (tenant_id)
-  do update set
-    text = excluded.text,
-    url = excluded.url,
-    updated_at = now();
-
-  perform public._azo_log_audit(
-    v_tenant_id,
-    'live24_saved',
-    '24/7 Live',
-    jsonb_build_object('text', p_text, 'url', p_url)
-  );
-end;
-$$;
-
--- 15. Broadcast
-create or replace function public.get_studio_broadcast(p_tenant_slug text)
-returns table (
-  found boolean,
-  title text,
-  message text,
-  target_group text,
-  sent_at timestamptz
-)
-language plpgsql
-security definer
-set search_path = public, extensions
-as $$
-declare
-  v_tenant_id uuid := public._azo_tenant_id(p_tenant_slug);
-begin
-  return query
-  select
-    true as found,
-    b.title,
-    b.message,
-    b.target_group,
-    b.sent_at
-  from public.studio_broadcasts b
-  where b.tenant_id = v_tenant_id
-  order by b.sent_at desc
-  limit 1;
-end;
-$$;
-
-create or replace function public.send_studio_broadcast(
-  p_tenant_slug text,
-  p_title text,
-  p_message text,
-  p_cta_text text default 'Meine Karte öffnen',
-  p_target_group text default 'all'
-)
-returns table (
-  ok boolean,
-  error text,
-  recipients_count integer,
-  sent_24h integer
-)
-language plpgsql
-security definer
-set search_path = public, extensions
-as $$
-declare
-  v_tenant_id uuid := public._azo_tenant_id(p_tenant_slug);
-  v_sent_24h integer;
-  v_recipients integer;
-begin
-  if auth.uid() is null then
-    raise exception 'Nicht authentifiziert';
-  end if;
-
-  select count(*) into v_sent_24h
-  from public.studio_audit
-  where tenant_id = v_tenant_id
-    and action = 'broadcast_sent'
-    and created_at >= now() - interval '24 hours';
-
-  if v_sent_24h >= 3 then
-    ok := false;
-    error := 'daily_limit_3_reached';
-    recipients_count := 0;
-    sent_24h := v_sent_24h;
-    return next;
-    return;
-  end if;
-
-  select count(*) into v_recipients
-  from public.cards
-  where tenant_id = v_tenant_id
-    and (
-      p_target_group <> 'inactive_14d'
-      or extract(epoch from (now() - coalesce(last_stamp_at, updated_at, now()))) / 86400 > 14
-    );
-
-  insert into public.studio_broadcasts (tenant_id, title, message, cta_text, target_group, recipients_count)
-  values (v_tenant_id, p_title, p_message, coalesce(p_cta_text, 'Meine Karte öffnen'), coalesce(p_target_group, 'all'), v_recipients);
-
-  perform public._azo_log_audit(
-    v_tenant_id,
-    'broadcast_sent',
-    coalesce(p_target_group, 'all'),
-    jsonb_build_object('title', p_title, 'recipients', v_recipients)
-  );
-
-  ok := true;
-  error := null;
-  recipients_count := v_recipients;
-  sent_24h := v_sent_24h + 1;
-  return next;
-end;
-$$;
-
--- 16. Audit
-create or replace function public.list_studio_audit(
-  p_tenant_slug text,
-  p_limit integer default 200
-)
-returns table (
-  created_at timestamptz,
-  action text,
-  target text,
-  actor_email text,
-  details jsonb
-)
-language plpgsql
-security definer
-set search_path = public, extensions
-as $$
-declare
-  v_tenant_id uuid := public._azo_tenant_id(p_tenant_slug);
-begin
-  if auth.uid() is null then
-    raise exception 'Nicht authentifiziert';
-  end if;
-
-  return query
-  select a.created_at, a.action, a.target, a.actor_email, a.details
-  from public.studio_audit a
-  where a.tenant_id = v_tenant_id
-  order by a.created_at desc
-  limit greatest(1, least(coalesce(p_limit, 200), 1000));
-end;
-$$;
-
-create or replace function public.reset_studio_audit(p_tenant_slug text)
-returns void
-language plpgsql
-security definer
-set search_path = public, extensions
-as $$
-declare
-  v_tenant_id uuid := public._azo_tenant_id(p_tenant_slug);
-begin
-  if auth.uid() is null then
-    raise exception 'Nicht authentifiziert';
-  end if;
-
-  delete from public.studio_audit
-  where tenant_id = v_tenant_id;
-
-  perform public._azo_log_audit(v_tenant_id, 'audit_reset', 'ALL', '{}'::jsonb);
-end;
-$$;
-
--- 17. Grants
-grant execute on function public.claim_next_card_simple(text, text) to anon, authenticated;
-grant execute on function public.get_card_by_link(text, text, text) to anon, authenticated;
-grant execute on function public.list_studio_cards(text) to authenticated;
-grant execute on function public.set_card_holder_name(text, text, text) to authenticated;
-grant execute on function public.reset_studio_holder_names(text) to authenticated;
-grant execute on function public.adjust_card_stamps(text, integer, text, text) to authenticated;
-grant execute on function public.delete_studio_card(text, text) to authenticated;
-grant execute on function public.get_studio_live24(text) to anon, authenticated;
-grant execute on function public.save_studio_live24(text, text, text) to authenticated;
-grant execute on function public.get_studio_broadcast(text) to anon, authenticated;
-grant execute on function public.send_studio_broadcast(text, text, text, text, text) to authenticated;
-grant execute on function public.list_studio_audit(text, integer) to authenticated;
-grant execute on function public.reset_studio_audit(text) to authenticated;
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#121018" />
+  <title>Azo – Studio</title>
+  <style>
+    :root,
+    :root[data-theme="dark"] {
+      --bg: #121018;
+      --glow-1: rgba(245, 185, 66, 0.22);
+      --glow-2: rgba(255, 123, 84, 0.16);
+      --glow-3: rgba(167, 139, 250, 0.14);
+      --surface: rgba(26, 22, 36, 0.94);
+      --surface-2: rgba(38, 32, 52, 0.88);
+      --input-bg: rgba(14, 12, 20, 0.82);
+      --toast-bg: rgba(14, 12, 20, 0.88);
+      --preview-bg: linear-gradient(145deg, #272036, #161220);
+      --btn-ghost: rgba(255, 255, 255, 0.06);
+      --modal-bg: #1a1625;
+      --ink: #fdfbf7;
+      --muted: #b8aec9;
+      --line: rgba(245, 185, 66, 0.22);
+      --shadow: 0 34px 90px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 240, 200, 0.08);
+      --gold: #f5b942;
+      --coral: #ff7b54;
+      --emerald: #34d399;
+      --violet: #a78bfa;
+      --danger: #f43f5e;
+      --warn: #fbbf24;
+    }
+    :root[data-theme="light"] {
+      --bg: #f6f4ef;
+      --glow-1: rgba(216, 166, 50, 0.22);
+      --glow-2: rgba(255, 123, 84, 0.14);
+      --glow-3: rgba(167, 139, 250, 0.08);
+      --surface: rgba(255, 255, 255, 0.97);
+      --surface-2: #efece4;
+      --input-bg: #ffffff;
+      --toast-bg: #fbfaf7;
+      --preview-bg: linear-gradient(145deg, #fffaf0, #f3ede0);
+      --btn-ghost: rgba(20, 20, 22, 0.05);
+      --modal-bg: #ffffff;
+      --ink: #141416;
+      --muted: #5c5a63;
+      --line: rgba(180, 140, 42, 0.25);
+      --shadow: 0 24px 64px rgba(20, 20, 22, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      --gold: #c99624;
+      --coral: #f06d46;
+      --emerald: #059669;
+      --violet: #7c3aed;
+      --danger: #dc2626;
+      --warn: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100svh; padding: 20px 14px 64px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(720px circle at 12% -6%, var(--glow-1), transparent 52%),
+        radial-gradient(680px circle at 92% 8%, var(--glow-2), transparent 50%),
+        radial-gradient(620px circle at 50% 105%, var(--glow-3), transparent 55%),
+        var(--bg);
+      color: var(--ink); -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 28px;
+      padding: 22px; box-shadow: var(--shadow); backdrop-filter: blur(14px);
+    }
+    .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center;
+      background: linear-gradient(135deg, #f9dc87, var(--gold)); color: #1a120b;
+      box-shadow: 0 8px 24px rgba(245, 185, 66, 0.25);
+    }
+    .logo svg { width: 26px; height: 26px; }
+    h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+    .sub { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+    .nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); text-decoration: none; cursor: pointer;
+    }
+    .pill.accent { background: linear-gradient(135deg, rgba(245,185,66,.24), rgba(255,123,84,.18)); border-color: rgba(245,185,66,.45); }
+    .theme-switch { display: inline-flex; padding: 2px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); gap: 2px; }
+    .theme-btn { border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: 999px; cursor: pointer; }
+    .theme-btn[aria-pressed="true"] { background: var(--surface); color: var(--ink); }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0 18px; }
+    .kpi { background: var(--surface-2); border: 1px solid var(--line); border-radius: 18px; padding: 15px; position: relative; overflow: hidden; }
+    .kpi::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+    .kpi b { display: block; font-size: 25px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .kpi span { font-size: 12px; color: var(--muted); }
+    .box { background: var(--surface-2); border: 1px solid var(--line); border-radius: 20px; padding: 18px; margin-bottom: 14px; }
+    .box-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .box-title { font-size: 15px; font-weight: 800; margin: 0; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(245, 185, 66, 0.14); color: var(--gold); border: 1px solid rgba(245, 185, 66, 0.35); }
+    .badge.cool { background: rgba(251, 191, 36, 0.16); color: var(--warn); border-color: rgba(251, 191, 36, 0.35); }
+    .preview-card { margin-top: 14px; background: var(--preview-bg); border: 1px solid rgba(245, 185, 66, 0.42); border-radius: 16px; padding: 15px 16px; }
+    .preview-title { font-size: 16px; font-weight: 800; margin: 0 0 4px; color: var(--ink); }
+    .preview-msg { font-size: 13.5px; color: var(--muted); margin: 0; line-height: 1.45; white-space: pre-wrap; }
+    label { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
+    input, textarea, button, select { padding: 11px 13px; border-radius: 13px; border: 1px solid var(--line); font-family: inherit; font-size: 14px; }
+    input, textarea, select { width: 100%; background: var(--input-bg); color: var(--ink); outline: none; }
+    textarea { resize: vertical; min-height: 74px; line-height: 1.45; }
+    button { font-weight: 700; cursor: pointer; background: var(--btn-ghost); color: var(--ink); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .primary { background: linear-gradient(135deg, #f9dc87, var(--gold)); color: #1b1108; border: none; }
+    .ok { background: linear-gradient(135deg, #10b981, var(--emerald)); color: #052e1d; border: none; }
+    .warn { background: linear-gradient(135deg, #f59e0b, var(--warn)); color: #271a03; border: none; }
+    .violet { background: linear-gradient(135deg, #8b5cf6, var(--violet)); color: #ffffff; border: none; }
+    .danger { background: linear-gradient(135deg, #e11d48, var(--danger)); color: #fff; border: none; }
+    .sm { padding: 7px 11px; font-size: 12px; border-radius: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1.4fr .8fr 1fr; gap: 10px; align-items: end; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 11px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+    th { color: var(--muted); font-size: 12px; }
+    .ready { color: var(--emerald); font-weight: 800; }
+    .acts { display: flex; gap: 6px; }
+    .toast { margin-top: 14px; padding: 12px 14px; border-radius: 13px; background: var(--toast-bg); border: 1px solid var(--line); color: var(--muted); font-size: 13px; white-space: pre-wrap; }
+    .toast.ok-t { color: var(--emerald); border-color: rgba(52,211,153,.35); }
+    .toast.err-t { color: var(--danger); border-color: rgba(244,63,94,.4); }
+    .modal-bg { position: fixed; inset: 0; background: rgba(6, 5, 10, 0.78); backdrop-filter: blur(8px); display: none; place-items: center; padding: 16px; z-index: 50; }
+    .modal-bg.open { display: grid; }
+    .modal { width: 100%; max-width: 820px; max-height: 92svh; overflow: auto; background: var(--modal-bg); border: 1px solid var(--line); border-radius: 26px; padding: 20px; }
+    .modal.narrow { max-width: 420px; }
+    .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+    .poster-preview { background: linear-gradient(155deg, #fffaf0 0%, #ffe8d6 100%); color: #1f1722; border-radius: 18px; padding: 26px 20px; text-align: center; border: 3px solid #d8a632; }
+    .poster-preview.a6 { max-width: 280px; margin: 0 auto; padding: 20px 16px; }
+    .poster-crown {
+      width: 52px; height: 52px; margin: 0 auto 10px; border-radius: 16px;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, #f9dc87, #d8a632); color: #1f1722;
+      box-shadow: 0 6px 18px rgba(154, 107, 13, 0.22);
+    }
+    .poster-crown svg { width: 30px; height: 30px; }
+    .poster-preview.a6 .poster-crown { width: 42px; height: 42px; border-radius: 13px; margin-bottom: 8px; }
+    .poster-preview.a6 .poster-crown svg { width: 24px; height: 24px; }
+    .poster-badge { display: inline-block; padding: 5px 12px; border-radius: 999px; background: #1f1722; color: #f5b942; font-size: 11px; font-weight: 800; margin-bottom: 10px; }
+    .poster-title { margin: 0; font-size: 26px; font-weight: 900; color: #1f1722; }
+    .poster-sub { margin: 8px 0 16px; font-size: 14px; color: #4a3f4d; }
+    .poster-qr { display: inline-block; background: #fff; padding: 10px; border-radius: 16px; }
+    .poster-qr img { display: block; width: 170px; height: 170px; }
+    .poster-preview.a6 .poster-qr img { width: 138px; height: 138px; }
+    .poster-foot { margin-top: 14px; font-size: 13px; font-weight: 700; color: #9a6b0d; }
+    @media (max-width: 760px) { .kpis, .grid-3, .grid-2, .modal-grid { grid-template-columns: 1fr; } }
+    @media print {
+      body { background: #fff !important; padding: 0 !important; }
+      .wrap, .modal-controls, .modal-head { display: none !important; }
+      .modal-bg { position: static; background: none; display: block !important; padding: 0; }
+      .modal { border: none; background: none; max-width: none; max-height: none; padding: 0; }
+      .modal-grid { display: block !important; }
+      .poster-preview { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: none; margin: 0 auto; border-radius: 0; width: 148mm; min-height: 210mm; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+      .poster-preview.a6 { width: 105mm; min-height: 148mm; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="panel">
+      <div class="head">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">
+            <svg viewBox="0 0 28 24" fill="currentColor">
+              <path d="M3 19.5h22v2.2H3V19.5zm1.3-2.1L2.2 6.8l5.6 4.7L14 3.5l6.2 8 5.6-4.7-2.1 10.6H4.3z"/>
+              <circle cx="2.2" cy="5.4" r="1.7"/>
+              <circle cx="8.3" cy="9.6" r="1.6"/>
+              <circle cx="14" cy="2.3" r="1.8"/>
+              <circle cx="19.7" cy="9.6" r="1.6"/>
+              <circle cx="25.8" cy="5.4" r="1.7"/>
+            </svg>
+          </div>
+          <div>
+            <h1>Azo Studio</h1>
+            <p class="sub">Karten, 24/7 Live, Broadcast, Audit &amp; Aufsteller</p>
+          </div>
+        </div>
+        <div class="nav">
+          <div class="theme-switch" role="group" aria-label="Farbmodus">
+            <button id="themeDarkBtn" class="theme-btn" type="button" aria-pressed="true">Dunkel</button>
+            <button id="themeLightBtn" class="theme-btn" type="button" aria-pressed="false">Hell</button>
+          </div>
+          <button id="openPosterBtn" class="pill accent" type="button" style="display:none;">A5 / A6 Aufsteller</button>
+          <a class="pill" href="./kasse.html">Kasse</a>
+          <a class="pill" href="./index.html">Start</a>
+          <button id="logoutBtn" class="pill" type="button" style="display:none;">Abmelden</button>
+        </div>
+      </div>
+
+      <form id="loginBox" class="box">
+        <div class="grid-3">
+          <div><label for="email">E-Mail</label><input id="email" type="email" autocomplete="username" required /></div>
+          <div><label for="password">Passwort</label><input id="password" type="password" autocomplete="current-password" required /></div>
+          <button class="primary" type="submit">Einloggen</button>
+        </div>
+      </form>
+
+      <div id="appBox" style="display:none;">
+        <div class="kpis">
+          <div class="kpi"><b id="kActive">0</b><span>Karten aktiv</span></div>
+          <div class="kpi"><b id="kFree">1000</b><span>Freie Nummern</span></div>
+          <div class="kpi"><b id="kReady">0</b><span>Voll (10/10)</span></div>
+          <div class="kpi"><b id="kRedeemed">0</b><span>Einlösungen</span></div>
+        </div>
+
+        <div class="box">
+          <div class="box-head">
+            <h2 class="box-title">24/7 Live</h2>
+            <span class="badge">Dauerhaft</span>
+          </div>
+          <div class="grid-2">
+            <div><label for="live24Text">24/7 Live Text</label><input id="live24Text" value="24/7 Live" /></div>
+            <div><label for="live24Link">24/7 Live Link</label><input id="live24Link" value="./index.html" /></div>
+          </div>
+          <div class="row">
+            <button id="live24SaveBtn" class="primary" type="button">24/7 Live speichern</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="box-head">
+            <h2 class="box-title">Live-Broadcast (ruhige Tage / kein Stempel seit 14 Tagen)</h2>
+            <span id="bcBadge" class="badge">0 / 3 heute</span>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="bcGroup">Zielgruppe</label>
+              <select id="bcGroup">
+                <option value="all">Alle Kunden (ruhige Tage)</option>
+                <option value="inactive_14d">14 Tage kein Stempel</option>
+              </select>
+            </div>
+            <div>
+              <label>Erreichte Karten</label>
+              <div id="bcCount" style="padding:11px 13px;border-radius:13px;background:var(--input-bg);border:1px solid var(--line);font-size:14px;font-weight:700;color:var(--gold);">0 Kunden</div>
+            </div>
+          </div>
+          <div style="margin-top:10px;"><label for="bcTitle">Überschrift</label><input id="bcTitle" value="Heute lohnt sich der Besuch!" /></div>
+          <div style="margin-top:10px;"><label for="bcMsg">Nachricht (frei editierbar)</label><textarea id="bcMsg">Wir vermissen dich! Komm heute vorbei und sichere dir deinen nächsten Stempel.</textarea></div>
+          <div class="preview-card">
+            <h3 class="preview-title" id="pvBcTitle">Heute lohnt sich der Besuch!</h3>
+            <p class="preview-msg" id="pvBcMsg">Wir vermissen dich! Komm heute vorbei und sichere dir deinen nächsten Stempel.</p>
+          </div>
+          <div class="row" style="align-items:center;">
+            <button id="bcSendBtn" class="violet" type="button">Broadcast senden (max. 3× / 24h)</button>
+            <span id="bcMeta" style="font-size:12px;color:var(--muted);">–</span>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="box-head">
+            <h2 class="box-title">Karten</h2>
+            <button id="cardsReloadBtn" class="sm" type="button">Aktualisieren</button>
+          </div>
+          <input id="search" type="search" placeholder="Karte oder Name suchen (z. B. 0001) …" />
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Karte</th><th>Name</th><th>Stempel</th><th>Einlösungen</th><th>Kein Stempel</th><th>Aktionen</th></tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="box-head">
+            <h2 class="box-title">Audit-Protokoll</h2>
+            <div class="row" style="margin-top:0;">
+              <button id="auditPinSetBtn" class="sm" type="button">4-stellige PIN festlegen</button>
+              <button id="auditShareBtn" class="primary sm" type="button">Audit komplett teilen</button>
+              <button id="auditReloadBtn" class="sm" type="button">Aktualisieren</button>
+              <button id="auditResetBtn" class="danger sm" type="button">Audit komplett reset</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Zeit</th><th>Aktion</th><th>Ziel</th><th>Benutzer</th><th>Details</th></tr>
+              </thead>
+              <tbody id="auditRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="out" class="toast">Bitte anmelden.</div>
+    </section>
+  </main>
+
+  <div id="posterModal" class="modal-bg" aria-hidden="true">
+    <div class="modal">
+      <div class="head modal-head" style="margin-bottom:14px;">
+        <h2 style="margin:0;font-size:18px;">Druckbarer Aufsteller (A5 / A6)</h2>
+        <button id="closePosterBtn" class="sm" type="button">Schließen</button>
+      </div>
+      <div class="modal-grid">
+        <div class="modal-controls">
+          <label for="pFormat">Format</label>
+          <select id="pFormat"><option value="a5">A5 (148 × 210 mm)</option><option value="a6">A6 (105 × 148 mm)</option></select>
+          <label for="pBadge" style="margin-top:10px;">Kleines Label</label><input id="pBadge" value="AZO TREUEKARTE" />
+          <label for="pTitle" style="margin-top:10px;">Überschrift</label><input id="pTitle" value="Scannen &amp; sammeln" />
+          <label for="pSub" style="margin-top:10px;">Untertitel</label><textarea id="pSub">Hol dir mit einem Scan deine digitale Stempelkarte. 10 Stempel = Prämie!</textarea>
+          <label for="pFoot" style="margin-top:10px;">Fußzeile</label><input id="pFoot" value="Kein App-Download nötig" />
+          <div class="row"><button id="printPosterBtn" class="primary" type="button">Drucken / als PDF</button></div>
+        </div>
+        <div id="posterPreview" class="poster-preview">
+          <div class="poster-crown" aria-hidden="true">
+            <svg viewBox="0 0 28 24" fill="currentColor">
+              <path d="M3 19.5h22v2.2H3V19.5zm1.3-2.1L2.2 6.8l5.6 4.7L14 3.5l6.2 8 5.6-4.7-2.1 10.6H4.3z"/>
+              <circle cx="2.2" cy="5.4" r="1.7"/>
+              <circle cx="8.3" cy="9.6" r="1.6"/>
+              <circle cx="14" cy="2.3" r="1.8"/>
+              <circle cx="19.7" cy="9.6" r="1.6"/>
+              <circle cx="25.8" cy="5.4" r="1.7"/>
+            </svg>
+          </div>
+          <div id="pvBadge" class="poster-badge">AZO TREUEKARTE</div>
+          <h3 id="pvTitle" class="poster-title">Scannen &amp; sammeln</h3>
+          <p id="pvSub" class="poster-sub">Hol dir mit einem Scan deine digitale Stempelkarte. 10 Stempel = Prämie!</p>
+          <div class="poster-qr"><img id="pvQr" alt="QR-Code für Kunden" /></div>
+          <div id="pvFoot" class="poster-foot">Kein App-Download nötig</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pinModal" class="modal-bg" aria-hidden="true">
+    <div class="modal narrow">
+      <div class="head" style="margin-bottom:12px;">
+        <h2 id="pinModalTitle" style="margin:0;font-size:17px;">4-stellige PIN eingeben</h2>
+        <button id="closePinBtn" class="sm" type="button">Schließen</button>
+      </div>
+      <form id="pinForm">
+        <div id="pinConfirmWrap" style="display:none;margin-bottom:10px;">
+          <label for="pinConfirmInput">Aktuelle 4-stellige PIN bestätigen</label>
+          <input id="pinConfirmInput" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" placeholder="••••" />
+        </div>
+        <label id="pinInputLabel" for="pinInput">4-stellige Zahl (0–9)</label>
+        <input id="pinInput" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" placeholder="••••" required />
+        <div class="row">
+          <button id="pinSubmitBtn" class="danger" type="submit">Bestätigen</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const TENANT_SLUG = 'pilot-01';
+    const MAX_STAMPS = 10;
+    const MAX_CARDS = 1000;
+    const SUPA_URL = 'https://dzewqqkridouerilyhmo.supabase.co';
+    const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg';
+    const STORAGE_THEME = 'azo_theme_v1';
+    const STORAGE_AUDIT_PIN = 'azo_audit_pin_v1';
+
+    const rootEl = document.documentElement;
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    const darkBtn = document.getElementById('themeDarkBtn');
+    const lightBtn = document.getElementById('themeLightBtn');
+
+    const applyTheme = (mode) => {
+      const theme = mode === 'light' ? 'light' : 'dark';
+      rootEl.setAttribute('data-theme', theme);
+      darkBtn.setAttribute('aria-pressed', String(theme === 'dark'));
+      lightBtn.setAttribute('aria-pressed', String(theme === 'light'));
+      if (themeMeta) themeMeta.setAttribute('content', theme === 'light' ? '#f6f4ef' : '#121018');
+      try { localStorage.setItem(STORAGE_THEME, theme); } catch (_) {}
+    };
+
+    let savedTheme = '';
+    try { savedTheme = localStorage.getItem(STORAGE_THEME) || ''; } catch (_) {}
+    if (!savedTheme && window.matchMedia?.('(prefers-color-scheme: light)').matches) savedTheme = 'light';
+    applyTheme(savedTheme || 'dark');
+    darkBtn.addEventListener('click', () => applyTheme('dark'));
+    lightBtn.addEventListener('click', () => applyTheme('light'));
+
+    const supabase = createClient(SUPA_URL, SUPA_KEY);
+    let cards = [];
+    let auditLogs = [];
+    let isSignedIn = false;
+    let pinMode = 'reset';
+
+    const outEl = document.getElementById('out');
+    const out = (m, type = '') => { outEl.textContent = m; outEl.className = 'toast' + (type ? ' ' + type : ''); };
+    const clamp = (n) => Math.max(0, Math.min(MAX_STAMPS, Math.trunc(Number(n) || 0)));
+    const normCard = (v) => {
+      const d = String(v || '').replace(/\D/g, '');
+      if (!d) return '';
+      return String(Math.max(1, Math.min(MAX_CARDS, parseInt(d, 10)))).padStart(4, '0');
+    };
+    const baseDir = () => location.pathname.replace(/[^/]*$/, '');
+    const customerQrUrl = `${location.origin}${baseDir()}index.html?qr=1`;
+
+    const getSavedAuditPin = () => {
+      try {
+        const p = localStorage.getItem(STORAGE_AUDIT_PIN) || '';
+        return /^\d{4}$/.test(p) ? p : '';
+      } catch (_) { return ''; }
+    };
+    const setSavedAuditPin = (pin) => {
+      try { localStorage.setItem(STORAGE_AUDIT_PIN, pin); } catch (_) {}
+    };
+
+    const syncPinButtonLabel = () => {
+      const btn = document.getElementById('auditPinSetBtn');
+      btn.textContent = getSavedAuditPin() ? 'PIN ändern' : '4-stellige PIN festlegen';
+    };
+
+    const loadLive24 = async () => {
+      const { data, error } = await supabase.rpc('get_studio_live24', { p_tenant_slug: TENANT_SLUG });
+      if (error || !data) return;
+      const row = Array.isArray(data) ? data[0] : data;
+      if (row?.text) document.getElementById('live24Text').value = row.text;
+      if (row?.url) document.getElementById('live24Link').value = row.url;
+    };
+
+    document.getElementById('live24SaveBtn').onclick = async () => {
+      const text = (document.getElementById('live24Text').value || '').trim() || '24/7 Live';
+      const url = (document.getElementById('live24Link').value || '').trim() || './index.html';
+      const { error } = await supabase.rpc('save_studio_live24', { p_tenant_slug: TENANT_SLUG, p_text: text, p_url: url });
+      if (error) return out('24/7 Live speichern fehlgeschlagen: ' + error.message, 'err-t');
+      await loadAudit();
+      out(`24/7 Live für alle gespeichert: ${text}`, 'ok-t');
+    };
+
+    const updatePoster = () => {
+      const fmt = document.getElementById('pFormat').value;
+      document.getElementById('posterPreview').className = 'poster-preview' + (fmt === 'a6' ? ' a6' : '');
+      document.getElementById('pvBadge').textContent = document.getElementById('pBadge').value;
+      document.getElementById('pvTitle').textContent = document.getElementById('pTitle').value;
+      document.getElementById('pvSub').textContent = document.getElementById('pSub').value;
+      document.getElementById('pvFoot').textContent = document.getElementById('pFoot').value;
+      document.getElementById('pvQr').src = 'https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=4&data=' + encodeURIComponent(customerQrUrl);
+    };
+    document.getElementById('openPosterBtn').onclick = () => {
+      if (!isSignedIn) return out('Bitte zuerst anmelden, um den Aufsteller zu öffnen.', 'err-t');
+      updatePoster();
+      document.getElementById('posterModal').classList.add('open');
+    };
+    document.getElementById('closePosterBtn').onclick = () => document.getElementById('posterModal').classList.remove('open');
+    ['pFormat', 'pBadge', 'pTitle', 'pSub', 'pFoot'].forEach((id) => document.getElementById(id).addEventListener('input', updatePoster));
+    document.getElementById('printPosterBtn').onclick = () => window.print();
+
+    const updateBroadcastPreview = () => {
+      const grp = document.getElementById('bcGroup').value;
+      const cnt = grp === 'inactive_14d' ? cards.filter((c) => Number(c.days_inactive) > 14).length : cards.length;
+      document.getElementById('bcCount').textContent = `${cnt} Kunde${cnt === 1 ? '' : 'n'}`;
+      document.getElementById('pvBcTitle').textContent = document.getElementById('bcTitle').value || 'Heute lohnt sich der Besuch!';
+      document.getElementById('pvBcMsg').textContent = document.getElementById('bcMsg').value || '';
+    };
+    ['bcGroup', 'bcTitle', 'bcMsg'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', updateBroadcastPreview);
+      document.getElementById(id).addEventListener('change', updateBroadcastPreview);
+    });
+
+    const loadBroadcast = async () => {
+      const { data, error } = await supabase.rpc('get_studio_broadcast', { p_tenant_slug: TENANT_SLUG });
+      if (error || !data) return;
+      const b = Array.isArray(data) ? data[0] : data;
+      if (b?.found) {
+        if (b.title) document.getElementById('bcTitle').value = b.title;
+        if (b.message) document.getElementById('bcMsg').value = b.message;
+        if (b.target_group) document.getElementById('bcGroup').value = b.target_group;
+      }
+      updateBroadcastPreview();
+      const nowMs = Date.now();
+      const sent24h = auditLogs.filter((l) => l.action === 'broadcast_sent' && l.created_at && (nowMs - new Date(l.created_at).getTime()) < 86400000).length;
+      const badge = document.getElementById('bcBadge');
+      const btn = document.getElementById('bcSendBtn');
+      const meta = document.getElementById('bcMeta');
+      badge.textContent = `${sent24h} / 3 heute`;
+      if (sent24h >= 3) {
+        badge.className = 'badge cool'; btn.disabled = true; meta.textContent = 'Tageslimit (3× / 24h) erreicht.';
+      } else {
+        badge.className = 'badge'; btn.disabled = false;
+        meta.textContent = b?.sent_at ? `Zuletzt: ${new Date(b.sent_at).toLocaleString('de-DE')}` : 'Noch kein Broadcast gesendet';
+      }
+    };
+
+    const loadAudit = async () => {
+      const { data, error } = await supabase.rpc('list_studio_audit', { p_tenant_slug: TENANT_SLUG, p_limit: 200 });
+      const tbody = document.getElementById('auditRows');
+      tbody.innerHTML = '';
+      if (error || !Array.isArray(data) || data.length === 0) {
+        auditLogs = [];
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">Noch keine Audit-Einträge.</td></tr>';
+        return;
+      }
+      auditLogs = data;
+      data.forEach((l) => {
+        const tr = document.createElement('tr');
+        const ts = l.created_at ? new Date(l.created_at).toLocaleString('de-DE') : '–';
+        const det = l.details ? JSON.stringify(l.details) : '{}';
+        tr.innerHTML = `<td>${ts}</td><td><b>${l.action || '–'}</b></td><td>${l.target || '–'}</td><td>${l.actor_email || '–'}</td><td>${det}</td>`;
+        tbody.appendChild(tr);
+      });
+    };
+
+    document.getElementById('auditShareBtn').onclick = async () => {
+      if (!auditLogs.length) return out('Kein Audit-Protokoll zum Teilen vorhanden.', 'err-t');
+      const text = auditLogs.map((l) => `${l.created_at ? new Date(l.created_at).toLocaleString('de-DE') : '–'} | ${l.action || ''} | ${l.target || ''} | ${l.actor_email || ''} | ${JSON.stringify(l.details || {})}`).join('\n');
+      try { if (navigator.share) { await navigator.share({ title: 'Azo Audit-Protokoll komplett', text }); out('Audit-Protokoll geteilt.', 'ok-t'); return; } } catch (_) {}
+      try { await navigator.clipboard.writeText(text); out('Audit-Protokoll komplett in die Zwischenablage kopiert.', 'ok-t'); }
+      catch (_) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+        a.download = 'azo-audit-komplett.txt';
+        a.click();
+        out('Audit-Protokoll als Datei heruntergeladen.', 'ok-t');
+      }
+    };
+
+    const pinModal = document.getElementById('pinModal');
+    const pinInput = document.getElementById('pinInput');
+    const pinConfirmWrap = document.getElementById('pinConfirmWrap');
+    const pinConfirmInput = document.getElementById('pinConfirmInput');
+    const pinInputLabel = document.getElementById('pinInputLabel');
+
+    const openPinModal = (mode) => {
+      const existingPin = getSavedAuditPin();
+      if (mode === 'reset' && !existingPin) {
+        return out('Bitte zuerst eine 4-stellige Audit-PIN festlegen.', 'err-t');
+      }
+      pinMode = mode;
+      pinInput.value = '';
+      pinConfirmInput.value = '';
+      const needConfirmCurrent = mode === 'set' && Boolean(existingPin);
+      pinConfirmWrap.style.display = needConfirmCurrent ? 'block' : 'none';
+      pinConfirmInput.required = needConfirmCurrent;
+
+      if (mode === 'set') {
+        document.getElementById('pinModalTitle').textContent = needConfirmCurrent ? 'PIN bestätigen & ändern' : '4-stellige Audit-PIN festlegen';
+        pinInputLabel.textContent = needConfirmCurrent ? 'Neue 4-stellige PIN (0–9)' : '4-stellige Zahl (0–9)';
+        document.getElementById('pinSubmitBtn').textContent = needConfirmCurrent ? 'PIN ändern' : 'PIN speichern';
+        document.getElementById('pinSubmitBtn').className = 'primary';
+      } else {
+        document.getElementById('pinModalTitle').textContent = 'Audit-Reset: 4-stellige PIN eingeben';
+        pinInputLabel.textContent = 'Aktuelle 4-stellige PIN';
+        document.getElementById('pinSubmitBtn').textContent = 'Audit zurücksetzen';
+        document.getElementById('pinSubmitBtn').className = 'danger';
+      }
+      pinModal.classList.add('open');
+      (needConfirmCurrent ? pinConfirmInput : pinInput).focus();
+    };
+    document.getElementById('closePinBtn').onclick = () => pinModal.classList.remove('open');
+    document.getElementById('auditPinSetBtn').onclick = () => openPinModal('set');
+    document.getElementById('auditResetBtn').onclick = () => openPinModal('reset');
+
+    document.getElementById('pinForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const entered = pinInput.value.trim();
+      const existingPin = getSavedAuditPin();
+      if (!/^\d{4}$/.test(entered)) return out('Bitte genau 4 Ziffern eingeben.', 'err-t');
+
+      if (pinMode === 'set') {
+        if (existingPin) {
+          const confirmed = pinConfirmInput.value.trim();
+          if (confirmed !== existingPin) {
+            return out('Aktuelle PIN falsch – Änderung abgebrochen.', 'err-t');
+          }
+        }
+        setSavedAuditPin(entered);
+        syncPinButtonLabel();
+        pinModal.classList.remove('open');
+        return out(existingPin ? '4-stellige Audit-PIN geändert.' : '4-stellige Audit-PIN gespeichert.', 'ok-t');
+      }
+
+      if (entered !== existingPin) {
+        return out('Falsche 4-stellige PIN. Audit-Reset abgebrochen.', 'err-t');
+      }
+      pinModal.classList.remove('open');
+      const { error } = await supabase.rpc('reset_studio_audit', { p_tenant_slug: TENANT_SLUG });
+      if (error) return out('Audit-Reset fehlgeschlagen: ' + error.message, 'err-t');
+      await loadAudit(); await loadBroadcast();
+      out('Audit-Protokoll komplett zurückgesetzt.', 'ok-t');
+    };
+
+    document.getElementById('bcSendBtn').onclick = async () => {
+      const { data, error } = await supabase.rpc('send_studio_broadcast', {
+        p_tenant_slug: TENANT_SLUG,
+        p_title: document.getElementById('bcTitle').value.trim(),
+        p_message: document.getElementById('bcMsg').value.trim(),
+        p_cta_text: 'Meine Karte öffnen',
+        p_target_group: document.getElementById('bcGroup').value
+      });
+      if (error) return out('Broadcast fehlgeschlagen: ' + error.message, 'err-t');
+      const res = Array.isArray(data) ? data[0] : data;
+      await loadAudit(); await loadBroadcast();
+      if (!res?.ok && res?.error === 'daily_limit_3_reached') return out('Tageslimit von 3 Broadcasts pro 24h ist erreicht.', 'err-t');
+      out(`Broadcast gesendet (${res?.recipients_count ?? 0} Karten, ${res?.sent_24h ?? 1}/3 heute).`, 'ok-t');
+    };
+
+    const render = () => {
+      const q = document.getElementById('search').value.trim().toLowerCase();
+      const tbody = document.getElementById('rows');
+      tbody.innerHTML = '';
+      const filtered = cards.filter((c) => !q || String(c.card_number).includes(q) || String(c.holder_name || '').toLowerCase().includes(q));
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">Keine Karten gefunden.</td></tr>';
+      } else {
+        filtered.forEach((c) => {
+          const s = clamp(c.stamps);
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><b>#${c.card_number}</b></td>
+            <td>${c.holder_name ? c.holder_name : '–'}</td>
+            <td class="${s >= MAX_STAMPS ? 'ready' : ''}">${s} / ${MAX_STAMPS}</td>
+            <td>${Number(c.redeemed_count) || 0}</td>
+            <td>${Number(c.days_inactive) || 0} d</td>
+            <td class="acts">
+              <button class="ok sm" data-a="add" data-c="${c.card_number}">+1</button>
+              <button class="warn sm" data-a="sub" data-c="${c.card_number}">−1</button>
+              <button class="danger sm" data-a="del" data-c="${c.card_number}">Löschen</button>
+            </td>
+          `;
+          tr.querySelectorAll('button').forEach((b) => { b.onclick = () => rowAction(b.dataset.a, b.dataset.c); });
+          tbody.appendChild(tr);
+        });
+      }
+      document.getElementById('kActive').textContent = String(cards.length);
+      document.getElementById('kFree').textContent = String(Math.max(0, MAX_CARDS - cards.length));
+      document.getElementById('kReady').textContent = String(cards.filter((c) => clamp(c.stamps) >= MAX_STAMPS).length);
+      document.getElementById('kRedeemed').textContent = String(cards.reduce((a, c) => a + (Number(c.redeemed_count) || 0), 0));
+      updateBroadcastPreview();
+    };
+
+    const loadCards = async () => {
+      const rpcRes = await supabase.rpc('list_studio_cards', { p_tenant_slug: TENANT_SLUG });
+      if (!rpcRes.error && Array.isArray(rpcRes.data)) {
+        cards = rpcRes.data;
+        render();
+        out(`${cards.length} Karten geladen.`, 'ok-t');
+        return;
+      }
+
+      const { data: tenantRow } = await supabase.from('tenants').select('id').eq('slug', TENANT_SLUG).maybeSingle();
+      if (tenantRow?.id) {
+        const { data: directRows, error: directErr } = await supabase
+          .from('cards')
+          .select('card_number, holder_name, stamps, redeemed_count, last_stamp_at, updated_at')
+          .eq('tenant_id', tenantRow.id)
+          .order('card_number', { ascending: true });
+        if (!directErr && Array.isArray(directRows)) {
+          cards = directRows.map((r) => {
+            const ref = r.last_stamp_at || r.updated_at;
+            const days = ref ? Math.max(0, Math.floor((Date.now() - new Date(ref).getTime()) / 86400000)) : 0;
+            return { ...r, days_inactive: days };
+          });
+          render();
+          out(`${cards.length} Karten geladen (direkt).`, 'ok-t');
+          return;
+        }
+      }
+
+      cards = [];
+      render();
+      out('Karten konnten nicht geladen werden: ' + (rpcRes.error?.message || 'unbekannt'), 'err-t');
+    };
+
+    const adjust = async (rawCard, delta) => {
+      const c = normCard(rawCard);
+      if (!c) return out('Bitte eine gültige Kartennummer eingeben.', 'err-t');
+      const { data, error } = await supabase.rpc('adjust_card_stamps', { p_card_number: c, p_delta: delta, p_mode: 'delta', p_tenant_slug: TENANT_SLUG });
+      if (error) return out('Änderung fehlgeschlagen: ' + error.message, 'err-t');
+      const row = Array.isArray(data) ? data[0] : data;
+      await Promise.all([loadCards(), loadAudit()]); await loadBroadcast();
+      out(`Karte #${c}: ${row?.stamps ?? 0} / ${MAX_STAMPS} Stempel.`, 'ok-t');
+    };
+
+    const removeCard = async (rawCard) => {
+      const c = normCard(rawCard);
+      if (!c) return out('Bitte eine gültige Kartennummer eingeben.', 'err-t');
+      if (!confirm(`Karte #${c} wirklich löschen?`)) return;
+      const { error } = await supabase.rpc('delete_studio_card', { p_tenant_slug: TENANT_SLUG, p_card_number: c });
+      if (error) return out('Löschen fehlgeschlagen: ' + error.message, 'err-t');
+      await Promise.all([loadCards(), loadAudit()]); await loadBroadcast();
+      out(`Karte #${c} gelöscht.`, 'ok-t');
+    };
+
+    const rowAction = async (a, c) => {
+      if (a === 'add') return adjust(c, 1);
+      if (a === 'sub') return adjust(c, -1);
+      if (a === 'del') return removeCard(c);
+    };
+
+    const setSignedIn = async (yes) => {
+      isSignedIn = Boolean(yes);
+      document.getElementById('loginBox').style.display = yes ? 'none' : 'block';
+      document.getElementById('appBox').style.display = yes ? 'block' : 'none';
+      document.getElementById('logoutBtn').style.display = yes ? 'inline-flex' : 'none';
+      document.getElementById('openPosterBtn').style.display = yes ? 'inline-flex' : 'none';
+      if (!yes) {
+        document.getElementById('posterModal').classList.remove('open');
+        pinModal.classList.remove('open');
+      }
+      if (yes) {
+        syncPinButtonLabel();
+        await Promise.all([loadCards(), loadAudit(), loadLive24()]);
+        await loadBroadcast();
+      }
+    };
+
+    const { data: { session } } = await supabase.auth.getSession();
+    await setSignedIn(Boolean(session?.user));
+
+    document.getElementById('loginBox').onsubmit = async (e) => {
+      e.preventDefault();
+      out('Anmeldung läuft …');
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) return out('Login fehlgeschlagen: ' + error.message, 'err-t');
+      document.getElementById('password').value = '';
+      await setSignedIn(true);
+    };
+
+    document.getElementById('logoutBtn').onclick = async () => { await supabase.auth.signOut(); await setSignedIn(false); out('Abgemeldet.'); };
+    document.getElementById('cardsReloadBtn').onclick = loadCards;
+    document.getElementById('auditReloadBtn').onclick = async () => { await loadAudit(); await loadBroadcast(); };
+    document.getElementById('search').oninput = render;
+  </script>
+</body>
+</html>
