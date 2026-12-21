@@ -61,9 +61,10 @@
     .brand { display: flex; align-items: center; gap: 14px; }
     .logo {
       width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center;
-      background: linear-gradient(135deg, #f9dc87, var(--accent)); color: var(--accent-ink); font-weight: 900; font-size: 20px; flex-shrink: 0;
+      background: linear-gradient(135deg, #f9dc87, var(--accent)); color: var(--accent-ink); flex-shrink: 0;
       box-shadow: 0 8px 24px rgba(245, 185, 66, 0.24);
     }
+    .logo svg { width: 30px; height: 30px; }
     h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
     .sub { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); }
     .theme-switch { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); gap: 2px; }
@@ -88,7 +89,16 @@
   <main class="card">
     <div class="brand-row">
       <div class="brand">
-        <div class="logo">AZ</div>
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 28 24" fill="currentColor">
+            <path d="M3 19.5h22v2.2H3V19.5zm1.3-2.1L2.2 6.8l5.6 4.7L14 3.5l6.2 8 5.6-4.7-2.1 10.6H4.3z"/>
+            <circle cx="2.2" cy="5.4" r="1.7"/>
+            <circle cx="8.3" cy="9.6" r="1.6"/>
+            <circle cx="14" cy="2.3" r="1.8"/>
+            <circle cx="19.7" cy="9.6" r="1.6"/>
+            <circle cx="25.8" cy="5.4" r="1.7"/>
+          </svg>
+        </div>
         <div>
           <h1>Azo</h1>
           <p class="sub">10 Stempel = Prämie</p>
@@ -190,11 +200,14 @@
 
     const statusEl = document.getElementById('status');
     const openBtn = document.getElementById('openCardBtn');
+    const isQrStart = new URLSearchParams(location.search).get('qr') === '1';
     let claiming = false;
 
     const setStatus = (msg, cls = '') => { statusEl.textContent = msg; statusEl.className = 'status' + (cls ? ' ' + cls : ''); };
-    const resetUi = () => { claiming = false; openBtn.disabled = false; setStatus('Herzlich willkommen'); };
+    const defaultStatus = isQrStart ? 'QR erkannt – tippe oben für deine Karte.' : 'Herzlich willkommen';
+    const resetUi = () => { claiming = false; openBtn.disabled = false; setStatus(defaultStatus, isQrStart ? 'ok' : ''); };
     window.addEventListener('pageshow', resetUi);
+    resetUi();
 
     const goToCard = (saved) => {
       const target = new URL('./karte.html', location.href);
