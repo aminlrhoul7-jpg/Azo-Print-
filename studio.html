@@ -95,7 +95,6 @@
       border-radius: 16px;
       padding: 15px 16px;
     }
-    .preview-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold); font-weight: 800; margin-bottom: 6px; }
     .preview-title { font-size: 16px; font-weight: 800; margin: 0 0 4px; color: #fff; }
     .preview-msg { font-size: 13.5px; color: #dfd8eb; margin: 0 0 12px; line-height: 1.45; white-space: pre-wrap; }
     .preview-btn {
@@ -218,7 +217,6 @@
           <div class="kpi k4"><b id="kRedeemed">0</b><span>Einlösungen</span></div>
         </div>
 
-        <!-- Live-Broadcast mit Zielgruppe, Vorschau & 24h-Cooldown -->
         <div class="box">
           <div class="box-head">
             <h2 class="box-title">Live-Broadcast (ruhige Tage / inaktive Kunden)</h2>
@@ -253,7 +251,6 @@
           </div>
 
           <div class="preview-card">
-            <div class="preview-label" id="pvBcLabel">Vorschau · Alle Kunden</div>
             <h3 class="preview-title" id="pvBcTitle">Heute lohnt sich der Besuch!</h3>
             <p class="preview-msg" id="pvBcMsg">Wir vermissen dich! Komm heute vorbei und sichere dir deinen nächsten Stempel.</p>
             <span class="preview-btn" id="pvBcCta">Meine Karte öffnen</span>
@@ -265,7 +262,6 @@
           </div>
         </div>
 
-        <!-- Karten-Steuerung -->
         <div class="box">
           <div class="grid-3">
             <div><label for="targetCard">Kartennummer (0001–0500)</label><input id="targetCard" placeholder="z. B. 0002" /></div>
@@ -276,7 +272,6 @@
             <button id="addBtn" class="ok" type="button">+ Punkte</button>
             <button id="subBtn" class="warn" type="button">− Punkte</button>
             <button id="setBtn" type="button">Exakt setzen</button>
-            <button id="linkBtn" type="button">Link kopieren</button>
             <button id="redeemBtn" class="primary" type="button">Prämie &amp; Reset</button>
             <button id="delBtn" class="danger" type="button">Löschen</button>
             <button id="csvBtn" type="button">CSV Export</button>
@@ -284,7 +279,6 @@
           </div>
         </div>
 
-        <!-- Tabelle -->
         <div class="box">
           <input id="search" type="search" placeholder="Karte suchen (z. B. 0001, 0002) …" />
           <div class="table-wrap">
@@ -297,7 +291,6 @@
           </div>
         </div>
 
-        <!-- Audit-Log -->
         <div class="box">
           <div class="box-head">
             <h2 class="box-title">Audit-Protokoll</h2>
@@ -318,7 +311,6 @@
     </section>
   </main>
 
-  <!-- Druckbares A5/A6 Aufsteller-Modal -->
   <div id="posterModal" class="modal-bg" aria-hidden="true">
     <div class="modal">
       <div class="head modal-head" style="margin-bottom:14px;">
@@ -384,7 +376,6 @@
     const baseDir = () => location.pathname.replace(/[^/]*$/, '');
     const customerQrUrl = `${location.origin}${baseDir()}index.html?qr=1`;
 
-    // Poster-Modal
     const updatePoster = () => {
       const fmt = document.getElementById('pFormat').value;
       document.getElementById('posterPreview').className = 'poster-preview' + (fmt === 'a6' ? ' a6' : '');
@@ -399,19 +390,15 @@
     ['pFormat', 'pBadge', 'pTitle', 'pSub', 'pFoot'].forEach((id) => document.getElementById(id).addEventListener('input', updatePoster));
     document.getElementById('printPosterBtn').onclick = () => window.print();
 
-    // Live-Broadcast Vorschau & Zielgruppen-Zähler
     const updateBroadcastPreview = () => {
       const grp = document.getElementById('bcGroup').value;
       const cnt = grp === 'inactive_14d'
         ? cards.filter((c) => Number(c.days_inactive) > 14).length
         : cards.length;
       document.getElementById('bcCount').textContent = `${cnt} Kunde${cnt === 1 ? '' : 'n'}`;
-      document.getElementById('pvBcLabel').textContent = grp === 'inactive_14d'
-        ? 'Vorschau · Länger als 14 Tage inaktiv'
-        : 'Vorschau · Alle Kunden';
-      document.getElementById('pvBcTitle').textContent = document.getElementById('bcTitle').value || 'Überschrift';
+      document.getElementById('pvBcTitle').textContent = document.getElementById('bcTitle').value || 'Heute lohnt sich der Besuch!';
       document.getElementById('pvBcMsg').textContent = document.getElementById('bcMsg').value || '';
-      document.getElementById('pvBcCta').textContent = document.getElementById('bcCta').value || 'Öffnen';
+      document.getElementById('pvBcCta').textContent = document.getElementById('bcCta').value || 'Meine Karte öffnen';
     };
     ['bcGroup', 'bcTitle', 'bcMsg', 'bcCta'].forEach((id) => {
       document.getElementById(id).addEventListener('input', updateBroadcastPreview);
@@ -525,10 +512,10 @@
       const c = normCard(rawCard);
       if (!c) return out('Bitte eine gültige Kartennummer eingeben.', 'err-t');
       const { data, error } = await supabase.rpc('adjust_card_stamps', {
-        p_tenant_slug: TENANT_SLUG,
         p_card_number: c,
         p_delta: val,
-        p_mode: mode
+        p_mode: mode,
+        p_tenant_slug: TENANT_SLUG
       });
       if (error) return out('Änderung fehlgeschlagen: ' + error.message, 'err-t');
       const row = Array.isArray(data) ? data[0] : data;
@@ -594,16 +581,6 @@
       if (error) return out('Reset fehlgeschlagen: ' + error.message, 'err-t');
       await Promise.all([loadCards(), loadAudit()]);
       out(`Prämie eingelöst & Reset für #${c}.`, 'ok-t');
-    };
-    document.getElementById('linkBtn').onclick = async () => {
-      const c = normCard(document.getElementById('targetCard').value);
-      if (!c) return out('Bitte eine gültige Kartennummer eingeben.', 'err-t');
-      const { data, error } = await supabase.rpc('issue_card_link', { p_tenant_slug: TENANT_SLUG, p_card_number: c });
-      const row = Array.isArray(data) ? data[0] : data;
-      if (error || !row?.token || !row?.sig) return out('Link konnte nicht erstellt werden.', 'err-t');
-      const url = `${location.origin}${baseDir()}karte.html?t=${encodeURIComponent(row.token)}&sig=${encodeURIComponent(row.sig)}`;
-      try { await navigator.clipboard.writeText(url); } catch (_) {}
-      out(`Link kopiert:\n${url}`, 'ok-t');
     };
     document.getElementById('csvBtn').onclick = () => {
       const csv = ['card_number,stamps,redeemed_count,days_inactive', ...cards.map((c) => `${c.card_number},${c.stamps},${c.redeemed_count || 0},${c.days_inactive || 0}`)].join('\n');
