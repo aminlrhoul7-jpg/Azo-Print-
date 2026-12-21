@@ -225,9 +225,17 @@
     darkBtn.addEventListener('click', () => applyTheme('dark'));
     lightBtn.addEventListener('click', () => applyTheme('light'));
 
+    const withTimeout = (promise, ms = 12000) => Promise.race([
+      promise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error('Zeitüberschreitung – bitte Verbindung prüfen.')), ms))
+    ]);
+
     (async () => {
       try {
-        const { data, error } = await supabase.rpc('get_studio_live24', { p_tenant_slug: TENANT_SLUG });
+        const { data, error } = await withTimeout(
+          supabase.rpc('get_studio_live24', { p_tenant_slug: TENANT_SLUG }),
+          6000
+        );
         const row = Array.isArray(data) ? data[0] : data;
         if (!error && row) {
           const a = document.getElementById('live24Anchor');
@@ -291,22 +299,29 @@
       try {
         const saved = readSavedLink();
         if (saved?.token && saved?.sig) { goToCard(saved); return; }
-        const { data, error } = await supabase.rpc('claim_next_card_simple', { p_tenant_slug: TENANT_SLUG, p_device_key: getDeviceKey() });
+
+        const deviceKey = getDeviceKey();
+        const { data, error } = await withTimeout(
+          supabase.rpc('claim_next_card_simple', { p_tenant_slug: TENANT_SLUG, p_device_key: deviceKey }),
+          12000
+        );
         const row = Array.isArray(data) ? data[0] : data;
+
         if (error) {
-          setStatus('Verbindungsfehler: ' + (error.message || 'Bitte erneut tippen.'), 'err');
+          setStatus('Karte konnte nicht geladen werden: ' + (error.message || 'Bitte erneut tippen.'), 'err');
           claiming = false; openBtn.disabled = false; return;
         }
         if (!row?.ok || !row?.token || !row?.sig) {
           const isFull = row?.error === 'limit_1000_reached' || row?.error === 'limit_500_reached';
-          setStatus(isFull ? 'Alle 1000 Karten sind aktuell vergeben.' : (row?.error || 'Karte konnte nicht erstellt werden.'), 'err');
+          const reason = isFull ? 'Alle 1000 Karten sind aktuell vergeben.' : (row?.error || 'Karte konnte nicht erstellt werden.');
+          setStatus(reason, 'err');
           claiming = false; openBtn.disabled = false; return;
         }
         const linkData = { token: row.token, sig: row.sig, card_number: row.card_number };
         writeSavedLink(linkData);
         goToCard(linkData);
       } catch (err) {
-        setStatus('Verbindungsfehler: ' + (err?.message || 'Bitte nochmal versuchen.'), 'err');
+        setStatus(err?.message || 'Verbindungsfehler – bitte nochmal versuchen.', 'err');
         claiming = false; openBtn.disabled = false;
       }
     };
