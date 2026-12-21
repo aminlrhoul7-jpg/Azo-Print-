@@ -37,6 +37,7 @@
     }
     html[data-theme="light"] .pill { background: rgba(255,255,255,0.85); }
     .broadcast-banner {
+      position: relative;
       background: linear-gradient(145deg, rgba(255, 240, 189, 0.16), transparent 45%), linear-gradient(155deg, rgba(228, 189, 97, 0.22), var(--surface-2));
       border: 1px solid var(--gold); border-radius: 24px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px;
       box-shadow: 0 18px 40px rgba(0,0,0,0.38), 0 8px 0 -4px var(--gold-deep);
@@ -50,7 +51,13 @@
       padding: 9px 15px; border-radius: 13px; border: none; cursor: pointer;
       background: linear-gradient(180deg, #fff0bd 0%, var(--gold) 55%, #b38324 100%); color: #141009; font-size: 12.5px; font-weight: 800; box-shadow: 0 4px 0 #6f4e0f;
     }
-    .broadcast-close { background: transparent; border: none; color: var(--muted); font-size: 18px; cursor: pointer; }
+    .broadcast-close {
+      width: 30px; height: 30px; border-radius: 999px;
+      background: rgba(0,0,0,0.28); border: 1px solid var(--border);
+      color: var(--text); font-size: 18px; line-height: 1; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .broadcast-close:hover { border-color: var(--gold); color: var(--gold-bright); }
     .stage { perspective: 1100px; }
     .card {
       position: relative; overflow: hidden;
@@ -134,7 +141,6 @@
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
     const TENANT_SLUG = "pilot-01";
     const STORAGE_KEY = `azo_card_${TENANT_SLUG}`;
-    const DISMISSED_BC_KEY = `azo_bc_dismissed_${TENANT_SLUG}`;
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const tiltCard = document.getElementById("tiltCard");
@@ -148,7 +154,7 @@
     tiltCard.addEventListener("pointerleave", () => { tiltCard.style.transform = "rotateX(0deg) rotateY(0deg)"; });
 
     const params = new URLSearchParams(location.search);
-    let token = params.get("t") || "", sig = params.get("sig") || "", currentBroadcastStamp = "";
+    let token = params.get("t") || "", sig = params.get("sig") || "";
     const themeBtn = document.getElementById("themeBtn");
     function applyTheme(theme) { document.documentElement.setAttribute("data-theme", theme); localStorage.setItem("azo_theme", theme); }
     applyTheme(localStorage.getItem("azo_theme") || "dark");
@@ -183,8 +189,6 @@
       const row = Array.isArray(data) ? data[0] : data;
       const banner = document.getElementById("broadcastBanner");
       if (!row?.active || !row.sent_at) { banner.classList.add("hidden"); return; }
-      currentBroadcastStamp = String(row.sent_at);
-      if (localStorage.getItem(DISMISSED_BC_KEY) === currentBroadcastStamp) { banner.classList.add("hidden"); return; }
       document.getElementById("bcTitle").textContent = row.title || "Neuigkeit";
       document.getElementById("bcMsg").textContent = row.message || "";
       document.getElementById("bcCta").textContent = row.cta_text || "Karte hervorheben";
@@ -198,7 +202,6 @@
       setTimeout(() => { tiltCard.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)"; }, 550);
     });
     document.getElementById("bcCloseBtn").addEventListener("click", () => {
-      if (currentBroadcastStamp) localStorage.setItem(DISMISSED_BC_KEY, currentBroadcastStamp);
       document.getElementById("broadcastBanner").classList.add("hidden");
     });
     document.getElementById("editNameBtn").addEventListener("click", () => {
