@@ -243,8 +243,13 @@
       posMsg.textContent = "Speichere…";
       posMsg.className = "muted";
 
+      const whereFrom = `Kasse · ${location.host || "web"}`;
       const { data, error } = await sb.rpc("adjust_card_stamps", {
-        p_card_number: no, p_delta: delta, p_mode: mode, p_tenant_slug: TENANT_SLUG
+        p_card_number: no,
+        p_delta: delta,
+        p_mode: mode,
+        p_tenant_slug: TENANT_SLUG,
+        p_source: whereFrom
       });
 
       if (error) { posMsg.textContent = error.message; posMsg.className = "err"; return; }
