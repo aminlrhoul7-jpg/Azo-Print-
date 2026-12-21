@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f19" />
+  <title>Azo Print – Private Wallet Studio</title>
+  <style>
+    :root {
+      --bg:#0b0f19; --panel:#111827; --panel-2:#161f33; --ink:#f8fafc; --muted:#94a3b8;
+      --line:rgba(148,163,184,.16); --gold:#d4af37; --ok:#10b981; --warn:#f59e0b; --accent:#38bdf8;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+      background:radial-gradient(circle at top right, rgba(212,175,55,.12), transparent 36%), var(--bg);
+      color:var(--ink); min-height:100vh;
+    }
+    .shell { max-width:1120px; margin:0 auto; padding:24px 18px 64px; }
+    .topbar {
+      display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px;
+      padding:18px 22px; border-radius:20px;
+      background:linear-gradient(135deg, rgba(22,31,51,.95), rgba(17,24,39,.95));
+      border:1px solid var(--line); box-shadow:0 20px 50px rgba(0,0,0,.35);
+    }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .mark {
+      width:40px; height:40px; border-radius:12px; display:grid; place-items:center;
+      background:linear-gradient(135deg, var(--gold), #f3e2a3); color:#0b0f19; font-weight:900; font-size:16px;
+    }
+    .brand h1 { margin:0; font-size:19px; }
+    .brand p { margin:2px 0 0; font-size:12px; color:var(--muted); }
+    .top-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .pill {
+      padding:8px 12px; border-radius:999px; font-size:12px; font-weight:700;
+      border:1px solid var(--line); background:rgba(255,255,255,.04); color:var(--ink); text-decoration:none;
+    }
+    .pill.gold { border-color:rgba(212,175,55,.45); color:#f6e29c; }
+    .auth-card {
+      max-width:420px; margin:56px auto; padding:26px; border-radius:22px;
+      background:var(--panel); border:1px solid var(--line); box-shadow:0 24px 60px rgba(0,0,0,.45);
+    }
+    .auth-card h2 { margin:0 0 6px; font-size:20px; }
+    .auth-card p { margin:0 0 18px; color:var(--muted); font-size:13px; }
+    .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px; }
+    .kpi { padding:16px 18px; border-radius:18px; background:var(--panel); border:1px solid var(--line); }
+    .kpi .label { font-size:12px; color:var(--muted); font-weight:600; }
+    .kpi .val { font-size:26px; font-weight:800; margin-top:6px; }
+    .kpi .sub { font-size:11px; color:var(--muted); margin-top:4px; }
+    .grid { display:grid; grid-template-columns:1.05fr 1.35fr; gap:16px; margin-top:18px; }
+    .panel {
+      background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:20px;
+      box-shadow:0 14px 36px rgba(0,0,0,.25);
+    }
+    .panel h2 { margin:0 0 4px; font-size:16px; }
+    .panel .hint { margin:0 0 14px; font-size:12px; color:var(--muted); }
+    label { display:block; font-size:12px; color:var(--muted); font-weight:600; margin:12px 0 6px; }
+    input, textarea {
+      width:100%; padding:11px 13px; border-radius:12px; border:1px solid var(--line);
+      background:var(--panel-2); color:var(--ink); font-size:14px; font-family:inherit;
+    }
+    textarea { min-height:112px; resize:vertical; line-height:1.45; }
+    .templates { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+    .tpl-btn {
+      padding:6px 10px; border-radius:999px; border:1px solid var(--line);
+      background:rgba(255,255,255,.03); color:var(--ink); font-size:12px; font-weight:700; cursor:pointer;
+    }
+    .tpl-btn.active { border-color:var(--gold); background:rgba(212,175,55,.16); color:#f8e5a6; }
+    .row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+    .row-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+    button {
+      padding:11px 13px; border-radius:12px; border:1px solid var(--line);
+      background:var(--panel-2); color:var(--ink); font-size:13px; font-weight:700; cursor:pointer;
+    }
+    button.gold { background:linear-gradient(135deg, var(--gold), #e8cb6d); color:#0b0f19; border:none; }
+    button.ok { background:var(--ok); color:#06251b; border:none; }
+    button.accent { background:var(--accent); color:#061b29; border:none; }
+    button.warn { background:var(--warn); color:#241502; border:none; }
+    .filters { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+    .table-wrap { overflow:auto; max-height:460px; border-radius:14px; border:1px solid var(--line); }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { padding:10px 12px; text-align:left; border-bottom:1px solid var(--line); white-space:nowrap; }
+    th { position:sticky; top:0; background:#0e1524; color:var(--muted); font-size:11px; text-transform:uppercase; }
+    .badge { padding:3px 8px; border-radius:999px; font-size:11px; font-weight:700; }
+    .b-gold { background:rgba(212,175,55,.18); color:#f6e29c; }
+    .b-ok { background:rgba(16,185,129,.18); color:#6ee7b7; }
+    .b-warn { background:rgba(245,158,11,.18); color:#fcd34d; }
+    .mini-btns { display:flex; gap:6px; }
+    .mini-btns button { padding:6px 9px; font-size:11px; border-radius:8px; }
+    .toast {
+      margin-top:12px; padding:10px 13px; border-radius:12px;
+      background:rgba(16,185,129,.14); border:1px solid rgba(16,185,129,.35); color:#a7f3d0; font-size:12px;
+      display:none;
+    }
+    @media (max-width:900px) { .kpis { grid-template-columns:repeat(2,1fr); } .grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">
+        <div class="mark">AP</div>
+        <div>
+          <h1>Private Wallet Studio</h1>
+          <p>Azo Print · Kampagnen, Winback &amp; Kartensteuerung (pilot-01)</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <a class="pill gold" href="./karte.html?master=1">Meine #0001</a>
+        <a class="pill" href="./kasse.html">Kasse</a>
+        <a class="pill" href="./?qr=1">Aufsteller-QR</a>
+        <button id="logoutBtn" type="button" style="display:none;padding:7px 12px;font-size:12px;">Logout</button>
+      </div>
+    </div>
+
+    <div id="authBox" class="auth-card">
+      <h2>Studio-Login</h2>
+      <p>Nur für Mitarbeiter mit Supabase-Zugang freigeschaltet.</p>
+      <label for="email">E-Mail</label>
+      <input id="email" type="email" autocomplete="username" placeholder="team@azoprint.de" />
+      <label for="password">Passwort</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" />
+      <div class="row">
+        <button id="loginBtn" class="gold" type="button" style="grid-column:1 / -1;">Studio öffnen</button>
+      </div>
+      <div id="authErr" class="toast" style="background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.4);color:#fecaca;"></div>
+    </div>
+
+    <div id="studioApp" style="display:none;">
+      <div class="kpis">
+        <div class="kpi"><div class="label">Karten gesamt</div><div class="val" id="kpiTotal">0</div><div class="sub">Bereich 0001–1000</div></div>
+        <div class="kpi"><div class="label">Winback-Kandidaten</div><div class="val" id="kpiWinback">0</div><div class="sub">≥ 21 Tage inaktiv</div></div>
+        <div class="kpi"><div class="label">Prämie bereit</div><div class="val" id="kpiReady">0</div><div class="sub">10 / 10 Stempel</div></div>
+        <div class="kpi"><div class="label">Ø Stempelstand</div><div class="val" id="kpiAvg">0.0</div><div class="sub">Aktive Bindung</div></div>
+      </div>
+
+      <div class="grid">
+        <div class="panel">
+          <h2>Winback &amp; Direkt-Nachricht</h2>
+          <p class="hint">Wähle eine Karte aus der Liste oder gib eine Nummer ein – Link wird automatisch signiert.</p>
+
+          <div class="templates" id="tplBar">
+            <button class="tpl-btn active" data-tpl="winback" type="button">Winback</button>
+            <button class="tpl-btn" data-tpl="almost" type="button">Fast voll (8–9)</button>
+            <button class="tpl-btn" data-tpl="reward" type="button">Prämie abholen</button>
+            <button class="tpl-btn" data-tpl="promo" type="button">Wochen-Aktion</button>
+          </div>
+
+          <div class="row">
+            <div><label for="targetCard">Kartennummer</label><input id="targetCard" value="0001" /></div>
+            <div><label for="contactValue">Telefon / E-Mail (optional)</label><input id="contactValue" placeholder="49176... oder kunde@mail.de" /></div>
+          </div>
+
+          <label for="msgBody">Nachrichtentext</label>
+          <textarea id="msgBody"></textarea>
+
+          <div class="row-3">
+            <button id="waBtn" class="ok" type="button">WhatsApp</button>
+            <button id="mailBtn" class="accent" type="button">E-Mail</button>
+            <button id="copyMsgBtn" class="gold" type="button">Text + Link</button>
+          </div>
+
+          <div class="row">
+            <button id="stampBtn" type="button">+1 Stempel buchen</button>
+            <button id="redeemBtn" class="warn" type="button">Prämie einlösen</button>
+          </div>
+
+          <div class="toast" id="toast"></div>
+        </div>
+
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+              <h2>Karten-Verzeichnis</h2>
+              <p class="hint" style="margin:0;">Klick auf eine Zeile lädt die Karte in den Winback-Composer.</p>
+            </div>
+            <button id="reloadBtn" type="button">Aktualisieren</button>
+          </div>
+
+          <div class="filters" style="margin-top:12px;">
+            <button class="tpl-btn active" data-filter="all" type="button">Alle</button>
+            <button class="tpl-btn" data-filter="winback" type="button">Winback (≥21d)</button>
+            <button class="tpl-btn" data-filter="almost" type="button">Fast voll (≥7)</button>
+            <button class="tpl-btn" data-filter="ready" type="button">Prämie (10/10)</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Nr.</th><th>Stempel</th><th>Inaktiv</th><th>Status</th><th>Aktion</th></tr>
+              </thead>
+              <tbody id="rowsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const TENANT_SLUG = 'pilot-01';
+    const BASE_CARD_URL = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}karte.html`;
+    const supabase = createClient(
+      'https://dzewqqkridouerilyhmo.supabase.co',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg'
+    );
+
+    const TEMPLATES = {
+      winback: 'Hey! Deine Azo Print Karte #{nummer} ({stempel}/10 Stempel) wartet auf dich. Komm diese Woche vorbei und sichere dir deinen nächsten Stempel: {link}',
+      almost: 'Fast geschafft! Auf deiner Azo Print Karte #{nummer} fehlen nur noch wenige Stempel ({stempel}/10). Hier ist dein Direktlink: {link}',
+      reward: 'Glückwunsch – deine Azo Print Karte #{nummer} ist voll (10/10)! Zeig diesen Link an der Kasse für deine Prämie: {link}',
+      promo: 'Exklusive Aktion bei Azo Print: Heute doppelte Freude auf Karte #{nummer} ({stempel}/10). Direkt öffnen: {link}',
+    };
+
+    let currentTpl = 'winback';
+    let currentFilter = 'all';
+    let cardsCache = [];
+
+    const showToast = (msg) => {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.style.display = 'block';
+    };
+    const normCard = (v) => {
+      const s = String(v || '').trim();
+      return /^\d+$/.test(s) ? String(parseInt(s, 10)).padStart(4, '0') : s;
+    };
+    const composeText = (cardNo, stamps, link) =>
+      TEMPLATES[currentTpl].replaceAll('{nummer}', cardNo).replaceAll('{stempel}', String(stamps)).replaceAll('{link}', link);
+
+    const issueLinkFor = async (cardNo) => {
+      const clean = normCard(cardNo);
+      const { data, error } = await supabase.rpc('issue_card_link', { p_tenant_slug: TENANT_SLUG, p_card_number: clean });
+      const row = Array.isArray(data) ? data[0] : data;
+      if (error || !row?.token || !row?.sig) { showToast('Link-Fehler: ' + (error?.message || 'nicht gefunden')); return BASE_CARD_URL; }
+      return `${BASE_CARD_URL}?t=${encodeURIComponent(row.token)}&sig=${encodeURIComponent(row.sig)}`;
+    };
+
+    const renderTable = () => {
+      const tbody = document.getElementById('rowsBody');
+      const filtered = cardsCache.filter((c) => {
+        if (currentFilter === 'winback') return Number(c.days_inactive) >= 21 && Number(c.stamps) < 10;
+        if (currentFilter === 'almost') return Number(c.stamps) >= 7 && Number(c.stamps) < 10;
+        if (currentFilter === 'ready') return Number(c.stamps) >= 10;
+        return true;
+      });
+
+      tbody.innerHTML = filtered.map((c) => {
+        const st = Number(c.stamps || 0), days = Number(c.days_inactive || 0);
+        const badge = st >= 10 ? '<span class="badge b-gold">Prämie</span>' : days >= 21 ? '<span class="badge b-warn">Winback</span>' : '<span class="badge b-ok">Aktiv</span>';
+        return `<tr data-card="${c.card_number}" data-stamps="${st}"><td><strong>#${c.card_number}</strong></td><td>${st} / 10</td><td>${days}d</td><td>${badge}</td><td class="mini-btns"><button type="button" class="pickBtn">Wählen</button><button type="button" class="copyRowBtn">Link</button></td></tr>`;
+      }).join('') || '<tr><td colspan="5" style="color:var(--muted);text-align:center;padding:18px;">Keine Karten im Filter.</td></tr>';
+
+      tbody.querySelectorAll('.pickBtn').forEach((btn) => {
+        btn.onclick = async (e) => {
+          const tr = e.target.closest('tr');
+          const cardNo = tr.dataset.card, stamps = Number(tr.dataset.stamps || 0);
+          document.getElementById('targetCard').value = cardNo;
+          const link = await issueLinkFor(cardNo);
+          document.getElementById('msgBody').value = composeText(cardNo, stamps, link);
+          showToast(`Karte #${cardNo} geladen.`);
+        };
+      });
+      tbody.querySelectorAll('.copyRowBtn').forEach((btn) => {
+        btn.onclick = async (e) => {
+          const cardNo = e.target.closest('tr').dataset.card;
+          const link = await issueLinkFor(cardNo);
+          try { await navigator.clipboard.writeText(link); } catch (_) {}
+          showToast(`Link für #${cardNo} kopiert.`);
+        };
+      });
+    };
+
+    const loadCards = async () => {
+      const { data, error } = await supabase.rpc('list_studio_cards', { p_tenant_slug: TENANT_SLUG });
+      if (error) { showToast('Verzeichnis-Hinweis: ' + error.message); return; }
+      cardsCache = Array.isArray(data) ? data : [];
+      const total = cardsCache.length;
+      const winback = cardsCache.filter((c) => Number(c.days_inactive) >= 21 && Number(c.stamps) < 10).length;
+      const ready = cardsCache.filter((c) => Number(c.stamps) >= 10).length;
+      const avg = total ? (cardsCache.reduce((a, b) => a + Number(b.stamps || 0), 0) / total).toFixed(1) : '0.0';
+      document.getElementById('kpiTotal').textContent = String(total);
+      document.getElementById('kpiWinback').textContent = String(winback);
+      document.getElementById('kpiReady').textContent = String(ready);
+      document.getElementById('kpiAvg').textContent = avg;
+      renderTable();
+    };
+
+    const showApp = async () => {
+      document.getElementById('authBox').style.display = 'none';
+      document.getElementById('studioApp').style.display = 'block';
+      document.getElementById('logoutBtn').style.display = 'inline-block';
+      await loadCards();
+      const link = await issueLinkFor('0001');
+      document.getElementById('msgBody').value = composeText('0001', 0, link);
+    };
+
+    const { data: sess } = await supabase.auth.getSession();
+    if (sess?.session?.user) await showApp();
+
+    document.getElementById('loginBtn').onclick = async () => {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: document.getElementById('email').value.trim(),
+        password: document.getElementById('password').value,
+      });
+      if (error) { const el = document.getElementById('authErr'); el.textContent = error.message; el.style.display = 'block'; return; }
+      await showApp();
+    };
+    document.getElementById('logoutBtn').onclick = async () => { await supabase.auth.signOut(); location.reload(); };
+
+    document.querySelectorAll('#tplBar .tpl-btn').forEach((btn) => {
+      btn.onclick = async () => {
+        document.querySelectorAll('#tplBar .tpl-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active'); currentTpl = btn.dataset.tpl;
+        const cardNo = normCard(document.getElementById('targetCard').value);
+        const found = cardsCache.find((c) => c.card_number === cardNo);
+        const link = await issueLinkFor(cardNo);
+        document.getElementById('msgBody').value = composeText(cardNo, found?.stamps || 0, link);
+      };
+    });
+    document.querySelectorAll('.filters .tpl-btn').forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll('.filters .tpl-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active'); currentFilter = btn.dataset.filter; renderTable();
+      };
+    });
+
+    document.getElementById('reloadBtn').onclick = loadCards;
+    document.getElementById('waBtn').onclick = () => {
+      const phone = document.getElementById('contactValue').value.replace(/\D/g, '');
+      const text = encodeURIComponent(document.getElementById('msgBody').value);
+      window.open(phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`, '_blank');
+    };
+    document.getElementById('mailBtn').onclick = () => {
+      const mail = encodeURIComponent(document.getElementById('contactValue').value.trim());
+      const body = encodeURIComponent(document.getElementById('msgBody').value);
+      location.href = `mailto:${mail}?subject=${encodeURIComponent('Azo Print – Deine Stempelkarte')}&body=${body}`;
+    };
+    document.getElementById('copyMsgBtn').onclick = async () => {
+      try { await navigator.clipboard.writeText(document.getElementById('msgBody').value); } catch (_) {}
+      showToast('Nachricht inklusive signiertem Link kopiert.');
+    };
+    document.getElementById('stampBtn').onclick = async () => {
+      const cardNo = normCard(document.getElementById('targetCard').value);
+      const { error } = await supabase.rpc('book_stamp_claim', { p_tenant_slug: TENANT_SLUG, p_card_number: cardNo, p_add_stamps: 1 });
+      if (error) return showToast('Fehler: ' + error.message);
+      await loadCards(); showToast(`+1 Stempel auf #${cardNo} gebucht.`);
+    };
+    document.getElementById('redeemBtn').onclick = async () => {
+      const cardNo = normCard(document.getElementById('targetCard').value);
+      const { error } = await supabase.rpc('redeem_reward', { p_card_number: cardNo, p_tenant_slug: TENANT_SLUG });
+      if (error) return showToast('Fehler: ' + error.message);
+      await loadCards(); showToast(`Prämie für #${cardNo} eingelöst.`);
+    };
+  </script>
+</body>
+</html>
