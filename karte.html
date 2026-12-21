@@ -1,59 +1,217 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#121018" />
   <title>Azo – Meine Stempelkarte</title>
   <style>
-    :root {
+    :root,
+    :root[data-theme="dark"] {
       --bg: #121018;
+      --glow-1: rgba(255, 123, 84, 0.22);
+      --glow-2: rgba(245, 185, 66, 0.18);
+      --glow-3: rgba(167, 139, 250, 0.16);
       --surface: rgba(28, 24, 38, 0.94);
-      --surface-2: rgba(40, 34, 54, 0.85);
+      --surface-2: rgba(40, 34, 54, 0.88);
       --ink: #fdfbf7;
       --muted: #b8aec9;
       --line: rgba(255, 224, 178, 0.14);
+      --shadow: 0 32px 84px rgba(0, 0, 0, 0.65);
       --gold: #f5b942;
       --coral: #ff7b54;
+      --emerald: #34d399;
       --err: #fb7185;
+      --slot-bg: rgba(14, 12, 20, 0.55);
+      --broadcast-bg: linear-gradient(145deg, rgba(167, 139, 250, 0.16), rgba(40, 34, 54, 0.92));
+      --ghost-bg: rgba(255, 255, 255, 0.05);
+    }
+    :root[data-theme="light"] {
+      --bg: #f6f4ef;
+      --glow-1: rgba(255, 123, 84, 0.16);
+      --glow-2: rgba(245, 185, 66, 0.24);
+      --glow-3: rgba(167, 139, 250, 0.10);
+      --surface: rgba(255, 255, 255, 0.97);
+      --surface-2: #efece4;
+      --ink: #141416;
+      --muted: #5c5a63;
+      --line: rgba(20, 20, 22, 0.11);
+      --shadow: 0 24px 60px rgba(20, 20, 22, 0.12);
+      --gold: #d8a632;
+      --coral: #f06d46;
+      --emerald: #059669;
+      --err: #dc2626;
+      --slot-bg: rgba(255, 255, 255, 0.75);
+      --broadcast-bg: linear-gradient(145deg, rgba(245, 185, 66, 0.18), rgba(255, 255, 255, 0.95));
+      --ghost-bg: rgba(20, 20, 22, 0.04);
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0; min-height: 100svh; padding: 20px 14px 48px;
+      margin: 0;
+      min-height: 100svh;
+      padding: 22px 14px 52px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: radial-gradient(700px circle at 10% -5%, rgba(255, 123, 84, 0.20), transparent 52%), var(--bg);
-      color: var(--ink); display: grid; place-items: center;
+      background:
+        radial-gradient(720px circle at 12% -6%, var(--glow-1), transparent 52%),
+        radial-gradient(660px circle at 92% 8%, var(--glow-2), transparent 50%),
+        radial-gradient(600px circle at 50% 106%, var(--glow-3), transparent 55%),
+        var(--bg);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color .2s ease, color .2s ease;
     }
     .card {
-      width: 100%; max-width: 440px; background: var(--surface); border: 1px solid var(--line);
-      border-radius: 28px; padding: 24px 20px 22px; box-shadow: 0 32px 84px rgba(0, 0, 0, 0.65);
+      width: 100%;
+      max-width: 450px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 24px 20px 22px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
     }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
     .brand { display: flex; align-items: center; gap: 12px; }
     .logo {
-      width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
-      background: linear-gradient(135deg, var(--coral), var(--gold)); color: #1a120b; font-weight: 900;
+      width: 46px; height: 46px; border-radius: 15px;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--coral), var(--gold));
+      color: #1a120b; font-weight: 900; font-size: 17px;
+      box-shadow: 0 10px 24px rgba(255, 123, 84, 0.28);
+      flex-shrink: 0;
     }
+    .title { font-weight: 800; font-size: 21px; line-height: 1.1; letter-spacing: -0.02em; }
+    .card-no { font-size: 13px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
     .pill {
       padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
       background: rgba(245, 185, 66, 0.16); color: var(--gold); border: 1px solid rgba(245, 185, 66, 0.35);
+      white-space: nowrap;
     }
-    .meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
-    .meta b { color: var(--ink); font-size: 15px; }
-    .bar { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-bottom: 18px; }
-    .bar > i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--coral), var(--gold)); }
-    .qr-box { background: #fff; padding: 14px; border-radius: 20px; width: fit-content; margin: 0 auto 14px; }
-    .qr-box img { display: block; width: 210px; height: 210px; }
-    .status { text-align: center; font-size: 13px; color: var(--muted); min-height: 20px; margin-bottom: 14px; }
-    .status.err { color: var(--err); }
+    .pill.ready {
+      background: rgba(52, 211, 153, 0.18); color: var(--emerald); border-color: rgba(52, 211, 153, 0.4);
+    }
+    .theme-switch {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      gap: 2px;
+    }
+    .theme-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .theme-btn[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    .broadcast {
+      display: none;
+      margin-bottom: 16px;
+      padding: 14px 15px;
+      border-radius: 18px;
+      background: var(--broadcast-bg);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+    }
+    .broadcast.show { display: block; }
+    .broadcast-title { font-size: 14px; font-weight: 800; margin: 0 0 4px; color: var(--gold); }
+    .broadcast-msg { font-size: 13px; line-height: 1.45; margin: 0; color: var(--ink); white-space: pre-wrap; }
+
+    .box {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .meta {
+      display: flex; justify-content: space-between; align-items: baseline;
+      font-size: 13px; color: var(--muted); margin-bottom: 8px;
+    }
+    .meta b { color: var(--ink); font-size: 16px; font-variant-numeric: tabular-nums; }
+    .bar {
+      height: 9px; border-radius: 999px; background: var(--line);
+      overflow: hidden; margin-bottom: 14px;
+    }
+    .bar > i {
+      display: block; height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--coral), var(--gold));
+      transition: width .28s ease;
+    }
+    .stamps-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+    .slot {
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      border: 1px dashed var(--line);
+      background: var(--slot-bg);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .slot.filled {
+      border: none;
+      background: linear-gradient(135deg, var(--coral), var(--gold));
+      color: #1a120b;
+      box-shadow: 0 8px 18px rgba(245, 185, 66, 0.22);
+    }
+
+    .qr-box {
+      background: #fff; padding: 14px; border-radius: 22px;
+      width: fit-content; margin: 0 auto 14px;
+      box-shadow: 0 16px 36px rgba(0,0,0,.22);
+      border: 1px solid var(--line);
+    }
+    .qr-box img { display: block; width: 212px; height: 212px; }
+    .status {
+      text-align: center; font-size: 13px; color: var(--muted); min-height: 20px;
+      margin-bottom: 14px; line-height: 1.4;
+    }
+    .status.err { color: var(--err); font-weight: 600; }
+    .status.ok { color: var(--emerald); font-weight: 600; }
+
     .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .actions.single { grid-template-columns: 1fr; }
     button, a.btn {
-      padding: 13px 14px; border-radius: 14px; font-family: inherit; font-size: 14px; font-weight: 700;
-      text-decoration: none; display: flex; align-items: center; justify-content: center;
+      padding: 13px 14px; border-radius: 14px; font-family: inherit;
+      font-size: 14px; font-weight: 700; text-decoration: none;
+      display: flex; align-items: center; justify-content: center;
       border: 1px solid var(--line); cursor: pointer;
+      transition: transform .12s ease, opacity .15s ease;
     }
-    button { background: var(--surface-2); color: var(--ink); }
-    a.btn { background: rgba(255,255,255,0.05); color: var(--muted); }
+    button:active, a.btn:active { transform: scale(0.985); }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    button.primary {
+      background: linear-gradient(135deg, var(--coral), var(--gold));
+      color: #1a120b; border: none;
+    }
+    button.secondary { background: var(--surface-2); color: var(--ink); }
+    a.btn { background: var(--ghost-bg); color: var(--muted); }
   </style>
 </head>
 <body>
@@ -62,24 +220,41 @@
       <div class="brand">
         <div class="logo">AZ</div>
         <div>
-          <div style="font-weight:800;font-size:20px;line-height:1.1;">Azo</div>
-          <div id="cardNo" style="font-size:12.5px;color:var(--muted);">Karte –</div>
+          <div class="title">Azo</div>
+          <div id="cardNo" class="card-no">Karte –</div>
         </div>
       </div>
-      <span class="pill">10 = Prämie</span>
+      <div class="top-right">
+        <div class="theme-switch" role="group" aria-label="Farbmodus">
+          <button id="themeDarkBtn" class="theme-btn" type="button" aria-pressed="true">Dunkel</button>
+          <button id="themeLightBtn" class="theme-btn" type="button" aria-pressed="false">Hell</button>
+        </div>
+        <span id="rewardPill" class="pill">10 = Prämie</span>
+      </div>
     </div>
 
-    <div class="meta">
-      <span><b id="stampsText">0 / 10</b> Stempel</span>
-      <span id="leftText">Noch 10 offen</span>
-    </div>
-    <div class="bar"><i id="barFill"></i></div>
+    <aside id="broadcastBox" class="broadcast" aria-live="polite">
+      <h2 id="broadcastTitle" class="broadcast-title"></h2>
+      <p id="broadcastMsg" class="broadcast-msg"></p>
+    </aside>
 
-    <div class="qr-box"><img id="qrImg" alt="QR-Code deiner Stempelkarte" /></div>
+    <section class="box">
+      <div class="meta">
+        <span><b id="stampsText">0 / 10</b> Stempel</span>
+        <span id="leftText">Noch 10 offen</span>
+      </div>
+      <div class="bar"><i id="barFill"></i></div>
+      <div id="stampsGrid" class="stamps-grid" aria-label="Stempelübersicht"></div>
+    </section>
+
+    <div class="qr-box">
+      <img id="qrImg" alt="QR-Code deiner Stempelkarte" />
+    </div>
+
     <div id="status" class="status">Wird geladen …</div>
 
-    <div class="actions">
-      <button id="refreshBtn" type="button">Aktualisieren</button>
+    <div id="actionsRow" class="actions">
+      <button id="refreshBtn" class="secondary" type="button">Aktualisieren</button>
       <a class="btn" href="./index.html">Startseite</a>
     </div>
   </main>
@@ -95,32 +270,124 @@
     const supabase = createClient(SUPA_URL, SUPA_KEY);
     const STORAGE_LINK = 'azo_card_link_v1';
     const STORAGE_DEVICE = 'azo_device_key_v1';
+    const STORAGE_THEME = 'azo_theme_v1';
+
+    const rootEl = document.documentElement;
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    const darkBtn = document.getElementById('themeDarkBtn');
+    const lightBtn = document.getElementById('themeLightBtn');
+
+    const applyTheme = (mode) => {
+      const theme = mode === 'light' ? 'light' : 'dark';
+      rootEl.setAttribute('data-theme', theme);
+      darkBtn.setAttribute('aria-pressed', String(theme === 'dark'));
+      lightBtn.setAttribute('aria-pressed', String(theme === 'light'));
+      if (themeMeta) themeMeta.setAttribute('content', theme === 'light' ? '#f6f4ef' : '#121018');
+      try { localStorage.setItem(STORAGE_THEME, theme); } catch (_) {}
+    };
+
+    let savedTheme = '';
+    try { savedTheme = localStorage.getItem(STORAGE_THEME) || ''; } catch (_) {}
+    if (!savedTheme && window.matchMedia?.('(prefers-color-scheme: light)').matches) {
+      savedTheme = 'light';
+    }
+    applyTheme(savedTheme || 'dark');
+
+    darkBtn.addEventListener('click', () => applyTheme('dark'));
+    lightBtn.addEventListener('click', () => applyTheme('light'));
 
     const params = new URLSearchParams(location.search);
     let token = params.get('t') || '';
     let sig = params.get('sig') || '';
 
-    const setStatus = (msg, err = false) => {
+    const stampsGrid = document.getElementById('stampsGrid');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const actionsRow = document.getElementById('actionsRow');
+
+    for (let i = 1; i <= MAX_STAMPS; i++) {
+      const slot = document.createElement('div');
+      slot.className = 'slot';
+      slot.textContent = String(i);
+      stampsGrid.appendChild(slot);
+    }
+
+    const setStatus = (msg, cls = '') => {
       const el = document.getElementById('status');
       el.textContent = msg;
-      el.className = 'status' + (err ? ' err' : '');
+      el.className = 'status' + (cls ? ' ' + cls : '');
     };
 
-    const renderCard = (cardNumber, stamps) => {
+    const setReclaimMode = (showReclaim) => {
+      let reclaimBtn = document.getElementById('reclaimBtn');
+      if (showReclaim) {
+        actionsRow.className = 'actions single';
+        refreshBtn.style.display = 'none';
+        if (!reclaimBtn) {
+          reclaimBtn = document.createElement('button');
+          reclaimBtn.id = 'reclaimBtn';
+          reclaimBtn.type = 'button';
+          reclaimBtn.className = 'primary';
+          reclaimBtn.textContent = 'Neue Karte anfordern';
+          reclaimBtn.addEventListener('click', () => load({ allowReclaim: true, forceNew: true }));
+          actionsRow.prepend(reclaimBtn);
+        }
+        reclaimBtn.style.display = 'flex';
+      } else {
+        actionsRow.className = 'actions';
+        refreshBtn.style.display = 'flex';
+        if (reclaimBtn) reclaimBtn.style.display = 'none';
+      }
+    };
+
+    const renderCard = (cardNumber, stamps, redeemedCount = 0) => {
       const s = Math.max(0, Math.min(MAX_STAMPS, Number(stamps) || 0));
-      document.getElementById('cardNo').textContent = cardNumber ? `Karte #${cardNumber}` : 'Karte –';
+      const pill = document.getElementById('rewardPill');
+      document.getElementById('cardNo').textContent = cardNumber
+        ? `Karte #${cardNumber}${redeemedCount ? ` · ${redeemedCount}× eingelöst` : ''}`
+        : 'Karte –';
       document.getElementById('stampsText').textContent = `${s} / ${MAX_STAMPS}`;
       document.getElementById('leftText').textContent = s >= MAX_STAMPS ? 'Prämie bereit!' : `Noch ${MAX_STAMPS - s} offen`;
       document.getElementById('barFill').style.width = `${(s / MAX_STAMPS) * 100}%`;
+
+      if (s >= MAX_STAMPS) {
+        pill.textContent = 'Prämie bereit';
+        pill.className = 'pill ready';
+      } else {
+        pill.textContent = '10 = Prämie';
+        pill.className = 'pill';
+      }
+
+      [...stampsGrid.children].forEach((slot, idx) => {
+        slot.className = idx < s ? 'slot filled' : 'slot';
+        slot.textContent = idx < s ? '✓' : String(idx + 1);
+      });
+
       const payload = JSON.stringify({ tenant: TENANT_SLUG, card: cardNumber, t: token });
-      document.getElementById('qrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=4&data=' + encodeURIComponent(payload);
+      document.getElementById('qrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=4&data=' + encodeURIComponent(payload);
+    };
+
+    const loadBroadcast = async () => {
+      try {
+        const { data, error } = await supabase.rpc('get_studio_broadcast', { p_tenant_slug: TENANT_SLUG });
+        const row = Array.isArray(data) ? data[0] : data;
+        const box = document.getElementById('broadcastBox');
+        if (error || !row?.active || !row?.title) {
+          box.className = 'broadcast';
+          return;
+        }
+        document.getElementById('broadcastTitle').textContent = row.title;
+        document.getElementById('broadcastMsg').textContent = row.message || '';
+        box.className = 'broadcast show';
+      } catch (_) {}
     };
 
     const getDeviceKey = () => {
       let k = '';
       try { k = localStorage.getItem(STORAGE_DEVICE) || ''; } catch (_) {}
       if (!k) {
-        k = (crypto?.randomUUID ? crypto.randomUUID() : 'dev-' + Date.now() + '-' + Math.random().toString(16).slice(2));
+        k = (crypto?.randomUUID
+          ? crypto.randomUUID()
+          : 'dev-' + Date.now() + '-' + Math.random().toString(16).slice(2));
         try { localStorage.setItem(STORAGE_DEVICE, k); } catch (_) {}
       }
       return k;
@@ -143,12 +410,23 @@
       return row;
     };
 
-    const load = async (allowReclaim = true) => {
+    const load = async ({ allowReclaim = false, forceNew = false } = {}) => {
+      refreshBtn.disabled = true;
       setStatus('Wird geladen …');
+
+      if (forceNew) {
+        try { localStorage.removeItem(STORAGE_LINK); } catch (_) {}
+        token = '';
+        sig = '';
+      }
+
       if (!token || !sig) {
         try {
           const saved = JSON.parse(localStorage.getItem(STORAGE_LINK) || 'null');
-          if (saved?.token && saved?.sig) { token = saved.token; sig = saved.sig; }
+          if (saved?.token && saved?.sig) {
+            token = saved.token;
+            sig = saved.sig;
+          }
         } catch (_) {}
       }
 
@@ -160,27 +438,42 @@
         });
         const row = Array.isArray(data) ? data[0] : data;
         if (!error && row?.ok && row?.card_number) {
-          renderCard(row.card_number, row.stamps);
-          setStatus('');
+          setReclaimMode(false);
+          renderCard(row.card_number, row.stamps, row.redeemed_count || 0);
+          setStatus('Aktuell mit der Kasse synchronisiert.', 'ok');
+          refreshBtn.disabled = false;
           return;
         }
       }
 
       try { localStorage.removeItem(STORAGE_LINK); } catch (_) {}
+      token = '';
+      sig = '';
+
       if (allowReclaim) {
         const fresh = await claimFresh();
         if (fresh) {
-          renderCard(fresh.card_number, fresh.stamps ?? 0);
-          setStatus('');
+          setReclaimMode(false);
+          renderCard(fresh.card_number, fresh.stamps ?? 0, 0);
+          setStatus(`Karte #${fresh.card_number} wurde zugewiesen.`, 'ok');
+          refreshBtn.disabled = false;
           return;
         }
       }
-      renderCard('', 0);
-      setStatus('Karte nicht gefunden oder Link ungültig', true);
+
+      renderCard('', 0, 0);
+      setReclaimMode(true);
+      setStatus('Karte nicht gefunden oder Link ungültig.', 'err');
+      refreshBtn.disabled = false;
     };
 
-    document.getElementById('refreshBtn').onclick = () => load(false);
-    load(true);
+    refreshBtn.addEventListener('click', () => load({ allowReclaim: false }));
+    window.addEventListener('pageshow', () => load({ allowReclaim: false }));
+
+    await Promise.all([
+      load({ allowReclaim: true }),
+      loadBroadcast()
+    ]);
   </script>
 </body>
 </html>
