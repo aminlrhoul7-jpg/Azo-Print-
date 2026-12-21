@@ -47,6 +47,7 @@
       align-items: center;
       gap: 10px;
     }
+    .nav-left { display: flex; gap: 12px; align-items: center; }
     .title {
       margin: 0;
       text-align: center;
@@ -111,7 +112,10 @@
 <body>
   <main class="app">
     <header class="topbar">
-      <div><a href="./studio.html" class="muted" style="text-decoration:none;">Studio</a></div>
+      <div class="nav-left">
+        <a href="./index.html" class="muted" style="text-decoration:none;">Start</a>
+        <a href="./studio.html" class="muted" style="text-decoration:none;">Studio</a>
+      </div>
       <h1 class="title">Azo Kasse</h1>
       <div class="topbar-right">
         <button id="themeBtn" type="button">Theme</button>
@@ -157,8 +161,8 @@
   </main>
 
   <script>
-    const SUPABASE_URL = "https://DEIN-PROJEKT.supabase.co";
-    const SUPABASE_ANON_KEY = "DEIN_SUPABASE_ANON_KEY";
+    const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
     const TENANT_SLUG = "pilot-01";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
