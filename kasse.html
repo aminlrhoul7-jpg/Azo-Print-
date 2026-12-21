@@ -3,46 +3,101 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#09090b" />
+  <meta name="theme-color" content="#16131d" />
   <title>Azo – Kasse</title>
   <style>
     :root {
-      --bg:#09090b; --surface:#111114; --surface-2:#18181c; --ink:#fafafa; --muted:#a1a1aa;
-      --line:rgba(255,255,255,.08); --accent:#e5b84b; --ok:#34d399; --warn:#fbbf24; --err:#f87171;
+      --bg: #121018;
+      --surface: rgba(28, 24, 38, 0.92);
+      --surface-2: rgba(40, 34, 54, 0.85);
+      --ink: #fdfbf7;
+      --muted: #b8aec9;
+      --line: rgba(255, 224, 178, 0.14);
+      --gold: #f5b942;
+      --coral: #ff7b54;
+      --emerald: #34d399;
+      --warn: #fbbf24;
     }
-    * { box-sizing:border-box; }
+    * { box-sizing: border-box; }
     body {
-      margin:0; min-height:100svh; padding:20px 14px 48px;
-      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;
-      background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased;
+      margin: 0;
+      min-height: 100svh;
+      padding: 20px 14px 64px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(700px circle at 10% -5%, rgba(255, 123, 84, 0.22), transparent 52%),
+        radial-gradient(680px circle at 92% 8%, rgba(245, 185, 66, 0.20), transparent 50%),
+        radial-gradient(620px circle at 50% 105%, rgba(167, 139, 250, 0.18), transparent 55%),
+        var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width:460px; margin:0 auto; }
+    .wrap { max-width: 640px; margin: 0 auto; }
     .panel {
-      background:linear-gradient(180deg, rgba(24,24,28,.96), rgba(17,17,20,.98));
-      border:1px solid var(--line); border-radius:26px; padding:22px;
-      box-shadow:0 30px 80px rgba(0,0,0,.6);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 22px;
+      box-shadow: 0 32px 84px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(14px);
     }
-    .head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:16px; }
-    .brand { display:flex; align-items:center; gap:10px; }
-    .logo { width:38px; height:38px; border-radius:12px; display:grid; place-items:center; background:linear-gradient(135deg,#f3d06d,var(--accent)); color:#09090b; font-weight:900; font-size:14px; }
-    h1 { margin:0; font-size:19px; font-weight:800; }
-    .nav { display:flex; gap:8px; }
-    .pill { padding:7px 12px; border-radius:999px; font-size:12px; font-weight:700; border:1px solid var(--line); background:var(--surface-2); color:var(--ink); text-decoration:none; }
-    label { display:block; font-size:12px; color:var(--muted); font-weight:600; margin:10px 0 5px; }
-    input, button { width:100%; padding:13px; border-radius:13px; border:1px solid var(--line); font-family:inherit; font-size:15px; }
-    input { background:var(--bg); color:var(--ink); outline:none; }
-    input:focus { border-color:var(--accent); }
-    button { margin-top:10px; font-weight:700; cursor:pointer; background:var(--surface-2); color:var(--ink); }
-    .primary { background:linear-gradient(135deg,#f3d06d,var(--accent)); color:#09090b; border:none; }
-    .ok { background:var(--ok); color:#052e1d; border:none; }
-    .warn { background:var(--warn); color:#271a03; border:none; }
-    .row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-    video { width:100%; max-height:260px; border-radius:14px; margin-top:12px; background:#000; display:none; border:1px solid var(--line); }
-    .toast { margin-top:14px; padding:12px; border-radius:13px; background:var(--bg); border:1px solid var(--line); color:var(--muted); font-size:13px; white-space:pre-wrap; }
-    .toast.ok-t { color:var(--ok); }
-    .toast.err-t { color:var(--err); }
+    .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 46px; height: 46px; border-radius: 15px;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--coral), var(--gold));
+      color: #1a120b; font-weight: 900; font-size: 17px;
+      box-shadow: 0 10px 26px rgba(255, 123, 84, 0.3);
+    }
+    h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+    .sub { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+    .nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+      text-decoration: none; cursor: pointer;
+    }
+    .box {
+      background: var(--surface-2); border: 1px solid var(--line);
+      border-radius: 20px; padding: 18px; margin-bottom: 14px;
+    }
+    label { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
+    input, button {
+      padding: 12px 14px; border-radius: 13px; border: 1px solid var(--line);
+      font-family: inherit; font-size: 15px;
+    }
+    input { width: 100%; background: rgba(14, 12, 20, 0.78); color: var(--ink); outline: none; }
+    input:focus { border-color: var(--gold); }
+    button { font-weight: 700; cursor: pointer; background: rgba(255,255,255,0.06); color: var(--ink); transition: transform .1s ease; }
+    button:active { transform: scale(0.98); }
+    .primary { background: linear-gradient(135deg, var(--coral), var(--gold)); color: #1b1108; border: none; }
+    .ok { background: linear-gradient(135deg, #10b981, var(--emerald)); color: #052e1d; border: none; }
+    .warn { background: linear-gradient(135deg, #f59e0b, var(--warn)); color: #271a03; border: none; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; }
+    .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+    .card-readout {
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #241e33, #171322);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .card-readout b { font-size: 20px; color: var(--gold); }
+    .toast {
+      margin-top: 14px; padding: 12px 14px; border-radius: 13px;
+      background: rgba(14, 12, 20, 0.85); border: 1px solid var(--line);
+      color: var(--muted); font-size: 13px; white-space: pre-wrap;
+    }
+    .toast.ok-t { color: var(--emerald); border-color: rgba(52,211,153,.35); }
+    .toast.err-t { color: #fb7185; border-color: rgba(244,63,94,.4); }
+    @media (max-width: 640px) { .grid-3, .grid-2, .row { grid-template-columns: 1fr; } }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 </head>
 <body>
   <main class="wrap">
@@ -50,7 +105,10 @@
       <div class="head">
         <div class="brand">
           <div class="logo">AZ</div>
-          <h1>Azo Kasse</h1>
+          <div>
+            <h1>Azo Kasse</h1>
+            <p class="sub">Stempel vergeben &amp; Prämien einlösen</p>
+          </div>
         </div>
         <div class="nav">
           <a class="pill" href="./index.html">Start</a>
@@ -58,25 +116,43 @@
         </div>
       </div>
 
-      <form id="loginBox">
-        <label for="email">E-Mail</label>
-        <input id="email" type="email" autocomplete="username" required />
-        <label for="password">Passwort</label>
-        <input id="password" type="password" autocomplete="current-password" required />
-        <button class="primary" type="submit">Einloggen</button>
+      <form id="loginBox" class="box">
+        <div class="grid-3">
+          <div><label for="email">E-Mail</label><input id="email" type="email" autocomplete="username" required /></div>
+          <div><label for="password">Passwort</label><input id="password" type="password" autocomplete="current-password" required /></div>
+          <button class="primary" type="submit">Einloggen</button>
+        </div>
       </form>
 
-      <div id="posBox" style="display:none;">
-        <label for="cardNo">Kartennummer (0001–0500) oder QR-Link</label>
-        <input id="cardNo" placeholder="z. B. 0002" />
-        <div class="row">
-          <button id="scanBtn" type="button">QR scannen</button>
-          <button id="stopBtn" type="button" style="display:none;">Scanner stoppen</button>
+      <div id="appBox" style="display:none;">
+        <div class="box">
+          <div class="grid-2">
+            <div><label for="cardNum">Kartennummer (0001–0500)</label><input id="cardNum" placeholder="z. B. 0001" /></div>
+            <div><label for="pts">Punkte (1–10)</label><input id="pts" type="number" min="1" max="10" value="1" /></div>
+          </div>
+
+          <div class="row">
+            <button id="addBtn" class="ok" type="button">+ Stempel</button>
+            <button id="subBtn" class="warn" type="button">− Stempel</button>
+            <button id="redeemBtn" class="primary" type="button">Prämie einlösen</button>
+          </div>
+
+          <div class="card-readout">
+            <div>
+              <div style="font-size:12px;color:var(--muted);">Aktuelle Karte</div>
+              <b id="curCard">–</b>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:12px;color:var(--muted);">Stand</div>
+              <b id="curStamps">0 / 10</b>
+            </div>
+          </div>
         </div>
-        <video id="video" playsinline muted autoplay></video>
-        <button id="bookBtn" class="ok" type="button">+1 Stempel buchen</button>
-        <button id="redeemBtn" class="warn" type="button">Prämie einlösen (Reset)</button>
-        <button id="logoutBtn" type="button">Abmelden</button>
+
+        <div class="box" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span id="userInfo" style="font-size:12.5px;color:var(--muted);">Angemeldet</span>
+          <button id="logoutBtn" type="button">Abmelden</button>
+        </div>
       </div>
 
       <div id="out" class="toast">Bitte anmelden.</div>
@@ -98,113 +174,74 @@
       outEl.textContent = m;
       outEl.className = 'toast' + (type ? ' ' + type : '');
     };
-
-    const normCard = (raw) => {
-      const s = String(raw || '').trim();
-      try {
-        const u = new URL(s);
-        const c = u.searchParams.get('card');
-        if (c && /^\d+$/.test(c)) return String(Math.max(1, Math.min(MAX_CARDS, parseInt(c, 10)))).padStart(4, '0');
-      } catch (_) {}
-      const d = s.replace(/\D/g, '');
+    const normCard = (v) => {
+      const d = String(v || '').replace(/\D/g, '');
       if (!d) return '';
       return String(Math.max(1, Math.min(MAX_CARDS, parseInt(d, 10)))).padStart(4, '0');
     };
+    const clampPts = (n) => Math.max(1, Math.min(MAX_STAMPS, Math.trunc(Number(n) || 1)));
 
-    const setSignedIn = (yes) => {
+    const updateReadout = (card, stamps) => {
+      document.getElementById('curCard').textContent = card ? `#${card}` : '–';
+      document.getElementById('curStamps').textContent = `${Math.max(0, Math.min(MAX_STAMPS, Number(stamps) || 0))} / ${MAX_STAMPS}`;
+    };
+
+    const adjust = async (delta) => {
+      const c = normCard(document.getElementById('cardNum').value);
+      if (!c) return out('Bitte eine Kartennummer eingeben.', 'err-t');
+      const val = delta * clampPts(document.getElementById('pts').value);
+      const { data, error } = await supabase.rpc('adjust_card_stamps', {
+        p_card_number: c,
+        p_delta: val,
+        p_mode: 'delta',
+        p_tenant_slug: TENANT_SLUG
+      });
+      if (error) return out('Buchung fehlgeschlagen: ' + error.message, 'err-t');
+      const row = Array.isArray(data) ? data[0] : data;
+      const st = row?.stamps ?? 0;
+      updateReadout(c, st);
+      out(`Karte #${c}: ${st} / ${MAX_STAMPS} Stempel.`, 'ok-t');
+    };
+
+    const setSignedIn = async (session) => {
+      const yes = Boolean(session?.user);
       document.getElementById('loginBox').style.display = yes ? 'none' : 'block';
-      document.getElementById('posBox').style.display = yes ? 'block' : 'none';
-      if (yes) out('Angemeldet. Bereit zum Scannen.', 'ok-t');
+      document.getElementById('appBox').style.display = yes ? 'block' : 'none';
+      if (yes) {
+        document.getElementById('userInfo').textContent = `Angemeldet: ${session.user.email || ''}`;
+        out('Kasse bereit.', 'ok-t');
+      }
     };
 
     const { data: { session } } = await supabase.auth.getSession();
-    setSignedIn(Boolean(session?.user));
+    await setSignedIn(session);
 
     document.getElementById('loginBox').onsubmit = async (e) => {
       e.preventDefault();
       out('Anmeldung läuft …');
-      const { error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await supabase.auth.signInWithPassword({
         email: document.getElementById('email').value.trim(),
         password: document.getElementById('password').value
       });
-      if (error) return out('Login fehlgeschlagen. Bitte Zugangsdaten prüfen.', 'err-t');
-      setSignedIn(true);
+      if (error) return out('Login fehlgeschlagen: ' + error.message, 'err-t');
+      await setSignedIn(data.session);
     };
 
     document.getElementById('logoutBtn').onclick = async () => {
-      stopScan();
       await supabase.auth.signOut();
-      setSignedIn(false);
+      await setSignedIn(null);
       out('Abgemeldet.');
     };
 
-    document.getElementById('bookBtn').onclick = async () => {
-      const c = normCard(document.getElementById('cardNo').value);
-      if (!c) return out('Bitte eine gültige Kartennummer (0001–0500) eingeben oder scannen.', 'err-t');
-      const { data, error } = await supabase.rpc('book_stamp_claim', {
-        p_tenant_slug: TENANT_SLUG,
-        p_card_number: c,
-        p_add_stamps: 1
-      });
-      if (error) return out('Buchung fehlgeschlagen.', 'err-t');
-      const row = Array.isArray(data) ? data[0] : data;
-      out(`Karte #${c}: ${row?.stamps ?? 0} / ${MAX_STAMPS} Stempel`, 'ok-t');
-    };
-
+    document.getElementById('addBtn').onclick = () => adjust(1);
+    document.getElementById('subBtn').onclick = () => adjust(-1);
     document.getElementById('redeemBtn').onclick = async () => {
-      const c = normCard(document.getElementById('cardNo').value);
-      if (!c) return out('Bitte eine gültige Kartennummer eingeben.', 'err-t');
-      if (!confirm(`Prämie für Karte #${c} einlösen und auf 0 setzen?`)) return;
-      const { error } = await supabase.rpc('redeem_reward', {
-        p_card_number: c,
-        p_tenant_slug: TENANT_SLUG
-      });
-      if (error) return out('Einlösen fehlgeschlagen.', 'err-t');
-      out(`Prämie eingelöst: Karte #${c} ist wieder bei 0 / ${MAX_STAMPS}.`, 'ok-t');
-    };
-
-    let stream = null, raf = null;
-    const video = document.getElementById('video');
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-
-    const stopScan = () => {
-      if (raf) cancelAnimationFrame(raf);
-      if (stream) stream.getTracks().forEach((t) => t.stop());
-      stream = null;
-      video.style.display = 'none';
-      document.getElementById('stopBtn').style.display = 'none';
-    };
-
-    document.getElementById('stopBtn').onclick = stopScan;
-    document.getElementById('scanBtn').onclick = async () => {
-      stopScan();
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
-        video.srcObject = stream;
-        video.style.display = 'block';
-        document.getElementById('stopBtn').style.display = 'block';
-        await video.play();
-        const tick = () => {
-          if (!stream) return;
-          if (video.readyState >= 2 && window.jsQR) {
-            canvas.width = Math.min(video.videoWidth, 640);
-            canvas.height = Math.round(video.videoHeight * (canvas.width / video.videoWidth));
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-            const code = window.jsQR(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
-            if (code?.data) {
-              stopScan();
-              document.getElementById('cardNo').value = code.data;
-              out('QR-Code erkannt.', 'ok-t');
-              return;
-            }
-          }
-          raf = requestAnimationFrame(tick);
-        };
-        raf = requestAnimationFrame(tick);
-      } catch (_) {
-        out('Kamera konnte nicht gestartet werden.', 'err-t');
-      }
+      const c = normCard(document.getElementById('cardNum').value);
+      if (!c) return out('Bitte eine Kartennummer eingeben.', 'err-t');
+      const { error } = await supabase.rpc('redeem_reward', { p_card_number: c, p_tenant_slug: TENANT_SLUG });
+      if (error) return out('Einlösen fehlgeschlagen: ' + error.message, 'err-t');
+      updateReadout(c, 0);
+      out(`Prämie eingelöst & Reset für #${c}.`, 'ok-t');
     };
   </script>
 </body>
