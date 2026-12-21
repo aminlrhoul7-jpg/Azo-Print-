@@ -181,7 +181,7 @@
 
     <div id="actionsRow" class="actions">
       <button id="refreshBtn" class="secondary" type="button">Aktualisieren</button>
-      <a class="btn" href="./index.html">Start</a>
+      <a class="btn" href="./index.html">AZO</a>
     </div>
 
     <a id="live24Anchor" class="live-link" href="./index.html">24/7 Live</a>
@@ -200,7 +200,6 @@
     const STORAGE_DEVICE = 'azo_device_key_v1';
     const STORAGE_THEME = 'azo_theme_v1';
     const STORAGE_HOLDER_NAME = 'azo_holder_name_v1';
-    const STORAGE_NAME_LOCKED = 'azo_holder_name_locked_v1';
 
     const rootEl = document.documentElement;
     const themeMeta = document.querySelector('meta[name="theme-color"]');
@@ -233,13 +232,9 @@
     const params = new URLSearchParams(location.search);
     let token = params.get('t') || '';
     let sig = params.get('sig') || '';
-    let nameLocked = false;
+    let currentCardNumber = '';
 
-    const syncEditButtonVisibility = () => {
-      editNameBtn.style.display = nameLocked ? 'none' : 'inline-flex';
-    };
-
-    const applyHolderName = (name, lock = false) => {
+    const applyHolderName = (name) => {
       const cleaned = String(name || '').trim().slice(0, 40);
       const display = cleaned || 'Mein Name';
       holderNameTitle.textContent = display;
@@ -249,22 +244,11 @@
         if (cleaned) localStorage.setItem(STORAGE_HOLDER_NAME, cleaned);
         else localStorage.removeItem(STORAGE_HOLDER_NAME);
       } catch (_) {}
-      if (lock && cleaned) {
-        nameLocked = true;
-        try { localStorage.setItem(STORAGE_NAME_LOCKED, '1'); } catch (_) {}
-      }
-      syncEditButtonVisibility();
     };
 
-    try {
-      nameLocked = localStorage.getItem(STORAGE_NAME_LOCKED) === '1';
-      applyHolderName(localStorage.getItem(STORAGE_HOLDER_NAME) || '', nameLocked);
-    } catch (_) {
-      syncEditButtonVisibility();
-    }
+    try { applyHolderName(localStorage.getItem(STORAGE_HOLDER_NAME) || ''); } catch (_) {}
 
     const openNameEditor = () => {
-      if (nameLocked) return;
       nameDisplayRow.style.display = 'none';
       nameEditRow.classList.add('open');
       holderNameInput.focus();
@@ -272,21 +256,15 @@
     };
 
     const saveNameEditor = async () => {
-      if (nameLocked) return;
       const cleaned = (holderNameInput.value || '').trim().slice(0, 40);
-      if (!cleaned) {
-        holderNameInput.focus();
-        return;
-      }
-      applyHolderName(cleaned, true);
+      applyHolderName(cleaned);
       nameEditRow.classList.remove('open');
       nameDisplayRow.style.display = 'flex';
-      if (token && sig) {
+      if (currentCardNumber) {
         try {
           await supabase.rpc('set_card_holder_name', {
             p_tenant_slug: TENANT_SLUG,
-            p_token: token,
-            p_sig: sig,
+            p_card_number: currentCardNumber,
             p_holder_name: cleaned
           });
         } catch (_) {}
@@ -298,7 +276,7 @@
     holderNameInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') saveNameEditor();
       if (e.key === 'Escape') {
-        try { applyHolderName(localStorage.getItem(STORAGE_HOLDER_NAME) || '', nameLocked); } catch (_) {}
+        try { applyHolderName(localStorage.getItem(STORAGE_HOLDER_NAME) || ''); } catch (_) {}
         nameEditRow.classList.remove('open');
         nameDisplayRow.style.display = 'flex';
       }
@@ -344,6 +322,7 @@
     };
 
     const renderCard = (cardNumber, stamps, redeemedCount = 0) => {
+      currentCardNumber = cardNumber || '';
       const s = Math.max(0, Math.min(MAX_STAMPS, Number(stamps) || 0));
       const pill = document.getElementById('rewardPill');
       document.getElementById('cardNo').textContent = cardNumber
@@ -367,7 +346,7 @@
         const { data, error } = await supabase.rpc('get_studio_broadcast', { p_tenant_slug: TENANT_SLUG });
         const row = Array.isArray(data) ? data[0] : data;
         const box = document.getElementById('broadcastBox');
-        if (error || !row?.active || !row?.title) { box.className = 'broadcast'; return; }
+        if (error || !row?.found || !row?.title) { box.className = 'broadcast'; return; }
         document.getElementById('broadcastTitle').textContent = row.title;
         document.getElementById('broadcastMsg').textContent = row.message || '';
         box.className = 'broadcast show';
@@ -441,7 +420,7 @@
         const row = Array.isArray(data) ? data[0] : data;
         if (!error && row?.ok && row?.card_number) {
           setReclaimMode(false);
-          if (row.holder_name) applyHolderName(row.holder_name, true);
+          if (row.holder_name) applyHolderName(row.holder_name);
           renderCard(row.card_number, row.stamps, row.redeemed_count || 0);
           setStatus('Aktuell mit der Kasse synchronisiert.', 'ok');
           refreshBtn.disabled = false;
@@ -457,7 +436,7 @@
         const fresh = await claimFresh();
         if (fresh) {
           setReclaimMode(false);
-          if (fresh.holder_name) applyHolderName(fresh.holder_name, true);
+          if (fresh.holder_name) applyHolderName(fresh.holder_name);
           renderCard(fresh.card_number, fresh.stamps ?? 0, 0);
           setStatus(`Karte #${fresh.card_number} wurde zugewiesen.`, 'ok');
           refreshBtn.disabled = false;
