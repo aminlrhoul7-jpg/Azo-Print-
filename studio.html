@@ -10,58 +10,89 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0b0c0f; --surface: #13151b; --surface-2: #191c24; --text: #f4f1ea;
-      --muted: #a6a196; --gold: #d6b25e; --border: rgba(214, 178, 94, 0.28);
-      --ok: #38c172; --err: #e55353;
+      --bg: #090a0d; --surface: #12141a; --surface-2: #1a1d26; --text: #f6f2e9;
+      --muted: #a6a094; --gold: #e0b95c; --gold-bright: #f5d88b;
+      --border: rgba(224, 185, 92, 0.28); --ok: #38c172; --err: #e55353;
     }
     html[data-theme="light"] {
-      --bg: #f6f3ec; --surface: #ffffff; --surface-2: #efeae0; --text: #181612;
-      --muted: #696256; --gold: #9e7822; --border: rgba(158, 120, 34, 0.28);
+      --bg: #f6f2e8; --surface: #ffffff; --surface-2: #f1ebdd; --text: #181612;
+      --muted: #6c6457; --gold: #9e7822; --gold-bright: #c5982e;
+      --border: rgba(158, 120, 34, 0.28);
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0; min-height: 100dvh; background: var(--bg); color: var(--text);
-      font-family: "Inter", system-ui, sans-serif; padding: 20px 14px 48px;
-      display: flex; justify-content: center;
+      margin: 0; min-height: 100dvh;
+      background: radial-gradient(circle at top left, rgba(224, 185, 92, 0.14), transparent 45%), var(--bg);
+      color: var(--text); font-family: "Inter", system-ui, sans-serif;
+      padding: 20px 14px 48px; display: flex; justify-content: center;
     }
-    .app { width: 100%; max-width: 960px; display: flex; flex-direction: column; gap: 16px; }
+    .app { width: 100%; max-width: 980px; display: flex; flex-direction: column; gap: 16px; }
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .title { margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 32px; color: var(--gold); }
+    .title { margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 34px; color: var(--gold); letter-spacing: 0.04em; }
+    .nav-pill {
+      padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); text-decoration: none; font-size: 12px; font-weight: 600;
+      transition: border-color .15s ease;
+    }
+    .nav-pill:hover { border-color: var(--gold); }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
-    .kpi { background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
-    .kpi .val { font-size: 26px; font-weight: 700; color: var(--gold); }
+    .kpi {
+      background: linear-gradient(155deg, var(--surface-2), var(--surface));
+      border: 1px solid var(--border); border-radius: 18px; padding: 15px 16px;
+      transition: transform .15s ease, border-color .15s ease;
+    }
+    .kpi:hover { transform: translateY(-2px); border-color: var(--gold); }
+    .kpi .val { font-size: 28px; font-weight: 700; color: var(--gold); }
     .kpi .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 18px; }
-    h2 { margin: 0 0 12px; font-size: 17px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 18px 20px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.22);
+    }
+    h2 { margin: 0 0 12px; font-size: 17px; display: flex; align-items: center; gap: 8px; }
     input, select, textarea {
       width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
       background: var(--bg); color: var(--text); font-size: 14px; font-family: inherit;
     }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); }
     button {
       padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border);
       background: var(--surface-2); color: var(--text); font-weight: 600; font-size: 13px; cursor: pointer;
+      transition: transform .12s ease, opacity .12s ease;
     }
-    .btn-gold { background: var(--gold); color: #14110b; border: none; font-weight: 700; }
-    .btn-err { border-color: rgba(229, 83, 83, 0.5); color: var(--err); }
+    button:hover { transform: translateY(-1px); }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold)); color: #14110b;
+      border: none; font-weight: 700;
+    }
+    .btn-err { border-color: rgba(229, 83, 83, 0.55); color: var(--err); background: rgba(229, 83, 83, 0.08); }
     .preview-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 6px; }
     .preview-box {
-      background: linear-gradient(150deg, rgba(214, 178, 94, 0.2), var(--surface-2));
-      border: 1px solid var(--gold); border-radius: 16px; padding: 13px 14px;
-      display: flex; flex-direction: column; gap: 6px;
+      background: linear-gradient(145deg, rgba(224, 185, 92, 0.22), var(--surface-2));
+      border: 1px solid var(--gold); border-radius: 18px; padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 8px;
     }
     .preview-title { font-size: 14px; font-weight: 700; color: var(--gold); }
-    .preview-msg { font-size: 13px; line-height: 1.35; }
+    .preview-msg { font-size: 13px; line-height: 1.4; }
     .preview-cta {
-      align-self: flex-start; padding: 6px 11px; border-radius: 9px;
-      background: var(--gold); color: #14110b; font-size: 12px; font-weight: 700;
+      align-self: flex-start; padding: 8px 13px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #14110b; font-size: 12px; font-weight: 700; text-decoration: none;
+    }
+    .pin-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 14px;
+    }
+    .pin-badge {
+      font-size: 11px; padding: 3px 9px; border-radius: 999px;
+      border: 1px solid var(--border); color: var(--gold); font-weight: 600;
     }
     .muted { color: var(--muted); font-size: 13px; }
     .ok { color: var(--ok); font-size: 13px; }
     .err { color: var(--err); font-size: 13px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,0.06); }
     .stack { display: flex; flex-direction: column; gap: 10px; }
     .hidden { display: none; }
   </style>
@@ -70,12 +101,12 @@
   <main class="app">
     <header class="topbar">
       <div class="row">
-        <a href="./index.html" class="muted" style="text-decoration:none;">Start</a>
-        <a href="./kasse.html" class="muted" style="text-decoration:none;">Kasse</a>
+        <a href="./index.html" class="nav-pill">Start</a>
+        <a href="./kasse.html" class="nav-pill">Kasse</a>
         <h1 class="title">Azo Studio</h1>
       </div>
       <div class="row">
-        <button id="themeBtn" type="button">Theme</button>
+        <button id="themeBtn" type="button">Hell / Dunkel</button>
         <button id="logoutBtn" type="button" class="hidden">Logout</button>
       </div>
     </header>
@@ -112,24 +143,25 @@
         </section>
 
         <section class="card">
-          <h2>Broadcast &amp; Vorschau</h2>
+          <h2>Broadcast &amp; Google-Maps-Knopf</h2>
           <form id="broadcastForm" class="stack">
-            <input id="bcTitle" type="text" placeholder="Titel" />
-            <textarea id="bcMessage" rows="2" placeholder="Nachricht"></textarea>
+            <input id="bcTitle" type="text" placeholder="Titel (z. B. Heute lohnt sich der Besuch!)" />
+            <textarea id="bcMessage" rows="2" placeholder="Nachricht an deine Kunden"></textarea>
             <div class="row">
-              <input id="bcCta" type="text" placeholder="CTA-Text" style="flex:1;" />
+              <input id="bcCta" type="text" placeholder="Knopf-Text (z. B. Route öffnen)" style="flex:1;" />
               <select id="bcGroup" style="width:170px;">
                 <option value="all">Alle Karten</option>
                 <option value="inactive_14d">Inaktiv 14+ Tage</option>
               </select>
             </div>
+            <input id="bcCtaUrl" type="url" placeholder="Google Maps Link (z. B. https://maps.app.goo.gl/...)" />
 
             <div>
               <div class="preview-label">Kunden-Vorschau auf der Stempelkarte</div>
               <div class="preview-box">
                 <div class="preview-title" id="prevTitle">Heute lohnt sich der Besuch!</div>
                 <div class="preview-msg" id="prevMsg">Wir vermissen dich! Komm heute vorbei und sichere dir deinen nächsten Stempel.</div>
-                <span class="preview-cta" id="prevCta">Meine Karte öffnen</span>
+                <a class="preview-cta" id="prevCta" href="#" target="_blank" rel="noopener noreferrer">📍 Route öffnen</a>
               </div>
             </div>
 
@@ -145,7 +177,7 @@
         <div class="row" style="justify-content:space-between;margin-bottom:10px;">
           <h2 style="margin:0;">Kartenübersicht</h2>
           <div class="row">
-            <button id="refreshAllBtn" type="button">Aktualisieren</button>
+            <button id="refreshAllBtn" type="button">↻ Aktualisieren</button>
             <span id="studioMsg" class="muted"></span>
           </div>
         </div>
@@ -155,6 +187,39 @@
               <tr><th>Nr.</th><th>Name</th><th>Stempel</th><th>Einlösungen</th><th>Inaktiv (Tage)</th><th>Aktionen</th></tr>
             </thead>
             <tbody id="cardsTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+          <h2 style="margin:0;">Audit-Protokoll <span class="pin-badge" id="pinStatusBadge">PIN fehlt</span></h2>
+        </div>
+
+        <div class="pin-box stack">
+          <div class="row" style="justify-content:space-between;">
+            <strong style="font-size:13px;" id="pinBoxTitle">4-stellige Audit-PIN erstellen</strong>
+            <span class="muted" id="pinMsg"></span>
+          </div>
+          <form id="pinForm" class="row">
+            <input id="oldPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Aktuelle PIN (4-stellig)" style="max-width:210px;" class="hidden" />
+            <input id="newPinInput" type="password" inputmode="numeric" maxlength="4" required placeholder="Neue PIN (4 Ziffern)" style="max-width:190px;" />
+            <button type="submit" class="btn-gold" id="savePinBtn">PIN speichern</button>
+          </form>
+
+          <form id="resetAuditForm" class="row" style="padding-top:6px;border-top:1px solid rgba(255,255,255,0.06);">
+            <input id="confirmResetPin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN zum Löschen eingeben" style="max-width:220px;" />
+            <button type="submit" class="btn-err">Audit mit PIN löschen</button>
+            <span id="auditMsg" class="muted"></span>
+          </form>
+        </div>
+
+        <div style="overflow:auto;">
+          <table>
+            <thead>
+              <tr><th>Zeit</th><th>Aktion</th><th>Ziel</th><th>Akteur</th></tr>
+            </thead>
+            <tbody id="auditTbody"></tbody>
           </table>
         </div>
       </section>
@@ -176,6 +241,7 @@
     const refreshAllBtn = document.getElementById("refreshAllBtn");
     const studioMsg = document.getElementById("studioMsg");
     const cardsTbody = document.getElementById("cardsTbody");
+    const auditTbody = document.getElementById("auditTbody");
 
     const liveForm = document.getElementById("liveForm");
     const liveText = document.getElementById("liveText");
@@ -186,18 +252,32 @@
     const bcTitle = document.getElementById("bcTitle");
     const bcMessage = document.getElementById("bcMessage");
     const bcCta = document.getElementById("bcCta");
+    const bcCtaUrl = document.getElementById("bcCtaUrl");
     const bcGroup = document.getElementById("bcGroup");
     const bcMsg = document.getElementById("bcMsg");
     const prevTitle = document.getElementById("prevTitle");
     const prevMsg = document.getElementById("prevMsg");
     const prevCta = document.getElementById("prevCta");
 
+    const pinStatusBadge = document.getElementById("pinStatusBadge");
+    const pinBoxTitle = document.getElementById("pinBoxTitle");
+    const pinForm = document.getElementById("pinForm");
+    const oldPinInput = document.getElementById("oldPinInput");
+    const newPinInput = document.getElementById("newPinInput");
+    const pinMsg = document.getElementById("pinMsg");
+    const resetAuditForm = document.getElementById("resetAuditForm");
+    const confirmResetPin = document.getElementById("confirmResetPin");
+    const auditMsg = document.getElementById("auditMsg");
+
+    let hasPin = false;
+
     function updatePreview() {
       prevTitle.textContent = bcTitle.value.trim() || "Heute lohnt sich der Besuch!";
       prevMsg.textContent = bcMessage.value.trim() || "Wir vermissen dich! Komm heute vorbei und sichere dir deinen nächsten Stempel.";
-      prevCta.textContent = bcCta.value.trim() || "Meine Karte öffnen";
+      prevCta.textContent = bcCta.value.trim() || "📍 Route öffnen";
+      prevCta.href = bcCtaUrl.value.trim() || "#";
     }
-    [bcTitle, bcMessage, bcCta].forEach(el => el.addEventListener("input", updatePreview));
+    [bcTitle, bcMessage, bcCta, bcCtaUrl].forEach(el => el.addEventListener("input", updatePreview));
 
     function applyTheme(theme) {
       document.documentElement.setAttribute("data-theme", theme);
@@ -225,6 +305,7 @@
         bcTitle.value = row.title || "";
         bcMessage.value = row.message || "";
         bcCta.value = row.cta_text || "";
+        bcCtaUrl.value = row.cta_url || "";
         bcGroup.value = row.target_group || "all";
         updatePreview();
       }
@@ -247,9 +328,7 @@
           <td>${Number(r.redeemed_count)}×</td>
           <td>${Number(r.days_inactive)}</td>
           <td>
-            <button type="button" data-act="plus" data-no="${esc(r.card_number)}">+1</button>
-            <button type="button" data-act="redeem" data-no="${esc(r.card_number)}">Einlösen</button>
-            <button type="button" class="btn-err" data-act="del" data-no="${esc(r.card_number)}">Löschen</button>
+            <button type="button" class="btn-err" data-del="${esc(r.card_number)}">Löschen</button>
           </td>
         </tr>
       `).join("");
@@ -257,18 +336,42 @@
       studioMsg.className = "ok";
     }
 
+    async function loadPinStatus() {
+      const { data, error } = await sb.rpc("has_studio_audit_pin", { p_tenant_slug: TENANT_SLUG });
+      if (error) return;
+      hasPin = Boolean(data);
+      pinStatusBadge.textContent = hasPin ? "PIN aktiv" : "PIN fehlt";
+      pinBoxTitle.textContent = hasPin ? "Audit-PIN ändern (alte PIN nötig)" : "4-stellige Audit-PIN erstellen";
+      oldPinInput.classList.toggle("hidden", !hasPin);
+      oldPinInput.required = hasPin;
+    }
+
+    async function loadAudit() {
+      const { data, error } = await sb.rpc("list_studio_audit", { p_tenant_slug: TENANT_SLUG, p_limit: 100 });
+      if (error) return;
+      const rows = Array.isArray(data) ? data : [];
+      auditTbody.innerHTML = rows.length
+        ? rows.map(r => `
+          <tr>
+            <td>${esc(new Date(r.created_at).toLocaleString("de-DE"))}</td>
+            <td>${esc(r.action)}</td>
+            <td>${esc(r.target || "–")}</td>
+            <td>${esc(r.actor_email || "–")}</td>
+          </tr>`).join("")
+        : `<tr><td colspan="4" class="muted">Keine Einträge vorhanden.</td></tr>`;
+    }
+
     async function refreshAll() {
-      await Promise.all([loadLive24(), loadBroadcast(), loadCards()]);
+      await Promise.all([loadLive24(), loadBroadcast(), loadCards(), loadPinStatus(), loadAudit()]);
     }
 
     cardsTbody.addEventListener("click", async (e) => {
-      const btn = e.target.closest("button[data-act]");
+      const btn = e.target.closest("button[data-del]");
       if (!btn) return;
-      const { act, no } = btn.dataset;
-      if (act === "plus") await sb.rpc("adjust_card_stamps", { p_card_number: no, p_delta: 1, p_mode: "delta", p_tenant_slug: TENANT_SLUG });
-      if (act === "redeem") await sb.rpc("adjust_card_stamps", { p_card_number: no, p_delta: 0, p_mode: "redeem", p_tenant_slug: TENANT_SLUG });
-      if (act === "del") await sb.rpc("delete_studio_card", { p_tenant_slug: TENANT_SLUG, p_card_number: no });
-      await loadCards();
+      const no = btn.dataset.del;
+      if (!confirm(`Karte #${no} wirklich löschen?`)) return;
+      await sb.rpc("delete_studio_card", { p_tenant_slug: TENANT_SLUG, p_card_number: no });
+      await Promise.all([loadCards(), loadAudit()]);
     });
 
     liveForm.addEventListener("submit", async (e) => {
@@ -276,6 +379,7 @@
       const { error } = await sb.rpc("save_studio_live24", { p_tenant_slug: TENANT_SLUG, p_text: liveText.value.trim(), p_url: liveUrl.value.trim() });
       liveMsg.textContent = error ? error.message : "Gespeichert";
       liveMsg.className = error ? "err" : "ok";
+      await loadAudit();
     });
 
     broadcastForm.addEventListener("submit", async (e) => {
@@ -287,11 +391,53 @@
         p_title: bcTitle.value.trim(),
         p_message: bcMessage.value.trim(),
         p_cta_text: bcCta.value.trim(),
+        p_cta_url: bcCtaUrl.value.trim(),
         p_target_group: bcGroup.value
       });
       const row = Array.isArray(data) ? data[0] : data;
       bcMsg.textContent = error ? error.message : `Gesendet (${row?.recipients_count ?? 0} Karten)`;
       bcMsg.className = error ? "err" : "ok";
+      await loadAudit();
+    });
+
+    pinForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      pinMsg.textContent = "Prüfe…";
+      const { data, error } = await sb.rpc("set_studio_audit_pin", {
+        p_tenant_slug: TENANT_SLUG,
+        p_old_pin: hasPin ? oldPinInput.value.trim() : "",
+        p_new_pin: newPinInput.value.trim()
+      });
+      const row = Array.isArray(data) ? data[0] : data;
+      if (error || !row?.ok) {
+        pinMsg.textContent = error?.message || row?.error || "Fehler";
+        pinMsg.className = "err";
+        return;
+      }
+      oldPinInput.value = "";
+      newPinInput.value = "";
+      pinMsg.textContent = hasPin ? "PIN geändert" : "PIN gespeichert";
+      pinMsg.className = "ok";
+      await Promise.all([loadPinStatus(), loadAudit()]);
+    });
+
+    resetAuditForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      auditMsg.textContent = "Prüfe PIN…";
+      const { data, error } = await sb.rpc("reset_studio_audit_with_pin", {
+        p_tenant_slug: TENANT_SLUG,
+        p_pin: confirmResetPin.value.trim()
+      });
+      const row = Array.isArray(data) ? data[0] : data;
+      if (error || !row?.ok) {
+        auditMsg.textContent = error?.message || row?.error || "Fehler";
+        auditMsg.className = "err";
+        return;
+      }
+      confirmResetPin.value = "";
+      auditMsg.textContent = "Audit gelöscht";
+      auditMsg.className = "ok";
+      await loadAudit();
     });
 
     refreshAllBtn.addEventListener("click", refreshAll);
