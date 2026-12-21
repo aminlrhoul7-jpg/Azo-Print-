@@ -73,9 +73,10 @@
     .brand { display: flex; align-items: center; gap: 12px; }
     .logo {
       width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center;
-      background: linear-gradient(135deg, #f9dc87, var(--gold)); color: #1a120b; font-weight: 900; font-size: 17px;
+      background: linear-gradient(135deg, #f9dc87, var(--gold)); color: #1a120b;
       box-shadow: 0 8px 24px rgba(245, 185, 66, 0.25);
     }
+    .logo svg { width: 26px; height: 26px; }
     h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
     .sub { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
     .nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -99,8 +100,7 @@
     .badge.cool { background: rgba(251, 191, 36, 0.16); color: var(--warn); border-color: rgba(251, 191, 36, 0.35); }
     .preview-card { margin-top: 14px; background: var(--preview-bg); border: 1px solid rgba(245, 185, 66, 0.42); border-radius: 16px; padding: 15px 16px; }
     .preview-title { font-size: 16px; font-weight: 800; margin: 0 0 4px; color: var(--ink); }
-    .preview-msg { font-size: 13.5px; color: var(--muted); margin: 0 0 12px; line-height: 1.45; white-space: pre-wrap; }
-    .preview-btn { display: inline-block; padding: 8px 14px; border-radius: 10px; background: linear-gradient(135deg, #f9dc87, var(--gold)); color: #1a120b; font-size: 12.5px; font-weight: 800; }
+    .preview-msg { font-size: 13.5px; color: var(--muted); margin: 0; line-height: 1.45; white-space: pre-wrap; }
     label { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
     input, textarea, button, select { padding: 11px 13px; border-radius: 13px; border: 1px solid var(--line); font-family: inherit; font-size: 14px; }
     input, textarea, select { width: 100%; background: var(--input-bg); color: var(--ink); outline: none; }
@@ -131,6 +131,15 @@
     .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
     .poster-preview { background: linear-gradient(155deg, #fffaf0 0%, #ffe8d6 100%); color: #1f1722; border-radius: 18px; padding: 26px 20px; text-align: center; border: 3px solid #d8a632; }
     .poster-preview.a6 { max-width: 280px; margin: 0 auto; padding: 20px 16px; }
+    .poster-crown {
+      width: 52px; height: 52px; margin: 0 auto 10px; border-radius: 16px;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, #f9dc87, #d8a632); color: #1f1722;
+      box-shadow: 0 6px 18px rgba(154, 107, 13, 0.22);
+    }
+    .poster-crown svg { width: 30px; height: 30px; }
+    .poster-preview.a6 .poster-crown { width: 42px; height: 42px; border-radius: 13px; margin-bottom: 8px; }
+    .poster-preview.a6 .poster-crown svg { width: 24px; height: 24px; }
     .poster-badge { display: inline-block; padding: 5px 12px; border-radius: 999px; background: #1f1722; color: #f5b942; font-size: 11px; font-weight: 800; margin-bottom: 10px; }
     .poster-title { margin: 0; font-size: 26px; font-weight: 900; color: #1f1722; }
     .poster-sub { margin: 8px 0 16px; font-size: 14px; color: #4a3f4d; }
@@ -145,7 +154,7 @@
       .modal-bg { position: static; background: none; display: block !important; padding: 0; }
       .modal { border: none; background: none; max-width: none; max-height: none; padding: 0; }
       .modal-grid { display: block !important; }
-      .poster-preview { box-shadow: none; margin: 0 auto; border-radius: 0; width: 148mm; min-height: 210mm; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+      .poster-preview { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: none; margin: 0 auto; border-radius: 0; width: 148mm; min-height: 210mm; display: flex; flex-direction: column; justify-content: center; align-items: center; }
       .poster-preview.a6 { width: 105mm; min-height: 148mm; max-width: none; }
     }
   </style>
@@ -155,7 +164,16 @@
     <section class="panel">
       <div class="head">
         <div class="brand">
-          <div class="logo">AZ</div>
+          <div class="logo" aria-hidden="true">
+            <svg viewBox="0 0 28 24" fill="currentColor">
+              <path d="M3 19.5h22v2.2H3V19.5zm1.3-2.1L2.2 6.8l5.6 4.7L14 3.5l6.2 8 5.6-4.7-2.1 10.6H4.3z"/>
+              <circle cx="2.2" cy="5.4" r="1.7"/>
+              <circle cx="8.3" cy="9.6" r="1.6"/>
+              <circle cx="14" cy="2.3" r="1.8"/>
+              <circle cx="19.7" cy="9.6" r="1.6"/>
+              <circle cx="25.8" cy="5.4" r="1.7"/>
+            </svg>
+          </div>
           <div>
             <h1>Azo Studio</h1>
             <p class="sub">Karten, 24/7 Live, Broadcast, Audit &amp; Aufsteller</p>
@@ -166,7 +184,7 @@
             <button id="themeDarkBtn" class="theme-btn" type="button" aria-pressed="true">Dunkel</button>
             <button id="themeLightBtn" class="theme-btn" type="button" aria-pressed="false">Hell</button>
           </div>
-          <button id="openPosterBtn" class="pill accent" type="button">A5 / A6 Aufsteller</button>
+          <button id="openPosterBtn" class="pill accent" type="button" style="display:none;">A5 / A6 Aufsteller</button>
           <a class="pill" href="./kasse.html">Kasse</a>
           <a class="pill" href="./index.html">Start</a>
           <button id="logoutBtn" class="pill" type="button" style="display:none;">Abmelden</button>
@@ -208,7 +226,7 @@
             <h2 class="box-title">Live-Broadcast (ruhige Tage / kein Stempel seit 14 Tagen)</h2>
             <span id="bcBadge" class="badge">0 / 3 heute</span>
           </div>
-          <div class="grid-3">
+          <div class="grid-2">
             <div>
               <label for="bcGroup">Zielgruppe</label>
               <select id="bcGroup">
@@ -216,7 +234,6 @@
                 <option value="inactive_14d">14 Tage kein Stempel</option>
               </select>
             </div>
-            <div><label for="bcCta">Button-Text</label><input id="bcCta" value="Meine Karte öffnen" /></div>
             <div>
               <label>Erreichte Karten</label>
               <div id="bcCount" style="padding:11px 13px;border-radius:13px;background:var(--input-bg);border:1px solid var(--line);font-size:14px;font-weight:700;color:var(--gold);">0 Kunden</div>
@@ -227,7 +244,6 @@
           <div class="preview-card">
             <h3 class="preview-title" id="pvBcTitle">Heute lohnt sich der Besuch!</h3>
             <p class="preview-msg" id="pvBcMsg">Wir vermissen dich! Komm heute vorbei und sichere dir deinen nächsten Stempel.</p>
-            <span class="preview-btn" id="pvBcCta">Meine Karte öffnen</span>
           </div>
           <div class="row" style="align-items:center;">
             <button id="bcSendBtn" class="violet" type="button">Broadcast senden (max. 3× / 24h)</button>
@@ -288,6 +304,16 @@
           <div class="row"><button id="printPosterBtn" class="primary" type="button">Drucken / als PDF</button></div>
         </div>
         <div id="posterPreview" class="poster-preview">
+          <div class="poster-crown" aria-hidden="true">
+            <svg viewBox="0 0 28 24" fill="currentColor">
+              <path d="M3 19.5h22v2.2H3V19.5zm1.3-2.1L2.2 6.8l5.6 4.7L14 3.5l6.2 8 5.6-4.7-2.1 10.6H4.3z"/>
+              <circle cx="2.2" cy="5.4" r="1.7"/>
+              <circle cx="8.3" cy="9.6" r="1.6"/>
+              <circle cx="14" cy="2.3" r="1.8"/>
+              <circle cx="19.7" cy="9.6" r="1.6"/>
+              <circle cx="25.8" cy="5.4" r="1.7"/>
+            </svg>
+          </div>
           <div id="pvBadge" class="poster-badge">AZO TREUEKARTE</div>
           <h3 id="pvTitle" class="poster-title">Scannen &amp; sammeln</h3>
           <p id="pvSub" class="poster-sub">Hol dir mit einem Scan deine digitale Stempelkarte. 10 Stempel = Prämie!</p>
@@ -332,6 +358,7 @@
     const supabase = createClient(SUPA_URL, SUPA_KEY);
     let cards = [];
     let auditLogs = [];
+    let isSignedIn = false;
 
     const outEl = document.getElementById('out');
     const out = (m, type = '') => { outEl.textContent = m; outEl.className = 'toast' + (type ? ' ' + type : ''); };
@@ -370,7 +397,11 @@
       document.getElementById('pvFoot').textContent = document.getElementById('pFoot').value;
       document.getElementById('pvQr').src = 'https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=4&data=' + encodeURIComponent(customerQrUrl);
     };
-    document.getElementById('openPosterBtn').onclick = () => { updatePoster(); document.getElementById('posterModal').classList.add('open'); };
+    document.getElementById('openPosterBtn').onclick = () => {
+      if (!isSignedIn) return out('Bitte zuerst anmelden, um den Aufsteller zu öffnen.', 'err-t');
+      updatePoster();
+      document.getElementById('posterModal').classList.add('open');
+    };
     document.getElementById('closePosterBtn').onclick = () => document.getElementById('posterModal').classList.remove('open');
     ['pFormat', 'pBadge', 'pTitle', 'pSub', 'pFoot'].forEach((id) => document.getElementById(id).addEventListener('input', updatePoster));
     document.getElementById('printPosterBtn').onclick = () => window.print();
@@ -381,9 +412,8 @@
       document.getElementById('bcCount').textContent = `${cnt} Kunde${cnt === 1 ? '' : 'n'}`;
       document.getElementById('pvBcTitle').textContent = document.getElementById('bcTitle').value || 'Heute lohnt sich der Besuch!';
       document.getElementById('pvBcMsg').textContent = document.getElementById('bcMsg').value || '';
-      document.getElementById('pvBcCta').textContent = document.getElementById('bcCta').value || 'Meine Karte öffnen';
     };
-    ['bcGroup', 'bcTitle', 'bcMsg', 'bcCta'].forEach((id) => {
+    ['bcGroup', 'bcTitle', 'bcMsg'].forEach((id) => {
       document.getElementById(id).addEventListener('input', updateBroadcastPreview);
       document.getElementById(id).addEventListener('change', updateBroadcastPreview);
     });
@@ -395,7 +425,6 @@
       if (b.found) {
         if (b.title) document.getElementById('bcTitle').value = b.title;
         if (b.message) document.getElementById('bcMsg').value = b.message;
-        if (b.cta_text) document.getElementById('bcCta').value = b.cta_text;
         if (b.target_group) document.getElementById('bcGroup').value = b.target_group;
       }
       updateBroadcastPreview();
@@ -459,7 +488,7 @@
         p_tenant_slug: TENANT_SLUG,
         p_title: document.getElementById('bcTitle').value.trim(),
         p_message: document.getElementById('bcMsg').value.trim(),
-        p_cta_text: document.getElementById('bcCta').value.trim(),
+        p_cta_text: 'Meine Karte öffnen',
         p_target_group: document.getElementById('bcGroup').value
       });
       if (error) return out('Broadcast fehlgeschlagen: ' + error.message, 'err-t');
@@ -533,9 +562,12 @@
     };
 
     const setSignedIn = async (yes) => {
+      isSignedIn = Boolean(yes);
       document.getElementById('loginBox').style.display = yes ? 'none' : 'block';
       document.getElementById('appBox').style.display = yes ? 'block' : 'none';
       document.getElementById('logoutBtn').style.display = yes ? 'inline-flex' : 'none';
+      document.getElementById('openPosterBtn').style.display = yes ? 'inline-flex' : 'none';
+      if (!yes) document.getElementById('posterModal').classList.remove('open');
       if (yes) { await Promise.all([loadCards(), loadAudit(), loadLive24()]); await loadBroadcast(); }
     };
 
