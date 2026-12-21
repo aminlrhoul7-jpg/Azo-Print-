@@ -3,57 +3,101 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#111827" />
+  <meta name="theme-color" content="#0b0f19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Azo Karte" />
   <title>Azo Print – Stempelkarte</title>
   <style>
-    :root { --bg:#f3f4f6; --card:#fff; --ink:#111827; --muted:#6b7280; --ok:#059669; --border:#e5e7eb; }
+    :root {
+      --bg:#0b0f19; --card:#111827; --card-2:#172033; --ink:#f8fafc; --muted:#94a3b8;
+      --line:rgba(148,163,184,.18); --gold:#d4af37; --ok:#10b981;
+    }
     * { box-sizing:border-box; }
-    body { margin:0; padding:20px 16px 40px; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
-    .wrap { max-width:430px; margin:0 auto; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:22px; box-shadow:0 10px 30px rgba(17,24,39,.06); }
-    .top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; }
-    .brand { font-size:19px; font-weight:800; }
-    .badge { font-size:12px; font-weight:700; padding:5px 10px; border-radius:999px; background:#eef2ff; color:#1e3a8a; }
-    .card-no { font-size:13px; color:var(--muted); margin:0 0 14px; }
+    body {
+      margin:0; min-height:100vh; padding:22px 14px 44px;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+      background:radial-gradient(circle at top right, rgba(212,175,55,.14), transparent 40%), var(--bg);
+      color:var(--ink);
+    }
+    .wrap { max-width:440px; margin:0 auto; }
+    .card {
+      background:var(--card); border:1px solid var(--line); border-radius:24px;
+      padding:22px; box-shadow:0 24px 64px rgba(0,0,0,.45);
+    }
+    .top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px; }
+    .brand-wrap { display:flex; align-items:center; gap:10px; }
+    .mark {
+      width:38px; height:38px; border-radius:12px; display:grid; place-items:center;
+      background:linear-gradient(135deg, var(--gold), #f3e2a3); color:#0b0f19; font-weight:900; font-size:14px;
+    }
+    .brand { font-size:19px; font-weight:800; letter-spacing:-.01em; }
+    .badge {
+      font-size:11px; font-weight:800; padding:6px 10px; border-radius:999px;
+      background:rgba(212,175,55,.14); color:#f3e2a3; border:1px solid rgba(212,175,55,.35);
+      white-space:nowrap;
+    }
+    .card-no { font-size:13px; color:var(--muted); margin:0 0 16px; }
     .progress-head { display:flex; justify-content:space-between; font-size:14px; font-weight:700; margin-bottom:8px; }
-    .bar { height:10px; border-radius:999px; background:#e5e7eb; overflow:hidden; }
-    .bar > div { height:100%; width:0%; background:var(--ok); transition:width .25s ease; }
-    .stamps { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin:16px 0; }
-    .slot { aspect-ratio:1/1; border-radius:12px; border:2px dashed #cbd5e1; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px; color:#64748b; background:#f8fafc; }
-    .slot.done { background:var(--ink); color:#fff; border:2px solid var(--ink); }
-    .reward { margin:12px 0 18px; padding:12px 14px; border-radius:12px; background:#ecfdf5; color:#065f46; font-size:14px; font-weight:600; display:none; }
-    .qr-box { text-align:center; padding-top:14px; border-top:1px dashed var(--border); }
-    .qr-box img { width:184px; height:184px; border-radius:12px; background:#fff; padding:6px; border:1px solid var(--border); }
+    .bar { height:11px; border-radius:999px; background:rgba(148,163,184,.18); overflow:hidden; }
+    .bar > div { height:100%; width:0%; background:linear-gradient(90deg, var(--ok), #34d399); transition:width .25s ease; }
+    .grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin:16px 0; }
+    .slot {
+      aspect-ratio:1/1; border-radius:12px; border:1px dashed rgba(148,163,184,.3);
+      display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px;
+      color:var(--muted); background:var(--card-2);
+    }
+    .slot.done { background:linear-gradient(135deg, var(--gold), #e8cb6d); color:#0b0f19; border:none; }
+    .reward {
+      margin:12px 0 16px; padding:12px 14px; border-radius:14px;
+      background:rgba(16,185,129,.14); border:1px solid rgba(16,185,129,.35);
+      color:#6ee7b7; font-size:13.5px; font-weight:700; display:none;
+    }
+    .qr-box { text-align:center; padding-top:16px; border-top:1px dashed var(--line); }
+    .qr-box img {
+      width:186px; height:186px; border-radius:14px; background:#fff; padding:8px;
+      border:1px solid rgba(255,255,255,.15);
+    }
     .actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
-    button { padding:12px; border-radius:12px; border:1px solid var(--border); background:#fff; color:var(--ink); font-size:14px; font-weight:700; cursor:pointer; }
-    button.primary { background:var(--ink); color:#fff; border-color:var(--ink); }
-    .status { font-size:13px; color:var(--muted); text-align:center; margin-top:10px; word-break:break-word; }
-    .updated { font-size:12px; color:#9ca3af; text-align:center; margin-top:4px; }
+    button {
+      padding:12px; border-radius:12px; border:1px solid var(--line);
+      background:var(--card-2); color:var(--ink); font-size:14px; font-weight:700; cursor:pointer;
+    }
+    button.primary { background:linear-gradient(135deg, var(--gold), #e8cb6d); color:#0b0f19; border:none; }
+    button:disabled { opacity:.6; cursor:not-allowed; }
+    .status { font-size:13px; color:#e2e8f0; text-align:center; margin-top:12px; word-break:break-word; }
+    .updated { font-size:12px; color:var(--muted); text-align:center; margin-top:4px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="card">
       <div class="top">
-        <div class="brand">Azo Print</div>
-        <div class="badge" id="rewardBadge">Prämie bei 10</div>
+        <div class="brand-wrap">
+          <div class="mark">AP</div>
+          <div class="brand">Azo Print</div>
+        </div>
+        <div class="badge" id="rewardBadge">10 Stempel = Prämie</div>
       </div>
+
       <p class="card-no" id="cardLabel">Kartennummer: 0001</p>
+
       <div class="progress-head">
         <span id="countText">0 / 10 Stempel</span>
         <span id="leftText">Noch 10 offen</span>
       </div>
       <div class="bar"><div id="barFill"></div></div>
-      <div class="stamps" id="stamps"></div>
-      <div class="reward" id="rewardBanner">Glückwunsch! Deine Karte ist voll – sag an der Kasse Bescheid.</div>
+
+      <div class="grid" id="stamps"></div>
+
+      <div class="reward" id="rewardBanner">Karte voll! Prämie an der Kasse einlösen.</div>
+
       <div class="qr-box">
         <img id="qrImg" alt="Dein Karten-QR-Code" />
         <div class="status" id="statusText">QR-Code an der Kasse vorzeigen</div>
-        <div class="updated" id="updatedText">Noch nicht aktualisiert</div>
+        <div class="updated" id="updatedText">Wird geladen…</div>
       </div>
+
       <div class="actions">
         <button id="refreshBtn" type="button">Aktualisieren</button>
         <button id="saveBtn" class="primary" type="button">Home-Bildschirm</button>
@@ -67,8 +111,8 @@
     const TENANT_SLUG = 'pilot-01';
     const MAX_STAMPS = 10;
     const MASTER_KEY = 'azo-master-0001';
-    const KEY_NAME = 'azo_card_device_v3';
-    const URL_KEY = 'azo_card_url_v3';
+    const DEV_KEY = 'azo_card_device_v5';
+    const URL_KEY = 'azo_card_url_v5';
 
     const supabase = createClient(
       'https://dzewqqkridouerilyhmo.supabase.co',
@@ -80,115 +124,123 @@
     let sig = (params.get('sig') || '').trim();
     const masterMode = params.get('master') === '1';
 
-    const readCookie = (n) => { const m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; };
-    const writeCookie = (n, v) => { document.cookie = `${n}=${encodeURIComponent(v)}; max-age=31536000; path=/; SameSite=Lax; Secure`; };
-
     const renderCard = (rawCount) => {
       const count = Math.max(0, Math.min(MAX_STAMPS, Number(rawCount) || 0));
       const left = Math.max(0, MAX_STAMPS - count);
       document.getElementById('countText').textContent = `${count} / ${MAX_STAMPS} Stempel`;
-      document.getElementById('leftText').textContent = count >= MAX_STAMPS ? 'Prämie bereit!' : `Noch ${left} offen`;
+      document.getElementById('leftText').textContent = count >= MAX_STAMPS ? 'Karte voll!' : `Noch ${left} offen`;
       document.getElementById('barFill').style.width = `${(count / MAX_STAMPS) * 100}%`;
       document.getElementById('rewardBanner').style.display = count >= MAX_STAMPS ? 'block' : 'none';
-      document.getElementById('rewardBadge').textContent = count >= MAX_STAMPS ? 'Voll!' : 'Prämie bei 10';
+      document.getElementById('rewardBadge').textContent = count >= MAX_STAMPS ? 'Prämie bereit!' : '10 Stempel = Prämie';
+
       const box = document.getElementById('stamps');
       box.innerHTML = '';
       for (let i = 1; i <= MAX_STAMPS; i++) {
         const el = document.createElement('div');
-        el.className = 'slot' + (i <= count ? ' done' : '');
-        el.textContent = i <= count ? '✓' : String(i);
+        const isDone = i <= count;
+        el.className = 'slot' + (isDone ? ' done' : '');
+        el.textContent = isDone ? '✓' : `${i}`;
         box.appendChild(el);
       }
     };
 
+    const buildCardUrl = (tok, s) =>
+      `${location.origin}${location.pathname}?t=${encodeURIComponent(tok)}&sig=${encodeURIComponent(s)}`;
+
     const applyUrl = (tok, s) => {
       token = tok;
       sig = s;
-      const target = `${location.origin}${location.pathname}?t=${encodeURIComponent(token)}&sig=${encodeURIComponent(sig)}`;
-      localStorage.setItem(URL_KEY, target);
-      writeCookie(URL_KEY, target);
-      history.replaceState(null, '', target);
+      const target = buildCardUrl(token, sig);
+      try { localStorage.setItem(URL_KEY, target); } catch (_) {}
+      try { history.replaceState(null, '', target); } catch (_) {}
       document.getElementById('qrImg').src =
         'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=' + encodeURIComponent(target);
     };
 
     const claimFresh = async (forceMaster = false) => {
-      if (forceMaster || masterMode) {
-        const { data, error } = await supabase.rpc('claim_master_card', {
+      try {
+        if (forceMaster || masterMode) {
+          const { data, error } = await supabase.rpc('claim_master_card', {
+            p_tenant_slug: TENANT_SLUG,
+            p_master_key: MASTER_KEY,
+          });
+          const row = Array.isArray(data) ? data[0] : data;
+          if (!error && row?.ok && row?.token && row?.sig) {
+            applyUrl(row.token, row.sig);
+            return row;
+          }
+          return null;
+        }
+
+        let dev = '';
+        try { dev = localStorage.getItem(DEV_KEY) || ''; } catch (_) {}
+        if (!dev) dev = crypto.randomUUID();
+        try { localStorage.setItem(DEV_KEY, dev); } catch (_) {}
+
+        const { data, error } = await supabase.rpc('claim_next_card_simple', {
           p_tenant_slug: TENANT_SLUG,
-          p_master_key: MASTER_KEY,
+          p_device_key: dev,
         });
         const row = Array.isArray(data) ? data[0] : data;
         if (!error && row?.ok && row?.token && row?.sig) {
           applyUrl(row.token, row.sig);
           return row;
         }
-        return null;
-      }
-
-      let dev = localStorage.getItem(KEY_NAME) || readCookie(KEY_NAME);
-      if (!dev) dev = crypto.randomUUID();
-      localStorage.setItem(KEY_NAME, dev);
-      writeCookie(KEY_NAME, dev);
-
-      const { data, error } = await supabase.rpc('claim_next_card_simple', {
-        p_tenant_slug: TENANT_SLUG,
-        p_device_key: dev,
-      });
-      const row = Array.isArray(data) ? data[0] : data;
-      if (!error && row?.ok && row?.token && row?.sig) {
-        applyUrl(row.token, row.sig);
-        return row;
-      }
+      } catch (_) {}
       return null;
     };
 
     const loadStatus = async (manual = false) => {
-      if (!token || !sig) {
-        const claimed = await claimFresh(masterMode);
-        if (claimed) {
-          document.getElementById('cardLabel').textContent = `Kartennummer: ${claimed.card_number}`;
-          renderCard(claimed.stamps);
-        }
-      } else {
-        document.getElementById('qrImg').src =
-          'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=' +
-          encodeURIComponent(`${location.origin}${location.pathname}?t=${encodeURIComponent(token)}&sig=${encodeURIComponent(sig)}`);
-      }
+      const btn = document.getElementById('refreshBtn');
+      if (btn) btn.disabled = true;
 
-      let row = null;
-      if (token && sig) {
-        const { data, error } = await supabase.rpc('get_card_status_claim', {
-          p_tenant_slug: TENANT_SLUG,
-          p_token: token,
-          p_sig: sig,
-        });
-        const res = Array.isArray(data) ? data[0] : data;
-        if (!error && res?.valid && res?.found) {
-          row = res;
+      try {
+        if (!token || !sig) {
+          const claimed = await claimFresh(masterMode);
+          if (claimed) {
+            document.getElementById('cardLabel').textContent = `Kartennummer: ${claimed.card_number}`;
+            renderCard(claimed.stamps);
+          }
         } else {
-          // Automatischer Self-Heal: alten/ungültigen Link durch frischen Claim ersetzen
-          localStorage.removeItem(URL_KEY);
-          const fresh = await claimFresh(masterMode);
-          if (fresh) {
-            const { data: d2 } = await supabase.rpc('get_card_status_claim', {
-              p_tenant_slug: TENANT_SLUG,
-              p_token: fresh.token,
-              p_sig: fresh.sig,
-            });
-            row = Array.isArray(d2) ? d2[0] : d2;
+          document.getElementById('qrImg').src =
+            'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=' +
+            encodeURIComponent(buildCardUrl(token, sig));
+        }
+
+        let row = null;
+        if (token && sig) {
+          const { data, error } = await supabase.rpc('get_card_status_claim', {
+            p_tenant_slug: TENANT_SLUG,
+            p_token: token,
+            p_sig: sig,
+          });
+          const res = Array.isArray(data) ? data[0] : data;
+          if (!error && res?.valid && res?.found) {
+            row = res;
+          } else {
+            const fresh = await claimFresh(masterMode);
+            if (fresh) {
+              const { data: d2 } = await supabase.rpc('get_card_status_claim', {
+                p_tenant_slug: TENANT_SLUG,
+                p_token: fresh.token,
+                p_sig: fresh.sig,
+              });
+              row = Array.isArray(d2) ? d2[0] : d2;
+            }
           }
         }
-      }
 
-      if (row?.card_number) {
-        document.getElementById('cardLabel').textContent = `Kartennummer: ${row.card_number}`;
-        renderCard(row.stamps);
-      }
+        if (row?.card_number) {
+          document.getElementById('cardLabel').textContent = `Kartennummer: ${row.card_number}`;
+          renderCard(row.stamps);
+        }
 
-      document.getElementById('statusText').textContent = 'Aktuell – QR-Code an der Kasse vorzeigen';
-      const t = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      document.getElementById('updatedText').textContent = (manual ? 'Manuell aktualisiert: ' : 'Aktualisiert: ') + t;
+        document.getElementById('statusText').textContent = 'Aktuell – QR-Code an der Kasse vorzeigen';
+        const now = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        document.getElementById('updatedText').textContent = (manual ? 'Manuell aktualisiert: ' : 'Aktualisiert: ') + now;
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     };
 
     let deferredPrompt = null;
@@ -196,7 +248,7 @@
 
     document.getElementById('refreshBtn').onclick = () => loadStatus(true);
     document.getElementById('saveBtn').onclick = async () => {
-      const url = `${location.origin}${location.pathname}?t=${encodeURIComponent(token)}&sig=${encodeURIComponent(sig)}`;
+      const url = (token && sig) ? buildCardUrl(token, sig) : location.href;
       if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; return; }
       try { await navigator.clipboard.writeText(url); } catch (_) {}
       const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -205,10 +257,13 @@
         : 'Link kopiert – im Browser-Menü Zum Startbildschirm wählen.';
     };
 
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loadStatus(false); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') loadStatus(false);
+    });
+
     renderCard(0);
-    loadStatus(false);
-    setInterval(() => { if (document.visibilityState === 'visible') loadStatus(false); }, 15000);
+    await loadStatus(false);
+    setInterval(() => { if (document.visibilityState === 'visible') loadStatus(false); }, 10000);
   </script>
 </body>
 </html>
