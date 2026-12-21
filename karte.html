@@ -9,40 +9,42 @@
     :root,
     :root[data-theme="dark"] {
       --bg: #121018;
-      --glow-1: rgba(255, 123, 84, 0.22);
-      --glow-2: rgba(245, 185, 66, 0.18);
-      --glow-3: rgba(167, 139, 250, 0.16);
-      --surface: rgba(28, 24, 38, 0.94);
-      --surface-2: rgba(40, 34, 54, 0.88);
+      --glow-1: rgba(245, 185, 66, 0.22);
+      --glow-2: rgba(255, 123, 84, 0.14);
+      --glow-3: rgba(167, 139, 250, 0.14);
+      --surface: rgba(26, 22, 36, 0.95);
+      --surface-2: rgba(38, 32, 52, 0.88);
+      --input-bg: rgba(14, 12, 20, 0.82);
       --ink: #fdfbf7;
       --muted: #b8aec9;
-      --line: rgba(255, 224, 178, 0.14);
-      --shadow: 0 32px 84px rgba(0, 0, 0, 0.65);
+      --line: rgba(245, 185, 66, 0.22);
+      --shadow: 0 34px 90px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 240, 200, 0.08);
       --gold: #f5b942;
       --coral: #ff7b54;
       --emerald: #34d399;
       --err: #fb7185;
-      --slot-bg: rgba(14, 12, 20, 0.55);
-      --broadcast-bg: linear-gradient(145deg, rgba(167, 139, 250, 0.16), rgba(40, 34, 54, 0.92));
+      --slot-bg: rgba(14, 12, 20, 0.58);
+      --broadcast-bg: linear-gradient(145deg, rgba(245, 185, 66, 0.16), rgba(38, 32, 52, 0.92));
       --ghost-bg: rgba(255, 255, 255, 0.05);
     }
     :root[data-theme="light"] {
       --bg: #f6f4ef;
-      --glow-1: rgba(255, 123, 84, 0.16);
-      --glow-2: rgba(245, 185, 66, 0.24);
-      --glow-3: rgba(167, 139, 250, 0.10);
+      --glow-1: rgba(216, 166, 50, 0.24);
+      --glow-2: rgba(255, 123, 84, 0.14);
+      --glow-3: rgba(167, 139, 250, 0.08);
       --surface: rgba(255, 255, 255, 0.97);
       --surface-2: #efece4;
+      --input-bg: #ffffff;
       --ink: #141416;
       --muted: #5c5a63;
-      --line: rgba(20, 20, 22, 0.11);
-      --shadow: 0 24px 60px rgba(20, 20, 22, 0.12);
-      --gold: #d8a632;
+      --line: rgba(180, 140, 42, 0.25);
+      --shadow: 0 24px 64px rgba(20, 20, 22, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      --gold: #c99624;
       --coral: #f06d46;
       --emerald: #059669;
       --err: #dc2626;
-      --slot-bg: rgba(255, 255, 255, 0.75);
-      --broadcast-bg: linear-gradient(145deg, rgba(245, 185, 66, 0.18), rgba(255, 255, 255, 0.95));
+      --slot-bg: rgba(255, 255, 255, 0.78);
+      --broadcast-bg: linear-gradient(145deg, rgba(216, 166, 50, 0.18), rgba(255, 255, 255, 0.96));
       --ghost-bg: rgba(20, 20, 22, 0.04);
     }
     * { box-sizing: border-box; }
@@ -61,20 +63,39 @@
       border-radius: 28px; padding: 24px 20px 22px; box-shadow: var(--shadow); backdrop-filter: blur(14px);
     }
     .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 18px; }
-    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .logo {
       width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center;
-      background: linear-gradient(135deg, var(--coral), var(--gold)); color: #1a120b; font-weight: 900; font-size: 17px; flex-shrink: 0;
+      background: linear-gradient(135deg, #f9dc87, var(--gold)); color: #1a120b; font-weight: 900; font-size: 17px; flex-shrink: 0;
+      box-shadow: 0 8px 24px rgba(245, 185, 66, 0.24);
     }
-    .title { font-weight: 800; font-size: 21px; line-height: 1.1; }
+    .name-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .title { font-weight: 800; font-size: 20px; letter-spacing: -0.02em; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .edit-btn {
+      padding: 4px 8px; border-radius: 9px; font-size: 11px; font-weight: 700;
+      border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); cursor: pointer; flex-shrink: 0;
+    }
+    .edit-btn:hover { color: var(--ink); }
+    .name-edit { display: none; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .name-edit.open { display: flex; }
+    .name-input {
+      flex: 1; min-width: 0; padding: 6px 10px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--input-bg); color: var(--ink);
+      font-family: inherit; font-size: 14px; font-weight: 700; outline: none;
+    }
+    .save-btn {
+      padding: 6px 10px; border-radius: 10px; border: none;
+      background: linear-gradient(135deg, #f9dc87, var(--gold)); color: #1a120b;
+      font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+    }
     .card-no { font-size: 13px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
     .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-    .pill { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(245, 185, 66, 0.16); color: var(--gold); border: 1px solid rgba(245, 185, 66, 0.35); white-space: nowrap; }
+    .pill { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(245, 185, 66, 0.15); color: var(--gold); border: 1px solid rgba(245, 185, 66, 0.38); white-space: nowrap; }
     .pill.ready { background: rgba(52, 211, 153, 0.18); color: var(--emerald); border-color: rgba(52, 211, 153, 0.4); }
     .theme-switch { display: inline-flex; padding: 2px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); gap: 2px; }
     .theme-btn { border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 999px; cursor: pointer; }
     .theme-btn[aria-pressed="true"] { background: var(--surface); color: var(--ink); }
-    .broadcast { display: none; margin-bottom: 16px; padding: 14px 15px; border-radius: 18px; background: var(--broadcast-bg); border: 1px solid rgba(245, 185, 66, 0.35); }
+    .broadcast { display: none; margin-bottom: 16px; padding: 14px 15px; border-radius: 18px; background: var(--broadcast-bg); border: 1px solid rgba(245, 185, 66, 0.42); }
     .broadcast.show { display: block; }
     .broadcast-title { font-size: 14px; font-weight: 800; margin: 0 0 4px; color: var(--gold); }
     .broadcast-msg { font-size: 13px; line-height: 1.45; margin: 0; color: var(--ink); white-space: pre-wrap; }
@@ -85,8 +106,8 @@
     .bar > i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--coral), var(--gold)); transition: width .28s ease; }
     .stamps-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
     .slot { aspect-ratio: 1 / 1; border-radius: 14px; border: 1px dashed var(--line); background: var(--slot-bg); display: grid; place-items: center; font-size: 12px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .slot.filled { border: none; background: linear-gradient(135deg, var(--coral), var(--gold)); color: #1a120b; }
-    .qr-box { background: #fff; padding: 14px; border-radius: 22px; width: fit-content; margin: 0 auto 14px; border: 1px solid var(--line); }
+    .slot.filled { border: none; background: linear-gradient(135deg, #f9dc87, var(--gold)); color: #1a120b; }
+    .qr-box { background: #fff; padding: 14px; border-radius: 22px; width: fit-content; margin: 0 auto 14px; border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22); }
     .qr-box img { display: block; width: 212px; height: 212px; }
     .status { text-align: center; font-size: 13px; color: var(--muted); min-height: 20px; margin-bottom: 14px; line-height: 1.4; }
     .status.err { color: var(--err); font-weight: 600; }
@@ -95,9 +116,10 @@
     .actions.single { grid-template-columns: 1fr; }
     button, a.btn { padding: 13px 14px; border-radius: 14px; font-family: inherit; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); cursor: pointer; }
     button:disabled { opacity: 0.6; cursor: wait; }
-    button.primary { background: linear-gradient(135deg, var(--coral), var(--gold)); color: #1a120b; border: none; }
+    button.primary { background: linear-gradient(135deg, #f9dc87, var(--gold)); color: #1a120b; border: none; }
     button.secondary { background: var(--surface-2); color: var(--ink); }
     a.btn { background: var(--ghost-bg); color: var(--muted); }
+    .live-link { display: block; text-align: center; margin-top: 14px; font-size: 12.5px; font-weight: 700; color: var(--gold); text-decoration: none; word-break: break-all; }
   </style>
 </head>
 <body>
@@ -105,8 +127,15 @@
     <div class="top">
       <div class="brand">
         <div class="logo">AZ</div>
-        <div>
-          <div class="title">Azo</div>
+        <div style="min-width:0;">
+          <div id="nameDisplayRow" class="name-row">
+            <div id="holderNameTitle" class="title">Mein Name</div>
+            <button id="editNameBtn" class="edit-btn" type="button" aria-label="Namen bearbeiten">Bearbeiten</button>
+          </div>
+          <div id="nameEditRow" class="name-edit">
+            <input id="holderNameInput" class="name-input" type="text" maxlength="40" placeholder="Mein Name" />
+            <button id="saveNameBtn" class="save-btn" type="button">OK</button>
+          </div>
           <div id="cardNo" class="card-no">Karte –</div>
         </div>
       </div>
@@ -138,8 +167,10 @@
 
     <div id="actionsRow" class="actions">
       <button id="refreshBtn" class="secondary" type="button">Aktualisieren</button>
-      <a class="btn" href="./index.html">Startseite</a>
+      <a class="btn" href="./index.html">Azo</a>
     </div>
+
+    <a id="live24Anchor" class="live-link" href="./index.html">24/7 Live</a>
   </main>
 
   <script type="module">
@@ -154,6 +185,7 @@
     const STORAGE_LINK = 'azo_card_link_v1';
     const STORAGE_DEVICE = 'azo_device_key_v1';
     const STORAGE_THEME = 'azo_theme_v1';
+    const STORAGE_HOLDER_NAME = 'azo_holder_name_v1';
 
     const rootEl = document.documentElement;
     const themeMeta = document.querySelector('meta[name="theme-color"]');
@@ -176,9 +208,65 @@
     darkBtn.addEventListener('click', () => applyTheme('dark'));
     lightBtn.addEventListener('click', () => applyTheme('light'));
 
+    const holderNameTitle = document.getElementById('holderNameTitle');
+    const nameDisplayRow = document.getElementById('nameDisplayRow');
+    const nameEditRow = document.getElementById('nameEditRow');
+    const holderNameInput = document.getElementById('holderNameInput');
+    const editNameBtn = document.getElementById('editNameBtn');
+    const saveNameBtn = document.getElementById('saveNameBtn');
+
     const params = new URLSearchParams(location.search);
     let token = params.get('t') || '';
     let sig = params.get('sig') || '';
+
+    const applyHolderName = (name) => {
+      const cleaned = String(name || '').trim().slice(0, 40);
+      const display = cleaned || 'Mein Name';
+      holderNameTitle.textContent = display;
+      holderNameInput.value = cleaned;
+      document.title = `Azo – ${display}`;
+      try {
+        if (cleaned) localStorage.setItem(STORAGE_HOLDER_NAME, cleaned);
+        else localStorage.removeItem(STORAGE_HOLDER_NAME);
+      } catch (_) {}
+    };
+
+    try { applyHolderName(localStorage.getItem(STORAGE_HOLDER_NAME) || ''); } catch (_) {}
+
+    const openNameEditor = () => {
+      nameDisplayRow.style.display = 'none';
+      nameEditRow.classList.add('open');
+      holderNameInput.focus();
+      holderNameInput.select();
+    };
+
+    const saveNameEditor = async () => {
+      const cleaned = (holderNameInput.value || '').trim().slice(0, 40);
+      applyHolderName(cleaned);
+      nameEditRow.classList.remove('open');
+      nameDisplayRow.style.display = 'flex';
+      if (token && sig) {
+        try {
+          await supabase.rpc('set_card_holder_name', {
+            p_tenant_slug: TENANT_SLUG,
+            p_token: token,
+            p_sig: sig,
+            p_holder_name: cleaned
+          });
+        } catch (_) {}
+      }
+    };
+
+    editNameBtn.addEventListener('click', openNameEditor);
+    saveNameBtn.addEventListener('click', saveNameEditor);
+    holderNameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') saveNameEditor();
+      if (e.key === 'Escape') {
+        try { applyHolderName(localStorage.getItem(STORAGE_HOLDER_NAME) || ''); } catch (_) {}
+        nameEditRow.classList.remove('open');
+        nameDisplayRow.style.display = 'flex';
+      }
+    });
 
     const stampsGrid = document.getElementById('stampsGrid');
     const refreshBtn = document.getElementById('refreshBtn');
@@ -243,13 +331,22 @@
         const { data, error } = await supabase.rpc('get_studio_broadcast', { p_tenant_slug: TENANT_SLUG });
         const row = Array.isArray(data) ? data[0] : data;
         const box = document.getElementById('broadcastBox');
-        if (error || !row?.active || !row?.title) {
-          box.className = 'broadcast';
-          return;
-        }
+        if (error || !row?.active || !row?.title) { box.className = 'broadcast'; return; }
         document.getElementById('broadcastTitle').textContent = row.title;
         document.getElementById('broadcastMsg').textContent = row.message || '';
         box.className = 'broadcast show';
+      } catch (_) {}
+    };
+
+    const loadLive24 = async () => {
+      try {
+        const { data, error } = await supabase.rpc('get_studio_live24', { p_tenant_slug: TENANT_SLUG });
+        const row = Array.isArray(data) ? data[0] : data;
+        if (!error && row) {
+          const a = document.getElementById('live24Anchor');
+          if (row.text) a.textContent = row.text;
+          if (row.url) a.href = row.url;
+        }
       } catch (_) {}
     };
 
@@ -272,20 +369,15 @@
     };
 
     const claimFresh = async () => {
-      const { data, error } = await supabase.rpc('claim_next_card_simple', {
-        p_tenant_slug: TENANT_SLUG,
-        p_device_key: getDeviceKey()
-      });
+      const { data, error } = await supabase.rpc('claim_next_card_simple', { p_tenant_slug: TENANT_SLUG, p_device_key: getDeviceKey() });
       const row = Array.isArray(data) ? data[0] : data;
       if (error || !row?.ok || !row?.token || !row?.sig) return null;
-      token = row.token;
-      sig = row.sig;
+      token = row.token; sig = row.sig;
       const raw = JSON.stringify({ token, sig, card_number: row.card_number });
       try { localStorage.setItem(STORAGE_LINK, raw); } catch (_) {}
       writeCookie(STORAGE_LINK, raw);
       const url = new URL(location.href);
-      url.searchParams.set('t', token);
-      url.searchParams.set('sig', sig);
+      url.searchParams.set('t', token); url.searchParams.set('sig', sig);
       history.replaceState(null, '', url.toString());
       return row;
     };
@@ -293,34 +385,27 @@
     const load = async ({ allowReclaim = false, forceNew = false } = {}) => {
       refreshBtn.disabled = true;
       setStatus('Wird geladen …');
-      await loadBroadcast();
+      await Promise.all([loadBroadcast(), loadLive24()]);
 
       if (forceNew) {
         try { localStorage.removeItem(STORAGE_LINK); } catch (_) {}
         document.cookie = `${STORAGE_LINK}=; max-age=0; path=/; SameSite=Lax`;
-        token = '';
-        sig = '';
+        token = ''; sig = '';
       }
 
       if (!token || !sig) {
         try {
           const saved = JSON.parse(localStorage.getItem(STORAGE_LINK) || readCookie(STORAGE_LINK) || 'null');
-          if (saved?.token && saved?.sig) {
-            token = saved.token;
-            sig = saved.sig;
-          }
+          if (saved?.token && saved?.sig) { token = saved.token; sig = saved.sig; }
         } catch (_) {}
       }
 
       if (token && sig) {
-        const { data, error } = await supabase.rpc('get_card_by_link', {
-          p_tenant_slug: TENANT_SLUG,
-          p_token: token,
-          p_sig: sig
-        });
+        const { data, error } = await supabase.rpc('get_card_by_link', { p_tenant_slug: TENANT_SLUG, p_token: token, p_sig: sig });
         const row = Array.isArray(data) ? data[0] : data;
         if (!error && row?.ok && row?.card_number) {
           setReclaimMode(false);
+          if (row.holder_name) applyHolderName(row.holder_name);
           renderCard(row.card_number, row.stamps, row.redeemed_count || 0);
           setStatus('Aktuell mit der Kasse synchronisiert.', 'ok');
           refreshBtn.disabled = false;
@@ -330,13 +415,13 @@
 
       try { localStorage.removeItem(STORAGE_LINK); } catch (_) {}
       document.cookie = `${STORAGE_LINK}=; max-age=0; path=/; SameSite=Lax`;
-      token = '';
-      sig = '';
+      token = ''; sig = '';
 
       if (allowReclaim) {
         const fresh = await claimFresh();
         if (fresh) {
           setReclaimMode(false);
+          if (fresh.holder_name) applyHolderName(fresh.holder_name);
           renderCard(fresh.card_number, fresh.stamps ?? 0, 0);
           setStatus(`Karte #${fresh.card_number} wurde zugewiesen.`, 'ok');
           refreshBtn.disabled = false;
