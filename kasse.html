@@ -84,11 +84,11 @@
         const u = new URL(s);
         const t = (u.searchParams.get('t') || '').trim();
         const sig = (u.searchParams.get('sig') || '').trim();
-        if (t && sig) return { mode: 'token', token: t, sig, label: t.slice(0, 8) + '…' };
+        if (t && sig) return { mode: 'token', token: t, sig };
         const card = (u.searchParams.get('card') || '').trim();
-        if (card) return { mode: 'card', cardNo: card, label: card };
+        if (card) return { mode: 'card', cardNo: card };
       } catch (_) {}
-      return { mode: 'card', cardNo: s, label: s };
+      return { mode: 'card', cardNo: s };
     };
 
     const showLoggedIn = (user) => {
@@ -106,15 +106,10 @@
 
       if (parsed.mode === 'token') {
         const { data, error } = await supabase.rpc('get_card_status_claim', {
-          p_tenant_slug: TENANT_SLUG,
-          p_token: parsed.token,
-          p_sig: parsed.sig,
+          p_tenant_slug: TENANT_SLUG, p_token: parsed.token, p_sig: parsed.sig,
         });
         const row = Array.isArray(data) ? data[0] : data;
-        if (error || !row?.valid || !row?.found) {
-          preview.textContent = 'Token/Signatur ungültig.';
-          return out('Ungültiger Link.');
-        }
+        if (error || !row?.valid || !row?.found) { preview.textContent = 'Token/Signatur ungültig.'; return out('Ungültiger Link.'); }
         lastResolvedCardNo = row.card_number;
         document.getElementById('cardNo').value = row.card_number;
         const stamps = Number(row.stamps || 0);
@@ -127,14 +122,8 @@
       if (!cardNo) return out('Bitte Kartennummer eingeben.');
       lastResolvedCardNo = cardNo;
 
-      const { data, error } = await supabase.rpc('get_card_status', {
-        p_card_number: cardNo,
-        p_tenant_slug: TENANT_SLUG,
-      });
-      if (error) {
-        preview.textContent = `Karte ${cardNo}: ${error.message}`;
-        return out(error.message);
-      }
+      const { data, error } = await supabase.rpc('get_card_status', { p_card_number: cardNo, p_tenant_slug: TENANT_SLUG });
+      if (error) { preview.textContent = `Karte ${cardNo}: ${error.message}`; return out(error.message); }
       const row = Array.isArray(data) ? data[0] : data;
       const stamps = Number(row?.stamps ?? row?.stamp_count ?? 0);
       preview.innerHTML = `<strong>Karte ${cardNo}</strong> – <strong>${stamps} / ${MAX_STAMPS} Stempel</strong>`;
@@ -211,9 +200,7 @@
         p_tenant_slug: TENANT_SLUG, p_card_number: cardNo, p_amount_cents: cents,
         p_receipt_last3: receipt, p_extra_stamp: false, p_client_request_id: crypto.randomUUID(),
       });
-      const claimRes = await supabase.rpc('book_stamp_claim', {
-        p_tenant_slug: TENANT_SLUG, p_card_number: cardNo, p_add_stamps: 1,
-      });
+      const claimRes = await supabase.rpc('book_stamp_claim', { p_tenant_slug: TENANT_SLUG, p_card_number: cardNo, p_add_stamps: 1 });
       out({ status: 'Stempel gebucht', card: cardNo, book_stamp: error ? error.message : data, claim_sync: claimRes.error ? claimRes.error.message : claimRes.data });
       await checkCard();
     };
