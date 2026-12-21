@@ -47,169 +47,55 @@
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0;
-      min-height: 100svh;
-      padding: 22px 14px 52px;
+      margin: 0; min-height: 100svh; padding: 22px 14px 52px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background:
         radial-gradient(720px circle at 12% -6%, var(--glow-1), transparent 52%),
         radial-gradient(660px circle at 92% 8%, var(--glow-2), transparent 50%),
         radial-gradient(600px circle at 50% 106%, var(--glow-3), transparent 55%),
         var(--bg);
-      color: var(--ink);
-      display: grid;
-      place-items: center;
-      -webkit-font-smoothing: antialiased;
-      transition: background-color .2s ease, color .2s ease;
+      color: var(--ink); display: grid; place-items: center; -webkit-font-smoothing: antialiased;
     }
     .card {
-      width: 100%;
-      max-width: 450px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 28px;
-      padding: 24px 20px 22px;
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(14px);
+      width: 100%; max-width: 450px; background: var(--surface); border: 1px solid var(--line);
+      border-radius: 28px; padding: 24px 20px 22px; box-shadow: var(--shadow); backdrop-filter: blur(14px);
     }
-    .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 18px; }
     .brand { display: flex; align-items: center; gap: 12px; }
     .logo {
-      width: 46px; height: 46px; border-radius: 15px;
-      display: grid; place-items: center;
-      background: linear-gradient(135deg, var(--coral), var(--gold));
-      color: #1a120b; font-weight: 900; font-size: 17px;
-      box-shadow: 0 10px 24px rgba(255, 123, 84, 0.28);
-      flex-shrink: 0;
+      width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--coral), var(--gold)); color: #1a120b; font-weight: 900; font-size: 17px; flex-shrink: 0;
     }
-    .title { font-weight: 800; font-size: 21px; line-height: 1.1; letter-spacing: -0.02em; }
+    .title { font-weight: 800; font-size: 21px; line-height: 1.1; }
     .card-no { font-size: 13px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
     .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-    .pill {
-      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
-      background: rgba(245, 185, 66, 0.16); color: var(--gold); border: 1px solid rgba(245, 185, 66, 0.35);
-      white-space: nowrap;
-    }
-    .pill.ready {
-      background: rgba(52, 211, 153, 0.18); color: var(--emerald); border-color: rgba(52, 211, 153, 0.4);
-    }
-    .theme-switch {
-      display: inline-flex;
-      padding: 2px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      gap: 2px;
-    }
-    .theme-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 5px 9px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-    .theme-btn[aria-pressed="true"] {
-      background: var(--surface);
-      color: var(--ink);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-    }
-
-    .broadcast {
-      display: none;
-      margin-bottom: 16px;
-      padding: 14px 15px;
-      border-radius: 18px;
-      background: var(--broadcast-bg);
-      border: 1px solid rgba(245, 185, 66, 0.35);
-    }
+    .pill { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(245, 185, 66, 0.16); color: var(--gold); border: 1px solid rgba(245, 185, 66, 0.35); white-space: nowrap; }
+    .pill.ready { background: rgba(52, 211, 153, 0.18); color: var(--emerald); border-color: rgba(52, 211, 153, 0.4); }
+    .theme-switch { display: inline-flex; padding: 2px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); gap: 2px; }
+    .theme-btn { border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 999px; cursor: pointer; }
+    .theme-btn[aria-pressed="true"] { background: var(--surface); color: var(--ink); }
+    .broadcast { display: none; margin-bottom: 16px; padding: 14px 15px; border-radius: 18px; background: var(--broadcast-bg); border: 1px solid rgba(245, 185, 66, 0.35); }
     .broadcast.show { display: block; }
     .broadcast-title { font-size: 14px; font-weight: 800; margin: 0 0 4px; color: var(--gold); }
     .broadcast-msg { font-size: 13px; line-height: 1.45; margin: 0; color: var(--ink); white-space: pre-wrap; }
-
-    .box {
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    .meta {
-      display: flex; justify-content: space-between; align-items: baseline;
-      font-size: 13px; color: var(--muted); margin-bottom: 8px;
-    }
+    .box { background: var(--surface-2); border: 1px solid var(--line); border-radius: 20px; padding: 16px; margin-bottom: 14px; }
+    .meta { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
     .meta b { color: var(--ink); font-size: 16px; font-variant-numeric: tabular-nums; }
-    .bar {
-      height: 9px; border-radius: 999px; background: var(--line);
-      overflow: hidden; margin-bottom: 14px;
-    }
-    .bar > i {
-      display: block; height: 100%; width: 0%;
-      background: linear-gradient(90deg, var(--coral), var(--gold));
-      transition: width .28s ease;
-    }
-    .stamps-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-    }
-    .slot {
-      aspect-ratio: 1 / 1;
-      border-radius: 14px;
-      border: 1px dashed var(--line);
-      background: var(--slot-bg);
-      display: grid;
-      place-items: center;
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
-    .slot.filled {
-      border: none;
-      background: linear-gradient(135deg, var(--coral), var(--gold));
-      color: #1a120b;
-      box-shadow: 0 8px 18px rgba(245, 185, 66, 0.22);
-    }
-
-    .qr-box {
-      background: #fff; padding: 14px; border-radius: 22px;
-      width: fit-content; margin: 0 auto 14px;
-      box-shadow: 0 16px 36px rgba(0,0,0,.22);
-      border: 1px solid var(--line);
-    }
+    .bar { height: 9px; border-radius: 999px; background: var(--line); overflow: hidden; margin-bottom: 14px; }
+    .bar > i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--coral), var(--gold)); transition: width .28s ease; }
+    .stamps-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .slot { aspect-ratio: 1 / 1; border-radius: 14px; border: 1px dashed var(--line); background: var(--slot-bg); display: grid; place-items: center; font-size: 12px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .slot.filled { border: none; background: linear-gradient(135deg, var(--coral), var(--gold)); color: #1a120b; }
+    .qr-box { background: #fff; padding: 14px; border-radius: 22px; width: fit-content; margin: 0 auto 14px; border: 1px solid var(--line); }
     .qr-box img { display: block; width: 212px; height: 212px; }
-    .status {
-      text-align: center; font-size: 13px; color: var(--muted); min-height: 20px;
-      margin-bottom: 14px; line-height: 1.4;
-    }
+    .status { text-align: center; font-size: 13px; color: var(--muted); min-height: 20px; margin-bottom: 14px; line-height: 1.4; }
     .status.err { color: var(--err); font-weight: 600; }
     .status.ok { color: var(--emerald); font-weight: 600; }
-
     .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .actions.single { grid-template-columns: 1fr; }
-    button, a.btn {
-      padding: 13px 14px; border-radius: 14px; font-family: inherit;
-      font-size: 14px; font-weight: 700; text-decoration: none;
-      display: flex; align-items: center; justify-content: center;
-      border: 1px solid var(--line); cursor: pointer;
-      transition: transform .12s ease, opacity .15s ease;
-    }
-    button:active, a.btn:active { transform: scale(0.985); }
+    button, a.btn { padding: 13px 14px; border-radius: 14px; font-family: inherit; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); cursor: pointer; }
     button:disabled { opacity: 0.6; cursor: wait; }
-    button.primary {
-      background: linear-gradient(135deg, var(--coral), var(--gold));
-      color: #1a120b; border: none;
-    }
+    button.primary { background: linear-gradient(135deg, var(--coral), var(--gold)); color: #1a120b; border: none; }
     button.secondary { background: var(--surface-2); color: var(--ink); }
     a.btn { background: var(--ghost-bg); color: var(--muted); }
   </style>
@@ -247,10 +133,7 @@
       <div id="stampsGrid" class="stamps-grid" aria-label="Stempelübersicht"></div>
     </section>
 
-    <div class="qr-box">
-      <img id="qrImg" alt="QR-Code deiner Stempelkarte" />
-    </div>
-
+    <div class="qr-box"><img id="qrImg" alt="QR-Code deiner Stempelkarte" /></div>
     <div id="status" class="status">Wird geladen …</div>
 
     <div id="actionsRow" class="actions">
@@ -288,11 +171,8 @@
 
     let savedTheme = '';
     try { savedTheme = localStorage.getItem(STORAGE_THEME) || ''; } catch (_) {}
-    if (!savedTheme && window.matchMedia?.('(prefers-color-scheme: light)').matches) {
-      savedTheme = 'light';
-    }
+    if (!savedTheme && window.matchMedia?.('(prefers-color-scheme: light)').matches) savedTheme = 'light';
     applyTheme(savedTheme || 'dark');
-
     darkBtn.addEventListener('click', () => applyTheme('dark'));
     lightBtn.addEventListener('click', () => applyTheme('light'));
 
@@ -348,20 +228,12 @@
       document.getElementById('stampsText').textContent = `${s} / ${MAX_STAMPS}`;
       document.getElementById('leftText').textContent = s >= MAX_STAMPS ? 'Prämie bereit!' : `Noch ${MAX_STAMPS - s} offen`;
       document.getElementById('barFill').style.width = `${(s / MAX_STAMPS) * 100}%`;
-
-      if (s >= MAX_STAMPS) {
-        pill.textContent = 'Prämie bereit';
-        pill.className = 'pill ready';
-      } else {
-        pill.textContent = '10 = Prämie';
-        pill.className = 'pill';
-      }
-
+      pill.textContent = s >= MAX_STAMPS ? 'Prämie bereit' : '10 = Prämie';
+      pill.className = s >= MAX_STAMPS ? 'pill ready' : 'pill';
       [...stampsGrid.children].forEach((slot, idx) => {
         slot.className = idx < s ? 'slot filled' : 'slot';
         slot.textContent = idx < s ? '✓' : String(idx + 1);
       });
-
       const payload = JSON.stringify({ tenant: TENANT_SLUG, card: cardNumber, t: token });
       document.getElementById('qrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=4&data=' + encodeURIComponent(payload);
     };
@@ -381,15 +253,21 @@
       } catch (_) {}
     };
 
+    const readCookie = (name) => {
+      const m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+      return m ? decodeURIComponent(m[1]) : '';
+    };
+    const writeCookie = (name, val) => {
+      document.cookie = `${name}=${encodeURIComponent(val)}; max-age=31536000; path=/; SameSite=Lax`;
+    };
+
     const getDeviceKey = () => {
       let k = '';
       try { k = localStorage.getItem(STORAGE_DEVICE) || ''; } catch (_) {}
-      if (!k) {
-        k = (crypto?.randomUUID
-          ? crypto.randomUUID()
-          : 'dev-' + Date.now() + '-' + Math.random().toString(16).slice(2));
-        try { localStorage.setItem(STORAGE_DEVICE, k); } catch (_) {}
-      }
+      if (!k) k = readCookie(STORAGE_DEVICE);
+      if (!k) k = (crypto?.randomUUID ? crypto.randomUUID() : 'dev-' + Date.now() + '-' + Math.random().toString(16).slice(2));
+      try { localStorage.setItem(STORAGE_DEVICE, k); } catch (_) {}
+      writeCookie(STORAGE_DEVICE, k);
       return k;
     };
 
@@ -402,7 +280,9 @@
       if (error || !row?.ok || !row?.token || !row?.sig) return null;
       token = row.token;
       sig = row.sig;
-      try { localStorage.setItem(STORAGE_LINK, JSON.stringify({ token, sig, card_number: row.card_number })); } catch (_) {}
+      const raw = JSON.stringify({ token, sig, card_number: row.card_number });
+      try { localStorage.setItem(STORAGE_LINK, raw); } catch (_) {}
+      writeCookie(STORAGE_LINK, raw);
       const url = new URL(location.href);
       url.searchParams.set('t', token);
       url.searchParams.set('sig', sig);
@@ -413,16 +293,18 @@
     const load = async ({ allowReclaim = false, forceNew = false } = {}) => {
       refreshBtn.disabled = true;
       setStatus('Wird geladen …');
+      await loadBroadcast();
 
       if (forceNew) {
         try { localStorage.removeItem(STORAGE_LINK); } catch (_) {}
+        document.cookie = `${STORAGE_LINK}=; max-age=0; path=/; SameSite=Lax`;
         token = '';
         sig = '';
       }
 
       if (!token || !sig) {
         try {
-          const saved = JSON.parse(localStorage.getItem(STORAGE_LINK) || 'null');
+          const saved = JSON.parse(localStorage.getItem(STORAGE_LINK) || readCookie(STORAGE_LINK) || 'null');
           if (saved?.token && saved?.sig) {
             token = saved.token;
             sig = saved.sig;
@@ -447,6 +329,7 @@
       }
 
       try { localStorage.removeItem(STORAGE_LINK); } catch (_) {}
+      document.cookie = `${STORAGE_LINK}=; max-age=0; path=/; SameSite=Lax`;
       token = '';
       sig = '';
 
@@ -470,10 +353,7 @@
     refreshBtn.addEventListener('click', () => load({ allowReclaim: false }));
     window.addEventListener('pageshow', () => load({ allowReclaim: false }));
 
-    await Promise.all([
-      load({ allowReclaim: true }),
-      loadBroadcast()
-    ]);
+    await load({ allowReclaim: true });
   </script>
 </body>
 </html>
