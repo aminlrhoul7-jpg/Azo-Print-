@@ -143,7 +143,7 @@
     </div>
 
     <div class="divider"></div>
-    <div id="status" class="status">Bereit.</div>
+    <div id="status" class="status">Herzlich willkommen</div>
   </main>
 
   <script type="module">
@@ -167,10 +167,9 @@
 
     const resetUi = () => {
       openBtn.disabled = false;
-      setStatus('Bereit.');
+      setStatus('Herzlich willkommen');
     };
 
-    // Wichtig: beim Zurückspringen aus karte.html (bfcache) sofort zurücksetzen
     window.addEventListener('pageshow', resetUi);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') resetUi();
@@ -188,6 +187,11 @@
 
     const baseDir = () => location.pathname.replace(/[^/]*$/, '');
 
+    const goToCard = (saved) => {
+      const target = `${location.origin}${baseDir()}karte.html?t=${encodeURIComponent(saved.token)}&sig=${encodeURIComponent(saved.sig)}`;
+      location.replace(target);
+    };
+
     const openOrClaimCard = async () => {
       openBtn.disabled = true;
 
@@ -195,7 +199,7 @@
         let saved = null;
         try { saved = JSON.parse(localStorage.getItem(STORAGE_LINK) || 'null'); } catch (_) {}
         if (saved?.token && saved?.sig) {
-          location.href = `${location.origin}${baseDir()}karte.html?t=${encodeURIComponent(saved.token)}&sig=${encodeURIComponent(saved.sig)}`;
+          goToCard(saved);
           return;
         }
 
@@ -211,15 +215,14 @@
           return;
         }
 
-        try {
-          localStorage.setItem(STORAGE_LINK, JSON.stringify({
-            token: row.token,
-            sig: row.sig,
-            card_number: row.card_number
-          }));
-        } catch (_) {}
+        const linkData = {
+          token: row.token,
+          sig: row.sig,
+          card_number: row.card_number
+        };
+        try { localStorage.setItem(STORAGE_LINK, JSON.stringify(linkData)); } catch (_) {}
 
-        location.href = `${location.origin}${baseDir()}karte.html?t=${encodeURIComponent(row.token)}&sig=${encodeURIComponent(row.sig)}`;
+        goToCard(linkData);
       } catch (e) {
         setStatus('Karte konnte nicht geöffnet werden. Bitte nochmal versuchen.', 'err');
         openBtn.disabled = false;
