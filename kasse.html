@@ -2,323 +2,325 @@
 <html lang="de" data-theme="dark">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0d0b12" />
-  <title>Azo – Kasse</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Azo Kasse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root,
-    :root[data-theme="dark"] {
-      --bg: #0c0a11;
-      --glow-1: rgba(245, 185, 66, 0.24);
-      --glow-2: rgba(255, 123, 84, 0.14);
-      --glow-3: rgba(167, 139, 250, 0.14);
-      --surface: rgba(24, 20, 34, 0.96);
-      --surface-2: rgba(36, 30, 50, 0.9);
-      --input-bg: rgba(13, 11, 19, 0.86);
-      --toast-bg: rgba(13, 11, 19, 0.9);
-      --btn-ghost: rgba(255, 255, 255, 0.06);
-      --ink: #fdfbf7;
-      --muted: #b8aec9;
-      --line: rgba(245, 185, 66, 0.26);
-      --shadow: 0 36px 96px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 240, 200, 0.12);
-      --gold: #f5b942;
-      --gold-bright: #ffe39b;
-      --coral: #ff7b54;
-      --emerald: #34d399;
-      --warn: #fbbf24;
-      --danger: #f43f5e;
-      --vip-bg:
-        radial-gradient(520px circle at 10% 0%, rgba(255, 227, 155, 0.22), transparent 55%),
-        radial-gradient(460px circle at 95% 100%, rgba(255, 123, 84, 0.18), transparent 55%),
-        linear-gradient(145deg, #272038 0%, #171322 52%, #22192c 100%);
+    :root {
+      --bg: #0b0c0f;
+      --surface: #13151b;
+      --surface-2: #191c24;
+      --text: #f4f1ea;
+      --muted: #a6a196;
+      --gold: #d6b25e;
+      --border: rgba(214, 178, 94, 0.28);
+      --ok: #38c172;
+      --err: #e55353;
     }
-    :root[data-theme="light"] {
-      --bg: #f4f1ea;
-      --glow-1: rgba(201, 150, 36, 0.24);
-      --glow-2: rgba(240, 109, 70, 0.14);
-      --glow-3: rgba(124, 58, 237, 0.08);
-      --surface: rgba(255, 255, 255, 0.98);
-      --surface-2: #f1ede3;
-      --input-bg: #ffffff;
-      --toast-bg: #fbfaf7;
-      --btn-ghost: rgba(20, 20, 22, 0.05);
-      --ink: #141416;
-      --muted: #5c5a63;
-      --line: rgba(180, 140, 42, 0.28);
-      --shadow: 0 26px 70px rgba(20, 20, 22, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-      --gold: #c99624;
-      --gold-bright: #f5d076;
-      --coral: #f06d46;
-      --emerald: #059669;
-      --warn: #d97706;
-      --danger: #dc2626;
-      --vip-bg:
-        radial-gradient(500px circle at 12% 0%, rgba(245, 185, 66, 0.26), transparent 55%),
-        radial-gradient(460px circle at 95% 100%, rgba(240, 109, 70, 0.14), transparent 55%),
-        linear-gradient(145deg, #fffdf8 0%, #f5efe1 55%, #ece3cf 100%);
+    html[data-theme="light"] {
+      --bg: #f6f3ec;
+      --surface: #ffffff;
+      --surface-2: #efeae0;
+      --text: #181612;
+      --muted: #696256;
+      --gold: #9e7822;
+      --border: rgba(158, 120, 34, 0.28);
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0; min-height: 100svh; padding: 22px 14px 60px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background:
-        radial-gradient(760px circle at 12% -6%, var(--glow-1), transparent 52%),
-        radial-gradient(660px circle at 92% 8%, var(--glow-2), transparent 50%),
-        radial-gradient(600px circle at 50% 106%, var(--glow-3), transparent 55%),
-        var(--bg);
-      color: var(--ink); -webkit-font-smoothing: antialiased;
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", system-ui, sans-serif;
+      padding: 20px 14px 40px;
+      display: flex;
+      justify-content: center;
     }
-    .wrap { max-width: 680px; margin: 0 auto; }
-    .panel {
-      background: var(--surface); border: 1px solid var(--line); border-radius: 30px;
-      padding: 22px; box-shadow: var(--shadow); backdrop-filter: blur(16px);
+    .app { width: 100%; max-width: 720px; display: flex; flex-direction: column; gap: 16px; }
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
     }
-    .head {
-      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin-bottom: 18px;
+    .title {
+      margin: 0;
+      text-align: center;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 30px;
+      color: var(--gold);
+      letter-spacing: 0.05em;
     }
-    .head-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-self: start; }
-    .brand-center { text-align: center; justify-self: center; }
-    .head-right { display: flex; align-items: center; gap: 10px; justify-self: end; }
-    .logo {
-      width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center;
-      background: linear-gradient(145deg, var(--gold-bright), var(--gold) 65%, #c78b18);
-      color: #1a120b; border: 1px solid rgba(255, 250, 220, 0.45);
-      box-shadow: 0 10px 26px rgba(245, 185, 66, 0.28); flex-shrink: 0;
+    .topbar-right { display: flex; justify-content: flex-end; gap: 8px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
     }
-    .logo svg { width: 26px; height: 26px; }
-    h1 { margin: 0; font-size: 22px; font-weight: 900; letter-spacing: -0.02em; }
-    .sub { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
-    .pill {
-      padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
-      border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); text-decoration: none; cursor: pointer;
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    input {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
     }
-    .theme-switch { display: inline-flex; padding: 2px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); gap: 2px; }
-    .theme-btn { border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: 999px; cursor: pointer; }
-    .theme-btn[aria-pressed="true"] { background: var(--surface); color: var(--ink); }
-    .box { background: var(--surface-2); border: 1px solid var(--line); border-radius: 22px; padding: 18px; margin-bottom: 14px; }
-    .box-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-    .box-title { font-size: 15px; font-weight: 800; margin: 0; letter-spacing: 0.01em; }
-    .badge { padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: rgba(245, 185, 66, 0.14); color: var(--gold); border: 1px solid rgba(245, 185, 66, 0.36); }
-    .badge.ok { background: rgba(52, 211, 153, 0.18); color: var(--emerald); border-color: rgba(52, 211, 153, 0.42); }
-    label { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
-    input, button { padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); font-family: inherit; font-size: 14px; }
-    input { width: 100%; background: var(--input-bg); color: var(--ink); outline: none; font-variant-numeric: tabular-nums; }
-    button { font-weight: 800; cursor: pointer; background: var(--btn-ghost); color: var(--ink); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .primary { background: linear-gradient(135deg, #f9dc87, var(--gold)); color: #1b1108; border: none; }
-    .ok { background: linear-gradient(135deg, #10b981, var(--emerald)); color: #052e1d; border: none; }
-    .warn { background: linear-gradient(135deg, #f59e0b, var(--warn)); color: #271a03; border: none; }
-    .grid-3 { display: grid; grid-template-columns: 1.3fr 1fr .9fr; gap: 10px; align-items: end; }
-    .lookup-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
-    .actions-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
-    .vip-pass {
-      position: relative; overflow: hidden; background: var(--vip-bg);
-      border: 1px solid rgba(245, 185, 66, 0.44); border-radius: 22px; padding: 18px 20px; margin-top: 14px;
-      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 245, 210, 0.25);
+    button {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
     }
-    .vip-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; position: relative; z-index: 1; }
-    .vip-card-no { font-size: 22px; font-weight: 900; letter-spacing: 0.04em; color: var(--gold); font-variant-numeric: tabular-nums; }
-    .vip-holder { font-size: 13.5px; color: var(--ink); margin-top: 2px; font-weight: 600; }
-    .vip-foot {
-      margin-top: 14px; padding-top: 11px; border-top: 1px solid rgba(245, 185, 66, 0.22);
-      display: flex; justify-content: space-between; align-items: baseline; gap: 12px; position: relative; z-index: 1;
+    .btn-gold { background: var(--gold); color: #14110b; border: none; font-weight: 700; }
+    .btn-ok { border-color: rgba(56, 193, 114, 0.5); color: var(--ok); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .err { color: var(--err); font-size: 13px; }
+    .ok { color: var(--ok); font-size: 13px; }
+    .card-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
     }
-    .vip-stamps { font-size: 18px; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; }
-    .vip-redeemed { font-size: 12.5px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .toast { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: var(--toast-bg); border: 1px solid var(--line); color: var(--muted); font-size: 13px; white-space: pre-wrap; }
-    .toast.ok-t { color: var(--emerald); border-color: rgba(52,211,153,.35); }
-    .toast.err-t { color: var(--danger); border-color: rgba(244,63,94,.4); }
-    @media (max-width: 640px) {
-      .head { grid-template-columns: 1fr; text-align: center; }
-      .head-left, .brand-center, .head-right { justify-self: center; }
-      .grid-3, .lookup-row, .actions-grid { grid-template-columns: 1fr; }
+    .list { display: grid; gap: 8px; margin-top: 12px; }
+    .item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 12px;
+      background: var(--surface-2); border: 1px solid rgba(255,255,255,0.06);
+      cursor: pointer;
     }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <main class="wrap">
-    <section class="panel">
-      <div class="head">
-        <div class="head-left">
-          <div class="theme-switch" role="group" aria-label="Farbmodus">
-            <button id="themeDarkBtn" class="theme-btn" type="button" aria-pressed="true">Dunkel</button>
-            <button id="themeLightBtn" class="theme-btn" type="button" aria-pressed="false">Hell</button>
-          </div>
-          <a class="pill" href="./studio.html">Studio</a>
-          <a class="pill" href="./index.html">Start</a>
-          <button id="logoutBtn" class="pill" type="button" style="display:none;">Abmelden</button>
-        </div>
-        <div class="brand-center">
-          <h1>Azo Kasse</h1>
-          <p class="sub">Stempel vergeben &amp; Prämien einlösen</p>
-        </div>
-        <div class="head-right">
-          <div class="logo" aria-hidden="true">
-            <svg viewBox="0 0 28 24" fill="currentColor">
-              <path d="M3 19.5h22v2.2H3V19.5zm1.3-2.1L2.2 6.8l5.6 4.7L14 3.5l6.2 8 5.6-4.7-2.1 10.6H4.3z"/>
-              <circle cx="2.2" cy="5.4" r="1.7"/>
-              <circle cx="8.3" cy="9.6" r="1.6"/>
-              <circle cx="14" cy="2.3" r="1.8"/>
-              <circle cx="19.7" cy="9.6" r="1.6"/>
-              <circle cx="25.8" cy="5.4" r="1.7"/>
-            </svg>
-          </div>
-        </div>
+  <main class="app">
+    <header class="topbar">
+      <div><a href="./studio.html" class="muted" style="text-decoration:none;">Studio</a></div>
+      <h1 class="title">Azo Kasse</h1>
+      <div class="topbar-right">
+        <button id="themeBtn" type="button">Theme</button>
+        <button id="logoutBtn" type="button" class="hidden">Logout</button>
       </div>
+    </header>
 
-      <form id="loginBox" class="box">
-        <div class="grid-3">
-          <div><label for="email">E-Mail</label><input id="email" type="email" autocomplete="username" required /></div>
-          <div><label for="password">Passwort</label><input id="password" type="password" autocomplete="current-password" required /></div>
-          <button class="primary" type="submit">Einloggen</button>
-        </div>
+    <section class="card" id="loginCard">
+      <h2 style="margin:0 0 10px;font-size:18px;">Mitarbeiter-Login</h2>
+      <form id="loginForm" class="row">
+        <input id="emailInput" type="email" required placeholder="E-Mail" />
+        <input id="passwordInput" type="password" required placeholder="Passwort" />
+        <button type="submit" class="btn-gold">Einloggen</button>
       </form>
+      <div id="loginMsg" class="err" style="margin-top:8px;"></div>
+    </section>
 
-      <div id="appBox" style="display:none;">
-        <div class="box">
-          <div class="box-head">
-            <h2 class="box-title">Karte prüfen</h2>
-            <span id="cardBadge" class="badge">Bereit</span>
-          </div>
-          <div class="lookup-row">
-            <div>
-              <label for="cardInput">Kartennummer</label>
-              <input id="cardInput" type="text" inputmode="numeric" placeholder="z. B. 0001" />
-            </div>
-            <button id="loadBtn" class="primary" type="button">Laden</button>
-          </div>
+    <section class="card hidden" id="posCard">
+      <div class="row">
+        <input id="cardInput" type="text" inputmode="numeric" placeholder="Kartennummer (z. B. 0001)" style="width:190px;" />
+        <button id="loadBtn" type="button">Laden</button>
+        <button id="reloadListBtn" type="button">Aktualisieren</button>
+        <span id="posMsg" class="muted"></span>
+      </div>
 
-          <section class="vip-pass" aria-label="Kartenübersicht">
-            <div class="vip-top">
-              <div>
-                <div id="summaryCard" class="vip-card-no">KARTE –</div>
-                <div id="summaryHolder" class="vip-holder">Kein Name hinterlegt</div>
-              </div>
-            </div>
-            <div class="vip-foot">
-              <div id="summaryStamps" class="vip-stamps">0 / 10 Stempel</div>
-              <div id="summaryRedeemed" class="vip-redeemed">0× eingelöst</div>
-            </div>
-          </section>
-
-          <div class="actions-grid">
-            <button id="addStampBtn" class="ok" type="button">+1 Stempel</button>
-            <button id="subStampBtn" class="warn" type="button">−1 Stempel</button>
-            <button id="redeemBtn" class="primary" type="button">Prämie einlösen</button>
+      <div id="activeBox" class="card-box hidden">
+        <div>
+          <div style="font-size:18px;font-weight:700;">
+            Karte <span id="actNo">#----</span>
+            <span id="actHolder" class="muted" style="font-weight:500;"></span>
           </div>
+          <div class="muted" id="actMeta">0 / 10 Stempel · 0× eingelöst</div>
+        </div>
+        <div class="row">
+          <button id="minusBtn" type="button">−1 Stempel</button>
+          <button id="plusBtn" type="button" class="btn-gold">+1 Stempel</button>
+          <button id="redeemBtn" type="button" class="btn-ok">Prämie einlösen</button>
         </div>
       </div>
 
-      <div id="out" class="toast">Bitte anmelden.</div>
+      <div class="list" id="cardsList"></div>
     </section>
   </main>
 
-  <script type="module">
-    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+  <script>
+    const SUPABASE_URL = "https://DEIN-PROJEKT.supabase.co";
+    const SUPABASE_ANON_KEY = "DEIN_SUPABASE_ANON_KEY";
+    const TENANT_SLUG = "pilot-01";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const TENANT_SLUG = 'pilot-01';
-    const MAX_STAMPS = 10;
-    const MAX_CARDS = 1000;
-    const SUPA_URL = 'https://dzewqqkridouerilyhmo.supabase.co';
-    const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg';
-    const STORAGE_THEME = 'azo_theme_v1';
+    const loginCard = document.getElementById("loginCard");
+    const posCard = document.getElementById("posCard");
+    const loginForm = document.getElementById("loginForm");
+    const loginMsg = document.getElementById("loginMsg");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const themeBtn = document.getElementById("themeBtn");
+    const cardInput = document.getElementById("cardInput");
+    const loadBtn = document.getElementById("loadBtn");
+    const reloadListBtn = document.getElementById("reloadListBtn");
+    const posMsg = document.getElementById("posMsg");
+    const activeBox = document.getElementById("activeBox");
+    const actNo = document.getElementById("actNo");
+    const actHolder = document.getElementById("actHolder");
+    const actMeta = document.getElementById("actMeta");
+    const minusBtn = document.getElementById("minusBtn");
+    const plusBtn = document.getElementById("plusBtn");
+    const redeemBtn = document.getElementById("redeemBtn");
+    const cardsList = document.getElementById("cardsList");
 
-    const rootEl = document.documentElement;
-    const themeMeta = document.querySelector('meta[name="theme-color"]');
-    const darkBtn = document.getElementById('themeDarkBtn');
-    const lightBtn = document.getElementById('themeLightBtn');
-    const applyTheme = (mode) => {
-      const theme = mode === 'light' ? 'light' : 'dark';
-      rootEl.setAttribute('data-theme', theme);
-      darkBtn.setAttribute('aria-pressed', String(theme === 'dark'));
-      lightBtn.setAttribute('aria-pressed', String(theme === 'light'));
-      if (themeMeta) themeMeta.setAttribute('content', theme === 'light' ? '#f4f1ea' : '#0d0b12');
-      try { localStorage.setItem(STORAGE_THEME, theme); } catch (_) {}
-    };
-    let savedTheme = '';
-    try { savedTheme = localStorage.getItem(STORAGE_THEME) || ''; } catch (_) {}
-    if (!savedTheme && window.matchMedia?.('(prefers-color-scheme: light)').matches) savedTheme = 'light';
-    applyTheme(savedTheme || 'dark');
-    darkBtn.addEventListener('click', () => applyTheme('dark'));
-    lightBtn.addEventListener('click', () => applyTheme('light'));
-
-    const supabase = createClient(SUPA_URL, SUPA_KEY);
-    const outEl = document.getElementById('out');
-    const out = (m, type = '') => { outEl.textContent = m; outEl.className = 'toast' + (type ? ' ' + type : ''); };
+    let cardsCache = [];
     let currentCard = null;
 
-    const parseCardInput = (raw) => {
-      const digits = String(raw || '').replace(/\D/g, '');
-      if (!digits) return '';
-      return String(Math.max(1, Math.min(MAX_CARDS, parseInt(digits, 10)))).padStart(4, '0');
-    };
-    const renderSummary = (card) => {
-      currentCard = card;
-      const badge = document.getElementById('cardBadge');
-      if (!card) {
-        document.getElementById('summaryCard').textContent = 'KARTE –';
-        document.getElementById('summaryHolder').textContent = 'Kein Name hinterlegt';
-        document.getElementById('summaryStamps').textContent = `0 / ${MAX_STAMPS} Stempel`;
-        document.getElementById('summaryRedeemed').textContent = '0× eingelöst';
-        badge.textContent = 'Bereit'; badge.className = 'badge'; return;
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("azo_theme", theme);
+    }
+    applyTheme(localStorage.getItem("azo_theme") || "dark");
+    themeBtn.addEventListener("click", () => {
+      applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+
+    function normalizeNo(v) {
+      return String(v || "").replace(/\D/g, "").padStart(4, "0");
+    }
+
+    function renderActive() {
+      if (!currentCard) {
+        activeBox.classList.add("hidden");
+        return;
       }
-      const stamps = Math.max(0, Math.min(MAX_STAMPS, Number(card.stamps) || 0));
-      document.getElementById('summaryCard').textContent = `KARTE #${card.card_number}`;
-      document.getElementById('summaryHolder').textContent = card.holder_name || 'Kein Name hinterlegt';
-      document.getElementById('summaryStamps').textContent = `${stamps} / ${MAX_STAMPS} Stempel`;
-      document.getElementById('summaryRedeemed').textContent = `${Number(card.redeemed_count) || 0}× eingelöst`;
-      badge.textContent = stamps >= MAX_STAMPS ? 'Prämie bereit' : 'Aktiv';
-      badge.className = stamps >= MAX_STAMPS ? 'badge ok' : 'badge';
-    };
-    const loadCard = async (rawInput) => {
-      const cardNo = parseCardInput(rawInput ?? document.getElementById('cardInput').value);
-      if (!cardNo) return out('Bitte eine gültige Kartennummer eingeben.', 'err-t');
-      document.getElementById('cardInput').value = cardNo;
-      const { data, error } = await supabase.rpc('list_studio_cards', { p_tenant_slug: TENANT_SLUG });
-      if (error) return out('Karte konnte nicht geladen werden: ' + error.message, 'err-t');
-      const found = (Array.isArray(data) ? data : []).find((c) => c.card_number === cardNo);
-      if (!found) { renderSummary({ card_number: cardNo, holder_name: null, stamps: 0, redeemed_count: 0 }); return out(`Karte #${cardNo} ist noch nicht aktiv.`, ''); }
-      renderSummary(found); out(`Karte #${cardNo} geladen.`, 'ok-t');
-    };
-    const adjustStamps = async (delta) => {
-      const cardNo = currentCard?.card_number || parseCardInput(document.getElementById('cardInput').value);
-      if (!cardNo) return out('Bitte zuerst eine Karte laden.', 'err-t');
-      const { error } = await supabase.rpc('adjust_card_stamps', { p_card_number: cardNo, p_delta: delta, p_mode: 'delta', p_tenant_slug: TENANT_SLUG });
-      if (error) return out('Stempeländerung fehlgeschlagen: ' + error.message, 'err-t');
-      await loadCard(cardNo);
-    };
-    const redeemReward = async () => {
-      const cardNo = currentCard?.card_number || parseCardInput(document.getElementById('cardInput').value);
-      if (!cardNo) return out('Bitte zuerst eine Karte laden.', 'err-t');
-      if ((Number(currentCard?.stamps) || 0) < MAX_STAMPS) return out(`Karte #${cardNo} hat noch keine ${MAX_STAMPS} Stempel.`, 'err-t');
-      if (!confirm(`Prämie für Karte #${cardNo} jetzt einlösen?`)) return out('Einlösen abgebrochen.');
-      const { data, error } = await supabase.rpc('adjust_card_stamps', { p_card_number: cardNo, p_delta: 0, p_mode: 'redeem', p_tenant_slug: TENANT_SLUG });
-      if (error) return out('Einlösen fehlgeschlagen: ' + error.message, 'err-t');
+      activeBox.classList.remove("hidden");
+      actNo.textContent = `#${currentCard.card_number}`;
+      actHolder.textContent = currentCard.holder_name ? `· ${currentCard.holder_name}` : "";
+      actMeta.textContent = `${currentCard.stamps} / 10 Stempel · ${currentCard.redeemed_count}× eingelöst`;
+    }
+
+    function renderList() {
+      cardsList.innerHTML = "";
+      for (const c of cardsCache) {
+        const div = document.createElement("div");
+        div.className = "item";
+        div.innerHTML = `
+          <div>
+            <strong>#${c.card_number}</strong>
+            <span class="muted">${c.holder_name ? ` · ${c.holder_name}` : ""}</span>
+          </div>
+          <div class="muted">${c.stamps}/10 · ${c.redeemed_count}×</div>
+        `;
+        div.addEventListener("click", () => {
+          currentCard = c;
+          cardInput.value = c.card_number;
+          renderActive();
+        });
+        cardsList.appendChild(div);
+      }
+    }
+
+    async function loadCards() {
+      posMsg.textContent = "Lade Karten…";
+      posMsg.className = "muted";
+      const { data, error } = await sb.rpc("list_studio_cards", { p_tenant_slug: TENANT_SLUG });
+      if (error) {
+        posMsg.textContent = `Karten konnten nicht geladen werden: ${error.message}`;
+        posMsg.className = "err";
+        return;
+      }
+      cardsCache = Array.isArray(data) ? data : [];
+      renderList();
+      if (currentCard) {
+        const match = cardsCache.find(x => x.card_number === currentCard.card_number);
+        if (match) currentCard = match;
+        renderActive();
+      }
+      posMsg.textContent = `${cardsCache.length} Karten geladen`;
+      posMsg.className = "ok";
+    }
+
+    async function adjust(delta, mode) {
+      const no = normalizeNo(cardInput.value || currentCard?.card_number);
+      if (!no || no === "0000") return;
+      posMsg.textContent = "Speichere…";
+      posMsg.className = "muted";
+
+      const { data, error } = await sb.rpc("adjust_card_stamps", {
+        p_card_number: no,
+        p_delta: delta,
+        p_mode: mode,
+        p_tenant_slug: TENANT_SLUG
+      });
+
+      if (error) {
+        posMsg.textContent = error.message;
+        posMsg.className = "err";
+        return;
+      }
       const row = Array.isArray(data) ? data[0] : data;
-      await loadCard(cardNo);
-      out(`Prämie für Karte #${cardNo} eingelöst (${row?.redeemed_count ?? ''}× gesamt).`, 'ok-t');
-    };
-    const setSignedIn = (yes) => {
-      document.getElementById('loginBox').style.display = yes ? 'none' : 'block';
-      document.getElementById('appBox').style.display = yes ? 'block' : 'none';
-      document.getElementById('logoutBtn').style.display = yes ? 'inline-flex' : 'none';
-      if (!yes) renderSummary(null);
-    };
-    const { data: { session } } = await supabase.auth.getSession();
-    setSignedIn(Boolean(session?.user));
-    if (session?.user) out('Angemeldet. Kartennummer eingeben.', 'ok-t');
-    document.getElementById('loginBox').onsubmit = async (e) => {
-      e.preventDefault(); out('Anmeldung läuft …');
-      const { error } = await supabase.auth.signInWithPassword({ email: document.getElementById('email').value.trim(), password: document.getElementById('password').value });
-      if (error) return out('Login fehlgeschlagen: ' + error.message, 'err-t');
-      document.getElementById('password').value = ''; setSignedIn(true); out('Angemeldet. Kartennummer eingeben.', 'ok-t');
-    };
-    document.getElementById('logoutBtn').onclick = async () => { await supabase.auth.signOut(); setSignedIn(false); out('Abgemeldet.'); };
-    document.getElementById('loadBtn').onclick = () => loadCard();
-    document.getElementById('cardInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadCard(); });
-    document.getElementById('addStampBtn').onclick = () => adjustStamps(1);
-    document.getElementById('subStampBtn').onclick = () => adjustStamps(-1);
-    document.getElementById('redeemBtn').onclick = redeemReward;
+      if (row) {
+        currentCard = { ...(currentCard || {}), ...row };
+        renderActive();
+      }
+      await loadCards();
+      posMsg.textContent = "Gespeichert";
+      posMsg.className = "ok";
+    }
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginMsg.textContent = "";
+      const { error } = await sb.auth.signInWithPassword({
+        email: document.getElementById("emailInput").value.trim(),
+        password: document.getElementById("passwordInput").value
+      });
+      if (error) {
+        loginMsg.textContent = error.message;
+        return;
+      }
+      await checkSession();
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      await sb.auth.signOut();
+      await checkSession();
+    });
+
+    loadBtn.addEventListener("click", () => {
+      const no = normalizeNo(cardInput.value);
+      const found = cardsCache.find(c => c.card_number === no);
+      currentCard = found || { card_number: no, holder_name: "", stamps: 0, redeemed_count: 0 };
+      cardInput.value = no;
+      renderActive();
+    });
+
+    reloadListBtn.addEventListener("click", loadCards);
+    plusBtn.addEventListener("click", () => adjust(1, "delta"));
+    minusBtn.addEventListener("click", () => adjust(-1, "delta"));
+    redeemBtn.addEventListener("click", () => adjust(0, "redeem"));
+
+    async function checkSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      const loggedIn = Boolean(session?.user);
+      loginCard.classList.toggle("hidden", loggedIn);
+      posCard.classList.toggle("hidden", !loggedIn);
+      logoutBtn.classList.toggle("hidden", !loggedIn);
+      if (loggedIn) {
+        await loadCards();
+      }
+    }
+
+    checkSession();
   </script>
 </body>
 </html>
