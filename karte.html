@@ -169,8 +169,7 @@
 
   <script>
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg
-";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
     const TENANT_SLUG = "pilot-01";
     const STORAGE_KEY = `azo_card_${TENANT_SLUG}`;
 
@@ -267,7 +266,6 @@
       const cleanName = holderInput.value.trim().slice(0, 60);
       const local = readLocalCard() || {};
 
-      // Sofort lokal speichern
       renderCard({ ...local, holder_name: cleanName }, "Karte lokal geladen");
       holderForm.classList.remove("active");
 
