@@ -88,6 +88,22 @@
     }
     .badge.cool { background: rgba(251, 191, 36, 0.16); color: var(--warn); border-color: rgba(251, 191, 36, 0.35); }
 
+    .preview-card {
+      margin-top: 14px;
+      background: linear-gradient(145deg, #241e33, #171322);
+      border: 1px solid rgba(245, 185, 66, 0.38);
+      border-radius: 16px;
+      padding: 15px 16px;
+    }
+    .preview-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold); font-weight: 800; margin-bottom: 6px; }
+    .preview-title { font-size: 16px; font-weight: 800; margin: 0 0 4px; color: #fff; }
+    .preview-msg { font-size: 13.5px; color: #dfd8eb; margin: 0 0 12px; line-height: 1.45; white-space: pre-wrap; }
+    .preview-btn {
+      display: inline-block; padding: 8px 14px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--coral), var(--gold));
+      color: #1a120b; font-size: 12.5px; font-weight: 800;
+    }
+
     label { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
     input, textarea, button, select {
       padding: 11px 13px; border-radius: 13px; border: 1px solid var(--line);
@@ -125,7 +141,6 @@
     .toast.ok-t { color: var(--emerald); border-color: rgba(52,211,153,.35); }
     .toast.err-t { color: #fb7185; border-color: rgba(244,63,94,.4); }
 
-    /* Modal: Druckbarer A5/A6 Aufsteller */
     .modal-bg {
       position: fixed; inset: 0; background: rgba(6, 5, 10, 0.78);
       backdrop-filter: blur(8px); display: none; place-items: center;
@@ -152,17 +167,12 @@
     }
     .poster-title { margin: 0; font-size: 26px; font-weight: 900; letter-spacing: -0.03em; color: #1f1722; }
     .poster-sub { margin: 8px 0 16px; font-size: 14px; color: #4a3f4d; line-height: 1.4; }
-    .poster-qr {
-      display: inline-block; background: #fff; padding: 10px; border-radius: 16px;
-      box-shadow: 0 8px 20px rgba(0,0,0,.1);
-    }
+    .poster-qr { display: inline-block; background: #fff; padding: 10px; border-radius: 16px; box-shadow: 0 8px 20px rgba(0,0,0,.1); }
     .poster-qr img { display: block; width: 170px; height: 170px; }
     .poster-preview.a6 .poster-qr img { width: 138px; height: 138px; }
     .poster-foot { margin-top: 14px; font-size: 13px; font-weight: 700; color: #c2410c; }
 
-    @media (max-width: 760px) {
-      .kpis, .grid-3, .grid-2, .modal-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 760px) { .kpis, .grid-3, .grid-2, .modal-grid { grid-template-columns: 1fr; } }
     @media print {
       body { background: #fff !important; padding: 0 !important; }
       .wrap, .modal-controls, .modal-head { display: none !important; }
@@ -182,7 +192,7 @@
           <div class="logo">AZ</div>
           <div>
             <h1>Azo Studio</h1>
-            <p class="sub">Karten, Live-Broadcast &amp; Druckaufsteller</p>
+            <p class="sub">Karten, Live-Broadcast, Audit &amp; Aufsteller</p>
           </div>
         </div>
         <div class="nav">
@@ -208,26 +218,47 @@
           <div class="kpi k4"><b id="kRedeemed">0</b><span>Einlösungen</span></div>
         </div>
 
-        <!-- Live-Broadcast mit 24h-Cooldown -->
+        <!-- Live-Broadcast mit Zielgruppe, Vorschau & 24h-Cooldown -->
         <div class="box">
           <div class="box-head">
             <h2 class="box-title">Live-Broadcast (ruhige Tage / inaktive Kunden)</h2>
-            <span id="bcBadge" class="badge">Bereit zum Senden</span>
+            <span id="bcBadge" class="badge">Herzlich willkommen</span>
           </div>
-          <div class="grid-2">
+
+          <div class="grid-3">
             <div>
-              <label for="bcTitle">Überschrift</label>
-              <input id="bcTitle" value="Heute lohnt sich der Besuch!" />
+              <label for="bcGroup">Zielgruppe</label>
+              <select id="bcGroup">
+                <option value="all">Alle Kunden (ruhige Tage)</option>
+                <option value="inactive_14d">Länger als 14 Tage nicht da</option>
+              </select>
             </div>
             <div>
               <label for="bcCta">Button-Text</label>
               <input id="bcCta" value="Meine Karte öffnen" />
             </div>
+            <div>
+              <label>Erreichte Karten</label>
+              <div id="bcCount" style="padding:11px 13px;border-radius:13px;background:rgba(14,12,20,.6);border:1px solid var(--line);font-size:14px;font-weight:700;color:var(--gold);">0 Kunden</div>
+            </div>
+          </div>
+
+          <div style="margin-top:10px;">
+            <label for="bcTitle">Überschrift</label>
+            <input id="bcTitle" value="Heute lohnt sich der Besuch!" />
           </div>
           <div style="margin-top:10px;">
             <label for="bcMsg">Nachricht (frei editierbar)</label>
             <textarea id="bcMsg">Wir vermissen dich! Komm heute vorbei und sichere dir deinen nächsten Stempel.</textarea>
           </div>
+
+          <div class="preview-card">
+            <div class="preview-label" id="pvBcLabel">Vorschau · Alle Kunden</div>
+            <h3 class="preview-title" id="pvBcTitle">Heute lohnt sich der Besuch!</h3>
+            <p class="preview-msg" id="pvBcMsg">Wir vermissen dich! Komm heute vorbei und sichere dir deinen nächsten Stempel.</p>
+            <span class="preview-btn" id="pvBcCta">Meine Karte öffnen</span>
+          </div>
+
           <div class="row" style="align-items:center;">
             <button id="bcSendBtn" class="violet" type="button">Broadcast senden (24h-Cooldown)</button>
             <span id="bcMeta" style="font-size:12px;color:var(--muted);">–</span>
@@ -262,6 +293,22 @@
                 <tr><th>Karte</th><th>Stempel</th><th>Einlösungen</th><th>Inaktiv</th><th>Aktionen</th></tr>
               </thead>
               <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Audit-Log -->
+        <div class="box">
+          <div class="box-head">
+            <h2 class="box-title">Audit-Protokoll</h2>
+            <button id="auditReloadBtn" class="sm" type="button">Aktualisieren</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Zeit</th><th>Aktion</th><th>Ziel</th><th>Benutzer</th><th>Details</th></tr>
+              </thead>
+              <tbody id="auditRows"></tbody>
             </table>
           </div>
         </div>
@@ -347,17 +394,30 @@
       document.getElementById('pvFoot').textContent = document.getElementById('pFoot').value;
       document.getElementById('pvQr').src = 'https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=4&data=' + encodeURIComponent(customerQrUrl);
     };
-    document.getElementById('openPosterBtn').onclick = () => {
-      updatePoster();
-      document.getElementById('posterModal').classList.add('open');
-    };
+    document.getElementById('openPosterBtn').onclick = () => { updatePoster(); document.getElementById('posterModal').classList.add('open'); };
     document.getElementById('closePosterBtn').onclick = () => document.getElementById('posterModal').classList.remove('open');
-    ['pFormat', 'pBadge', 'pTitle', 'pSub', 'pFoot'].forEach((id) => {
-      document.getElementById(id).addEventListener('input', updatePoster);
-    });
+    ['pFormat', 'pBadge', 'pTitle', 'pSub', 'pFoot'].forEach((id) => document.getElementById(id).addEventListener('input', updatePoster));
     document.getElementById('printPosterBtn').onclick = () => window.print();
 
-    // Broadcast laden & senden (24h-Cooldown)
+    // Live-Broadcast Vorschau & Zielgruppen-Zähler
+    const updateBroadcastPreview = () => {
+      const grp = document.getElementById('bcGroup').value;
+      const cnt = grp === 'inactive_14d'
+        ? cards.filter((c) => Number(c.days_inactive) > 14).length
+        : cards.length;
+      document.getElementById('bcCount').textContent = `${cnt} Kunde${cnt === 1 ? '' : 'n'}`;
+      document.getElementById('pvBcLabel').textContent = grp === 'inactive_14d'
+        ? 'Vorschau · Länger als 14 Tage inaktiv'
+        : 'Vorschau · Alle Kunden';
+      document.getElementById('pvBcTitle').textContent = document.getElementById('bcTitle').value || 'Überschrift';
+      document.getElementById('pvBcMsg').textContent = document.getElementById('bcMsg').value || '';
+      document.getElementById('pvBcCta').textContent = document.getElementById('bcCta').value || 'Öffnen';
+    };
+    ['bcGroup', 'bcTitle', 'bcMsg', 'bcCta'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', updateBroadcastPreview);
+      document.getElementById(id).addEventListener('change', updateBroadcastPreview);
+    });
+
     const loadBroadcast = async () => {
       const { data, error } = await supabase.rpc('get_studio_broadcast', { p_tenant_slug: TENANT_SLUG });
       if (error || !data) return;
@@ -366,7 +426,9 @@
         if (b.title) document.getElementById('bcTitle').value = b.title;
         if (b.message) document.getElementById('bcMsg').value = b.message;
         if (b.cta_text) document.getElementById('bcCta').value = b.cta_text;
+        if (b.target_group) document.getElementById('bcGroup').value = b.target_group;
       }
+      updateBroadcastPreview();
       const badge = document.getElementById('bcBadge');
       const btn = document.getElementById('bcSendBtn');
       const meta = document.getElementById('bcMeta');
@@ -378,11 +440,28 @@
         btn.disabled = true;
         meta.textContent = `Nächster Broadcast ab: ${cd.toLocaleString('de-DE')}`;
       } else {
-        badge.textContent = 'Bereit zum Senden';
+        badge.textContent = 'Herzlich willkommen';
         badge.className = 'badge';
         btn.disabled = false;
         meta.textContent = b.sent_at ? `Zuletzt: ${new Date(b.sent_at).toLocaleString('de-DE')}` : 'Noch kein Broadcast gesendet';
       }
+    };
+
+    const loadAudit = async () => {
+      const { data, error } = await supabase.rpc('list_studio_audit', { p_tenant_slug: TENANT_SLUG, p_limit: 50 });
+      const tbody = document.getElementById('auditRows');
+      tbody.innerHTML = '';
+      if (error || !Array.isArray(data) || data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">Noch keine Audit-Einträge.</td></tr>';
+        return;
+      }
+      data.forEach((l) => {
+        const tr = document.createElement('tr');
+        const ts = l.created_at ? new Date(l.created_at).toLocaleString('de-DE') : '–';
+        const det = l.details ? JSON.stringify(l.details) : '{}';
+        tr.innerHTML = `<td>${ts}</td><td><b>${l.action || '–'}</b></td><td>${l.target || '–'}</td><td>${l.actor_email || '–'}</td><td>${det}</td>`;
+        tbody.appendChild(tr);
+      });
     };
 
     document.getElementById('bcSendBtn').onclick = async () => {
@@ -390,7 +469,8 @@
         p_tenant_slug: TENANT_SLUG,
         p_title: document.getElementById('bcTitle').value.trim(),
         p_message: document.getElementById('bcMsg').value.trim(),
-        p_cta_text: document.getElementById('bcCta').value.trim()
+        p_cta_text: document.getElementById('bcCta').value.trim(),
+        p_target_group: document.getElementById('bcGroup').value
       });
       if (error) return out('Broadcast fehlgeschlagen: ' + error.message, 'err-t');
       const res = Array.isArray(data) ? data[0] : data;
@@ -398,8 +478,8 @@
         await loadBroadcast();
         return out('24h-Cooldown ist noch aktiv.', 'err-t');
       }
-      await loadBroadcast();
-      out('Live-Broadcast gesendet (24h-Cooldown aktiv).', 'ok-t');
+      await Promise.all([loadBroadcast(), loadAudit()]);
+      out(`Live-Broadcast gesendet (${res?.recipients_count ?? 0} Karten erreicht, 24h-Cooldown aktiv).`, 'ok-t');
     };
 
     const render = () => {
@@ -430,6 +510,7 @@
       document.getElementById('kFree').textContent = String(Math.max(0, MAX_CARDS - cards.length));
       document.getElementById('kReady').textContent = String(cards.filter((c) => clamp(c.stamps) >= MAX_STAMPS).length);
       document.getElementById('kRedeemed').textContent = String(cards.reduce((a, c) => a + (Number(c.redeemed_count) || 0), 0));
+      updateBroadcastPreview();
     };
 
     const loadCards = async () => {
@@ -451,7 +532,7 @@
       });
       if (error) return out('Änderung fehlgeschlagen: ' + error.message, 'err-t');
       const row = Array.isArray(data) ? data[0] : data;
-      await loadCards();
+      await Promise.all([loadCards(), loadAudit()]);
       out(`Karte #${c}: ${row?.stamps ?? 0} / ${MAX_STAMPS} Stempel.`, 'ok-t');
     };
 
@@ -459,12 +540,12 @@
       const c = normCard(rawCard);
       if (!c) return out('Bitte eine gültige Kartennummer eingeben.', 'err-t');
       if (!confirm(`Karte #${c} wirklich löschen?`)) return;
-      const { data, error } = await supabase.rpc('delete_studio_card', {
+      const { error } = await supabase.rpc('delete_studio_card', {
         p_tenant_slug: TENANT_SLUG,
         p_card_number: c
       });
       if (error) return out('Löschen fehlgeschlagen: ' + error.message, 'err-t');
-      await loadCards();
+      await Promise.all([loadCards(), loadAudit()]);
       out(`Karte #${c} gelöscht.`, 'ok-t');
     };
 
@@ -479,9 +560,7 @@
     const setSignedIn = async (yes) => {
       document.getElementById('loginBox').style.display = yes ? 'none' : 'block';
       document.getElementById('appBox').style.display = yes ? 'block' : 'none';
-      if (yes) {
-        await Promise.all([loadCards(), loadBroadcast()]);
-      }
+      if (yes) await Promise.all([loadCards(), loadBroadcast(), loadAudit()]);
     };
 
     const { data: { session } } = await supabase.auth.getSession();
@@ -513,7 +592,7 @@
       if (!c) return out('Bitte eine gültige Kartennummer eingeben.', 'err-t');
       const { error } = await supabase.rpc('redeem_reward', { p_card_number: c, p_tenant_slug: TENANT_SLUG });
       if (error) return out('Reset fehlgeschlagen: ' + error.message, 'err-t');
-      await loadCards();
+      await Promise.all([loadCards(), loadAudit()]);
       out(`Prämie eingelöst & Reset für #${c}.`, 'ok-t');
     };
     document.getElementById('linkBtn').onclick = async () => {
@@ -533,7 +612,8 @@
       a.download = 'azo-karten.csv';
       a.click();
     };
-    document.getElementById('reloadBtn').onclick = () => Promise.all([loadCards(), loadBroadcast()]);
+    document.getElementById('reloadBtn').onclick = () => Promise.all([loadCards(), loadBroadcast(), loadAudit()]);
+    document.getElementById('auditReloadBtn').onclick = loadAudit;
     document.getElementById('search').oninput = render;
   </script>
 </body>
