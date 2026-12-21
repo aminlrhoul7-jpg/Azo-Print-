@@ -8,14 +8,12 @@
   <style>
     :root {
       --bg: #09090b;
-      --surface: #111114;
       --surface-2: #18181c;
       --ink: #fafafa;
       --muted: #a1a1aa;
       --line: rgba(255, 255, 255, 0.08);
       --accent: #e5b84b;
       --accent-ink: #09090b;
-      --ok: #34d399;
       --err: #f87171;
     }
     * { box-sizing: border-box; }
@@ -26,12 +24,10 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background:
         radial-gradient(600px circle at 80% -10%, rgba(229, 184, 75, 0.14), transparent 55%),
-        radial-gradient(500px circle at 10% 110%, rgba(255, 255, 255, 0.04), transparent 50%),
         var(--bg);
       color: var(--ink);
       display: grid;
       place-items: center;
-      -webkit-font-smoothing: antialiased;
     }
     .card {
       width: 100%;
@@ -41,86 +37,27 @@
       border-radius: 28px;
       padding: 28px 24px 24px;
       box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(12px);
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 24px;
-    }
+    .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
     .logo {
-      width: 52px;
-      height: 52px;
-      border-radius: 16px;
-      display: grid;
-      place-items: center;
-      background: linear-gradient(135deg, #f3d06d, var(--accent));
-      color: var(--accent-ink);
-      font-weight: 900;
-      font-size: 20px;
-      letter-spacing: -0.04em;
-      box-shadow: 0 10px 24px rgba(229, 184, 75, 0.25);
+      width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center;
+      background: linear-gradient(135deg, #f3d06d, var(--accent)); color: var(--accent-ink);
+      font-weight: 900; font-size: 20px;
     }
-    h1 {
-      margin: 0;
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.1;
-    }
-    .sub {
-      margin: 4px 0 0;
-      font-size: 13.5px;
-      color: var(--muted);
-    }
+    h1 { margin: 0; font-size: 26px; font-weight: 800; }
+    .sub { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); }
     .btn {
-      width: 100%;
-      padding: 15px 18px;
-      border-radius: 16px;
-      font-family: inherit;
-      font-size: 15px;
-      font-weight: 700;
-      text-decoration: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform .12s ease, opacity .15s ease, background .15s ease;
-      border: 1px solid var(--line);
+      width: 100%; padding: 15px 18px; border-radius: 16px; font-family: inherit;
+      font-size: 15px; font-weight: 700; text-decoration: none; display: flex;
+      align-items: center; justify-content: center; cursor: pointer; border: 1px solid var(--line);
     }
-    .btn:active { transform: scale(0.985); }
-    .btn-primary {
-      background: linear-gradient(135deg, #f3d06d, var(--accent));
-      color: var(--accent-ink);
-      border: none;
-      box-shadow: 0 12px 28px rgba(229, 184, 75, 0.22);
-    }
+    .btn-primary { background: linear-gradient(135deg, #f3d06d, var(--accent)); color: var(--accent-ink); border: none; }
     .btn-primary:disabled { opacity: 0.7; cursor: wait; }
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--ink);
-    }
-    .btn-secondary:hover { background: #202026; }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 12px;
-    }
-    .divider {
-      height: 1px;
-      background: var(--line);
-      margin: 20px 0 14px;
-    }
-    .status {
-      text-align: center;
-      font-size: 12.5px;
-      color: var(--muted);
-      min-height: 18px;
-    }
+    .btn-secondary { background: var(--surface-2); color: var(--ink); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .divider { height: 1px; background: var(--line); margin: 20px 0 14px; }
+    .status { text-align: center; font-size: 12.5px; color: var(--muted); min-height: 18px; }
     .status.err { color: var(--err); }
-    .status.ok { color: var(--ok); }
   </style>
 </head>
 <body>
@@ -133,9 +70,7 @@
       </div>
     </div>
 
-    <button id="openCardBtn" class="btn btn-primary" type="button">
-      Meine Stempelkarte öffnen
-    </button>
+    <button id="openCardBtn" class="btn btn-primary" type="button">Meine Stempelkarte öffnen</button>
 
     <div class="grid-2">
       <a class="btn btn-secondary" href="./kasse.html">Kasse</a>
@@ -164,16 +99,11 @@
       statusEl.textContent = msg;
       statusEl.className = 'status' + (cls ? ' ' + cls : '');
     };
-
     const resetUi = () => {
       openBtn.disabled = false;
       setStatus('Herzlich willkommen');
     };
-
     window.addEventListener('pageshow', resetUi);
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') resetUi();
-    });
 
     const getDeviceKey = () => {
       let k = '';
@@ -186,15 +116,12 @@
     };
 
     const baseDir = () => location.pathname.replace(/[^/]*$/, '');
-
     const goToCard = (saved) => {
-      const target = `${location.origin}${baseDir()}karte.html?t=${encodeURIComponent(saved.token)}&sig=${encodeURIComponent(saved.sig)}`;
-      location.replace(target);
+      location.replace(`${location.origin}${baseDir()}karte.html?t=${encodeURIComponent(saved.token)}&sig=${encodeURIComponent(saved.sig)}`);
     };
 
     const openOrClaimCard = async () => {
       openBtn.disabled = true;
-
       try {
         let saved = null;
         try { saved = JSON.parse(localStorage.getItem(STORAGE_LINK) || 'null'); } catch (_) {}
@@ -207,32 +134,24 @@
           p_tenant_slug: TENANT_SLUG,
           p_device_key: getDeviceKey()
         });
-
         const row = Array.isArray(data) ? data[0] : data;
         if (error || !row?.ok || !row?.token || !row?.sig) {
-          setStatus(row?.error === 'limit_500_reached' ? 'Alle 500 Karten sind aktuell vergeben.' : 'Verbindungsfehler. Bitte erneut tippen.', 'err');
+          setStatus(row?.error === 'limit_500_reached' ? 'Alle 500 Karten sind vergeben.' : 'Verbindungsfehler.', 'err');
           openBtn.disabled = false;
           return;
         }
 
-        const linkData = {
-          token: row.token,
-          sig: row.sig,
-          card_number: row.card_number
-        };
+        const linkData = { token: row.token, sig: row.sig, card_number: row.card_number };
         try { localStorage.setItem(STORAGE_LINK, JSON.stringify(linkData)); } catch (_) {}
-
         goToCard(linkData);
-      } catch (e) {
-        setStatus('Karte konnte nicht geöffnet werden. Bitte nochmal versuchen.', 'err');
+      } catch (_) {
+        setStatus('Bitte erneut tippen.', 'err');
         openBtn.disabled = false;
       }
     };
 
     openBtn.addEventListener('click', openOrClaimCard);
-
-    const params = new URLSearchParams(location.search);
-    if (params.get('qr') === '1') {
+    if (new URLSearchParams(location.search).get('qr') === '1') {
       openOrClaimCard();
     }
   </script>
