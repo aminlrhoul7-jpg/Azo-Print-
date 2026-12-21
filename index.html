@@ -47,7 +47,7 @@
       display: flex;
       align-items: center;
       gap: 14px;
-      margin-bottom: 20px;
+      margin-bottom: 24px;
     }
     .logo {
       width: 52px;
@@ -73,21 +73,6 @@
       margin: 4px 0 0;
       font-size: 13.5px;
       color: var(--muted);
-    }
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 22px;
-    }
-    .chip {
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      color: #e4e4e7;
-      background: var(--surface-2);
-      border: 1px solid var(--line);
     }
     .btn {
       width: 100%;
@@ -148,12 +133,6 @@
       </div>
     </div>
 
-    <div class="chips">
-      <span class="chip">Karten 0001–0500</span>
-      <span class="chip">Max. 10 Stempel</span>
-      <span class="chip">Live-QR</span>
-    </div>
-
     <button id="openCardBtn" class="btn btn-primary" type="button">
       Meine Stempelkarte öffnen
     </button>
@@ -186,6 +165,17 @@
       statusEl.className = 'status' + (cls ? ' ' + cls : '');
     };
 
+    const resetUi = () => {
+      openBtn.disabled = false;
+      setStatus('Bereit.');
+    };
+
+    // Wichtig: beim Zurückspringen aus karte.html (bfcache) sofort zurücksetzen
+    window.addEventListener('pageshow', resetUi);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') resetUi();
+    });
+
     const getDeviceKey = () => {
       let k = '';
       try { k = localStorage.getItem(STORAGE_DEVICE) || ''; } catch (_) {}
@@ -200,10 +190,8 @@
 
     const openOrClaimCard = async () => {
       openBtn.disabled = true;
-      setStatus('Stempelkarte wird geöffnet …');
 
       try {
-        // 1. Falls dieses Gerät bereits eine Karte hat, direkt dorthin
         let saved = null;
         try { saved = JSON.parse(localStorage.getItem(STORAGE_LINK) || 'null'); } catch (_) {}
         if (saved?.token && saved?.sig) {
@@ -211,20 +199,14 @@
           return;
         }
 
-        // 2. Sonst atomar nächste freie Karte ziehen (0002–0500)
-        const deviceKey = getDeviceKey();
         const { data, error } = await supabase.rpc('claim_next_card_simple', {
           p_tenant_slug: TENANT_SLUG,
-          p_device_key: deviceKey
+          p_device_key: getDeviceKey()
         });
 
         const row = Array.isArray(data) ? data[0] : data;
         if (error || !row?.ok || !row?.token || !row?.sig) {
-          if (row?.error === 'limit_500_reached') {
-            setStatus('Alle 500 Karten sind aktuell vergeben.', 'err');
-          } else {
-            setStatus('Verbindungsfehler. Bitte erneut tippen.', 'err');
-          }
+          setStatus(row?.error === 'limit_500_reached' ? 'Alle 500 Karten sind aktuell vergeben.' : 'Verbindungsfehler. Bitte erneut tippen.', 'err');
           openBtn.disabled = false;
           return;
         }
@@ -246,7 +228,6 @@
 
     openBtn.addEventListener('click', openOrClaimCard);
 
-    // Bei direktem QR-Scan (?qr=1) sofort weiterleiten
     const params = new URLSearchParams(location.search);
     if (params.get('qr') === '1') {
       openOrClaimCard();
