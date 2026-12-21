@@ -3,130 +3,254 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b0f19" />
-  <title>Azo Print – Digitale Stempelkarte</title>
+  <meta name="theme-color" content="#09090b" />
+  <title>Azo – Stempelkarte</title>
   <style>
     :root {
-      --bg:#0b0f19; --card:#111827; --card-2:#172033; --ink:#f8fafc; --muted:#94a3b8;
-      --line:rgba(148,163,184,.18); --gold:#d4af37;
+      --bg: #09090b;
+      --surface: #111114;
+      --surface-2: #18181c;
+      --ink: #fafafa;
+      --muted: #a1a1aa;
+      --line: rgba(255, 255, 255, 0.08);
+      --accent: #e5b84b;
+      --accent-ink: #09090b;
+      --ok: #34d399;
+      --err: #f87171;
     }
-    * { box-sizing:border-box; }
+    * { box-sizing: border-box; }
     body {
-      margin:0; min-height:100vh; padding:24px 16px 48px;
-      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-      background:radial-gradient(circle at top right, rgba(212,175,55,.15), transparent 42%), var(--bg);
-      color:var(--ink); display:grid; place-items:center;
+      margin: 0;
+      min-height: 100svh;
+      padding: 24px 16px 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(600px circle at 80% -10%, rgba(229, 184, 75, 0.14), transparent 55%),
+        radial-gradient(500px circle at 10% 110%, rgba(255, 255, 255, 0.04), transparent 50%),
+        var(--bg);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      -webkit-font-smoothing: antialiased;
     }
-    .box {
-      width:100%; max-width:460px; background:var(--card); border:1px solid var(--line);
-      border-radius:26px; padding:24px; box-shadow:0 26px 70px rgba(0,0,0,.48);
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(180deg, rgba(24,24,28,.96), rgba(17,17,20,.98));
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 28px 24px 24px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(12px);
     }
-    .head { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
-    .mark {
-      width:44px; height:44px; border-radius:14px; display:grid; place-items:center;
-      background:linear-gradient(135deg, var(--gold), #f3e2a3); color:#0b0f19; font-weight:900; font-size:16px;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
     }
-    h1 { margin:0; font-size:22px; letter-spacing:-.02em; }
-    .sub { margin:3px 0 0; font-size:13px; color:var(--muted); }
-    .chips { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 20px; }
+    .logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #f3d06d, var(--accent));
+      color: var(--accent-ink);
+      font-weight: 900;
+      font-size: 20px;
+      letter-spacing: -0.04em;
+      box-shadow: 0 10px 24px rgba(229, 184, 75, 0.25);
+    }
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+    .sub {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
     .chip {
-      font-size:12px; font-weight:700; padding:6px 10px; border-radius:999px;
-      background:var(--card-2); border:1px solid var(--line); color:#e2e8f0;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #e4e4e7;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
     }
-    .stack { display:grid; gap:10px; }
-    a.btn, button.btn {
-      display:flex; align-items:center; justify-content:center; width:100%;
-      padding:14px 16px; border-radius:14px; font-size:15px; font-weight:800;
-      text-decoration:none; border:1px solid var(--line); cursor:pointer; font-family:inherit;
+    .btn {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 16px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform .12s ease, opacity .15s ease, background .15s ease;
+      border: 1px solid var(--line);
     }
-    .btn.gold { background:linear-gradient(135deg, var(--gold), #e8cb6d); color:#0b0f19; border:none; }
-    .btn.dark { background:var(--card-2); color:var(--ink); }
-    .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
-    .foot {
-      margin-top:18px; padding-top:14px; border-top:1px dashed var(--line);
-      font-size:12px; color:var(--muted); text-align:center;
+    .btn:active { transform: scale(0.985); }
+    .btn-primary {
+      background: linear-gradient(135deg, #f3d06d, var(--accent));
+      color: var(--accent-ink);
+      border: none;
+      box-shadow: 0 12px 28px rgba(229, 184, 75, 0.22);
     }
+    .btn-primary:disabled { opacity: 0.7; cursor: wait; }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--ink);
+    }
+    .btn-secondary:hover { background: #202026; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .divider {
+      height: 1px;
+      background: var(--line);
+      margin: 20px 0 14px;
+    }
+    .status {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      min-height: 18px;
+    }
+    .status.err { color: var(--err); }
+    .status.ok { color: var(--ok); }
   </style>
 </head>
 <body>
-  <main class="box">
-    <div class="head">
-      <div class="mark">AP</div>
+  <main class="card">
+    <div class="brand">
+      <div class="logo">AZ</div>
       <div>
-        <h1>Azo Print Pass</h1>
-        <p class="sub">pilot-01 · 10 Stempel = Prämie</p>
+        <h1>Azo</h1>
+        <p class="sub">10 Stempel = Prämie</p>
       </div>
     </div>
 
     <div class="chips">
       <span class="chip">Karten 0001–0500</span>
       <span class="chip">Max. 10 Stempel</span>
-      <span class="chip">Live-QR-Sync</span>
+      <span class="chip">Live-QR</span>
     </div>
 
-    <div class="stack">
-      <button id="openCardBtn" class="btn gold" type="button">Meine Stempelkarte öffnen</button>
-      <a class="btn dark" href="./karte.html?master=1">Master-Karte 0001</a>
+    <button id="openCardBtn" class="btn btn-primary" type="button">
+      Meine Stempelkarte öffnen
+    </button>
+
+    <div class="grid-2">
+      <a class="btn btn-secondary" href="./kasse.html">Kasse</a>
+      <a class="btn btn-secondary" href="./studio.html">Studio</a>
     </div>
 
-    <div class="row">
-      <a class="btn dark" href="./kasse.html">Kasse</a>
-      <a class="btn dark" href="./studio.html">Studio</a>
-    </div>
-
-    <div class="foot" id="info">Bereit für Azo Print.</div>
+    <div class="divider"></div>
+    <div id="status" class="status">Bereit.</div>
   </main>
 
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
     const TENANT_SLUG = 'pilot-01';
-    const DEV_KEY = 'azo_card_device_v5';
-    const URL_KEY = 'azo_card_url_v5';
+    const SUPA_URL = 'https://dzewqqkridouerilyhmo.supabase.co';
+    const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg';
 
-    const supabase = createClient(
-      'https://dzewqqkridouerilyhmo.supabase.co',
-      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg'
-    );
+    const supabase = createClient(SUPA_URL, SUPA_KEY);
+    const STORAGE_LINK = 'azo_card_link_v1';
+    const STORAGE_DEVICE = 'azo_device_key_v1';
 
-    const baseUrl = () => `${location.origin}${location.pathname.replace(/[^/]*$/, '')}karte.html`;
+    const statusEl = document.getElementById('status');
+    const openBtn = document.getElementById('openCardBtn');
 
-    const openCard = async () => {
-      const btn = document.getElementById('openCardBtn');
-      btn.disabled = true;
-      document.getElementById('info').textContent = 'Karte wird vorbereitet…';
-
-      try {
-        let saved = '';
-        try { saved = localStorage.getItem(URL_KEY) || ''; } catch (_) {}
-        if (saved && saved.includes('karte.html?t=')) {
-          location.href = saved;
-          return;
-        }
-
-        let dev = '';
-        try { dev = localStorage.getItem(DEV_KEY) || ''; } catch (_) {}
-        if (!dev) dev = crypto.randomUUID();
-        try { localStorage.setItem(DEV_KEY, dev); } catch (_) {}
-
-        const { data, error } = await supabase.rpc('claim_next_card_simple', {
-          p_tenant_slug: TENANT_SLUG,
-          p_device_key: dev,
-        });
-        const row = Array.isArray(data) ? data[0] : data;
-        if (!error && row?.ok && row?.token && row?.sig) {
-          const target = `${baseUrl()}?t=${encodeURIComponent(row.token)}&sig=${encodeURIComponent(row.sig)}`;
-          try { localStorage.setItem(URL_KEY, target); } catch (_) {}
-          location.href = target;
-          return;
-        }
-      } catch (_) {}
-
-      location.href = `${baseUrl()}?master=1`;
+    const setStatus = (msg, cls = '') => {
+      statusEl.textContent = msg;
+      statusEl.className = 'status' + (cls ? ' ' + cls : '');
     };
 
-    document.getElementById('openCardBtn').onclick = openCard;
-    if (new URLSearchParams(location.search).get('qr') === '1') openCard();
+    const getDeviceKey = () => {
+      let k = '';
+      try { k = localStorage.getItem(STORAGE_DEVICE) || ''; } catch (_) {}
+      if (!k) {
+        k = (crypto?.randomUUID ? crypto.randomUUID() : 'dev-' + Date.now() + '-' + Math.random().toString(16).slice(2));
+        try { localStorage.setItem(STORAGE_DEVICE, k); } catch (_) {}
+      }
+      return k;
+    };
+
+    const baseDir = () => location.pathname.replace(/[^/]*$/, '');
+
+    const openOrClaimCard = async () => {
+      openBtn.disabled = true;
+      setStatus('Stempelkarte wird geöffnet …');
+
+      try {
+        // 1. Falls dieses Gerät bereits eine Karte hat, direkt dorthin
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem(STORAGE_LINK) || 'null'); } catch (_) {}
+        if (saved?.token && saved?.sig) {
+          location.href = `${location.origin}${baseDir()}karte.html?t=${encodeURIComponent(saved.token)}&sig=${encodeURIComponent(saved.sig)}`;
+          return;
+        }
+
+        // 2. Sonst atomar nächste freie Karte ziehen (0002–0500)
+        const deviceKey = getDeviceKey();
+        const { data, error } = await supabase.rpc('claim_next_card_simple', {
+          p_tenant_slug: TENANT_SLUG,
+          p_device_key: deviceKey
+        });
+
+        const row = Array.isArray(data) ? data[0] : data;
+        if (error || !row?.ok || !row?.token || !row?.sig) {
+          if (row?.error === 'limit_500_reached') {
+            setStatus('Alle 500 Karten sind aktuell vergeben.', 'err');
+          } else {
+            setStatus('Verbindungsfehler. Bitte erneut tippen.', 'err');
+          }
+          openBtn.disabled = false;
+          return;
+        }
+
+        try {
+          localStorage.setItem(STORAGE_LINK, JSON.stringify({
+            token: row.token,
+            sig: row.sig,
+            card_number: row.card_number
+          }));
+        } catch (_) {}
+
+        location.href = `${location.origin}${baseDir()}karte.html?t=${encodeURIComponent(row.token)}&sig=${encodeURIComponent(row.sig)}`;
+      } catch (e) {
+        setStatus('Karte konnte nicht geöffnet werden. Bitte nochmal versuchen.', 'err');
+        openBtn.disabled = false;
+      }
+    };
+
+    openBtn.addEventListener('click', openOrClaimCard);
+
+    // Bei direktem QR-Scan (?qr=1) sofort weiterleiten
+    const params = new URLSearchParams(location.search);
+    if (params.get('qr') === '1') {
+      openOrClaimCard();
+    }
   </script>
 </body>
 </html>
