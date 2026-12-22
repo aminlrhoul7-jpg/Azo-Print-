@@ -13,103 +13,70 @@
       --bg: #06070a; --surface: #11151e; --surface-2: #1a202d; --inset: rgba(5, 7, 12, 0.58);
       --text: #f8f4eb; --muted: #b9b1a2; --gold: #e5be62; --gold-bright: #fff3c9;
       --gold-deep: #855e12; --gold-glow: rgba(229, 190, 98, 0.24);
-      --border: rgba(229, 190, 98, 0.36); --border-strong: rgba(255, 243, 201, 0.55);
-      --pill-bg: rgba(18, 22, 31, 0.88); --ok: #34d399; --err: #f87171;
-      --shadow: 0 28px 64px rgba(0, 0, 0, 0.62);
+      --border: rgba(229, 190, 98, 0.36); --pill-bg: rgba(18, 22, 31, 0.88);
+      --ok: #34d399; --err: #f87171; --shadow: 0 28px 64px rgba(0, 0, 0, 0.62);
     }
     html[data-theme="light"] {
       --bg: #eee7d8; --surface: #fffdf8; --surface-2: #f6f0e3; --inset: #e7decb;
-      --text: #16120c; --muted: #52483a; --gold: #9a7016; --gold-bright: #f5d88e;
-      --gold-deep: #664608; --gold-glow: rgba(154, 112, 22, 0.16);
-      --border: rgba(122, 88, 18, 0.38); --border-strong: rgba(154, 112, 22, 0.65);
+      --text: #16120c; --muted: #52483a; --gold: #9a7016; --gold-deep: #664608;
+      --gold-glow: rgba(154, 112, 22, 0.16); --border: rgba(122, 88, 18, 0.38);
       --pill-bg: rgba(255, 253, 248, 0.92); --ok: #0f766e; --err: #b91c1c;
       --shadow: 0 20px 44px rgba(24, 18, 8, 0.12);
     }
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; width: 100%; overflow-x: clip; min-height: 100dvh; }
     body {
-      background:
-        radial-gradient(ellipse 85% 42% at 50% 0%, var(--gold-glow), transparent 65%),
-        radial-gradient(circle at 15% 85%, rgba(229, 190, 98, 0.06), transparent 45%),
-        var(--bg);
+      background: radial-gradient(ellipse 85% 42% at 50% 0%, var(--gold-glow), transparent 65%), var(--bg);
       color: var(--text); font-family: "Inter", system-ui, -apple-system, sans-serif;
-      display: flex; justify-content: center; padding: 20px 14px 56px; -webkit-font-smoothing: antialiased;
+      display: flex; justify-content: center; padding: 20px 14px 56px;
     }
     .app { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 14px; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .nav-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .nav-left { display: flex; align-items: center; gap: 6px; }
     .pill {
       display: inline-flex; align-items: center; gap: 7px; padding: 9px 15px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--pill-bg); backdrop-filter: blur(10px);
-      color: var(--text); font-size: 12.5px; font-weight: 600; text-decoration: none; cursor: pointer;
+      border: 1px solid var(--border); background: var(--pill-bg); color: var(--text);
+      font-size: 12.5px; font-weight: 600; text-decoration: none; cursor: pointer;
     }
-    .theme-btn {
-      width: 38px; height: 38px; padding: 0; justify-content: center; border-radius: 999px;
-    }
-    .theme-btn svg { width: 17px; height: 17px; display: block; }
+    .theme-btn { width: 38px; height: 38px; padding: 0; justify-content: center; }
+    .theme-btn svg { width: 17px; height: 17px; }
     .panel {
       position: relative; overflow: hidden;
-      background:
-        linear-gradient(135deg, rgba(255, 243, 201, 0.15) 0%, rgba(255, 243, 201, 0.02) 38%, transparent 60%),
-        linear-gradient(170deg, var(--surface-2) 0%, var(--surface) 100%);
+      background: linear-gradient(170deg, var(--surface-2) 0%, var(--surface) 100%);
       border: 1px solid var(--border); border-radius: 28px; padding: 18px;
       display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow);
     }
-    .panel::before {
-      content: ""; position: absolute; inset: 6px; border-radius: 22px;
-      border: 1px solid rgba(229, 190, 98, 0.14); pointer-events: none;
-    }
-    .panel > * { position: relative; }
     .head-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .brand {
-      font-family: "Cormorant Garamond", Georgia, serif; font-size: 28px; font-weight: 700; letter-spacing: 0.06em;
-      background: linear-gradient(180deg, #fff8de 0%, var(--gold) 56%, var(--gold-deep) 100%);
-      -webkit-background-clip: text; background-clip: text; color: transparent; margin: 0;
-    }
-    html[data-theme="light"] .brand {
-      background: linear-gradient(180deg, #b8871d 0%, #6d4b09 100%);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
+      font-family: "Cormorant Garamond", Georgia, serif; font-size: 28px; font-weight: 700;
+      color: var(--gold); margin: 0;
     }
     .section-title { font-size: 13.5px; font-weight: 800; color: var(--gold); margin: 0; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; }
     .input, .textarea {
-      width: 100%; padding: 12px 14px; border-radius: 14px;
-      border: 1px solid var(--border); background: var(--inset); color: var(--text); font-size: 13.5px;
-      font-family: inherit;
+      width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--inset); color: var(--text); font-size: 13.5px; font-family: inherit;
     }
-    .textarea { min-height: 98px; resize: vertical; }
+    .textarea { min-height: 92px; resize: vertical; }
     .btn {
       padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border);
       background: var(--surface-2); color: var(--text); font-size: 12.5px; font-weight: 700; cursor: pointer;
     }
-    html[data-theme="light"] .btn { background: #fffdf8; }
     .btn-gold {
       background: linear-gradient(180deg, #fff3c9 0%, #e5be62 55%, #9a6e16 100%);
       color: #151008; border: 1px solid #7c560d; font-weight: 800;
-      box-shadow: 0 4px 0 #664608, 0 8px 18px rgba(229, 190, 98, 0.22);
     }
-    .btn-danger {
-      border-color: rgba(248, 113, 113, 0.52); color: var(--err); background: rgba(248, 113, 113, 0.08);
-    }
+    .btn-danger { border-color: rgba(248, 113, 113, 0.55); color: var(--err); background: rgba(248, 113, 113, 0.08); }
     .check-row {
-      display: flex; align-items: center; gap: 10px; padding: 11px 13px;
-      border-radius: 14px; background: var(--inset); border: 1px solid var(--border);
-      font-size: 13px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; gap: 10px; padding: 11px 13px; border-radius: 14px;
+      background: var(--inset); border: 1px solid var(--border); font-size: 13px; font-weight: 600;
     }
-    .check-row input { width: 18px; height: 18px; accent-color: var(--gold); cursor: pointer; }
     .kpi-box {
       padding: 12px 14px; border-radius: 16px; background: var(--inset); border: 1px solid var(--border);
-      display: flex; flex-direction: column; gap: 4px;
+      display: flex; flex-direction: column; gap: 3px;
     }
-    .cards-list {
-      display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; padding-right: 2px;
-    }
-    .preview-box {
-      padding: 14px 16px; border-radius: 18px; background: var(--inset);
-      border: 1px solid var(--border); border-left: 4px solid var(--gold);
-      display: flex; flex-direction: column; gap: 6px;
-    }
-    .meta { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.45; }
+    .cards-list { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; }
+    .meta { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.4; }
     .status { font-size: 12.5px; color: var(--muted); margin: 0; min-height: 18px; word-break: break-word; }
     .status.ok { color: var(--ok); }
     .status.err { color: var(--err); }
@@ -123,7 +90,7 @@
         <a class="pill" href="./index.html">← Start</a>
         <a class="pill" href="./kasse.html">Kasse</a>
       </div>
-      <button class="pill theme-btn" id="themeBtn" type="button" aria-label="Theme wechseln" title="Theme wechseln"></button>
+      <button class="pill theme-btn" id="themeBtn" type="button" aria-label="Theme wechseln"></button>
     </div>
 
     <section class="panel" id="loginPanel">
@@ -131,27 +98,24 @@
         <h1 class="brand">AZO STUDIO</h1>
         <span class="meta">Login</span>
       </div>
-      <p class="meta">Nach der Anmeldung stehen Live-Slogan, 14-Tage-Gruppe, Broadcast und PIN-geschütztes Audit zur Verfügung.</p>
       <input class="input" id="emailInput" type="email" autocomplete="email" placeholder="E-Mail (Studio)" />
       <input class="input" id="passwordInput" type="password" autocomplete="current-password" placeholder="Passwort" />
       <button class="btn btn-gold" id="loginBtn" type="button">Einloggen</button>
       <p class="status" id="loginStatus"></p>
     </section>
 
-    <div id="studioApp" class="hidden" aria-hidden="true" style="display:flex;flex-direction:column;gap:14px;">
-      <!-- 24/7 Live-Slogan -->
+    <div id="studioApp" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
       <section class="panel">
         <div class="head-row">
           <h2 class="section-title">24/7 Live-Slogan</h2>
           <button class="pill" id="logoutBtn" type="button">Logout</button>
         </div>
         <div class="row">
-          <input class="input" id="live24Input" type="text" maxlength="60" placeholder="z. B. 24/7 Live" style="flex:1;min-width:160px;" />
+          <input class="input" id="live24Input" type="text" maxlength="60" placeholder="z. B. DEIN LADEN" style="flex:1;min-width:160px;" />
           <button class="btn btn-gold" id="saveLive24Btn" type="button">Speichern</button>
         </div>
       </section>
 
-      <!-- 14-Tage-Gruppe -->
       <section class="panel">
         <div class="head-row">
           <h2 class="section-title">Ohne Stempel seit 14+ Tagen</h2>
@@ -163,65 +127,53 @@
         </div>
       </section>
 
-      <!-- Broadcast senden -->
       <section class="panel">
         <h2 class="section-title">Broadcast senden</h2>
         <select class="input" id="bcGroupSelect">
           <option value="inactive_14d">Ohne Stempel seit 14+ Tagen</option>
           <option value="all">Alle Karten</option>
         </select>
-        <input class="input" id="bcTitleInput" type="text" maxlength="80" value="10 Stempel = 5 € Rabatt" placeholder="Titel" />
-        <textarea class="textarea" id="bcMessageInput">Schon ab einem Einkaufswert von 5 € veredeln wir deinen Besuch mit einem Stempel. Wir würden uns freuen, dich heute wieder begrüßen zu dürfen – sichere dir den nächsten Schritt Richtung Prämie.</textarea>
+        <input class="input" id="bcTitleInput" type="text" maxlength="80" value="10 Stempel = 5 € Rabatt" />
+        <textarea class="textarea" id="bcMessageInput">Schon ab einem Einkaufswert von 5 € veredeln wir deinen Besuch mit einem Stempel.</textarea>
         <div class="row">
-          <input class="input" id="bcCtaInput" type="text" maxlength="40" value="Jetzt Stempel sichern" placeholder="Button-Text" style="flex:1;min-width:160px;" />
-          <input class="input" id="bcUrlInput" type="text" maxlength="120" value="./index.html" placeholder="Ziel-Link" style="flex:1;min-width:130px;" />
+          <input class="input" id="bcCtaInput" type="text" maxlength="40" value="Jetzt Stempel sichern" style="flex:1;min-width:150px;" />
+          <input class="input" id="bcUrlInput" type="text" maxlength="120" value="./index.html" style="flex:1;min-width:120px;" />
         </div>
         <label class="check-row" for="bcActiveCheckbox">
           <input id="bcActiveCheckbox" type="checkbox" checked />
           <span>Broadcast dauerhaft aktiv</span>
         </label>
-
-        <div class="preview-box">
-          <span class="meta" style="color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:0.08em;">Vorschau auf der Karte</span>
-          <strong id="prevTitle">10 Stempel = 5 € Rabatt</strong>
-          <p class="meta" id="prevMsg"></p>
-          <span class="pill" id="prevCta" style="align-self:flex-start;pointer-events:none;">Jetzt Stempel sichern</span>
-        </div>
-
         <button class="btn btn-gold" id="sendBroadcastBtn" type="button">Broadcast senden</button>
         <p class="status" id="studioStatus"></p>
       </section>
 
-      <!-- Audit mit 4-stelligem PIN, Teilen, CSV & Lösch-Protokoll -->
       <section class="panel" id="auditPanel">
-        <div class="head-row">
-          <h2 class="section-title">Audit · PIN · Export · Löschen</h2>
-          <button class="pill" id="refreshAuditBtn" type="button">↻ Laden</button>
+        <h2 class="section-title">Audit · PIN-geschützt (Wer · Wie · Wo · Wann · Was)</h2>
+
+        <div class="row">
+          <input class="input" id="auditPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="4-stelliger PIN (Pflicht)" style="flex:1;min-width:160px;" />
+          <button class="btn btn-gold" id="unlockAuditBtn" type="button">Entsperren &amp; Laden</button>
         </div>
 
         <div class="row">
-          <input class="input" id="currentPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Aktueller PIN" style="flex:1;min-width:110px;" />
-          <input class="input" id="newPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Neuer 4-stelliger PIN" style="flex:1;min-width:140px;" />
+          <input class="input" id="currentPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Aktueller PIN (leer falls neu)" style="flex:1;min-width:120px;" />
+          <input class="input" id="newPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Neuer 4-stelliger PIN" style="flex:1;min-width:120px;" />
           <button class="btn" id="savePinBtn" type="button">PIN setzen/ändern</button>
         </div>
 
         <div class="row">
-          <button class="btn" id="exportAuditCsvBtn" type="button" style="flex:1;">CSV herunterladen</button>
-          <button class="btn" id="shareAuditBtn" type="button" style="flex:1;">Audit teilen</button>
+          <button class="btn" id="exportAuditCsvBtn" type="button" style="flex:1;">CSV herunterladen (PIN)</button>
+          <button class="btn" id="shareAuditBtn" type="button" style="flex:1;">Audit teilen (PIN)</button>
+          <button class="btn btn-danger" id="deleteAuditBtn" type="button">Löschen (PIN)</button>
         </div>
 
-        <div class="row">
-          <input class="input" id="deletePinInput" type="password" inputmode="numeric" maxlength="4" placeholder="4-stelliger PIN zum Löschen" style="flex:1;min-width:160px;" />
-          <button class="btn btn-danger" id="deleteAuditBtn" type="button">Audit löschen</button>
-        </div>
-
-        <div class="kpi-box" id="lastDeletionBox">
+        <div class="kpi-box">
           <strong id="lastDeletionTitle">Letzte Löschung: keine Einträge</strong>
           <p class="meta" id="lastDeletionMeta"></p>
         </div>
 
         <div class="cards-list" id="auditList">
-          <p class="meta">Noch keine Audit-Einträge geladen.</p>
+          <p class="meta">Audit gesperrt – 4-stelligen PIN eingeben und entsperren.</p>
         </div>
         <p class="status" id="auditStatus"></p>
       </section>
@@ -234,96 +186,68 @@
     const TENANT_SLUG = "pilot-01";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
-    const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>`;
-
+    const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
+    const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>`;
     const themeBtn = document.getElementById("themeBtn");
-    function renderThemeIcon(t) {
-      themeBtn.innerHTML = t === "dark" ? ICON_SUN : ICON_MOON;
-      const label = t === "dark" ? "Hell-Modus aktivieren" : "Dunkel-Modus aktivieren";
-      themeBtn.setAttribute("aria-label", label);
-      themeBtn.setAttribute("title", label);
-    }
     function applyTheme(t) {
       document.documentElement.setAttribute("data-theme", t);
       localStorage.setItem("azo_theme", t);
-      renderThemeIcon(t);
+      themeBtn.innerHTML = t === "dark" ? ICON_SUN : ICON_MOON;
     }
     applyTheme(localStorage.getItem("azo_theme") || "dark");
-    themeBtn.addEventListener("click", () =>
-      applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark")
-    );
-
-    const setStatus = (msg, type = "") => {
-      const el = document.getElementById("studioStatus");
-      el.textContent = msg; el.className = `status ${type}`;
-    };
-    const setAuditStatus = (msg, type = "") => {
-      const el = document.getElementById("auditStatus");
-      el.textContent = msg; el.className = `status ${type}`;
-    };
+    themeBtn.addEventListener("click", () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
 
     let auditRows = [];
+    let verifiedPin = "";
     const pin4 = (v) => /^\d{4}$/.test(String(v || "").trim());
-
-    function setStudioVisibility(loggedIn) {
-      const loginPanel = document.getElementById("loginPanel");
-      const studioApp = document.getElementById("studioApp");
-      loginPanel.classList.toggle("hidden", loggedIn);
-      studioApp.classList.toggle("hidden", !loggedIn);
-      studioApp.setAttribute("aria-hidden", String(!loggedIn));
-      if (!loggedIn) {
-        auditRows = [];
-        document.getElementById("live24Input").value = "";
-        document.getElementById("inactiveCount").textContent = "0 Karten";
-        document.getElementById("inactiveNumbers").textContent = "Keine Karten seit 14+ Tagen ohne Stempel.";
-        document.getElementById("auditList").innerHTML = `<p class="meta">Noch keine Audit-Einträge geladen.</p>`;
-        document.getElementById("lastDeletionTitle").textContent = "Letzte Löschung: keine Einträge";
-        document.getElementById("lastDeletionMeta").textContent = "";
-        setStatus("");
-        setAuditStatus("");
-      }
-    }
-
-    function updatePreview() {
-      document.getElementById("prevTitle").textContent = document.getElementById("bcTitleInput").value.trim() || "10 Stempel = 5 € Rabatt";
-      document.getElementById("prevMsg").textContent = document.getElementById("bcMessageInput").value.trim();
-      document.getElementById("prevCta").textContent = document.getElementById("bcCtaInput").value.trim() || "Jetzt Stempel sichern";
-    }
-    ["bcTitleInput", "bcMessageInput", "bcCtaInput"].forEach(id => document.getElementById(id).addEventListener("input", updatePreview));
-    updatePreview();
+    const setStatus = (m, t = "") => { const e = document.getElementById("studioStatus"); e.textContent = m; e.className = `status ${t}`; };
+    const setAuditStatus = (m, t = "") => { const e = document.getElementById("auditStatus"); e.textContent = m; e.className = `status ${t}`; };
 
     function renderAudit() {
       const box = document.getElementById("auditList");
+      if (!verifiedPin) {
+        box.innerHTML = `<p class="meta">Audit gesperrt – 4-stelligen PIN eingeben und entsperren.</p>`;
+        return;
+      }
       if (!auditRows.length) {
         box.innerHTML = `<p class="meta">Keine Audit-Einträge vorhanden.</p>`;
         return;
       }
       box.innerHTML = auditRows.map(r => `
         <div class="kpi-box">
-          <strong>#${r.card_number} · ${r.action} (${r.delta >= 0 ? "+" : ""}${r.delta})</strong>
-          <p class="meta">${r.source || "Kasse"} · ${new Date(r.created_at).toLocaleString("de-DE")}</p>
+          <strong>WAS: #${r.card_number} · ${r.action} (${r.delta >= 0 ? "+" : ""}${r.delta})</strong>
+          <p class="meta">WER: ${r.actor_email || "unbekannt"} · WIE: ${r.details || "RPC"} · WO: ${r.source || "Kasse"}</p>
+          <p class="meta">WANN: ${new Date(r.created_at).toLocaleString("de-DE")}</p>
         </div>
       `).join("");
     }
 
-    async function loadAudit() {
-      const [{ data: logs }, { data: dels }] = await Promise.all([
-        sb.from("audit_logs").select("*").eq("tenant_slug", TENANT_SLUG).order("created_at", { ascending: false }).limit(100),
-        sb.from("audit_deletions").select("*").eq("tenant_slug", TENANT_SLUG).order("deleted_at", { ascending: false }).limit(1)
-      ]);
-      auditRows = Array.isArray(logs) ? logs : [];
-      renderAudit();
-
-      const lastDel = Array.isArray(dels) ? dels[0] : null;
+    async function loadDeletionInfo() {
+      const { data } = await sb.from("audit_deletions").select("*").eq("tenant_slug", TENANT_SLUG).order("deleted_at", { ascending: false }).limit(1);
+      const lastDel = Array.isArray(data) ? data[0] : null;
       if (lastDel) {
         document.getElementById("lastDeletionTitle").textContent = `Gelöscht von: ${lastDel.deleted_by_email}`;
-        document.getElementById("lastDeletionMeta").textContent =
-          `${lastDel.deleted_rows_count} Einträge am ${new Date(lastDel.deleted_at).toLocaleString("de-DE")}`;
+        document.getElementById("lastDeletionMeta").textContent = `${lastDel.deleted_rows_count} Einträge am ${new Date(lastDel.deleted_at).toLocaleString("de-DE")}`;
       }
     }
 
-    async function loadStudioData() {
+    async function loadAuditWithPin(pin) {
+      if (!pin4(pin)) { setAuditStatus("Bitte gültigen 4-stelligen PIN eingeben.", "err"); return false; }
+      const { data, error } = await sb.rpc("get_audit_logs_with_pin", { p_tenant_slug: TENANT_SLUG, p_pin: pin });
+      if (error) {
+        verifiedPin = ""; auditRows = []; renderAudit();
+        setAuditStatus(error.message, "err");
+        return false;
+      }
+      verifiedPin = pin;
+      auditRows = Array.isArray(data) ? data : [];
+      renderAudit();
+      await loadDeletionInfo();
+      setAuditStatus(`Audit entsperrt (${auditRows.length} Einträge).`, "ok");
+      return true;
+    }
+
+    async function loadSummary() {
       const [{ data: live }, { data: summary }] = await Promise.all([
         sb.rpc("get_studio_live24", { p_tenant_slug: TENANT_SLUG }),
         sb.rpc("get_inactive_14d_summary", { p_tenant_slug: TENANT_SLUG })
@@ -333,49 +257,20 @@
       const sumRow = Array.isArray(summary) ? summary[0] : summary;
       const count = Number(sumRow?.count ?? 0);
       document.getElementById("inactiveCount").textContent = `${count} Karten`;
-      document.getElementById("inactiveNumbers").textContent = count
-        ? `Nummern: ${(sumRow.card_numbers || []).join(", ")}`
-        : "Keine Karten seit 14+ Tagen ohne Stempel.";
-      await loadAudit();
-    }
-
-    async function sendBroadcastRpc(payload) {
-      const attempts = [
-        () => sb.rpc("save_studio_broadcast", {
-          p_tenant_slug: payload.slug, p_group: payload.group, p_title: payload.title,
-          p_message: payload.message, p_cta_text: payload.ctaText, p_cta_url: payload.ctaUrl, p_active: payload.active
-        }),
-        () => sb.rpc("save_studio_broadcast", {
-          p_tenant_slug: payload.slug, p_target_group: payload.group, p_title: payload.title,
-          p_message: payload.message, p_cta_text: payload.ctaText, p_cta_url: payload.ctaUrl, p_active: payload.active
-        }),
-        () => sb.from("tenants").update({
-          broadcast_title: payload.title,
-          broadcast_message: payload.message,
-          broadcast_cta_text: payload.ctaText,
-          broadcast_cta_url: payload.ctaUrl,
-          broadcast_group: payload.group,
-          broadcast_active: payload.active
-        }).eq("slug", payload.slug)
-      ];
-
-      let lastError = null;
-      for (const call of attempts) {
-        const res = await call();
-        if (!res.error) return { ok: true };
-        lastError = res.error;
-      }
-      return { ok: false, error: lastError };
+      document.getElementById("inactiveNumbers").textContent = count ? `Nummern: ${(sumRow.card_numbers || []).join(", ")}` : "Keine Karten seit 14+ Tagen ohne Stempel.";
+      await loadDeletionInfo();
     }
 
     function buildAuditCsv() {
-      const header = "Karte;Aktion;Delta;Quelle;Zeitpunkt";
-      const lines = auditRows.map(r => `${r.card_number};${r.action};${r.delta};${r.source || ""};${r.created_at}`);
+      const header = "Wer;Wie;Wo;Wann;Karte;Aktion;Delta;Details";
+      const lines = auditRows.map(r =>
+        `"${r.actor_email || ""}";"RPC";"${r.source || ""}";"${r.created_at}";"${r.card_number}";"${r.action}";${r.delta};"${r.details || ""}"`
+      );
       return [header, ...lines].join("\n");
     }
 
     document.getElementById("loginBtn").addEventListener("click", async () => {
-      const st = document.getElementById("loginStatus"); st.textContent = "Melde an…"; st.className = "status";
+      const st = document.getElementById("loginStatus"); st.textContent = "Melde an…";
       const { error } = await sb.auth.signInWithPassword({
         email: document.getElementById("emailInput").value.trim(),
         password: document.getElementById("passwordInput").value
@@ -383,91 +278,93 @@
       if (error) { st.textContent = error.message; st.className = "status err"; return; }
       st.textContent = ""; document.getElementById("passwordInput").value = ""; await checkSession();
     });
-
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      await sb.auth.signOut();
-      await checkSession();
-    });
-
-    document.getElementById("refreshSummaryBtn").addEventListener("click", loadStudioData);
-    document.getElementById("refreshAuditBtn").addEventListener("click", loadAudit);
+    document.getElementById("logoutBtn").addEventListener("click", async () => { verifiedPin = ""; auditRows = []; await sb.auth.signOut(); await checkSession(); });
+    document.getElementById("refreshSummaryBtn").addEventListener("click", loadSummary);
 
     document.getElementById("saveLive24Btn").addEventListener("click", async () => {
       const text = document.getElementById("live24Input").value.trim();
       const { error } = await sb.rpc("save_studio_live24", { p_tenant_slug: TENANT_SLUG, p_text: text });
-      setStatus(error ? `Live-Slogan fehlgeschlagen: ${error.message}` : "Live-Slogan gespeichert.", error ? "err" : "ok");
+      if (error) { setStatus(error.message, "err"); return; }
+      await sb.rpc("log_audit_entry", { p_tenant_slug: TENANT_SLUG, p_card_number: "LIVE", p_action: "Live-Slogan geändert", p_delta: 0, p_source: "studio.html", p_details: text });
+      setStatus("Live-Slogan gespeichert.", "ok");
     });
 
     document.getElementById("sendBroadcastBtn").addEventListener("click", async () => {
       const active = document.getElementById("bcActiveCheckbox").checked;
       const title = document.getElementById("bcTitleInput").value.trim();
       const message = document.getElementById("bcMessageInput").value.trim();
-      if (!title || !message) { setStatus("Bitte Titel und Nachricht ausfüllen.", "err"); return; }
-      setStatus("Sende Broadcast…");
-      const res = await sendBroadcastRpc({
-        slug: TENANT_SLUG, group: document.getElementById("bcGroupSelect").value, title, message,
-        ctaText: document.getElementById("bcCtaInput").value.trim() || "Jetzt Stempel sichern",
-        ctaUrl: document.getElementById("bcUrlInput").value.trim() || "./index.html", active
+      const group = document.getElementById("bcGroupSelect").value;
+      const ctaText = document.getElementById("bcCtaInput").value.trim() || "Jetzt Stempel sichern";
+      const ctaUrl = document.getElementById("bcUrlInput").value.trim() || "./index.html";
+      const { error } = await sb.rpc("save_studio_broadcast", {
+        p_tenant_slug: TENANT_SLUG, p_group: group, p_title: title, p_message: message,
+        p_cta_text: ctaText, p_cta_url: ctaUrl, p_active: active
       });
-      if (!res.ok) { setStatus(`Broadcast konnte nicht gesendet werden (${res.error?.message || "Fehler"}).`, "err"); return; }
-      setStatus(active ? "Broadcast gesendet und dauerhaft aktiv geschaltet." : "Broadcast gesendet (aktuell deaktiviert).", "ok");
+      if (error) { setStatus(error.message, "err"); return; }
+      await sb.rpc("log_audit_entry", { p_tenant_slug: TENANT_SLUG, p_card_number: "BC", p_action: "Broadcast gesendet", p_delta: 0, p_source: "studio.html", p_details: `${group} · ${title}` });
+      setStatus("Broadcast gesendet.", "ok");
+    });
+
+    document.getElementById("unlockAuditBtn").addEventListener("click", () => {
+      loadAuditWithPin(document.getElementById("auditPinInput").value.trim());
     });
 
     document.getElementById("savePinBtn").addEventListener("click", async () => {
       const curPin = document.getElementById("currentPinInput").value.trim();
       const newPin = document.getElementById("newPinInput").value.trim();
-      if (!pin4(newPin)) { setAuditStatus("Neuer PIN muss exakt 4 Ziffern haben.", "err"); return; }
+      if (!pin4(newPin)) { setAuditStatus("Neuer PIN muss 4 Ziffern haben.", "err"); return; }
       const { error } = await sb.rpc("set_or_change_audit_pin", {
         p_tenant_slug: TENANT_SLUG, p_current_pin: curPin || null, p_new_pin: newPin
       });
       if (error) { setAuditStatus(error.message, "err"); return; }
       document.getElementById("currentPinInput").value = "";
       document.getElementById("newPinInput").value = "";
-      setAuditStatus("4-stelliger Audit-PIN gespeichert.", "ok");
+      document.getElementById("auditPinInput").value = newPin;
+      await loadAuditWithPin(newPin);
+      setAuditStatus("4-stelliger PIN gespeichert und Audit entsperrt.", "ok");
     });
 
-    document.getElementById("exportAuditCsvBtn").addEventListener("click", () => {
+    document.getElementById("exportAuditCsvBtn").addEventListener("click", async () => {
+      const pin = document.getElementById("auditPinInput").value.trim() || verifiedPin;
+      if (!(await loadAuditWithPin(pin))) return;
       const blob = new Blob([buildAuditCsv()], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url; a.download = `azo-audit-${TENANT_SLUG}.csv`; a.click();
       URL.revokeObjectURL(url);
-      setAuditStatus("CSV heruntergeladen.", "ok");
+      setAuditStatus("CSV nach PIN-Prüfung heruntergeladen.", "ok");
     });
 
     document.getElementById("shareAuditBtn").addEventListener("click", async () => {
+      const pin = document.getElementById("auditPinInput").value.trim() || verifiedPin;
+      if (!(await loadAuditWithPin(pin))) return;
       const text = buildAuditCsv();
-      if (navigator.share) {
-        await navigator.share({ title: "AZO Audit Export", text });
-        setAuditStatus("Audit geteilt.", "ok");
-      } else {
-        await navigator.clipboard.writeText(text);
-        setAuditStatus("Audit in Zwischenablage kopiert.", "ok");
-      }
+      if (navigator.share) { await navigator.share({ title: "AZO Audit", text }); }
+      else { await navigator.clipboard.writeText(text); }
+      setAuditStatus("Audit nach PIN-Prüfung geteilt.", "ok");
     });
 
     document.getElementById("deleteAuditBtn").addEventListener("click", async () => {
-      const pin = document.getElementById("deletePinInput").value.trim();
+      const pin = document.getElementById("auditPinInput").value.trim();
       if (!pin4(pin)) { setAuditStatus("Bitte 4-stelligen PIN eingeben.", "err"); return; }
-      const { data, error } = await sb.rpc("delete_audit_logs_with_pin", {
-        p_tenant_slug: TENANT_SLUG, p_pin: pin
-      });
+      const { data, error } = await sb.rpc("delete_audit_logs_with_pin", { p_tenant_slug: TENANT_SLUG, p_pin: pin });
       if (error) { setAuditStatus(error.message, "err"); return; }
       const row = Array.isArray(data) ? data[0] : data;
-      document.getElementById("deletePinInput").value = "";
-      setAuditStatus(`Audit gelöscht (${row?.deleted_count ?? 0} Einträge) – gelöscht von ${row?.deleted_by || "Account"}.`, "ok");
-      await loadAudit();
+      verifiedPin = pin;
+      auditRows = [];
+      renderAudit();
+      await loadDeletionInfo();
+      setAuditStatus(`Gelöscht (${row?.deleted_count ?? 0}) von ${row?.deleted_by || "Account"}.`, "ok");
     });
 
     async function checkSession() {
       const { data: { session } } = await sb.auth.getSession();
-      const loggedIn = Boolean(session); setStudioVisibility(loggedIn);
-      if (loggedIn) await loadStudioData();
+      const loggedIn = Boolean(session);
+      document.getElementById("loginPanel").classList.toggle("hidden", loggedIn);
+      document.getElementById("studioApp").classList.toggle("hidden", !loggedIn);
+      if (loggedIn) await loadSummary();
     }
-    sb.auth.onAuthStateChange((_e, session) => {
-      const loggedIn = Boolean(session); setStudioVisibility(loggedIn);
-      if (loggedIn) loadStudioData();
-    });
+    sb.auth.onAuthStateChange(checkSession);
     checkSession();
   </script>
 </body>
