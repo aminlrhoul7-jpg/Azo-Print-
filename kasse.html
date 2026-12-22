@@ -34,7 +34,7 @@
     }
     .app { width: 100%; max-width: 470px; display: flex; flex-direction: column; gap: 16px; }
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .topbar-left { display: flex; align-items: center; gap: 8px; }
     .pill {
       display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border-radius: 999px;
       border: 1px solid var(--border); background: var(--pill-bg); color: var(--text); font-size: 13.5px; font-weight: 700; text-decoration: none; cursor: pointer;
@@ -104,11 +104,11 @@
 <body>
   <main class="app">
     <div class="topbar">
-      <a class="pill" href="./index.html?v=64">← Start</a>
-      <div class="topbar-right">
-        <a class="pill" href="./studio.html?v=64">Studio</a>
-        <button class="pill" id="themeBtn" type="button">Hell / Dunkel</button>
+      <div class="topbar-left">
+        <a class="pill" href="./index.html?v=66">← Start</a>
+        <a class="pill" href="./studio.html?v=66">Studio</a>
       </div>
+      <button class="pill" id="themeBtn" type="button">Hell / Dunkel</button>
     </div>
 
     <section class="panel" id="loginPanel">
