@@ -7,7 +7,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="./azo-tenant.js" onerror="window.__azoTenantMissing = true"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
   <script>
@@ -235,10 +234,10 @@
   </main>
 
   <script>
-    const SUPABASE_URL = window.AZO_CONFIG?.supabaseUrl || "https://dzewqqkridouerilyhmo.supabase.co";
-    const SUPABASE_ANON_KEY = window.AZO_CONFIG?.supabaseAnonKey || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
-    const TENANT_SLUG = window.AZO_CONFIG?.tenantSlug || "pilot-01";
-    const DEFAULT_START_URL = window.AZO_CONFIG?.startUrl || "https://shorturl.at/sB9AW";
+    const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
+    const TENANT_SLUG = "pilot-01";
+    const DEFAULT_START_URL = "https://shorturl.at/sB9AW";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const LUX_THEMES = {
