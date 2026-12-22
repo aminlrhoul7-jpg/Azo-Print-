@@ -26,9 +26,7 @@
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; width: 100%; overflow-x: clip; min-height: 100dvh; }
     body {
-      background:
-        radial-gradient(ellipse 85% 42% at 50% 0%, var(--gold-glow), transparent 65%),
-        var(--bg);
+      background: radial-gradient(ellipse 85% 42% at 50% 0%, var(--gold-glow), transparent 65%), var(--bg);
       color: var(--text); font-family: "Inter", system-ui, -apple-system, sans-serif;
       display: flex; justify-content: center; padding: 20px 14px 56px; -webkit-font-smoothing: antialiased;
     }
@@ -70,19 +68,14 @@
       background: rgba(229, 190, 98, 0.12); border: 1px solid var(--border);
       text-align: center; font-size: 14px; font-weight: 800; letter-spacing: 0.03em; color: var(--gold);
     }
-    .stamps-grid {
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
-    }
+    .stamps-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
     .stamp {
-      aspect-ratio: 1 / 1; border-radius: 16px;
-      border: 1px solid var(--border); background: var(--inset);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 13px; font-weight: 800; color: var(--muted);
+      aspect-ratio: 1 / 1; border-radius: 16px; border: 1px solid var(--border); background: var(--inset);
+      display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: var(--muted);
     }
     .stamp.filled {
       background: linear-gradient(180deg, #fff3c9 0%, #e5be62 55%, #9a6e16 100%);
-      color: #151008; border-color: #7c560d;
-      box-shadow: 0 4px 14px rgba(229, 190, 98, 0.28);
+      color: #151008; border-color: #7c560d; box-shadow: 0 4px 14px rgba(229, 190, 98, 0.28);
     }
     .meta-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .meta { font-size: 12px; color: var(--muted); margin: 0; }
@@ -96,7 +89,7 @@
       background: linear-gradient(180deg, #fff3c9 0%, #e5be62 55%, #9a6e16 100%);
       color: #151008; font-size: 12.5px; font-weight: 800; cursor: pointer;
     }
-    .status { font-size: 12.5px; color: var(--muted); margin: 0; min-height: 18px; }
+    .status { font-size: 12.5px; color: var(--muted); margin: 0; min-height: 18px; word-break: break-word; }
     .status.ok { color: var(--ok); }
     .status.err { color: var(--err); }
   </style>
@@ -115,7 +108,6 @@
       </div>
 
       <div class="reward-banner" id="rewardBanner">10 Stempel = Prämie</div>
-
       <div class="stamps-grid" id="stampsGrid"></div>
 
       <div class="meta-row">
@@ -143,7 +135,6 @@
 
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
     const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>`;
-
     const themeBtn = document.getElementById("themeBtn");
     function applyTheme(t) {
       document.documentElement.setAttribute("data-theme", t);
@@ -178,6 +169,17 @@
       el.className = `status ${type}`;
     }
 
+    function applyCardRow(row, statusMsg, statusType = "ok") {
+      const no = normCardNo(row.card_number) || "0001";
+      localStorage.setItem("azo_last_card", no);
+      document.getElementById("cardNoLabel").textContent = `#${no}`;
+      document.getElementById("lookupInput").value = no;
+      renderStamps(row.stamps);
+      document.getElementById("holderLabel").textContent = `Kunde: ${row.holder_name || "VIP-Gast"}`;
+      document.getElementById("redeemedLabel").textContent = `Eingelöst: ${Number(row.redeemed_count || 0)}`;
+      setStatus(statusMsg, statusType);
+    }
+
     async function loadCard(rawNo, { fallbackClaim = false } = {}) {
       const no = normCardNo(rawNo);
       if (!no || no === "0000") {
@@ -196,20 +198,22 @@
       });
       const row = Array.isArray(data) ? data[0] : data;
 
-      if (error || !row) {
+      if (error) {
+        renderStamps(0);
+        setStatus(`Fehler: ${error.message}`, "err");
+        return;
+      }
+
+      if (!row) {
         if (fallbackClaim) return claimNewCard();
         renderStamps(0);
         document.getElementById("holderLabel").textContent = "Kunde: —";
         document.getElementById("redeemedLabel").textContent = "Eingelöst: 0";
-        setStatus(error?.message || "Karte nicht gefunden.", "err");
+        setStatus(`Karte #${no} nicht gefunden.`, "err");
         return;
       }
 
-      localStorage.setItem("azo_last_card", row.card_number);
-      renderStamps(row.stamps);
-      document.getElementById("holderLabel").textContent = `Kunde: ${row.holder_name || "VIP-Gast"}`;
-      document.getElementById("redeemedLabel").textContent = `Eingelöst: ${Number(row.redeemed_count || 0)}`;
-      setStatus("Aktueller Stand geladen.", "ok");
+      applyCardRow(row, "Aktueller Stand geladen.", "ok");
     }
 
     async function claimNewCard() {
@@ -221,20 +225,15 @@
       const row = Array.isArray(data) ? data[0] : data;
 
       if (error || !row) {
+        localStorage.removeItem("azo_last_card");
         renderStamps(0);
         document.getElementById("holderLabel").textContent = "Kunde: —";
         document.getElementById("redeemedLabel").textContent = "Eingelöst: 0";
-        setStatus(error?.message || "Karte konnte nicht erstellt werden.", "err");
+        setStatus(`Fehler: ${error?.message || "Karte konnte nicht erstellt werden."}`, "err");
         return;
       }
 
-      localStorage.setItem("azo_last_card", row.card_number);
-      document.getElementById("cardNoLabel").textContent = `#${row.card_number}`;
-      document.getElementById("lookupInput").value = row.card_number;
-      renderStamps(row.stamps);
-      document.getElementById("holderLabel").textContent = `Kunde: ${row.holder_name || "VIP-Gast"}`;
-      document.getElementById("redeemedLabel").textContent = `Eingelöst: ${Number(row.redeemed_count || 0)}`;
-      setStatus(`Neue Karte #${row.card_number} zugewiesen.`, "ok");
+      applyCardRow(row, `Neue Karte #${row.card_number} zugewiesen.`, "ok");
     }
 
     document.getElementById("lookupForm").addEventListener("submit", (e) => {
