@@ -30,7 +30,12 @@
       color: var(--text); font-family: "Inter", system-ui, sans-serif;
       display: flex; flex-direction: column; justify-content: space-between; padding: 20px 16px 28px; overflow-x: hidden;
     }
-    .topbar { width: 100%; max-width: 520px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; position: relative; z-index: 2; }
+    .topbar {
+      width: 100%; max-width: 520px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+      position: relative; z-index: 2;
+    }
+    .topbar-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
     .pill {
       display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
       border: 1px solid var(--border); background: rgba(18, 21, 28, 0.78); backdrop-filter: blur(10px);
@@ -70,35 +75,16 @@
     .footer-links { width: 100%; max-width: 520px; margin: 18px auto 0; display: flex; justify-content: center; gap: 14px; font-size: 12px; position: relative; z-index: 2; }
     .footer-links a { padding: 6px 12px; border-radius: 999px; border: 1px solid transparent; color: var(--muted); text-decoration: none; }
     .footer-links a:hover { color: var(--gold); border-color: var(--border); }
-
-    .home-banner {
-      position: fixed; left: 14px; right: 14px; bottom: max(14px, env(safe-area-inset-bottom));
-      max-width: 480px; margin: 0 auto; z-index: 40;
-      background: linear-gradient(155deg, var(--surface-2), var(--surface));
-      border: 1px solid var(--gold); border-radius: 22px; padding: 14px 16px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.6), 0 8px 0 -4px var(--gold-deep);
-      display: flex; flex-direction: column; gap: 10px;
-    }
-    .home-banner-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .home-banner-title { margin: 0; font-size: 14px; font-weight: 700; color: var(--gold-bright); }
-    .home-banner-text { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--text); }
-    .home-banner-actions { display: flex; gap: 8px; align-items: center; }
-    .home-btn-primary {
-      flex: 1; padding: 10px 14px; border-radius: 12px; border: none; cursor: pointer;
-      background: linear-gradient(180deg, #fff0bd 0%, var(--gold) 55%, #b38324 100%);
-      color: #141009; font-size: 12.5px; font-weight: 800;
-    }
-    .home-btn-close {
-      padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
-      background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
-    }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <a class="pill" id="live24Link" href="./index.html"><span class="live-dot"></span><span id="live24Text">24/7 Live</span></a>
-    <button class="pill" id="themeBtn" type="button">Hell / Dunkel</button>
+    <div class="topbar-right">
+      <button class="pill" id="themeBtn" type="button">Hell / Dunkel</button>
+      <button class="pill hidden" id="addHomeBtn" type="button">+ Home-Bildschirm</button>
+    </div>
   </header>
   <div class="stage">
     <div class="aura"></div>
@@ -115,26 +101,12 @@
     <a href="./studio.html">Studio</a>
   </footer>
 
-  <section class="home-banner hidden" id="homeBanner" role="dialog" aria-live="polite">
-    <div class="home-banner-top">
-      <h2 class="home-banner-title">Zum Home-Bildschirm hinzufügen</h2>
-    </div>
-    <p class="home-banner-text" id="homeBannerText">
-      Lege AZO als Symbol auf deinem Home-Bildschirm ab, damit du deine Stempelkarte jederzeit schnell wiederfindest.
-    </p>
-    <div class="home-banner-actions">
-      <button class="home-btn-primary" id="homeConfirmBtn" type="button">Hinzufügen</button>
-      <button class="home-btn-close" id="homeDismissBtn" type="button">Später</button>
-    </div>
-  </section>
-
   <script>
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
     const TENANT_SLUG = "pilot-01";
     const STORAGE_KEY = `azo_card_${TENANT_SLUG}`;
     const DEVICE_KEY_STORAGE = `azo_device_key_${TENANT_SLUG}`;
-    const HOME_DISMISSED_SESSION_KEY = `azo_home_dismissed_session_${TENANT_SLUG}`;
     const HOME_INSTALLED_KEY = `azo_home_installed_${TENANT_SLUG}`;
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -183,12 +155,10 @@
       location.href = `./karte.html?t=${encodeURIComponent(row.token)}&sig=${encodeURIComponent(row.sig)}`;
     });
 
-    // --- AUTOMATISCHE MELDUNG FÜR HOME-BILDSCHIRM ---
+    // --- HOME-BILDSCHIRM-BUTTON UNTER HELL / DUNKEL ---
     let deferredPrompt = null;
-    const homeBanner = document.getElementById("homeBanner");
-    const homeBannerText = document.getElementById("homeBannerText");
-    const homeConfirmBtn = document.getElementById("homeConfirmBtn");
-    const homeDismissBtn = document.getElementById("homeDismissBtn");
+    const addHomeBtn = document.getElementById("addHomeBtn");
+    const msgEl = document.getElementById("msg");
 
     const isStandalone =
       window.matchMedia("(display-mode: standalone)").matches ||
@@ -200,58 +170,44 @@
       localStorage.setItem(HOME_INSTALLED_KEY, "1");
     }
 
-    function isAlreadyOnHomeScreen() {
-      return isStandalone || localStorage.getItem(HOME_INSTALLED_KEY) === "1";
-    }
-
-    function showHomeBannerIfNeeded() {
-      if (isAlreadyOnHomeScreen()) {
-        homeBanner.classList.add("hidden");
-        return;
-      }
-      if (sessionStorage.getItem(HOME_DISMISSED_SESSION_KEY) === "1") return;
-      if (isIOS) {
-        homeBannerText.innerHTML = "Auf dem iPhone: Unten in Safari auf <strong>Teilen</strong> tippen und <strong>Zum Home-Bildschirm</strong> wählen.";
-        homeConfirmBtn.textContent = "Verstanden";
-      }
-      homeBanner.classList.remove("hidden");
+    function updateHomeButtonVisibility() {
+      const alreadyAdded = isStandalone || localStorage.getItem(HOME_INSTALLED_KEY) === "1";
+      addHomeBtn.classList.toggle("hidden", alreadyAdded);
     }
 
     window.addEventListener("appinstalled", () => {
       localStorage.setItem(HOME_INSTALLED_KEY, "1");
-      homeBanner.classList.add("hidden");
+      updateHomeButtonVisibility();
+      msgEl.textContent = "Zum Home-Bildschirm hinzugefügt.";
+      msgEl.className = "msg";
     });
 
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      showHomeBannerIfNeeded();
+      updateHomeButtonVisibility();
     });
 
-    homeConfirmBtn.addEventListener("click", async () => {
+    addHomeBtn.addEventListener("click", async () => {
       if (deferredPrompt) {
         deferredPrompt.prompt();
         const result = await deferredPrompt.userChoice;
         deferredPrompt = null;
         if (result.outcome === "accepted") {
           localStorage.setItem(HOME_INSTALLED_KEY, "1");
-          homeBanner.classList.add("hidden");
+          updateHomeButtonVisibility();
+          msgEl.textContent = "Zum Home-Bildschirm hinzugefügt.";
+          msgEl.className = "msg";
         }
         return;
       }
-      if (isIOS) {
-        homeBannerText.innerHTML = "Tippe jetzt unten auf <strong>Teilen</strong> (□↑) → <strong>Zum Home-Bildschirm</strong>.";
-        return;
-      }
-      homeBannerText.innerHTML = "Im Browser-Menü (⋮) auf <strong>Zum Startbildschirm hinzufügen</strong> tippen.";
+      msgEl.className = "msg";
+      msgEl.textContent = isIOS
+        ? "iPhone: Unten auf Teilen (□↑) → Zum Home-Bildschirm."
+        : "Browser-Menü (⋮) → Zum Startbildschirm hinzufügen.";
     });
 
-    homeDismissBtn.addEventListener("click", () => {
-      sessionStorage.setItem(HOME_DISMISSED_SESSION_KEY, "1");
-      homeBanner.classList.add("hidden");
-    });
-
-    setTimeout(showHomeBannerIfNeeded, 600);
+    updateHomeButtonVisibility();
     loadLive24();
   </script>
 </body>
