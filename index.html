@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-theme="dark">
+<html lang="de" data-style="royal-gold">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
@@ -9,71 +9,79 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root {
+    :root, html[data-style="royal-gold"] {
       --bg: #07080b; --surface: #12151c; --surface-2: #1c212d; --text: #f7f3ea;
-      --muted: #aca598; --gold: #e4bd61; --gold-bright: #fff0bd; --gold-deep: #8b6314;
-      --gold-soft: rgba(228, 189, 97, 0.16); --border: rgba(228, 189, 97, 0.34);
+      --muted: #aca598; --accent: #e4bd61; --accent-bright: #fff0bd; --accent-deep: #8b6314;
+      --accent-soft: rgba(228,189,97,0.16); --border: rgba(228,189,97,0.36);
     }
-    html[data-theme="light"] {
+    html[data-style="obsidian"] {
+      --bg: #050506; --surface: #0e1014; --surface-2: #171a21; --text: #f4f5f8;
+      --muted: #98a0b0; --accent: #d4af37; --accent-bright: #f7e7a6; --accent-deep: #5a4810;
+      --accent-soft: rgba(212,175,55,0.14); --border: rgba(212,175,55,0.32);
+    }
+    html[data-style="ivory"] {
       --bg: #f4efe4; --surface: #ffffff; --surface-2: #efe8d8; --text: #181510;
-      --muted: #6c6355; --gold: #9e761e; --gold-bright: #e0b95c; --gold-deep: #6b4e10;
-      --gold-soft: rgba(158, 118, 30, 0.12); --border: rgba(158, 118, 30, 0.32);
+      --muted: #6c6355; --accent: #9e761e; --accent-bright: #e0b95c; --accent-deep: #6b4e10;
+      --accent-soft: rgba(158,118,30,0.12); --border: rgba(158,118,30,0.34);
+    }
+    html[data-style="emerald"] {
+      --bg: #06120e; --surface: #0d2019; --surface-2: #153127; --text: #eef7f3;
+      --muted: #9dbcb0; --accent: #d8b25a; --accent-bright: #fff0c2; --accent-deep: #1b5e45;
+      --accent-soft: rgba(216,178,90,0.16); --border: rgba(216,178,90,0.36);
+    }
+    html[data-style="burgundy"] {
+      --bg: #120609; --surface: #210c12; --surface-2: #33131c; --text: #faf0f3;
+      --muted: #c9a6b0; --accent: #e6be6a; --accent-bright: #fff1c9; --accent-deep: #6b1d32;
+      --accent-soft: rgba(230,190,106,0.16); --border: rgba(230,190,106,0.36);
     }
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; width: 100%; overflow-x: clip; min-height: 100dvh; }
     body {
-      background: radial-gradient(circle at 50% 0%, rgba(228, 189, 97, 0.22), transparent 52%), var(--bg);
+      background: radial-gradient(circle at 50% 0%, var(--accent-soft), transparent 54%), var(--bg);
       color: var(--text); font-family: "Inter", system-ui, sans-serif;
       display: flex; justify-content: center; padding: 20px 14px 48px;
     }
     .app { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 14px; }
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .pill {
-      display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 999px;
       border: 1px solid var(--border); background: var(--surface); color: var(--text);
       font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer;
     }
     .hero {
-      background: linear-gradient(155deg, rgba(255, 240, 189, 0.14), transparent 45%), linear-gradient(170deg, var(--surface-2), var(--surface));
-      border: 1px solid var(--border); border-radius: 28px; padding: 26px 20px 22px;
-      text-align: center; box-shadow: 0 22px 48px rgba(0,0,0,0.42);
+      background: linear-gradient(155deg, rgba(255,240,189,0.14), transparent 45%), linear-gradient(170deg, var(--surface-2), var(--surface));
+      border: 1px solid var(--border); border-radius: 28px; padding: 24px 18px 20px; text-align: center;
     }
-    .crown-logo {
-      width: 66px; height: 50px; margin: 0 auto 12px; display: block;
-      filter: drop-shadow(0 6px 14px rgba(228, 189, 97, 0.35));
-    }
+    .crown-logo { width: 66px; height: 50px; margin: 0 auto 10px; display: block; filter: drop-shadow(0 6px 14px var(--accent-soft)); }
     .hero h1 {
-      margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 32px; letter-spacing: 0.06em;
-      background: linear-gradient(180deg, #fff5d6 0%, var(--gold) 58%, var(--gold-deep) 100%);
+      margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 30px; letter-spacing: 0.05em;
+      background: linear-gradient(180deg, #fff5d6 0%, var(--accent) 58%, var(--accent-deep) 100%);
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    .hero p { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+    .hero p { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); }
     .btn-gold {
-      width: 100%; margin-top: 18px; padding: 14px 16px; border: none; border-radius: 16px;
-      background: linear-gradient(180deg, #fff0bd 0%, var(--gold) 55%, #b38324 100%);
+      width: 100%; margin-top: 16px; padding: 14px 16px; border: none; border-radius: 16px;
+      background: linear-gradient(180deg, var(--accent-bright) 0%, var(--accent) 60%, var(--accent-deep) 100%);
       color: #141009; font-size: 14.5px; font-weight: 800; cursor: pointer;
-      box-shadow: 0 5px 0 #6f4e0f;
     }
-    .grid-links { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .card-box {
       background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
-      padding: 16px; display: flex; flex-direction: column; gap: 10px;
+      padding: 15px; display: flex; flex-direction: column; gap: 10px;
     }
-    .card-box h2 { margin: 0; font-size: 14px; color: var(--gold-bright); display: flex; justify-content: space-between; align-items: center; }
-    .badge {
-      background: var(--gold-soft); border: 1px solid var(--border); color: var(--gold-bright);
-      font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+    .card-box h2 { margin: 0; font-size: 14px; color: var(--accent-bright); display: flex; justify-content: space-between; align-items: center; }
+    .badge { background: var(--accent-soft); border: 1px solid var(--border); color: var(--accent-bright); font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
+    .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .swatch {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      border-radius: 13px; padding: 8px 4px; font-size: 11px; font-weight: 700; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
     }
-    .nums { display: flex; flex-wrap: wrap; gap: 6px; min-height: 24px; }
-    .num-chip {
-      font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 9px;
-      background: rgba(0,0,0,0.28); border: 1px solid var(--border); color: var(--text);
-    }
-    .btn-sec {
-      display: inline-flex; justify-content: center; align-items: center; text-decoration: none;
-      padding: 11px 13px; border-radius: 13px; border: 1px solid var(--border);
-      background: var(--surface-2); color: var(--text); font-size: 12.5px; font-weight: 700; cursor: pointer;
-    }
+    .swatch.active { outline: 2px solid var(--accent-bright); }
+    .dot { width: 20px; height: 20px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.35); }
+    .nums { display: flex; flex-wrap: wrap; gap: 6px; min-height: 22px; }
+    .num-chip { font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 9px; background: rgba(0,0,0,0.26); border: 1px solid var(--border); }
+    .btn-sec { display: inline-flex; justify-content: center; align-items: center; text-decoration: none; padding: 11px 13px; border-radius: 13px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 12.5px; font-weight: 700; }
+    .grid-links { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .muted { font-size: 12px; color: var(--muted); margin: 0; }
   </style>
 </head>
@@ -81,43 +89,42 @@
   <main class="app">
     <div class="topbar">
       <span class="pill" id="live24Pill">● 24/7 Live</span>
-      <button class="pill" id="themeBtn" type="button">Hell / Dunkel</button>
+      <a class="pill" href="./studio.html">Studio</a>
     </div>
 
     <section class="hero">
-      <!-- 5-Zacken-Kronen-Emblem (Logo) -->
       <svg class="crown-logo" viewBox="0 0 100 72" fill="none" aria-label="AZO Krone Logo">
         <defs>
-          <linearGradient id="crownGold" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#fff3c9" />
-            <stop offset="55%" stop-color="#e4bd61" />
-            <stop offset="100%" stop-color="#8b6314" />
+          <linearGradient id="crownGoldIndex" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fff3c9" /><stop offset="55%" stop-color="#e4bd61" /><stop offset="100%" stop-color="#8b6314" />
           </linearGradient>
         </defs>
-        <path d="M10 54 L6 20 L27 37 L50 10 L73 37 L94 20 L90 54 Z" fill="url(#crownGold)" stroke="#fff0bd" stroke-width="2" stroke-linejoin="round" />
-        <rect x="12" y="57" width="76" height="9" rx="4.5" fill="url(#crownGold)" />
-        <circle cx="50" cy="7" r="4" fill="#fff0bd" />
-        <circle cx="26" cy="34" r="3.2" fill="#fff0bd" />
-        <circle cx="74" cy="34" r="3.2" fill="#fff0bd" />
-        <circle cx="6" cy="17" r="3.2" fill="#fff0bd" />
-        <circle cx="94" cy="17" r="3.2" fill="#fff0bd" />
+        <path d="M10 54 L6 20 L27 37 L50 10 L73 37 L94 20 L90 54 Z" fill="url(#crownGoldIndex)" stroke="#fff0bd" stroke-width="2" stroke-linejoin="round" />
+        <rect x="12" y="57" width="76" height="9" rx="4.5" fill="url(#crownGoldIndex)" />
+        <circle cx="50" cy="7" r="4" fill="#fff0bd" /><circle cx="26" cy="34" r="3.2" fill="#fff0bd" /><circle cx="74" cy="34" r="3.2" fill="#fff0bd" />
+        <circle cx="6" cy="17" r="3.2" fill="#fff0bd" /><circle cx="94" cy="17" r="3.2" fill="#fff0bd" />
       </svg>
-
-      <h1>AZO CLUB</h1>
+      <h1>AZO STEMPELKARTE</h1>
       <p>Digitale Stempelkarte — 10 Stempel sammeln und Prämie sichern.</p>
       <button class="btn-gold" id="openCardBtn" type="button">Meine Stempelkarte öffnen</button>
-      <p class="muted" id="claimStatus" style="margin-top:10px;">Bereit</p>
+      <p class="muted" id="claimStatus" style="margin-top:10px;">Herzlich willkommen</p>
     </section>
 
     <section class="card-box">
-      <h2>
-        <span>Ohne Stempel seit 14+ Tagen</span>
-        <span class="badge" id="inactiveCount">0 Nr.</span>
-      </h2>
-      <p class="muted">Für diese Gruppe kannst du gezielt ein Extra-Angebot verschicken.</p>
-      <div class="nums" id="inactiveNums">
-        <span class="muted">Lade Auswertung…</span>
+      <h2><span>Kartenfarbe (wie Flyer-Editor)</span><span class="badge" id="styleLabel">Royal Gold</span></h2>
+      <div class="swatches" id="styleSwatches">
+        <button class="swatch active" data-style="royal-gold" data-label="Royal Gold" type="button"><span class="dot" style="background:#e4bd61"></span>Gold</button>
+        <button class="swatch" data-style="obsidian" data-label="Obsidian" type="button"><span class="dot" style="background:#1c212d"></span>Dark</button>
+        <button class="swatch" data-style="ivory" data-label="Elfenbein" type="button"><span class="dot" style="background:#f4efe4"></span>Creme</button>
+        <button class="swatch" data-style="emerald" data-label="Smaragd" type="button"><span class="dot" style="background:#1b5e45"></span>Grün</button>
+        <button class="swatch" data-style="burgundy" data-label="Burgunder" type="button"><span class="dot" style="background:#6b1d32"></span>Wein</button>
       </div>
+    </section>
+
+    <section class="card-box">
+      <h2><span>Ohne Stempel seit 14+ Tagen</span><span class="badge" id="inactiveCount">0 Nr.</span></h2>
+      <p class="muted">Für diese Gruppe kannst du gezielt ein Extra-Angebot verschicken.</p>
+      <div class="nums" id="inactiveNums"><span class="muted">Lade Auswertung…</span></div>
       <a class="btn-sec" href="./studio.html?group=inactive_14d">Extra-Angebot im Studio senden</a>
     </section>
 
@@ -133,19 +140,25 @@
     const TENANT_SLUG = "pilot-01";
     const STORAGE_KEY = `azo_card_${TENANT_SLUG}`;
     const DEVICE_KEY_STORAGE = `azo_device_key_${TENANT_SLUG}`;
+    const STYLE_KEY = `azo_card_style_${TENANT_SLUG}`;
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const themeBtn = document.getElementById("themeBtn");
-    function applyTheme(t) { document.documentElement.setAttribute("data-theme", t); localStorage.setItem("azo_theme", t); }
-    applyTheme(localStorage.getItem("azo_theme") || "dark");
-    themeBtn.addEventListener("click", () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+    function applyStyle(style, label) {
+      document.documentElement.setAttribute("data-style", style);
+      localStorage.setItem(STYLE_KEY, style);
+      document.getElementById("styleLabel").textContent = label || style;
+      document.querySelectorAll(".swatch").forEach(btn => {
+        const active = btn.dataset.style === style;
+        btn.classList.toggle("active", active);
+        if (active && !label) document.getElementById("styleLabel").textContent = btn.dataset.label;
+      });
+    }
+    applyStyle(localStorage.getItem(STYLE_KEY) || "royal-gold");
+    document.querySelectorAll(".swatch").forEach(btn => btn.addEventListener("click", () => applyStyle(btn.dataset.style, btn.dataset.label)));
 
     function getDeviceKey() {
       let key = localStorage.getItem(DEVICE_KEY_STORAGE);
-      if (!key) {
-        key = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(36).slice(2));
-        localStorage.setItem(DEVICE_KEY_STORAGE, key);
-      }
+      if (!key) { key = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(36).slice(2)); localStorage.setItem(DEVICE_KEY_STORAGE, key); }
       return key;
     }
 
@@ -160,44 +173,30 @@
       const listEl = document.getElementById("inactiveNums");
       const { data, error } = await sb.rpc("get_inactive_14d_summary", { p_tenant_slug: TENANT_SLUG });
       const row = Array.isArray(data) ? data[0] : data;
-      if (error || !row) {
-        countEl.textContent = "—";
-        listEl.innerHTML = `<span class="muted">Auswertung derzeit nicht verfügbar.</span>`;
-        return;
-      }
+      if (error || !row) { countEl.textContent = "—"; listEl.innerHTML = `<span class="muted">Auswertung derzeit nicht verfügbar.</span>`; return; }
       const count = Number(row.inactive_count || 0);
       const nums = Array.isArray(row.card_numbers) ? row.card_numbers : [];
       countEl.textContent = `${count} Nr.`;
-      if (!nums.length) {
-        listEl.innerHTML = `<span class="muted">Aktuell keine Karten seit 14 Tagen ohne Stempel.</span>`;
-        return;
-      }
-      listEl.innerHTML = nums.map(n => `<span class="num-chip">#${n}</span>`).join("");
+      listEl.innerHTML = nums.length ? nums.map(n => `<span class="num-chip">#${n}</span>`).join("") : `<span class="muted">Aktuell keine Karten seit 14 Tagen ohne Stempel.</span>`;
     }
 
     document.getElementById("openCardBtn").addEventListener("click", async () => {
       const statusEl = document.getElementById("claimStatus");
       statusEl.textContent = "Öffne Karte…";
+      const style = localStorage.getItem(STYLE_KEY) || "royal-gold";
       try {
         const local = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
         if (local?.token && local?.sig) {
-          location.href = `./karte.html?t=${encodeURIComponent(local.token)}&sig=${encodeURIComponent(local.sig)}`;
+          location.href = `./karte.html?t=${encodeURIComponent(local.token)}&sig=${encodeURIComponent(local.sig)}&style=${encodeURIComponent(style)}`;
           return;
         }
       } catch {}
-      const { data, error } = await sb.rpc("claim_next_card_simple", {
-        p_tenant_slug: TENANT_SLUG,
-        p_device_key: getDeviceKey()
-      });
+      const { data, error } = await sb.rpc("claim_next_card_simple", { p_tenant_slug: TENANT_SLUG, p_device_key: getDeviceKey() });
       const row = Array.isArray(data) ? data[0] : data;
-      if (error || !row?.ok || !row.token || !row.sig) {
-        statusEl.textContent = "Karte konnte nicht geladen werden.";
-        return;
-      }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        token: row.token, sig: row.sig, card_number: row.card_number, holder_name: "", stamps: 0, redeemed_count: 0
-      }));
-      location.href = `./karte.html?t=${encodeURIComponent(row.token)}&sig=${encodeURIComponent(row.sig)}`;
+      if (error || !row?.ok || !row.token || !row.sig) { statusEl.textContent = "Karte konnte nicht geladen werden."; return; }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ token: row.token, sig: row.sig, card_number: row.card_number, holder_name: "", stamps: 0, redeemed_count: 0 }));
+      statusEl.textContent = "Herzlich willkommen";
+      location.href = `./karte.html?t=${encodeURIComponent(row.token)}&sig=${encodeURIComponent(row.sig)}&style=${encodeURIComponent(style)}`;
     });
 
     loadLive24();
