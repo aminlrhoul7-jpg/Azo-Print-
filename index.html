@@ -86,15 +86,15 @@
     }
     .ticker-track {
       display: inline-block; white-space: nowrap; font-size: 14px; font-weight: 600; color: var(--text);
-      animation: marquee-ltr 32s linear infinite;
+      animation: marquee-rtl 32s linear infinite;
     }
     .ticker-box:hover .ticker-track,
     .ticker-box:active .ticker-track {
       animation-play-state: paused;
     }
-    @keyframes marquee-ltr {
-      0% { transform: translateX(-50%); }
-      100% { transform: translateX(0); }
+    @keyframes marquee-rtl {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
     }
     .shop-card { padding: 18px 20px; display: flex; align-items: center; justify-content: center; gap: 14px; }
     .snake-svg { width: 104px; height: 30px; flex: 0 0 auto; }
@@ -107,8 +107,8 @@
   <main class="app">
     <div class="topbar">
       <div class="nav-group">
-        <a class="pill" href="./kasse.html?v=67">Kasse</a>
-        <a class="pill" href="./studio.html?v=67">Studio</a>
+        <a class="pill" href="./kasse.html?v=69">Kasse</a>
+        <a class="pill" href="./studio.html?v=69">Studio</a>
       </div>
       <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
     </div>
@@ -120,7 +120,7 @@
       </svg>
       <h1 class="title">AZO STEMPELKARTE</h1>
       <p class="reward-gold" id="rewardTitle">10 Stempel = Prämie</p>
-      <a class="cta-btn" href="./karte.html?new=1&v=67">Meine Stempelkarte öffnen</a>
+      <a class="cta-btn" href="./karte.html?new=1&v=69">Meine Stempelkarte öffnen</a>
       <p class="welcome">Herzlich willkommen</p>
     </section>
 
