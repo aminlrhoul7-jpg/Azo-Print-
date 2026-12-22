@@ -15,6 +15,8 @@
       --gold-glow: rgba(229, 190, 98, 0.16); --border: rgba(229, 190, 98, 0.34);
       --pill-bg: rgba(18, 17, 15, 0.92); --ok: #34d399; --err: #f87171;
       --danger-bg: rgba(92, 24, 34, 0.36); --danger-border: rgba(248, 113, 113, 0.42);
+      --redeem-locked-bg: rgba(127, 29, 29, 0.42); --redeem-locked-border: rgba(248, 113, 113, 0.65); --redeem-locked-text: #fecaca;
+      --redeem-ready-bg: linear-gradient(180deg, #6ee7b7 0%, #10b981 55%, #047857 100%); --redeem-ready-border: rgba(167, 243, 208, 0.6); --redeem-ready-text: #062319;
       --shadow: 0 24px 60px rgba(0, 0, 0, 0.68);
     }
     html[data-theme="light"] {
@@ -23,6 +25,8 @@
       --gold-glow: rgba(154, 112, 22, 0.14); --border: rgba(122, 88, 18, 0.34);
       --pill-bg: rgba(255, 253, 248, 0.94); --ok: #0f766e; --err: #b91c1c;
       --danger-bg: rgba(254, 226, 226, 0.85); --danger-border: rgba(185, 28, 28, 0.4);
+      --redeem-locked-bg: rgba(254, 202, 202, 0.92); --redeem-locked-border: rgba(185, 28, 28, 0.65); --redeem-locked-text: #7f1d1d;
+      --redeem-ready-bg: linear-gradient(180deg, #34d399 0%, #059669 60%, #065f46 100%); --redeem-ready-border: rgba(16, 185, 129, 0.65); --redeem-ready-text: #ffffff;
       --shadow: 0 18px 42px rgba(24, 18, 8, 0.12);
     }
     *, *::before, *::after { box-sizing: border-box; }
@@ -73,6 +77,22 @@
     .btn.ghost { background: var(--inset); color: var(--text); border: 1px solid rgba(229, 190, 98, 0.24); font-weight: 600; }
     .btn.compact { padding: 0 18px; white-space: nowrap; }
     .btn.danger { width: 100%; background: var(--danger-bg); color: var(--err); border: 1px solid var(--danger-border); font-weight: 700; }
+    .btn.redeem-locked {
+      background: var(--redeem-locked-bg);
+      color: var(--redeem-locked-text);
+      border: 1px solid var(--redeem-locked-border);
+      font-weight: 700;
+      opacity: 0.92;
+      cursor: not-allowed;
+    }
+    .btn.redeem-ready {
+      background: var(--redeem-ready-bg);
+      color: var(--redeem-ready-text);
+      border: 1px solid var(--redeem-ready-border);
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+    }
     .card-list { display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; padding-right: 4px; }
     .card-item {
       width: 100%; text-align: left; padding: 14px 16px; border-radius: 18px;
@@ -107,8 +127,8 @@
   <main class="app">
     <div class="topbar">
       <div class="topbar-left">
-        <a class="pill" href="./index.html?v=66">← Start</a>
-        <a class="pill" href="./studio.html?v=66">Studio</a>
+        <a class="pill" href="./index.html?v=68">← Start</a>
+        <a class="pill" href="./studio.html?v=68">Studio</a>
       </div>
       <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
     </div>
@@ -139,7 +159,7 @@
         <div class="grid-3">
           <button class="btn" id="addStampBtn" type="button">+1 Stempel</button>
           <button class="btn ghost" id="subStampBtn" type="button">-1 Stempel</button>
-          <button class="btn ghost" id="redeemBtn" type="button">Prämie<br />einlösen</button>
+          <button class="btn redeem-locked" id="redeemBtn" type="button" aria-disabled="true">Prämie<br />einlösen</button>
         </div>
         <button class="btn danger" id="deleteCardBtn" type="button">Karte löschen</button>
         <p class="hint" id="bookingHint">Karte antippen oder Nummer eingeben.</p>
@@ -214,12 +234,25 @@
       });
     }
 
-    let tenantId = null, allCards = [], activeCard = null, only14Days = false;
+    let tenantId = null, allCards = [], activeCard = null, only14Days = false, currentActor = "Kasse";
     const normNo = (v) => { const d = String(v || "").replace(/\D/g, ""); return d ? d.padStart(4, "0") : ""; };
     const displayHolder = (v) => {
       const s = String(v || "").trim();
       return (!s || s.toLowerCase() === "vip-gast") ? "Kunde" : s;
     };
+    function formatStampTimestamp(date = new Date()) {
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+    }
+    function syncRedeemButton() {
+      const btn = document.getElementById("redeemBtn");
+      const stamps = Number(activeCard?.stamps || 0);
+      const ready = Boolean(activeCard) && stamps >= 10;
+      btn.classList.toggle("redeem-ready", ready);
+      btn.classList.toggle("redeem-locked", !ready);
+      btn.setAttribute("aria-disabled", String(!ready));
+      btn.title = ready ? "Prämie jetzt einlösen (10/10 erreicht)" : `Erst bei 10/10 Stempeln freigeschaltet (aktuell ${stamps}/10)`;
+    }
     function setMsg(id, msg, type = "") { const el = document.getElementById(id); el.textContent = msg; el.className = `status ${type}`; }
     async function ensureTenant() {
       if (tenantId) return tenantId;
@@ -242,6 +275,7 @@
       document.getElementById("bookingHint").textContent = card
         ? `Gewählt: #${card.card_number} · ${displayHolder(card.holder_name)} (${card.stamps}/10)`
         : "Karte antippen oder Nummer eingeben.";
+      syncRedeemButton();
       renderList();
     }
     function renderList() {
@@ -278,15 +312,29 @@
       setMsg("posStatus", "Übersicht aktualisiert.", "ok");
     }
     async function writeAudit(cardNo, action, delta, details = "") {
-      await sb.rpc("log_audit_entry", { p_tenant_slug: TENANT_SLUG, p_card_number: cardNo, p_action: action, p_delta: delta, p_source: "Kasse", p_details: details });
+      const stamp = formatStampTimestamp();
+      const fullDetails = `[Wer: ${currentActor}] [Bereich: Kasse] [Zeit: ${stamp}] ${details}`.trim();
+      await sb.rpc("log_audit_entry", {
+        p_tenant_slug: TENANT_SLUG,
+        p_card_number: cardNo,
+        p_action: action,
+        p_delta: delta,
+        p_source: `Kasse · ${currentActor}`,
+        p_details: fullDetails
+      });
     }
     async function mutateStamps(mode) {
       if (!activeCard) { setMsg("posStatus", "Bitte zuerst eine Karte wählen.", "err"); return; }
+      const currentStamps = Number(activeCard.stamps || 0);
       if (mode === "redeem") {
-        const ok = await askConfirm("Prämie einlösen?", `Karte #${activeCard.card_number} (${displayHolder(activeCard.holder_name)}) wirklich einlösen und auf 0 Stempel zurücksetzen?`);
+        if (currentStamps < 10) {
+          setMsg("posStatus", `Prämie gesperrt: Karte #${activeCard.card_number} hat erst ${currentStamps}/10 Stempel.`, "err");
+          return;
+        }
+        const ok = await askConfirm("Prämie einlösen?", `Karte #${activeCard.card_number} (${displayHolder(activeCard.holder_name)}) hat 10/10 Stempel. Jetzt einlösen und auf 0 zurücksetzen?`);
         if (!ok) return;
       }
-      let nextStamps = Number(activeCard.stamps || 0), nextRedeemed = Number(activeCard.redeemed_count || 0), action = "", delta = 0;
+      let nextStamps = currentStamps, nextRedeemed = Number(activeCard.redeemed_count || 0), action = "", delta = 0;
       if (mode === "add") { nextStamps = Math.min(10, nextStamps + 1); action = "+1 Stempel"; delta = 1; }
       else if (mode === "sub") { nextStamps = Math.max(0, nextStamps - 1); action = "-1 Stempel"; delta = -1; }
       else { delta = -nextStamps; nextStamps = 0; nextRedeemed += 1; action = "Prämie eingelöst"; }
@@ -299,14 +347,16 @@
     }
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const email = document.getElementById("emailInput").value.trim();
       const { error } = await sb.auth.signInWithPassword({
-        email: document.getElementById("emailInput").value.trim(),
+        email,
         password: document.getElementById("passwordInput").value
       });
       if (error) { setMsg("loginStatus", error.message, "err"); return; }
+      currentActor = email || "Kasse";
       await syncAuth();
     });
-    document.getElementById("logoutBtn").addEventListener("click", async () => { await sb.auth.signOut(); activeCard = null; await syncAuth(); });
+    document.getElementById("logoutBtn").addEventListener("click", async () => { await sb.auth.signOut(); activeCard = null; currentActor = "Kasse"; await syncAuth(); });
     document.getElementById("takeoverForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const no = normNo(document.getElementById("cardNumberInput").value);
@@ -341,8 +391,10 @@
     async function syncAuth() {
       const { data: { session } } = await sb.auth.getSession();
       const loggedIn = Boolean(session);
+      currentActor = session?.user?.email || currentActor || "Kasse";
       document.getElementById("loginPanel").classList.toggle("hidden", loggedIn);
       document.getElementById("posWorkspace").classList.toggle("hidden", !loggedIn);
+      syncRedeemButton();
       if (loggedIn) await loadCards(localStorage.getItem("azo_last_card") || "");
     }
     syncAuth();
