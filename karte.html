@@ -156,7 +156,7 @@
     let token = params.get("t") || "", sig = params.get("sig") || "";
     const themeBtn = document.getElementById("themeBtn");
     function applyTheme(theme) { document.documentElement.setAttribute("data-theme", theme); localStorage.setItem("azo_theme", theme); }
-    applyTheme(localStorage.getItem("azo_theme") || "dark");
+    applyTheme(AZO_TENANT.get("theme", "dark")
     themeBtn.addEventListener("click", () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
 
     function readLocalCard() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch { return null; } }
