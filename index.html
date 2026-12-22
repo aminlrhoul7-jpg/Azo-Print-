@@ -3,8 +3,6 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="AZO" />
   <title>AZO</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -30,12 +28,7 @@
       color: var(--text); font-family: "Inter", system-ui, sans-serif;
       display: flex; flex-direction: column; justify-content: space-between; padding: 20px 16px 28px; overflow-x: hidden;
     }
-    .topbar {
-      width: 100%; max-width: 520px; margin: 0 auto;
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
-      position: relative; z-index: 2;
-    }
-    .topbar-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+    .topbar { width: 100%; max-width: 520px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; position: relative; z-index: 2; }
     .pill {
       display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
       border: 1px solid var(--border); background: rgba(18, 21, 28, 0.78); backdrop-filter: blur(10px);
@@ -75,16 +68,12 @@
     .footer-links { width: 100%; max-width: 520px; margin: 18px auto 0; display: flex; justify-content: center; gap: 14px; font-size: 12px; position: relative; z-index: 2; }
     .footer-links a { padding: 6px 12px; border-radius: 999px; border: 1px solid transparent; color: var(--muted); text-decoration: none; }
     .footer-links a:hover { color: var(--gold); border-color: var(--border); }
-    .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <a class="pill" id="live24Link" href="./index.html"><span class="live-dot"></span><span id="live24Text">24/7 Live</span></a>
-    <div class="topbar-right">
-      <button class="pill" id="themeBtn" type="button">Hell / Dunkel</button>
-      <button class="pill" id="addHomeBtn" type="button">+ Home-Bildschirm</button>
-    </div>
+    <button class="pill" id="themeBtn" type="button">Hell / Dunkel</button>
   </header>
   <div class="stage">
     <div class="aura"></div>
@@ -107,7 +96,6 @@
     const TENANT_SLUG = "pilot-01";
     const STORAGE_KEY = `azo_card_${TENANT_SLUG}`;
     const DEVICE_KEY_STORAGE = `azo_device_key_${TENANT_SLUG}`;
-    const HOME_INSTALLED_KEY = `azo_home_installed_${TENANT_SLUG}`;
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const tiltHero = document.getElementById("tiltHero");
@@ -155,59 +143,6 @@
       location.href = `./karte.html?t=${encodeURIComponent(row.token)}&sig=${encodeURIComponent(row.sig)}`;
     });
 
-    // --- HOME-BILDSCHIRM-BUTTON UNTER HELL / DUNKEL ---
-    let deferredPrompt = null;
-    const addHomeBtn = document.getElementById("addHomeBtn");
-    const msgEl = document.getElementById("msg");
-
-    const isStandalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      window.matchMedia("(display-mode: fullscreen)").matches ||
-      window.navigator.standalone === true;
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-
-    if (isStandalone) {
-      localStorage.setItem(HOME_INSTALLED_KEY, "1");
-    }
-
-    function updateHomeButtonVisibility() {
-      const alreadyAdded = isStandalone || localStorage.getItem(HOME_INSTALLED_KEY) === "1";
-      addHomeBtn.classList.toggle("hidden", alreadyAdded);
-    }
-
-    window.addEventListener("appinstalled", () => {
-      localStorage.setItem(HOME_INSTALLED_KEY, "1");
-      updateHomeButtonVisibility();
-      msgEl.textContent = "Zum Home-Bildschirm hinzugefügt.";
-      msgEl.className = "msg";
-    });
-
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      updateHomeButtonVisibility();
-    });
-
-    addHomeBtn.addEventListener("click", async () => {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        const result = await deferredPrompt.userChoice;
-        deferredPrompt = null;
-        if (result.outcome === "accepted") {
-          localStorage.setItem(HOME_INSTALLED_KEY, "1");
-          updateHomeButtonVisibility();
-          msgEl.textContent = "Zum Home-Bildschirm hinzugefügt.";
-          msgEl.className = "msg";
-        }
-        return;
-      }
-      msgEl.className = "msg";
-      msgEl.textContent = isIOS
-        ? "iPhone: Unten auf Teilen (□↑) → Zum Home-Bildschirm."
-        : "Browser-Menü (⋮) → Zum Startbildschirm hinzufügen.";
-    });
-
-    updateHomeButtonVisibility();
     loadLive24();
   </script>
 </body>
