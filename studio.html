@@ -83,6 +83,12 @@
       color: #151008; border: 1px solid #7c560d; font-weight: 800;
       box-shadow: 0 4px 0 #664608, 0 8px 18px rgba(229, 190, 98, 0.22);
     }
+    .check-row {
+      display: flex; align-items: center; gap: 10px; padding: 11px 13px;
+      border-radius: 14px; background: var(--inset); border: 1px solid var(--border);
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .check-row input { width: 18px; height: 18px; accent-color: var(--gold); cursor: pointer; }
     .kpi-box {
       padding: 12px 14px; border-radius: 16px; background: var(--inset); border: 1px solid var(--border);
       display: flex; flex-direction: column; gap: 4px;
@@ -93,7 +99,7 @@
       display: flex; flex-direction: column; gap: 6px;
     }
     .meta { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.45; }
-    .status { font-size: 12.5px; color: var(--muted); margin: 0; min-height: 18px; }
+    .status { font-size: 12.5px; color: var(--muted); margin: 0; min-height: 18px; word-break: break-word; }
     .status.ok { color: var(--ok); }
     .status.err { color: var(--err); }
     .hidden { display: none; }
@@ -121,7 +127,6 @@
     </section>
 
     <div id="studioApp" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
-      <!-- 24/7 Live-Slogan -->
       <section class="panel">
         <div class="head-row">
           <h2 class="section-title">24/7 Live-Slogan</h2>
@@ -133,7 +138,6 @@
         </div>
       </section>
 
-      <!-- 14-Tage-Auswertung -->
       <section class="panel">
         <div class="head-row">
           <h2 class="section-title">Ohne Stempel seit 14+ Tagen</h2>
@@ -145,7 +149,6 @@
         </div>
       </section>
 
-      <!-- Broadcast senden & Vorschau -->
       <section class="panel">
         <h2 class="section-title">Broadcast senden</h2>
         <select class="input" id="bcGroupSelect">
@@ -158,9 +161,9 @@
           <input class="input" id="bcCtaInput" type="text" maxlength="40" value="Jetzt Stempel sichern" placeholder="Button-Text" style="flex:1;min-width:160px;" />
           <input class="input" id="bcUrlInput" type="text" maxlength="120" value="./index.html" placeholder="Ziel-Link" style="flex:1;min-width:130px;" />
         </div>
-        <label class="row" style="align-items:center;font-size:12.5px;">
+        <label class="check-row" for="bcActiveCheckbox">
           <input id="bcActiveCheckbox" type="checkbox" checked />
-          <span>Broadcast aktiv anzeigen</span>
+          <span>Broadcast dauerhaft aktiv</span>
         </label>
 
         <div class="preview-box">
@@ -170,7 +173,7 @@
           <span class="pill" id="prevCta" style="align-self:flex-start;pointer-events:none;">Jetzt Stempel sichern</span>
         </div>
 
-        <button class="btn btn-gold" id="saveBroadcastBtn" type="button">Broadcast speichern</button>
+        <button class="btn btn-gold" id="sendBroadcastBtn" type="button">Broadcast senden</button>
         <p class="status" id="studioStatus"></p>
       </section>
     </div>
@@ -212,6 +215,49 @@
         : "Keine Karten seit 14+ Tagen ohne Stempel.";
     }
 
+    async function sendBroadcastRpc(payload) {
+      const attempts = [
+        () => sb.rpc("save_studio_broadcast", {
+          p_tenant_slug: payload.slug,
+          p_group: payload.group,
+          p_title: payload.title,
+          p_message: payload.message,
+          p_cta_text: payload.ctaText,
+          p_cta_url: payload.ctaUrl,
+          p_active: payload.active
+        }),
+        () => sb.rpc("save_studio_broadcast", {
+          p_tenant_slug: payload.slug,
+          p_target_group: payload.group,
+          p_title: payload.title,
+          p_message: payload.message,
+          p_cta_text: payload.ctaText,
+          p_cta_url: payload.ctaUrl,
+          p_active: payload.active
+        }),
+        () => sb.rpc("set_studio_broadcast", {
+          p_tenant_slug: payload.slug,
+          p_group: payload.group,
+          p_title: payload.title,
+          p_message: payload.message,
+          p_cta_text: payload.ctaText,
+          p_cta_url: payload.ctaUrl,
+          p_active: payload.active
+        })
+      ];
+
+      let lastError = null;
+      for (const call of attempts) {
+        const res = await call();
+        if (!res.error) return { ok: true };
+        lastError = res.error;
+        if (!/could not find the function|schema cache|404/i.test(res.error.message || "")) {
+          break;
+        }
+      }
+      return { ok: false, error: lastError };
+    }
+
     document.getElementById("loginBtn").addEventListener("click", async () => {
       const st = document.getElementById("loginStatus"); st.textContent = "Melde an…";
       const { error } = await sb.auth.signInWithPassword({ email: document.getElementById("emailInput").value.trim(), password: document.getElementById("passwordInput").value });
@@ -224,20 +270,33 @@
     document.getElementById("saveLive24Btn").addEventListener("click", async () => {
       const text = document.getElementById("live24Input").value.trim();
       const { error } = await sb.rpc("save_studio_live24", { p_tenant_slug: TENANT_SLUG, p_text: text });
-      setStatus(error ? "Live-Slogan fehlgeschlagen." : "Live-Slogan gespeichert.", error ? "err" : "ok");
+      setStatus(error ? `Live-Slogan fehlgeschlagen: ${error.message}` : "Live-Slogan gespeichert.", error ? "err" : "ok");
     });
 
-    document.getElementById("saveBroadcastBtn").addEventListener("click", async () => {
-      const { error } = await sb.rpc("save_studio_broadcast", {
-        p_tenant_slug: TENANT_SLUG,
-        p_group: document.getElementById("bcGroupSelect").value,
-        p_title: document.getElementById("bcTitleInput").value.trim(),
-        p_message: document.getElementById("bcMessageInput").value.trim(),
-        p_cta_text: document.getElementById("bcCtaInput").value.trim(),
-        p_cta_url: document.getElementById("bcUrlInput").value.trim() || "./index.html",
-        p_active: document.getElementById("bcActiveCheckbox").checked
+    document.getElementById("sendBroadcastBtn").addEventListener("click", async () => {
+      const active = document.getElementById("bcActiveCheckbox").checked;
+      const title = document.getElementById("bcTitleInput").value.trim();
+      const message = document.getElementById("bcMessageInput").value.trim();
+      if (!title || !message) {
+        setStatus("Bitte Titel und Nachricht ausfüllen.", "err");
+        return;
+      }
+      setStatus("Sende Broadcast…");
+      const res = await sendBroadcastRpc({
+        slug: TENANT_SLUG,
+        group: document.getElementById("bcGroupSelect").value,
+        title,
+        message,
+        ctaText: document.getElementById("bcCtaInput").value.trim() || "Jetzt Stempel sichern",
+        ctaUrl: document.getElementById("bcUrlInput").value.trim() || "./index.html",
+        active
       });
-      setStatus(error ? "Broadcast konnte nicht gespeichert werden." : "Broadcast gespeichert.", error ? "err" : "ok");
+      if (!res.ok) {
+        const msg = res.error?.message || "RPC-Fehler";
+        setStatus(`Broadcast konnte nicht gesendet werden (${msg}).`, "err");
+        return;
+      }
+      setStatus(active ? "Broadcast gesendet und dauerhaft aktiv geschaltet." : "Broadcast gesendet (aktuell deaktiviert).", "ok");
     });
 
     async function checkSession() {
