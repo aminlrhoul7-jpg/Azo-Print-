@@ -69,10 +69,11 @@
     }
     .btn.ghost { background: var(--inset); color: var(--text); border: 1px solid rgba(229, 190, 98, 0.28); font-weight: 700; width: auto; padding: 0 18px; white-space: nowrap; }
     .check-row { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
-    .logs { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; }
-    .log-item { padding: 11px 13px; border-radius: 14px; border: 1px solid rgba(229, 190, 98, 0.18); background: var(--inset); font-size: 13px; line-height: 1.45; }
-    .log-meta { color: var(--muted); font-size: 12px; margin-top: 3px; }
-    .log-tag { color: var(--gold); font-weight: 700; }
+    .logs-wrap { overflow-x: auto; max-height: 280px; border-radius: 14px; border: 1px solid rgba(229, 190, 98, 0.18); background: var(--inset); }
+    .logs-table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
+    .logs-table th, .logs-table td { padding: 9px 10px; border-bottom: 1px solid rgba(229, 190, 98, 0.14); vertical-align: top; }
+    .logs-table th { position: sticky; top: 0; background: var(--surface-2); color: var(--gold); font-weight: 700; white-space: nowrap; }
+    .logs-table tr:last-child td { border-bottom: none; }
     .status { margin: 0; font-size: 13.5px; color: var(--muted); min-height: 18px; }
     .status.ok { color: var(--ok); }
     .status.err { color: var(--err); }
@@ -113,8 +114,8 @@
   <main class="app">
     <div class="topbar">
       <div class="topbar-left">
-        <a class="pill" href="./index.html?v=69">← Start</a>
-        <a class="pill" href="./kasse.html?v=69">Kasse</a>
+        <a class="pill" href="./index.html?v=70">← Start</a>
+        <a class="pill" href="./kasse.html?v=70">Kasse</a>
       </div>
       <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
     </div>
@@ -184,7 +185,22 @@
           <button class="pill" id="downloadLogsBtn" type="button">⬇ Herunterladen</button>
           <button class="pill" id="shareLogsBtn" type="button">⤴ Teilen</button>
         </div>
-        <div class="logs" id="logsList"></div>
+        <div class="logs-wrap">
+          <table class="logs-table" aria-label="Audit-Protokoll">
+            <thead>
+              <tr>
+                <th>Karte</th>
+                <th>Aktion</th>
+                <th>Bereich</th>
+                <th>Wer</th>
+                <th>Zeit</th>
+              </tr>
+            </thead>
+            <tbody id="logsBody">
+              <tr><td colspan="5" style="color:var(--muted)">Keine Einträge.</td></tr>
+            </tbody>
+          </table>
+        </div>
         <p class="status" id="auditStatus"></p>
       </section>
     </div>
@@ -313,36 +329,32 @@
       drawCrownCanvas(ctx, w / 2, 195, 190, 125, t.accent);
 
       ctx.fillStyle = t.accent;
-      ctx.font = "700 30px Inter, sans-serif";
+      ctx.font = "700 32px Inter, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(`DIN A5 · ${t.name.toUpperCase()}`, w / 2, 310);
+      ctx.fillText(`DIN A5 · ${t.name.toUpperCase()}`, w / 2, 312);
 
       ctx.fillStyle = t.text;
       ctx.font = "700 72px 'Cormorant Garamond', Georgia, serif";
-      ctx.fillText(brand.toUpperCase(), w / 2, 405);
+      ctx.fillText(brand.toUpperCase(), w / 2, 408);
 
       ctx.fillStyle = t.accent;
       ctx.font = "800 54px Inter, sans-serif";
-      ctx.fillText(offer, w / 2, 505);
+      ctx.fillText(offer, w / 2, 508);
 
-      const qrSize = 540;
+      const qrSize = 550;
       drawDeterministicQr(ctx, (w - qrSize) / 2, 595, qrSize, url, t.qrBg, t.qrFg);
 
       ctx.fillStyle = t.text;
-      ctx.font = "700 40px Inter, sans-serif";
-      ctx.fillText("EINFACH EINSCANNEN", w / 2, 1225);
+      ctx.font = "700 42px Inter, sans-serif";
+      ctx.fillText("EINFACH EINSCANNEN", w / 2, 1235);
 
       ctx.fillStyle = t.muted;
       ctx.font = "600 32px Inter, sans-serif";
-      ctx.fillText("iPhone & Samsung · Keine App nötig", w / 2, 1290);
+      ctx.fillText("iPhone & Samsung · Keine App nötig", w / 2, 1300);
 
       ctx.fillStyle = t.text;
-      ctx.font = "700 38px Inter, sans-serif";
-      ctx.fillText(slogan, w / 2, 1460);
-
-      ctx.fillStyle = t.muted;
-      ctx.font = "500 24px Inter, sans-serif";
-      ctx.fillText(url.slice(0, 54), w / 2, 1550);
+      ctx.font = "700 40px Inter, sans-serif";
+      ctx.fillText(slogan, w / 2, 1480);
     }
 
     function initFlyerPalette() {
@@ -373,6 +385,13 @@
     let loadedLogs = [];
     const DELETE_MARKER_KEY = `azo_audit_delete_markers_${TENANT_SLUG}`;
 
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
     function formatDateTimeSec(input = new Date()) {
       const d = input instanceof Date ? input : new Date(input);
       if (Number.isNaN(d.getTime())) return String(input || "");
@@ -447,17 +466,19 @@
         ...markers
       ].sort((a, b) => (b.timestampMs || 0) - (a.timestampMs || 0));
       loadedLogs = merged;
-      const box = document.getElementById("logsList");
+      const tbody = document.getElementById("logsBody");
       if (!merged.length) {
-        box.innerHTML = `<p style="color:var(--muted);margin:0">Keine Einträge.</p>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted)">Keine Einträge.</td></tr>`;
         return;
       }
-      box.innerHTML = merged.map((entry) => `
-        <div class="log-item">
-          <div><strong>#${entry.cardNumber}</strong> · ${entry.action} <span class="log-tag">[${entry.area}]</span></div>
-          <div class="log-meta">Wer: ${entry.actor} · Zeit: ${entry.timeText}</div>
-          ${entry.details ? `<div class="log-meta">${entry.details}</div>` : ""}
-        </div>
+      tbody.innerHTML = merged.map((entry) => `
+        <tr>
+          <td>#${escapeHtml(entry.cardNumber)}</td>
+          <td>${escapeHtml(entry.action)}${entry.details ? `<br><span style="color:var(--muted);font-size:11.5px">${escapeHtml(entry.details)}</span>` : ""}</td>
+          <td>${escapeHtml(entry.area)}</td>
+          <td>${escapeHtml(entry.actor)}</td>
+          <td style="white-space:nowrap">${escapeHtml(entry.timeText)}</td>
+        </tr>
       `).join("");
     }
     function buildExportText() {
@@ -608,7 +629,7 @@
       if (error) { setMsg("auditStatus", error.message, "err"); return; }
       const count = Array.isArray(data) ? data[0]?.deleted_count ?? 0 : 0;
       saveDeleteMarker(currentActor, count);
-      await writeStudioAudit("PROTOKOLL", `Protokoll gelöscht (${count} Einträge)`, 0, "Löschvorgang protokolliert");
+      await writeStudioAudit("PROTOKOLL", `Protokoll gelöscht (${count} Einträge)`, 0, "Einträge wurden gelöscht");
       renderAuditLogs([]);
       setMsg("auditStatus", `${count} Logs gelöscht (Hinweis bleibt beim Laden sichtbar).`, "ok");
     });
