@@ -28,16 +28,16 @@
       background: radial-gradient(circle at 22% 6%, rgba(228, 189, 97, 0.22), transparent 48%), radial-gradient(circle at 86% 92%, rgba(139, 99, 20, 0.2), transparent 45%), var(--bg);
       color: var(--text); font-family: "Inter", system-ui, sans-serif; display: flex; justify-content: center; padding: 20px 14px 46px; overflow-x: hidden;
     }
-    .app { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 14px; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .app { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 14px; position: relative; z-index: 2; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; position: relative; z-index: 10; }
     .pill {
       display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px;
-      border: 1px solid var(--border); background: rgba(18, 21, 28, 0.8); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); background: rgba(18, 21, 28, 0.9); backdrop-filter: blur(10px);
       color: var(--text); font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer;
     }
-    html[data-theme="light"] .pill { background: rgba(255,255,255,0.85); }
+    html[data-theme="light"] .pill { background: rgba(255,255,255,0.92); }
     .broadcast-banner {
-      position: relative;
+      position: relative; z-index: 5;
       background: linear-gradient(145deg, rgba(255, 240, 189, 0.16), transparent 45%), linear-gradient(155deg, rgba(228, 189, 97, 0.22), var(--surface-2));
       border: 1px solid var(--gold); border-radius: 24px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px;
       box-shadow: 0 18px 40px rgba(0,0,0,0.38), 0 8px 0 -4px var(--gold-deep);
@@ -57,7 +57,7 @@
       color: var(--text); font-size: 18px; line-height: 1; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .stage { perspective: 1100px; }
+    .stage { perspective: 1100px; position: relative; z-index: 1; }
     .card {
       position: relative; overflow: hidden;
       background: linear-gradient(140deg, rgba(255, 240, 189, 0.14), transparent 38%), linear-gradient(165deg, var(--surface-2), var(--surface));
@@ -92,7 +92,7 @@
 <body>
   <main class="app">
     <div class="topbar">
-      <a class="pill" href="./index.html">← Start</a>
+      <a class="pill" id="startLink" href="./">← Start</a>
       <button class="pill" id="themeBtn" type="button">Hell / Dunkel</button>
     </div>
     <section class="broadcast-banner hidden" id="broadcastBanner">
@@ -125,13 +125,18 @@
           <span id="counterText">0 / 10 Stempel</span>
           <span id="redeemedText">0× eingelöst</span>
         </div>
-        <div class="stamps-grid" id="stampsGrid"></div>
+        <div class="stamps-grid" id="stampsGrid">
+          <div class="stamp">1</div><div class="stamp">2</div><div class="stamp">3</div><div class="stamp">4</div><div class="stamp">5</div>
+          <div class="stamp">6</div><div class="stamp">7</div><div class="stamp">8</div><div class="stamp">9</div><div class="stamp">10</div>
+        </div>
         <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
         <div class="status-line">
           <span id="syncSource">Karte lokal geladen</span>
           <span class="status-msg" id="statusMsg">Bereit</span>
         </div>
-        <div class="actions"><button class="btn-sec" id="refreshBtn" type="button">↻ Mit Kasse synchronisieren</button></div>
+        <div class="actions">
+          <button class="btn-sec" id="refreshBtn" type="button">↻ Mit Kasse synchronisieren</button>
+        </div>
       </section>
     </div>
   </main>
@@ -143,14 +148,16 @@
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const tiltCard = document.getElementById("tiltCard");
-    tiltCard.addEventListener("pointermove", (e) => {
-      const r = tiltCard.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-      tiltCard.style.transform = `rotateX(${((0.5 - py) * 14).toFixed(2)}deg) rotateY(${((px - 0.5) * 14).toFixed(2)}deg)`;
-      tiltCard.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
-      tiltCard.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
-    });
-    tiltCard.addEventListener("pointerleave", () => { tiltCard.style.transform = "rotateX(0deg) rotateY(0deg)"; });
+    if (window.matchMedia("(pointer: fine)").matches) {
+      tiltCard.addEventListener("pointermove", (e) => {
+        const r = tiltCard.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+        tiltCard.style.transform = `rotateX(${((0.5 - py) * 14).toFixed(2)}deg) rotateY(${((px - 0.5) * 14).toFixed(2)}deg)`;
+        tiltCard.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+        tiltCard.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+      });
+      tiltCard.addEventListener("pointerleave", () => { tiltCard.style.transform = "rotateX(0deg) rotateY(0deg)"; });
+    }
 
     const params = new URLSearchParams(location.search);
     let token = params.get("t") || "", sig = params.get("sig") || "";
@@ -232,6 +239,7 @@
       renderCard(row, "Mit Kasse synchronisiert"); setStatus("Aktuell synchronisiert", "ok");
       await loadBroadcast();
     }
+
     document.getElementById("refreshBtn").addEventListener("click", syncFromServer);
     syncFromServer();
   </script>
