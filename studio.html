@@ -181,7 +181,7 @@
           <option value="inactive_14d">Ohne Stempel seit 14+ Tagen</option>
           <option value="all">Alle Karten</option>
         </select>
-        <input class="input" id="bcTitleInput" type="text" maxlength="80" value="10 Stempel=Prämie" />
+        <input class="input" id="bcTitleInput" type="text" maxlength="80" value="10 Stempel = Prämie" />
         <textarea class="textarea" id="bcMessageInput">Schon ab einem Einkaufswert von 5 € veredeln wir deinen Besuch mit einem Stempel.</textarea>
         <div class="row">
           <input class="input" id="bcCtaInput" type="text" maxlength="40" value="Jetzt Stempel sichern" style="flex:1;min-width:150px;" />
@@ -195,14 +195,12 @@
         <p class="status" id="studioStatus"></p>
       </section>
 
-      <!-- Audit: erst nach PIN-Entsperrung sichtbar, Entsperren-Button verschwindet bis Logout -->
       <section class="panel" id="auditPanel">
         <div class="head-row">
           <h2 class="section-title">Audit</h2>
           <span class="meta" id="auditBadgeState">Gesperrt</span>
         </div>
 
-        <!-- Nur sichtbar, solange GESPERRT -->
         <div id="auditLockBox" class="row">
           <input class="input" id="auditPinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4-stelliger PIN" style="flex:1;min-width:150px;" />
           <button class="btn btn-gold" id="unlockAuditBtn" type="button">Entsperren</button>
@@ -210,7 +208,6 @@
 
         <p class="status" id="auditStatus"></p>
 
-        <!-- Nur sichtbar, sobald ENTSPERRT -->
         <div id="auditUnlockedBox" class="audit-content hidden">
           <div class="row">
             <button class="btn" id="refreshAuditBtn" type="button">↻ Laden</button>
