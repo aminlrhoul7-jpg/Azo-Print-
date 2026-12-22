@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="de" data-theme="dark">
 <head>
@@ -11,28 +12,27 @@
   <style>
     :root {
       --bg: #06070a; --surface: #11151e; --surface-2: #1a202d; --inset: rgba(5, 7, 12, 0.58);
-      --text: #f8f4eb; --muted: #b9b1a2; --gold: #e5be62; --gold-bright: #fff3c9;
-      --gold-deep: #855e12; --gold-glow: rgba(229, 190, 98, 0.24);
-      --border: rgba(229, 190, 98, 0.36); --pill-bg: rgba(18, 22, 31, 0.88);
-      --ok: #34d399; --err: #f87171; --shadow: 0 28px 64px rgba(0, 0, 0, 0.62);
+      --text: #f8f4eb; --muted: #b9b1a2; --gold: #e5be62; --gold-deep: #855e12;
+      --gold-glow: rgba(229, 190, 98, 0.24); --border: rgba(229, 190, 98, 0.36);
+      --pill-bg: rgba(18, 22, 31, 0.88); --ok: #34d399; --err: #f87171;
+      --shadow: 0 28px 64px rgba(0, 0, 0, 0.62);
     }
     html[data-theme="light"] {
       --bg: #eee7d8; --surface: #fffdf8; --surface-2: #f6f0e3; --inset: #e7decb;
-      --text: #16120c; --muted: #52483a; --gold: #9a7016; --gold-deep: #664608;
-      --gold-glow: rgba(154, 112, 22, 0.16); --border: rgba(122, 88, 18, 0.38);
-      --pill-bg: rgba(255, 253, 248, 0.92); --ok: #0f766e; --err: #b91c1c;
-      --shadow: 0 20px 44px rgba(24, 18, 8, 0.12);
+      --text: #16120c; --muted: #52483a; --gold: #9a7016; --gold-glow: rgba(154, 112, 22, 0.16);
+      --border: rgba(122, 88, 18, 0.38); --pill-bg: rgba(255, 253, 248, 0.92);
+      --ok: #0f766e; --err: #b91c1c; --shadow: 0 20px 44px rgba(24, 18, 8, 0.12);
     }
     *, *::before, *::after { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; width: 100%; overflow-x: clip; min-height: 100dvh; }
     body {
+      margin: 0; min-height: 100dvh; padding: 20px 14px 56px;
       background: radial-gradient(ellipse 85% 42% at 50% 0%, var(--gold-glow), transparent 65%), var(--bg);
-      color: var(--text); font-family: "Inter", system-ui, -apple-system, sans-serif;
-      display: flex; justify-content: center; padding: 20px 14px 56px;
+      color: var(--text); font-family: "Inter", system-ui, sans-serif;
+      display: flex; justify-content: center;
     }
     .app { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 14px; }
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .nav-left { display: flex; align-items: center; gap: 6px; }
+    .nav-left { display: flex; gap: 6px; }
     .pill {
       display: inline-flex; align-items: center; gap: 7px; padding: 9px 15px; border-radius: 999px;
       border: 1px solid var(--border); background: var(--pill-bg); color: var(--text);
@@ -41,16 +41,12 @@
     .theme-btn { width: 38px; height: 38px; padding: 0; justify-content: center; }
     .theme-btn svg { width: 17px; height: 17px; }
     .panel {
-      position: relative; overflow: hidden;
       background: linear-gradient(170deg, var(--surface-2) 0%, var(--surface) 100%);
       border: 1px solid var(--border); border-radius: 28px; padding: 18px;
       display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow);
     }
     .head-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .brand {
-      font-family: "Cormorant Garamond", Georgia, serif; font-size: 28px; font-weight: 700;
-      color: var(--gold); margin: 0;
-    }
+    .brand { font-family: "Cormorant Garamond", Georgia, serif; font-size: 28px; color: var(--gold); margin: 0; }
     .section-title { font-size: 13.5px; font-weight: 800; color: var(--gold); margin: 0; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; }
     .input, .textarea {
@@ -148,34 +144,35 @@
       </section>
 
       <section class="panel" id="auditPanel">
-        <h2 class="section-title">Audit · PIN-geschützt (Wer · Wie · Wo · Wann · Was)</h2>
+        <h2 class="section-title">Audit</h2>
 
         <div class="row">
-          <input class="input" id="auditPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="4-stelliger PIN (Pflicht)" style="flex:1;min-width:160px;" />
-          <button class="btn btn-gold" id="unlockAuditBtn" type="button">Entsperren &amp; Laden</button>
+          <input class="input" id="auditPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="4-stelliger PIN" style="flex:1;min-width:150px;" />
+          <button class="btn btn-gold" id="unlockAuditBtn" type="button">Entsperren</button>
         </div>
 
         <div class="row">
-          <input class="input" id="currentPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Aktueller PIN (leer falls neu)" style="flex:1;min-width:120px;" />
-          <input class="input" id="newPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Neuer 4-stelliger PIN" style="flex:1;min-width:120px;" />
-          <button class="btn" id="savePinBtn" type="button">PIN setzen/ändern</button>
+          <input class="input" id="currentPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Aktueller PIN" style="flex:1;min-width:110px;" />
+          <input class="input" id="newPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Neuer PIN" style="flex:1;min-width:110px;" />
+          <button class="btn" id="savePinBtn" type="button">PIN speichern</button>
         </div>
 
         <div class="row">
-          <button class="btn" id="exportAuditCsvBtn" type="button" style="flex:1;">CSV herunterladen (PIN)</button>
-          <button class="btn" id="shareAuditBtn" type="button" style="flex:1;">Audit teilen (PIN)</button>
-          <button class="btn btn-danger" id="deleteAuditBtn" type="button">Löschen (PIN)</button>
+          <button class="btn" id="exportAuditCsvBtn" type="button" style="flex:1;">CSV</button>
+          <button class="btn" id="shareAuditBtn" type="button" style="flex:1;">Teilen</button>
+          <button class="btn btn-danger" id="deleteAuditBtn" type="button">Löschen</button>
         </div>
+
+        <p class="status" id="auditStatus"></p>
 
         <div class="kpi-box">
-          <strong id="lastDeletionTitle">Letzte Löschung: keine Einträge</strong>
+          <strong id="lastDeletionTitle">Letzte Löschung: keine</strong>
           <p class="meta" id="lastDeletionMeta"></p>
         </div>
 
         <div class="cards-list" id="auditList">
-          <p class="meta">Audit gesperrt – 4-stelligen PIN eingeben und entsperren.</p>
+          <p class="meta">PIN eingeben und entsperren.</p>
         </div>
-        <p class="status" id="auditStatus"></p>
       </section>
     </div>
   </main>
@@ -205,19 +202,12 @@
 
     function renderAudit() {
       const box = document.getElementById("auditList");
-      if (!verifiedPin) {
-        box.innerHTML = `<p class="meta">Audit gesperrt – 4-stelligen PIN eingeben und entsperren.</p>`;
-        return;
-      }
-      if (!auditRows.length) {
-        box.innerHTML = `<p class="meta">Keine Audit-Einträge vorhanden.</p>`;
-        return;
-      }
+      if (!verifiedPin) { box.innerHTML = `<p class="meta">PIN eingeben und entsperren.</p>`; return; }
+      if (!auditRows.length) { box.innerHTML = `<p class="meta">Keine Einträge vorhanden.</p>`; return; }
       box.innerHTML = auditRows.map(r => `
         <div class="kpi-box">
-          <strong>WAS: #${r.card_number} · ${r.action} (${r.delta >= 0 ? "+" : ""}${r.delta})</strong>
-          <p class="meta">WER: ${r.actor_email || "unbekannt"} · WIE: ${r.details || "RPC"} · WO: ${r.source || "Kasse"}</p>
-          <p class="meta">WANN: ${new Date(r.created_at).toLocaleString("de-DE")}</p>
+          <strong>#${r.card_number} · ${r.action} (${r.delta >= 0 ? "+" : ""}${r.delta})</strong>
+          <p class="meta">${r.actor_email || "-"} · ${r.source || "Kasse"} · ${new Date(r.created_at).toLocaleString("de-DE")}</p>
         </div>
       `).join("");
     }
@@ -227,23 +217,19 @@
       const lastDel = Array.isArray(data) ? data[0] : null;
       if (lastDel) {
         document.getElementById("lastDeletionTitle").textContent = `Gelöscht von: ${lastDel.deleted_by_email}`;
-        document.getElementById("lastDeletionMeta").textContent = `${lastDel.deleted_rows_count} Einträge am ${new Date(lastDel.deleted_at).toLocaleString("de-DE")}`;
+        document.getElementById("lastDeletionMeta").textContent = `${lastDel.deleted_rows_count} Einträge · ${new Date(lastDel.deleted_at).toLocaleString("de-DE")}`;
       }
     }
 
     async function loadAuditWithPin(pin) {
-      if (!pin4(pin)) { setAuditStatus("Bitte gültigen 4-stelligen PIN eingeben.", "err"); return false; }
+      if (!pin4(pin)) { setAuditStatus("Bitte 4-stelligen PIN eingeben.", "err"); return false; }
       const { data, error } = await sb.rpc("get_audit_logs_with_pin", { p_tenant_slug: TENANT_SLUG, p_pin: pin });
-      if (error) {
-        verifiedPin = ""; auditRows = []; renderAudit();
-        setAuditStatus(error.message, "err");
-        return false;
-      }
+      if (error) { verifiedPin = ""; auditRows = []; renderAudit(); setAuditStatus(error.message, "err"); return false; }
       verifiedPin = pin;
       auditRows = Array.isArray(data) ? data : [];
       renderAudit();
       await loadDeletionInfo();
-      setAuditStatus(`Audit entsperrt (${auditRows.length} Einträge).`, "ok");
+      setAuditStatus("Entsperrt.", "ok");
       return true;
     }
 
@@ -262,10 +248,8 @@
     }
 
     function buildAuditCsv() {
-      const header = "Wer;Wie;Wo;Wann;Karte;Aktion;Delta;Details";
-      const lines = auditRows.map(r =>
-        `"${r.actor_email || ""}";"RPC";"${r.source || ""}";"${r.created_at}";"${r.card_number}";"${r.action}";${r.delta};"${r.details || ""}"`
-      );
+      const header = "Karte;Aktion;Delta;Quelle;Benutzer;Zeitpunkt";
+      const lines = auditRows.map(r => `"${r.card_number}";"${r.action}";${r.delta};"${r.source}";"${r.actor_email}";"${r.created_at}"`);
       return [header, ...lines].join("\n");
     }
 
@@ -285,8 +269,8 @@
       const text = document.getElementById("live24Input").value.trim();
       const { error } = await sb.rpc("save_studio_live24", { p_tenant_slug: TENANT_SLUG, p_text: text });
       if (error) { setStatus(error.message, "err"); return; }
-      await sb.rpc("log_audit_entry", { p_tenant_slug: TENANT_SLUG, p_card_number: "LIVE", p_action: "Live-Slogan geändert", p_delta: 0, p_source: "studio.html", p_details: text });
-      setStatus("Live-Slogan gespeichert.", "ok");
+      await sb.rpc("log_audit_entry", { p_tenant_slug: TENANT_SLUG, p_card_number: "LIVE", p_action: "Live-Slogan geändert", p_delta: 0, p_source: "Studio", p_details: text });
+      setStatus("Gespeichert.", "ok");
     });
 
     document.getElementById("sendBroadcastBtn").addEventListener("click", async () => {
@@ -301,8 +285,8 @@
         p_cta_text: ctaText, p_cta_url: ctaUrl, p_active: active
       });
       if (error) { setStatus(error.message, "err"); return; }
-      await sb.rpc("log_audit_entry", { p_tenant_slug: TENANT_SLUG, p_card_number: "BC", p_action: "Broadcast gesendet", p_delta: 0, p_source: "studio.html", p_details: `${group} · ${title}` });
-      setStatus("Broadcast gesendet.", "ok");
+      await sb.rpc("log_audit_entry", { p_tenant_slug: TENANT_SLUG, p_card_number: "BC", p_action: "Broadcast gesendet", p_delta: 0, p_source: "Studio", p_details: title });
+      setStatus("Gesendet.", "ok");
     });
 
     document.getElementById("unlockAuditBtn").addEventListener("click", () => {
@@ -321,7 +305,7 @@
       document.getElementById("newPinInput").value = "";
       document.getElementById("auditPinInput").value = newPin;
       await loadAuditWithPin(newPin);
-      setAuditStatus("4-stelliger PIN gespeichert und Audit entsperrt.", "ok");
+      setAuditStatus("PIN gespeichert.", "ok");
     });
 
     document.getElementById("exportAuditCsvBtn").addEventListener("click", async () => {
@@ -332,7 +316,7 @@
       const a = document.createElement("a");
       a.href = url; a.download = `azo-audit-${TENANT_SLUG}.csv`; a.click();
       URL.revokeObjectURL(url);
-      setAuditStatus("CSV nach PIN-Prüfung heruntergeladen.", "ok");
+      setAuditStatus("CSV geladen.", "ok");
     });
 
     document.getElementById("shareAuditBtn").addEventListener("click", async () => {
@@ -341,7 +325,7 @@
       const text = buildAuditCsv();
       if (navigator.share) { await navigator.share({ title: "AZO Audit", text }); }
       else { await navigator.clipboard.writeText(text); }
-      setAuditStatus("Audit nach PIN-Prüfung geteilt.", "ok");
+      setAuditStatus("Geteilt.", "ok");
     });
 
     document.getElementById("deleteAuditBtn").addEventListener("click", async () => {
