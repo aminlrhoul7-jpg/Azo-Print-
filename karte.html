@@ -80,10 +80,46 @@
       color: #151008; border-color: #7c560d; box-shadow: 0 4px 14px rgba(229, 190, 98, 0.28);
     }
     .meta-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .meta { font-size: 12px; color: var(--muted); margin: 0; }
-    .status { font-size: 12.5px; color: var(--muted); margin: 0; min-height: 18px; word-break: break-word; }
-    .status.ok { color: var(--ok); }
-    .status.err { color: var(--err); }
+    .meta { font-size: 12.5px; color: var(--muted); margin: 0; }
+    .holder-box { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .icon-btn {
+      width: 28px; height: 28px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--inset); color: var(--gold); display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; padding: 0;
+    }
+    .icon-btn svg { width: 14px; height: 14px; display: block; }
+    .holder-form { display: none; align-items: center; gap: 6px; width: 100%; margin-top: 2px; }
+    .holder-form.open { display: flex; }
+    .holder-input {
+      flex: 1; min-width: 0; padding: 8px 11px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--inset); color: var(--text); font-size: 12.5px;
+    }
+    .mini-btn {
+      padding: 8px 11px; border-radius: 11px; border: 1px solid var(--border);
+      background: linear-gradient(180deg, #fff3c9 0%, #e5be62 55%, #9a6e16 100%);
+      color: #151008; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+    .mini-btn.ghost { background: var(--inset); color: var(--muted); }
+    .conn-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12.5px; font-weight: 700;
+    }
+    .conn-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--err); }
+    .conn-badge.online { color: var(--ok); }
+    .conn-badge.online .conn-dot { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .conn-badge.offline { color: var(--err); }
+    .conn-badge.offline .conn-dot { background: var(--err); box-shadow: 0 0 8px var(--err); }
+    .refresh-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 12px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--inset); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .refresh-btn svg { width: 14px; height: 14px; display: block; }
+    .refresh-btn.spinning svg { animation: spin 0.7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .feedback { font-size: 12px; color: var(--muted); margin: 0; min-height: 16px; }
+    .feedback.ok { color: var(--ok); }
+    .feedback.err { color: var(--err); }
   </style>
 </head>
 <body>
@@ -108,15 +144,42 @@
       <div class="stamps-grid" id="stampsGrid"></div>
 
       <div class="meta-row">
-        <span class="meta" id="holderLabel">Kunde: —</span>
+        <div class="holder-box">
+          <span class="meta" id="holderLabel">Kunde: VIP-Gast</span>
+          <button class="icon-btn" id="editHolderBtn" type="button" aria-label="Kundennamen bearbeiten" title="Namen bearbeiten">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9"/>
+              <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+            </svg>
+          </button>
+        </div>
         <span class="meta" id="countLabel">0 / 10 Stempel</span>
       </div>
+
+      <form class="holder-form" id="holderForm">
+        <input class="holder-input" id="holderInput" type="text" maxlength="60" placeholder="Dein Name" />
+        <button class="mini-btn" type="submit">Speichern</button>
+        <button class="mini-btn ghost" id="cancelHolderBtn" type="button">Abbrechen</button>
+      </form>
+
       <div class="meta-row">
         <span class="meta" id="redeemedLabel">Eingelöst: 0</span>
-        <span class="meta">Automatische Zuteilung</span>
+        <span class="conn-badge offline" id="connBadge">
+          <span class="conn-dot"></span>
+          <span id="connText">Getrennt</span>
+        </span>
       </div>
 
-      <p class="status" id="statusText"></p>
+      <div class="meta-row">
+        <button class="refresh-btn" id="refreshBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <path d="M21 3v6h-6"/>
+          </svg>
+          <span>Aktualisieren</span>
+        </button>
+        <p class="feedback" id="feedbackText"></p>
+      </div>
     </section>
   </main>
 
@@ -139,10 +202,26 @@
       applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark")
     );
 
+    let currentCardNo = "";
+    let currentHolder = "VIP-Gast";
+
     const normCardNo = (v) => {
       const d = String(v || "").replace(/\D/g, "");
       return d ? d.padStart(4, "0") : "";
     };
+
+    function setConnection(online) {
+      const badge = document.getElementById("connBadge");
+      const text = document.getElementById("connText");
+      badge.className = `conn-badge ${online ? "online" : "offline"}`;
+      text.textContent = online ? "Verbunden" : "Getrennt";
+    }
+
+    function setFeedback(msg, type = "") {
+      const el = document.getElementById("feedbackText");
+      el.textContent = msg;
+      el.className = `feedback ${type}`;
+    }
 
     function renderStamps(stamps) {
       const n = Math.max(0, Math.min(10, Number(stamps || 0)));
@@ -156,71 +235,100 @@
         n >= 10 ? "10 Stempel = Prämie · Bereit zum Einlösen" : "10 Stempel = Prämie";
     }
 
-    function setStatus(msg, type = "") {
-      const el = document.getElementById("statusText");
-      el.textContent = msg;
-      el.className = `status ${type}`;
-    }
-
-    function applyCardRow(row, statusMsg, statusType = "ok") {
+    function applyCardRow(row) {
       const no = normCardNo(row.out_card_number ?? row.card_number) || "0001";
-      const holder = row.out_holder_name ?? row.holder_name ?? "VIP-Gast";
+      const holder = String(row.out_holder_name ?? row.holder_name ?? "VIP-Gast").trim() || "VIP-Gast";
       const stamps = Number(row.out_stamps ?? row.stamps ?? 0);
       const redeemed = Number(row.out_redeemed_count ?? row.redeemed_count ?? 0);
 
+      currentCardNo = no;
+      currentHolder = holder;
       localStorage.setItem("azo_last_card", no);
       document.getElementById("cardNoLabel").textContent = `#${no}`;
-      renderStamps(stamps);
-      document.getElementById("holderLabel").textContent = `Kunde: ${holder || "VIP-Gast"}`;
+      document.getElementById("holderLabel").textContent = `Kunde: ${holder}`;
+      document.getElementById("holderInput").value = holder;
       document.getElementById("redeemedLabel").textContent = `Eingelöst: ${redeemed}`;
-      setStatus(statusMsg, statusType);
+      renderStamps(stamps);
+      setConnection(navigator.onLine);
     }
 
     async function claimNewCard() {
-      setStatus("Teile Stempelkarte zu…");
       const { data, error } = await sb.rpc("claim_next_public_card", {
         p_tenant_slug: TENANT_SLUG,
         p_holder_name: "VIP-Gast"
       });
       const row = Array.isArray(data) ? data[0] : data;
-
       if (error || !row) {
-        localStorage.removeItem("azo_last_card");
-        renderStamps(0);
-        document.getElementById("cardNoLabel").textContent = "#—";
-        document.getElementById("holderLabel").textContent = "Kunde: —";
-        document.getElementById("redeemedLabel").textContent = "Eingelöst: 0";
-        setStatus(`Fehler: ${error?.message || "Karte konnte nicht zugeteilt werden."}`, "err");
+        setConnection(false);
+        setFeedback(error?.message || "Verbindung fehlgeschlagen.", "err");
         return;
       }
-
-      applyCardRow(row, `Karte #${normCardNo(row.out_card_number ?? row.card_number)} automatisch zugeteilt.`, "ok");
+      applyCardRow(row);
+      setFeedback("");
     }
 
-    async function initCard() {
-      const savedNo = normCardNo(localStorage.getItem("azo_last_card"));
-      if (!savedNo || savedNo === "0000") {
-        return claimNewCard();
+    async function refreshCard(showMsg = false) {
+      const btn = document.getElementById("refreshBtn");
+      btn.classList.add("spinning");
+      try {
+        const savedNo = currentCardNo || normCardNo(localStorage.getItem("azo_last_card"));
+        if (!savedNo || savedNo === "0000") {
+          await claimNewCard();
+          return;
+        }
+        const { data, error } = await sb.rpc("get_public_card", {
+          p_tenant_slug: TENANT_SLUG,
+          p_card_number: savedNo
+        });
+        const row = Array.isArray(data) ? data[0] : data;
+        if (error) {
+          setConnection(false);
+          setFeedback(error.message, "err");
+          return;
+        }
+        if (!row) {
+          localStorage.removeItem("azo_last_card");
+          await claimNewCard();
+          return;
+        }
+        applyCardRow(row);
+        if (showMsg) setFeedback("Aktualisiert.", "ok");
+      } finally {
+        btn.classList.remove("spinning");
       }
+    }
 
-      document.getElementById("cardNoLabel").textContent = `#${savedNo}`;
-      setStatus("Lade deine Stempelkarte…");
+    const holderForm = document.getElementById("holderForm");
+    const holderInput = document.getElementById("holderInput");
 
-      const { data, error } = await sb.rpc("get_public_card", {
+    document.getElementById("editHolderBtn").addEventListener("click", () => {
+      holderInput.value = currentHolder;
+      holderForm.classList.add("open");
+      holderInput.focus();
+      holderInput.select();
+    });
+
+    document.getElementById("cancelHolderBtn").addEventListener("click", () => {
+      holderForm.classList.remove("open");
+      setFeedback("");
+    });
+
+    holderForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const newName = holderInput.value.trim() || "VIP-Gast";
+      if (!currentCardNo) return;
+
+      const { data, error } = await sb.rpc("set_public_card_holder", {
         p_tenant_slug: TENANT_SLUG,
-        p_card_number: savedNo
+        p_card_number: currentCardNo,
+        p_holder_name: newName
       });
       const row = Array.isArray(data) ? data[0] : data;
 
       if (error || !row) {
-        localStorage.removeItem("azo_last_card");
-        return claimNewCard();
+        setConnection(false);
+        setFeedback(error?.message || "Name konnte nicht gespeichert werden.", "err");
+        return;
       }
 
-      applyCardRow(row, "Aktueller Stand geladen.", "ok");
-    }
-
-    initCard();
-  </script>
-</body>
-</html>
+      applyCardRow(
