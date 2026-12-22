@@ -120,8 +120,8 @@
   <main class="app">
     <div class="topbar">
       <div class="topbar-left">
-        <a class="pill" href="./index.html?v=71">← Start</a>
-        <a class="pill" href="./studio.html?v=71">Studio</a>
+        <a class="pill" href="./index.html?v=73">← Start</a>
+        <a class="pill" href="./studio.html?v=73">Studio</a>
       </div>
       <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
     </div>
@@ -154,7 +154,7 @@
           <button class="btn ghost" id="subStampBtn" type="button">-1 Stempel</button>
           <button class="btn redeem-locked" id="redeemBtn" type="button" aria-disabled="true">Prämie<br />einlösen</button>
         </div>
-        <button class="btn danger" id="deleteCardBtn" type="button">Karte löschen</button>
+        <button class="btn danger" id="deleteCardBtn" type="button">Karte löschen (Nummer freigeben)</button>
         <p class="hint" id="bookingHint">Karte antippen oder Nummer eingeben.</p>
         <p class="status" id="posStatus"></p>
       </section>
@@ -339,7 +339,7 @@
       await writeAudit(data.card_number, action, delta, `${displayHolder(data.holder_name)} · ${data.stamps}/10`);
       await loadCards(data.card_number);
       setMsg("posStatus", mode === "redeem"
-        ? `Prämie eingelöst gespeichert. Gesamt eingelöst: ${data.redeemed_count || 0}`
+        ? `Prämie eingelöst gespeichert. Nummer #${data.card_number} bleibt erhalten · Gesamt eingelöst: ${data.redeemed_count || 0}`
         : `${action} gespeichert.`, "ok");
     }
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
@@ -371,15 +371,15 @@
     document.getElementById("redeemBtn").addEventListener("click", () => mutateStamps("redeem"));
     document.getElementById("deleteCardBtn").addEventListener("click", async () => {
       if (!activeCard) return;
-      const ok = await askConfirm("Karte löschen?", `Karte #${activeCard.card_number} (${displayHolder(activeCard.holder_name)}) wirklich dauerhaft löschen?`);
+      const ok = await askConfirm("Karte löschen?", `Karte #${activeCard.card_number} dauerhaft löschen? Die Nummer wird danach für den nächsten Kunden mit 0/10 neu vergeben.`);
       if (!ok) return;
       const no = activeCard.card_number;
       const { error } = await sb.from("cards").delete().eq("id", activeCard.id);
       if (error) { setMsg("posStatus", error.message, "err"); return; }
-      await writeAudit(no, "Karte gelöscht", 0, "Aus Kasse entfernt");
+      await writeAudit(no, "Karte gelöscht", 0, "Nummer für Neuvergabe freigegeben");
       activeCard = null;
       await loadCards("");
-      setMsg("posStatus", `Karte #${no} gelöscht.`, "ok");
+      setMsg("posStatus", `Karte #${no} gelöscht und Nummer freigegeben.`, "ok");
     });
     document.getElementById("reloadBtn").addEventListener("click", () => loadCards());
     document.getElementById("searchInput").addEventListener("input", renderList);
