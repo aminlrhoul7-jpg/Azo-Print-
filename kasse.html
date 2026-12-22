@@ -112,7 +112,7 @@
       font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
       background: rgba(248, 113, 113, 0.16); color: var(--err); border: 1px solid rgba(248, 113, 113, 0.35); white-space: nowrap;
     }
-    .status { font-size: 12.5px; color: var(--muted); margin: 0; min-height: 18px; }
+    .status { font-size: 12.5px; color: var(--muted); margin: 0; min-height: 18px; word-break: break-word; }
     .status.ok { color: var(--ok); }
     .status.err { color: var(--err); }
     .hidden { display: none !important; }
@@ -275,15 +275,21 @@
       syncSelectionUi(selectedNumber); renderCards();
     }
 
-    async function writeAudit(cardNumber, action, delta) {
+    async function writeAudit(cardNumber, action, delta, details = "") {
       const { error } = await sb.rpc("log_audit_entry", {
         p_tenant_slug: TENANT_SLUG,
-        p_card_number: cardNumber,
+        p_card_number: String(cardNumber || "0000"),
         p_action: action,
-        p_delta: delta,
-        p_source: "Kasse"
+        p_delta: Number(delta || 0),
+        p_source: "Kasse",
+        p_details: details || action
       });
-      if (error) console.warn("Audit-Log fehlgeschlagen:", error.message);
+      if (error) {
+        console.warn("Audit-Log Fehler:", error.message);
+        setPosStatus(`Buchung ok, aber Audit-Fehler: ${error.message}`, "err");
+        return false;
+      }
+      return true;
     }
 
     async function adjust(delta, mode = "delta") {
@@ -298,14 +304,26 @@
         }
       }
       selectedNumber = no;
-      const { data, error } = await sb.rpc("adjust_card_stamps", { p_card_number: no, p_delta: delta, p_mode: mode, p_tenant_slug: TENANT_SLUG, p_source: "Kasse" });
+      const { data, error } = await sb.rpc("adjust_card_stamps", {
+        p_card_number: no,
+        p_delta: delta,
+        p_mode: mode,
+        p_tenant_slug: TENANT_SLUG,
+        p_source: "Kasse"
+      });
       const row = Array.isArray(data) ? data[0] : data;
       if (error || !row) { setPosStatus(error?.message || "Buchung fehlgeschlagen.", "err"); return; }
-      await writeAudit(
-        row.card_number || no,
-        mode === "redeem" ? "Prämie eingelöst" : "Stempelbuchung",
-        mode === "redeem" ? 0 : delta
-      );
+
+      const auditAction = mode === "redeem"
+        ? "Prämie eingelöst"
+        : (delta > 0 ? "Stempel hinzugefügt" : "Stempel abgezogen");
+      const auditDelta = mode === "redeem" ? 0 : delta;
+      const auditDetails = mode === "redeem"
+        ? `Stand: ${row.stamps}/10 · Eingelöst: ${row.redeemed_count}`
+        : `Stand: ${row.stamps}/10`;
+
+      await writeAudit(row.card_number || no, auditAction, auditDelta, auditDetails);
+
       updateRedeemButtonState(row.stamps);
       setPosStatus(`#${row.card_number}: ${row.stamps}/10 Stempel (Eingelöst: ${row.redeemed_count}).`, "ok");
       await loadCards();
@@ -335,7 +353,7 @@
       if (!no || no === "0000") { setPosStatus("Ungültige Nummer.", "err"); return; }
       const { error } = await sb.rpc("delete_studio_card", { p_tenant_slug: TENANT_SLUG, p_card_number: no });
       if (error) { setPosStatus("Löschen fehlgeschlagen.", "err"); return; }
-      await writeAudit(no, "Karte gelöscht", 0);
+      await writeAudit(no, "Karte gelöscht", 0, "Karte entfernt");
       setPosStatus(`Karte #${no} gelöscht.`, "ok"); await loadCards();
     });
 
