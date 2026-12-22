@@ -104,7 +104,7 @@
     }
     .card-item:hover, .card-item.selected { border-color: var(--gold); background: rgba(229, 190, 98, 0.14); }
     .card-item strong { font-size: 13.5px; }
-    .meta { font-size: 11.5px; color: var(--muted); }
+    .meta { font-size: 11.5px; color: var(--muted); margin: 0; }
     .tag-14 {
       font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
       background: rgba(248, 113, 113, 0.16); color: var(--err); border: 1px solid rgba(248, 113, 113, 0.35); white-space: nowrap;
@@ -112,7 +112,7 @@
     .status { font-size: 12.5px; color: var(--muted); margin: 0; min-height: 18px; }
     .status.ok { color: var(--ok); }
     .status.err { color: var(--err); }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -130,13 +130,14 @@
         <h1 class="brand">AZO KASSE</h1>
         <span class="meta">Login</span>
       </div>
+      <p class="meta">Nach der Anmeldung erscheinen Buchung, Kartenübersicht und Prämien-Ampel.</p>
       <input class="input" id="emailInput" type="email" autocomplete="email" placeholder="E-Mail (Kasse / Studio)" />
       <input class="input" id="passwordInput" type="password" autocomplete="current-password" placeholder="Passwort" />
       <button class="btn btn-gold" id="loginBtn" type="button">Einloggen</button>
       <p class="status" id="loginStatus"></p>
     </section>
 
-    <div id="posApp" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+    <div id="posApp" class="hidden" aria-hidden="true" style="display:flex;flex-direction:column;gap:14px;">
       <section class="panel" id="bookingPanel">
         <div class="head-row">
           <h2 class="section-title">Buchung <span class="meta" id="selectedMeta"></span></h2>
@@ -193,6 +194,24 @@
       const ready = Number(stamps || 0) >= 10;
       btn.classList.toggle("btn-redeem-ready", ready);
       btn.classList.toggle("btn-redeem-locked", !ready);
+    }
+
+    function setPosVisibility(loggedIn) {
+      const loginPanel = document.getElementById("loginPanel");
+      const posApp = document.getElementById("posApp");
+      loginPanel.classList.toggle("hidden", loggedIn);
+      posApp.classList.toggle("hidden", !loggedIn);
+      posApp.setAttribute("aria-hidden", String(!loggedIn));
+      if (!loggedIn) {
+        allCards = [];
+        selectedNumber = "";
+        document.getElementById("cardsCount").textContent = "0";
+        document.getElementById("cardsList").innerHTML = `<p class="meta">Lade Karten…</p>`;
+        document.getElementById("cardNumberInput").value = "";
+        document.getElementById("selectedMeta").textContent = "";
+        updateRedeemButtonState(0);
+        setPosStatus("Karte antippen oder Nummer eingeben.");
+      }
     }
 
     function syncSelectionUi(no) {
@@ -261,10 +280,12 @@
     }
 
     document.getElementById("loginBtn").addEventListener("click", async () => {
-      const st = document.getElementById("loginStatus"); st.textContent = "Melde an…";
+      const st = document.getElementById("loginStatus"); st.textContent = "Melde an…"; st.className = "status";
       const { error } = await sb.auth.signInWithPassword({ email: document.getElementById("emailInput").value.trim(), password: document.getElementById("passwordInput").value });
       if (error) { st.textContent = error.message; st.className = "status err"; return; }
-      st.textContent = ""; await checkSession();
+      st.textContent = "";
+      document.getElementById("passwordInput").value = "";
+      await checkSession();
     });
     document.getElementById("logoutBtn").addEventListener("click", async () => { await sb.auth.signOut(); await checkSession(); });
     document.getElementById("refreshCardsBtn").addEventListener("click", loadCards);
@@ -290,10 +311,16 @@
     async function checkSession() {
       const { data: { session } } = await sb.auth.getSession();
       const loggedIn = Boolean(session);
-      document.getElementById("loginPanel").classList.toggle("hidden", loggedIn);
-      document.getElementById("posApp").classList.toggle("hidden", !loggedIn);
+      setPosVisibility(loggedIn);
       if (loggedIn) await loadCards();
     }
+
+    sb.auth.onAuthStateChange((_event, session) => {
+      const loggedIn = Boolean(session);
+      setPosVisibility(loggedIn);
+      if (loggedIn) loadCards();
+    });
+
     checkSession();
   </script>
 </body>
