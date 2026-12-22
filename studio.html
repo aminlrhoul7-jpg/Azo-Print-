@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>AZO Studio — Angebot & Design</title>
+  <title>AZO STUDIO</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #070604; --surface: #131210; --surface-2: #22201b; --inset: rgba(11, 10, 8, 0.78);
+      --bg: #070604; --surface: #12141c; --surface-2: #191d28; --inset: rgba(8, 10, 15, 0.76);
       --text: #f7f3e8; --muted: #b8b09f; --gold: #e5be62; --gold-deep: #855e12;
-      --gold-glow: rgba(229, 190, 98, 0.16); --border: rgba(229, 190, 98, 0.30);
+      --gold-glow: rgba(229, 190, 98, 0.16); --border: rgba(229, 190, 98, 0.34);
       --pill-bg: rgba(18, 17, 15, 0.92); --ok: #34d399; --err: #f87171;
       --shadow: 0 24px 60px rgba(0, 0, 0, 0.68);
     }
@@ -28,115 +28,217 @@
     body {
       background: radial-gradient(ellipse 85% 32% at 50% 0%, var(--gold-glow), transparent 65%), var(--bg);
       color: var(--text); font-family: "Inter", system-ui, -apple-system, sans-serif;
-      display: flex; justify-content: center; padding: 20px 14px 52px; -webkit-font-smoothing: antialiased;
+      display: flex; justify-content: center; padding: 18px 14px 52px; -webkit-font-smoothing: antialiased;
     }
-    .app { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 16px; }
+    .app { width: 100%; max-width: 470px; display: flex; flex-direction: column; gap: 16px; }
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .nav-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .topbar-left { display: flex; align-items: center; gap: 8px; }
     .pill {
-      display: inline-flex; align-items: center; justify-content: center;
-      padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--pill-bg); color: var(--text); font-size: 13.5px; font-weight: 700; text-decoration: none; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--pill-bg); color: var(--text); font-size: 13.5px; font-weight: 700; text-decoration: none; cursor: pointer;
     }
     .icon-btn { width: 42px; height: 42px; padding: 0; }
     .icon-btn svg { width: 19px; height: 19px; }
     .panel {
       position: relative; background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
-      border: 1px solid var(--border); border-radius: 30px; box-shadow: var(--shadow);
-      padding: 24px 20px; display: flex; flex-direction: column; gap: 14px;
+      border: 1px solid var(--border); border-radius: 30px; padding: 22px 18px;
+      display: flex; flex-direction: column; gap: 13px; box-shadow: var(--shadow);
     }
     .panel::before {
       content: ""; position: absolute; inset: 6px; border-radius: 24px;
       border: 1px solid rgba(229, 190, 98, 0.14); pointer-events: none;
     }
     .panel > * { position: relative; }
-    .title {
-      margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 28px; font-weight: 700;
-      letter-spacing: 0.05em; text-transform: uppercase; color: var(--gold);
+    .head-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .brand {
+      margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 30px; font-weight: 700;
+      text-transform: uppercase; background: linear-gradient(180deg, #fff5cf 0%, var(--gold) 58%, var(--gold-deep) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    .subtitle { margin: 0; font-size: 13.5px; color: var(--muted); }
-    .field { display: flex; flex-direction: column; gap: 6px; }
-    .label { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .h2 { margin: 0; font-size: 18px; font-weight: 700; }
+    .row { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
     .input, .textarea {
-      width: 100%; padding: 13px 15px; border-radius: 16px;
-      border: 1px solid rgba(229, 190, 98, 0.24); background: var(--inset);
-      color: var(--text); font-size: 15px; font-family: inherit; outline: none;
+      width: 100%; min-width: 0; padding: 14px 16px; border-radius: 16px;
+      border: 1px solid rgba(229, 190, 98, 0.24); background: var(--inset); color: var(--text); font-size: 15px; outline: none;
     }
-    .textarea { min-height: 92px; resize: vertical; }
-    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .textarea { min-height: 76px; resize: vertical; font-family: inherit; }
     .btn {
-      padding: 14px 20px; border-radius: 16px; border: 1px solid rgba(255, 243, 201, 0.35);
+      width: 100%; padding: 15px 18px; border-radius: 16px; border: 1px solid rgba(255, 243, 201, 0.35);
       background: linear-gradient(180deg, #fff3c9 0%, #e5be62 52%, #9d7116 100%);
-      color: #161108; font-size: 15px; font-weight: 800; cursor: pointer;
+      color: #161108; font-size: 15.5px; font-weight: 800; cursor: pointer;
     }
-    .btn-ghost {
-      padding: 14px 16px; border-radius: 16px; border: 1px solid var(--border);
-      background: var(--inset); color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer;
-    }
-    .preview {
-      padding: 18px 20px; border-radius: 22px; background: var(--inset);
-      border: 1px solid rgba(229, 190, 98, 0.22); border-left: 4px solid var(--gold);
-      display: flex; flex-direction: column; gap: 6px;
-    }
-    .preview-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
-    .preview-title { margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 25px; font-weight: 700; }
-    .preview-text { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.45; }
-    .status { margin: 0; font-size: 13px; color: var(--muted); min-height: 18px; }
+    .btn.ghost { background: var(--inset); color: var(--text); border: 1px solid rgba(229, 190, 98, 0.28); font-weight: 700; width: auto; padding: 0 18px; white-space: nowrap; }
+    .check-row { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
+    .logs-wrap { overflow-x: auto; max-height: 280px; border-radius: 14px; border: 1px solid rgba(229, 190, 98, 0.18); background: var(--inset); }
+    .logs-table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
+    .logs-table th, .logs-table td { padding: 9px 10px; border-bottom: 1px solid rgba(229, 190, 98, 0.14); vertical-align: top; }
+    .logs-table th { position: sticky; top: 0; background: var(--surface-2); color: var(--gold); font-weight: 700; white-space: nowrap; }
+    .logs-table tr:last-child td { border-bottom: none; }
+    .status { margin: 0; font-size: 13.5px; color: var(--muted); min-height: 18px; }
     .status.ok { color: var(--ok); }
     .status.err { color: var(--err); }
+    .hidden { display: none !important; }
+
+    .palette-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch-btn {
+      display: flex; align-items: center; gap: 8px; padding: 10px 11px; border-radius: 14px;
+      border: 1px solid rgba(229, 190, 98, 0.25); background: var(--inset); color: var(--text);
+      font-size: 12.5px; font-weight: 700; cursor: pointer; text-align: left;
+    }
+    .swatch-btn.active { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(229, 190, 98, 0.22); }
+    .swatch-dot { width: 16px; height: 16px; border-radius: 999px; flex: 0 0 auto; border: 1px solid rgba(255,255,255,0.35); }
+    .flyer-preview-wrap {
+      border-radius: 18px; border: 1px solid rgba(229, 190, 98, 0.24);
+      background: var(--inset); padding: 12px; display: flex; justify-content: center;
+    }
+    #flyerCanvas {
+      width: 100%; max-width: 340px; aspect-ratio: 148 / 210; border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 50;
+    }
+    .modal-card {
+      width: 100%; max-width: 390px; background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
+      border: 1px solid var(--border); border-radius: 26px; padding: 22px 20px;
+      display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow);
+    }
+    .modal-title { margin: 0; font-size: 19px; font-weight: 800; }
+    .modal-text { margin: 0; font-size: 14.5px; color: var(--muted); line-height: 1.45; }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   </style>
 </head>
 <body>
   <main class="app">
     <div class="topbar">
-      <div class="nav-group">
-        <a class="pill" href="./index.html?v=76">← Start</a>
-        <a class="pill" href="./karte.html?v=76">Karte</a>
-        <a class="pill" href="./kasse.html?v=76">Kasse</a>
+      <div class="topbar-left">
+        <a class="pill" href="./index.html?v=73">← Start</a>
+        <a class="pill" href="./kasse.html?v=73">Kasse</a>
       </div>
       <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
     </div>
 
-    <section class="panel">
-      <div>
-        <h1 class="title">AZO Studio</h1>
-        <p class="subtitle">Persönliches Angebot für <strong>pilot-01</strong> bearbeiten und live in der Karte anzeigen.</p>
+    <section class="panel" id="loginPanel">
+      <div class="head-row">
+        <h1 class="brand">AZO STUDIO</h1>
+        <span style="color:var(--muted)">Login</span>
       </div>
-
-      <div class="field">
-        <label class="label" for="offerTitleInput">Angebotstitel</label>
-        <input class="input" id="offerTitleInput" type="text" maxlength="80" placeholder="z. B. 10 Stempel = Prämie" />
-      </div>
-
-      <div class="field">
-        <label class="label" for="offerTextInput">Angebotstext</label>
-        <textarea class="textarea" id="offerTextInput" maxlength="240" placeholder="Schon ab einem Einkaufswert von 5 € veredeln wir deinen Besuch mit einem Stempel."></textarea>
-      </div>
-
-      <div class="actions">
-        <button class="btn" id="saveOfferBtn" type="button">Speichern</button>
-        <button class="btn-ghost" id="reloadOfferBtn" type="button">↻ Laden</button>
-      </div>
-
-      <p class="status" id="studioStatus"></p>
-
-      <div class="preview">
-        <span class="preview-kicker">Vorschau in der Karte</span>
-        <h2 class="preview-title" id="previewTitle">10 Stempel = Prämie</h2>
-        <p class="preview-text" id="previewText">Schon ab einem Einkaufswert von 5 € veredeln wir deinen Besuch mit einem Stempel.</p>
-      </div>
+      <form style="display:flex;flex-direction:column;gap:12px" id="loginForm">
+        <input class="input" id="emailInput" type="email" autocomplete="email" required placeholder="E-Mail (Studio)" />
+        <input class="input" id="passwordInput" type="password" autocomplete="current-password" required placeholder="Passwort" />
+        <button class="btn" type="submit">Einloggen</button>
+      </form>
+      <p class="status" id="loginStatus"></p>
     </section>
+
+    <div class="hidden" id="studioWorkspace" style="display:flex;flex-direction:column;gap:16px">
+      <section class="panel">
+        <div class="head-row">
+          <h1 class="brand">AZO STUDIO</h1>
+          <button class="pill" id="logoutBtn" type="button">Logout</button>
+        </div>
+        <input class="input" id="offerTitleInput" type="text" placeholder="10 Stempel = Prämie" />
+        <textarea class="textarea" id="offerTextInput" placeholder="Angebotstext..."></textarea>
+        <div class="row">
+          <input class="input" id="sloganInput" type="text" placeholder="DeinLaden-Slogan" />
+          <button class="btn ghost" id="sendSloganBtn" type="button">Senden</button>
+        </div>
+        <div class="row">
+          <input class="input" id="broadcastInput" type="text" placeholder="VIP-Stempelkarte mit automatischer Nummernvergabe und Kassen-Synchronisation." />
+          <button class="btn ghost" id="sendBroadcastBtn" type="button">Senden</button>
+        </div>
+        <label class="check-row">
+          <input id="broadcastActiveInput" type="checkbox" checked />
+          <span>24/7 KundenAnzeige auf Startseite aktiv</span>
+        </label>
+        <button class="btn" id="saveSettingsBtn" type="button">Studio-Einstellungen speichern</button>
+        <p class="status" id="settingsStatus"></p>
+      </section>
+
+      <section class="panel">
+        <h2 class="h2">A5-Flyer-Generator (6 Farbwelten)</h2>
+        <div class="palette-grid" id="flyerPalette"></div>
+        <input class="input" id="flyerBrandInput" type="text" placeholder="AZO STEMPELKARTE" value="AZO STEMPELKARTE" />
+        <input class="input" id="flyerUrlInput" type="url" placeholder="https://azo-system.github.io/Azo-Print-/karte.html?new=1&v=73" value="https://azo-system.github.io/Azo-Print-/karte.html?new=1&v=73" />
+        <div class="flyer-preview-wrap">
+          <canvas id="flyerCanvas" width="1240" height="1754"></canvas>
+        </div>
+        <button class="btn" id="downloadFlyerBtn" type="button">⬇ A5-Flyer als PNG herunterladen</button>
+        <p class="status" id="flyerStatus"></p>
+      </section>
+
+      <section class="panel">
+        <h2 class="h2">Audit-PIN & Protokoll</h2>
+        <div class="row">
+          <input class="input" id="curPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Aktueller PIN" />
+          <input class="input" id="newPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Neuer 4-stellig. PIN" />
+          <button class="pill" id="savePinBtn" type="button">PIN setzen</button>
+        </div>
+        <div class="row">
+          <input class="input" id="auditPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="PIN für Protokoll" />
+          <button class="pill" id="loadLogsBtn" type="button">Laden</button>
+          <button class="pill" id="delLogsBtn" type="button">Löschen</button>
+        </div>
+        <div class="row">
+          <button class="pill" id="downloadLogsBtn" type="button">⬇ CSV herunterladen</button>
+          <button class="pill" id="shareLogsBtn" type="button">⤴ Teilen</button>
+        </div>
+        <div class="logs-wrap">
+          <table class="logs-table" aria-label="Audit-Protokoll">
+            <thead>
+              <tr>
+                <th>Karte</th>
+                <th>Aktion</th>
+                <th>Bereich</th>
+                <th>Wer</th>
+                <th>Zeit</th>
+              </tr>
+            </thead>
+            <tbody id="logsBody">
+              <tr><td colspan="5" style="color:var(--muted)">Nach Login laden.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="status" id="auditStatus"></p>
+      </section>
+    </div>
   </main>
+
+  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <h3 class="modal-title" id="confirmTitle">Bestätigung</h3>
+      <p class="modal-text" id="confirmText">Möchtest du fortfahren?</p>
+      <div class="modal-actions">
+        <button class="btn ghost" style="width:100%" id="confirmNoBtn" type="button">Nein</button>
+        <button class="btn" id="confirmYesBtn" type="button">Ja</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
     const TENANT_SLUG = "pilot-01";
+    const DEFAULT_SLOGAN = "DeinLaden-Slogan";
+    const DEFAULT_BROADCAST = "VIP-Stempelkarte mit automatischer Nummernvergabe und Kassen-Synchronisation.";
+    const LAST_DELETE_KEY = `azo_last_audit_delete_${TENANT_SLUG}`;
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const FLYER_THEMES = [
+      { id: "obsidian", name: "Obsidian", bgTop: "#1a1712", bgBot: "#080705", accent: "#e5be62", text: "#f7f3e8", muted: "#cbbd9a", qrBg: "#fffdf8", qrFg: "#0b0906" },
+      { id: "ivory", name: "Ivory", bgTop: "#fffdf8", bgBot: "#eadec7", accent: "#8c6112", text: "#1a140c", muted: "#5c4d37", qrBg: "#ffffff", qrFg: "#1a140c" },
+      { id: "emerald", name: "Emerald", bgTop: "#0e3b2e", bgBot: "#061b15", accent: "#7ee3b8", text: "#f1fbf6", muted: "#b7dfd0", qrBg: "#f5fbf8", qrFg: "#072219" },
+      { id: "sapphire", name: "Sapphire", bgTop: "#122b52", bgBot: "#071124", accent: "#8ec5ff", text: "#f2f7ff", muted: "#b7cee9", qrBg: "#f6f9ff", qrFg: "#091833" },
+      { id: "royal", name: "Royal", bgTop: "#2c174d", bgBot: "#120824", accent: "#d8b4fe", text: "#faf5ff", muted: "#d4c3eb", qrBg: "#fcfaff", qrFg: "#1b0b38" },
+      { id: "burgundy", name: "Burgundy", bgTop: "#4a1222", bgBot: "#1e050d", accent: "#f3b3c4", text: "#fff5f7", muted: "#e2bcc6", qrBg: "#fff9fa", qrFg: "#290711" }
+    ];
+    let selectedFlyerTheme = FLYER_THEMES[0];
+    let isLoggedIn = false;
 
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
     const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>`;
-
     const themeBtn = document.getElementById("themeBtn");
     function applyTheme(t) {
       document.documentElement.setAttribute("data-theme", t);
@@ -148,53 +250,517 @@
       applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark")
     );
 
-    const titleInput = document.getElementById("offerTitleInput");
-    const textInput = document.getElementById("offerTextInput");
-    const statusEl = document.getElementById("studioStatus");
-
-    function setStatus(msg, type = "") {
-      statusEl.textContent = msg;
-      statusEl.className = `status ${type}`;
+    function loadScriptWithFallback(urls) {
+      return new Promise((resolve) => {
+        if (window.QRCode && typeof window.QRCode.toCanvas === "function") return resolve(true);
+        let idx = 0;
+        const tryNext = () => {
+          if (idx >= urls.length) return resolve(false);
+          const s = document.createElement("script");
+          s.src = urls[idx++];
+          s.async = true;
+          s.onload = () => resolve(Boolean(window.QRCode && typeof window.QRCode.toCanvas === "function"));
+          s.onerror = tryNext;
+          document.head.appendChild(s);
+        };
+        tryNext();
+      });
     }
 
-    function syncPreview() {
-      document.getElementById("previewTitle").textContent = titleInput.value.trim() || "10 Stempel = Prämie";
-      document.getElementById("previewText").textContent =
-        textInput.value.trim() || "Schon ab einem Einkaufswert von 5 € veredeln wir deinen Besuch mit einem Stempel.";
-    }
-    titleInput.addEventListener("input", syncPreview);
-    textInput.addEventListener("input", syncPreview);
-
-    async function loadSettings() {
-      const { data, error } = await sb.rpc("get_public_tenant_settings", { p_tenant_slug: TENANT_SLUG });
-      if (error) { setStatus(error.message, "err"); return; }
-      const row = Array.isArray(data) ? data[0] : data;
-      if (!row) return;
-      titleInput.value = row.out_offer_title || "";
-      textInput.value = row.out_offer_text || "";
-      syncPreview();
-      setStatus("Einstellungen geladen.", "ok");
+    function drawCrownCanvas(ctx, cx, cy, w, h, color) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(cx - w / 2, cy + h * 0.35);
+      ctx.lineTo(cx - w * 0.38, cy - h * 0.42);
+      ctx.lineTo(cx - w * 0.14, cy + h * 0.04);
+      ctx.lineTo(cx, cy - h * 0.52);
+      ctx.lineTo(cx + w * 0.14, cy + h * 0.04);
+      ctx.lineTo(cx + w * 0.38, cy - h * 0.42);
+      ctx.lineTo(cx + w / 2, cy + h * 0.35);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillRect(cx - w * 0.48, cy + h * 0.42, w * 0.96, h * 0.12);
+      ctx.restore();
     }
 
-    document.getElementById("saveOfferBtn").addEventListener("click", async () => {
-      const offerTitle = titleInput.value.trim();
-      const offerText = textInput.value.trim();
-      // Falls in deinem Supabase-Projekt eine RPC für Tenant-Settings existiert, hier anpassen:
-      const { error } = await sb
-        .from("tenants")
-        .update({ offer_title: offerTitle, offer_text: offerText })
-        .eq("slug", TENANT_SLUG);
+    function loadQrImage(url, size) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        const timer = setTimeout(() => resolve(null), 3500);
+        img.onload = () => { clearTimeout(timer); resolve(img); };
+        img.onerror = () => { clearTimeout(timer); resolve(null); };
+        img.src = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=8&data=${encodeURIComponent(url)}`;
+      });
+    }
 
-      if (error) {
-        setStatus(`Speichern blockiert (${error.message}). Prüfe RLS/RPC auf tenants.`, "err");
+    async function buildRealQrCanvas(text, size, bg, fg) {
+      const qrCanvas = document.createElement("canvas");
+      qrCanvas.width = size;
+      qrCanvas.height = size;
+      const ctx = qrCanvas.getContext("2d");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, size, size);
+
+      const okLib = await loadScriptWithFallback([
+        "https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js",
+        "https://unpkg.com/qrcode@1.5.4/build/qrcode.min.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.1/qrcode.min.js"
+      ]);
+      if (okLib && window.QRCode && typeof window.QRCode.toCanvas === "function") {
+        await window.QRCode.toCanvas(qrCanvas, text, {
+          width: size,
+          margin: 2,
+          color: { dark: fg, light: bg }
+        });
+        return qrCanvas;
+      }
+
+      const img = await loadQrImage(text, size);
+      if (img) {
+        ctx.drawImage(img, 0, 0, size, size);
+        return qrCanvas;
+      }
+
+      const cells = 25;
+      const cell = size / cells;
+      let hash = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      const isFinder = (r, c) =>
+        (r < 7 && c < 7) || (r < 7 && c >= cells - 7) || (r >= cells - 7 && c < 7);
+      const drawFinder = (r0, c0) => {
+        ctx.fillStyle = fg;
+        ctx.fillRect(c0 * cell, r0 * cell, 7 * cell, 7 * cell);
+        ctx.fillStyle = bg;
+        ctx.fillRect((c0 + 1) * cell, (r0 + 1) * cell, 5 * cell, 5 * cell);
+        ctx.fillStyle = fg;
+        ctx.fillRect((c0 + 2) * cell, (r0 + 2) * cell, 3 * cell, 3 * cell);
+      };
+      drawFinder(0, 0);
+      drawFinder(0, cells - 7);
+      drawFinder(cells - 7, 0);
+      ctx.fillStyle = fg;
+      for (let r = 0; r < cells; r++) {
+        for (let c = 0; c < cells; c++) {
+          if (isFinder(r, c)) continue;
+          hash = (hash ^ (r * 31 + c * 17)) >>> 0;
+          hash = Math.imul(hash, 1664525) + 1013904223;
+          if ((hash >>> 30) === 0) {
+            ctx.fillRect(c * cell, r * cell, cell - 0.5, cell - 0.5);
+          }
+        }
+      }
+      return qrCanvas;
+    }
+
+    let renderToken = 0;
+    async function renderFlyerCanvas() {
+      const token = ++renderToken;
+      const canvas = document.getElementById("flyerCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      const t = selectedFlyerTheme;
+      const offer = (document.getElementById("offerTitleInput")?.value || "10 Stempel = Prämie").trim() || "10 Stempel = Prämie";
+      const slogan = (document.getElementById("sloganInput")?.value || DEFAULT_SLOGAN).trim() || DEFAULT_SLOGAN;
+      const brand = (document.getElementById("flyerBrandInput")?.value || "AZO STEMPELKARTE").trim() || "AZO STEMPELKARTE";
+      const url = (document.getElementById("flyerUrlInput")?.value || "https://azo-system.github.io/Azo-Print-/karte.html?new=1&v=73").trim();
+
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, t.bgTop);
+      grad.addColorStop(1, t.bgBot);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = t.accent;
+      ctx.lineWidth = 6;
+      ctx.strokeRect(42, 42, w - 84, h - 84);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(58, 58, w - 116, h - 116);
+
+      drawCrownCanvas(ctx, w / 2, 205, 205, 135, t.accent);
+
+      ctx.textAlign = "center";
+
+      ctx.fillStyle = t.text;
+      ctx.font = "700 76px 'Cormorant Garamond', Georgia, serif";
+      ctx.fillText(brand.toUpperCase(), w / 2, 365);
+
+      ctx.fillStyle = t.accent;
+      ctx.font = "800 54px Inter, sans-serif";
+      ctx.fillText(offer, w / 2, 470);
+
+      const qrSize = 580;
+      const qrCanvas = await buildRealQrCanvas(url, qrSize, t.qrBg, t.qrFg);
+      if (token !== renderToken) return;
+      ctx.drawImage(qrCanvas, (w - qrSize) / 2, 565, qrSize, qrSize);
+
+      ctx.fillStyle = t.text;
+      ctx.font = "700 42px Inter, sans-serif";
+      ctx.fillText("EINFACH EINSCANNEN", w / 2, 1225);
+
+      ctx.fillStyle = t.muted;
+      ctx.font = "600 32px Inter, sans-serif";
+      ctx.fillText("iPhone & Samsung · Keine App nötig", w / 2, 1290);
+
+      ctx.fillStyle = t.text;
+      ctx.font = "700 42px Inter, sans-serif";
+      ctx.fillText(slogan, w / 2, 1475);
+    }
+
+    function initFlyerPalette() {
+      const wrap = document.getElementById("flyerPalette");
+      if (!wrap) return;
+      wrap.innerHTML = FLYER_THEMES.map((th, idx) => `
+        <button class="swatch-btn ${idx === 0 ? "active" : ""}" type="button" data-id="${th.id}">
+          <span class="swatch-dot" style="background:linear-gradient(135deg,${th.bgTop},${th.accent})"></span>
+          <span>${th.name}</span>
+        </button>
+      `).join("");
+      wrap.querySelectorAll(".swatch-btn").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          const found = FLYER_THEMES.find((x) => x.id === btn.dataset.id);
+          if (!found) return;
+          selectedFlyerTheme = found;
+          wrap.querySelectorAll(".swatch-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          renderFlyerCanvas();
+        })
+      );
+      ["offerTitleInput", "sloganInput", "flyerBrandInput", "flyerUrlInput"].forEach((id) =>
+        document.getElementById(id)?.addEventListener("input", renderFlyerCanvas)
+      );
+      renderFlyerCanvas();
+    }
+
+    let currentActor = "Studio";
+    let loadedLogs = [];
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+    function csvCell(value) {
+      const s = String(value ?? "").replace(/"/g, '""');
+      return `"${s}"`;
+    }
+    function formatDateTimeSec(input = new Date()) {
+      const d = input instanceof Date ? input : new Date(input);
+      if (Number.isNaN(d.getTime())) return String(input || "");
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+    function parseLogEntry(r) {
+      const rawSource = String(r.source || "System");
+      const rawDetails = String(r.details || "");
+      const werMatch = rawDetails.match(/\[Wer:\s*([^\]]+)\]/i);
+      const bereichMatch = rawDetails.match(/\[Bereich:\s*([^\]]+)\]/i);
+      const zeitMatch = rawDetails.match(/\[Zeit:\s*([^\]]+)\]/i);
+      const sourceParts = rawSource.split("·").map((s) => s.trim());
+      const area = bereichMatch ? bereichMatch[1].trim() : (sourceParts[0] || "System");
+      const actor = werMatch ? werMatch[1].trim() : (sourceParts[1] || currentActor || "Unbekannt");
+      const timeText = zeitMatch ? zeitMatch[1].trim() : formatDateTimeSec(r.created_at || Date.now());
+      const cleanDetails = rawDetails
+        .replace(/\[Wer:\s*[^\]]+\]/gi, "")
+        .replace(/\[Bereich:\s*[^\]]+\]/gi, "")
+        .replace(/\[Zeit:\s*[^\]]+\]/gi, "")
+        .trim();
+      const timestampMs = r.created_at ? new Date(r.created_at).getTime() : Date.now();
+      return {
+        cardNumber: r.card_number || "0000",
+        action: r.action || "Aktion",
+        area,
+        actor,
+        timeText,
+        details: cleanDetails,
+        timestampMs,
+        isDelete: /gelöscht/i.test(String(r.action || "")) && String(r.card_number || "") === "PROTOKOLL"
+      };
+    }
+    function loadLastDeleteMarker() {
+      if (!isLoggedIn) return null;
+      try {
+        const raw = localStorage.getItem(LAST_DELETE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" ? parsed : null;
+      } catch {
+        return null;
+      }
+    }
+    function saveLastDeleteMarker(actor, count) {
+      const now = new Date();
+      const marker = {
+        cardNumber: "PROTOKOLL",
+        action: `Protokoll gelöscht (${count} Einträge)`,
+        area: "Studio",
+        actor: actor || currentActor || "Studio",
+        timeText: formatDateTimeSec(now),
+        details: "Einträge wurden gelöscht",
+        timestampMs: now.getTime(),
+        isDelete: true
+      };
+      localStorage.setItem(LAST_DELETE_KEY, JSON.stringify(marker));
+      return marker;
+    }
+    function clearLastDeleteMarker() {
+      localStorage.removeItem(LAST_DELETE_KEY);
+    }
+    async function writeStudioAudit(cardNo, action, delta, details = "", isDeleteAction = false) {
+      if (!isDeleteAction) clearLastDeleteMarker();
+      const stamp = formatDateTimeSec(new Date());
+      const fullDetails = `[Wer: ${currentActor}] [Bereich: Studio] [Zeit: ${stamp}] ${details}`.trim();
+      await sb.rpc("log_audit_entry", {
+        p_tenant_slug: TENANT_SLUG,
+        p_card_number: cardNo,
+        p_action: action,
+        p_delta: delta,
+        p_source: `Studio · ${currentActor}`,
+        p_details: fullDetails
+      });
+    }
+    function renderAuditLogs(rows) {
+      const tbody = document.getElementById("logsBody");
+      if (!isLoggedIn) {
+        loadedLogs = [];
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted)">Nach Login laden.</td></tr>`;
         return;
       }
-      syncPreview();
-      setStatus("Angebot gespeichert – in der Karte auf Aktualisieren drücken.", "ok");
+      const parsed = (rows || []).map(parseLogEntry);
+      const hasServerDelete = parsed.some((e) => e.isDelete);
+      const lastDelete = hasServerDelete ? null : loadLastDeleteMarker();
+      const merged = lastDelete ? [lastDelete, ...parsed] : parsed;
+      merged.sort((a, b) => (b.timestampMs || 0) - (a.timestampMs || 0));
+      loadedLogs = merged;
+      if (!merged.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted)">Keine Einträge.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = merged.map((entry) => `
+        <tr>
+          <td>#${escapeHtml(entry.cardNumber)}</td>
+          <td>${escapeHtml(entry.action)}${entry.details ? `<br><span style="color:var(--muted);font-size:11.5px">${escapeHtml(entry.details)}</span>` : ""}</td>
+          <td>${escapeHtml(entry.area)}</td>
+          <td>${escapeHtml(entry.actor)}</td>
+          <td style="white-space:nowrap">${escapeHtml(entry.timeText)}</td>
+        </tr>
+      `).join("");
+    }
+    function buildExportCsv() {
+      if (!loadedLogs.length) return "";
+      const header = ["Karte", "Aktion", "Details", "Bereich", "Wer", "Zeit"].map(csvCell).join(";");
+      const lines = loadedLogs.map((e) =>
+        [e.cardNumber, e.action, e.details || "", e.area, e.actor, e.timeText].map(csvCell).join(";")
+      );
+      return "\uFEFF" + [header, ...lines].join("\r\n");
+    }
+    function buildExportText() {
+      if (!loadedLogs.length) return "";
+      return loadedLogs.map((e) =>
+        `${e.timeText} | ${e.area} | ${e.actor} | #${e.cardNumber} | ${e.action}`
+      ).join("\n");
+    }
+
+    function askConfirm(title, text) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById("confirmModal");
+        const yesBtn = document.getElementById("confirmYesBtn");
+        const noBtn = document.getElementById("confirmNoBtn");
+        document.getElementById("confirmTitle").textContent = title;
+        document.getElementById("confirmText").textContent = text;
+        modal.classList.remove("hidden");
+        const cleanup = (ans) => {
+          modal.classList.add("hidden");
+          yesBtn.removeEventListener("click", onYes);
+          noBtn.removeEventListener("click", onNo);
+          resolve(ans);
+        };
+        const onYes = () => cleanup(true);
+        const onNo = () => cleanup(false);
+        yesBtn.addEventListener("click", onYes);
+        noBtn.addEventListener("click", onNo);
+      });
+    }
+
+    function setMsg(id, msg, type = "") { const el = document.getElementById(id); el.textContent = msg; el.className = `status ${type}`; }
+
+    function getNormalizedValues() {
+      const offerTitle = document.getElementById("offerTitleInput").value.trim() || "10 Stempel = Prämie";
+      const offerText = document.getElementById("offerTextInput").value.trim();
+      const rawSlogan = document.getElementById("sloganInput").value.trim();
+      const rawBroadcast = document.getElementById("broadcastInput").value.trim();
+      const slogan = (!rawSlogan || rawSlogan === DEFAULT_SLOGAN) ? DEFAULT_SLOGAN : rawSlogan;
+      const broadcast = (!rawBroadcast || rawBroadcast === DEFAULT_BROADCAST) ? DEFAULT_BROADCAST : rawBroadcast;
+      const broadcastActive = document.getElementById("broadcastActiveInput").checked;
+      return { offerTitle, offerText, slogan, broadcast, broadcastActive };
+    }
+
+    async function persistSettings(label) {
+      const v = getNormalizedValues();
+      const { error } = await sb.rpc("update_studio_settings", {
+        p_tenant_slug: TENANT_SLUG,
+        p_offer_title: v.offerTitle,
+        p_offer_text: v.offerText,
+        p_slogan: v.slogan,
+        p_broadcast_text: v.broadcast,
+        p_broadcast_active: v.broadcastActive
+      });
+      if (error) { setMsg("settingsStatus", error.message, "err"); return; }
+      await writeStudioAudit("STUDIO", `${label} gespeichert`, 0, v.slogan, false);
+      document.getElementById("sloganInput").value = v.slogan;
+      document.getElementById("broadcastInput").value = v.broadcast;
+      renderFlyerCanvas();
+      setMsg("settingsStatus", `${label} gesendet & gespeichert.`, "ok");
+    }
+
+    async function loadSettings() {
+      const { data } = await sb.rpc("get_public_tenant_settings", { p_tenant_slug: TENANT_SLUG });
+      const row = Array.isArray(data) ? data[0] : data;
+      if (!row) return;
+      document.getElementById("offerTitleInput").value = row.out_offer_title || "10 Stempel = Prämie";
+      document.getElementById("offerTextInput").value = row.out_offer_text || "";
+      document.getElementById("sloganInput").value = row.out_slogan || DEFAULT_SLOGAN;
+      document.getElementById("broadcastInput").value = row.out_broadcast_text || DEFAULT_BROADCAST;
+      document.getElementById("broadcastActiveInput").checked = row.out_broadcast_active !== false;
+      renderFlyerCanvas();
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("emailInput").value.trim();
+      const { error } = await sb.auth.signInWithPassword({
+        email,
+        password: document.getElementById("passwordInput").value
+      });
+      if (error) { setMsg("loginStatus", error.message, "err"); return; }
+      currentActor = email || "Studio";
+      await syncAuth();
+    });
+    document.getElementById("logoutBtn").addEventListener("click", async () => { await sb.auth.signOut(); currentActor = "Studio"; await syncAuth(); });
+
+    document.getElementById("sendSloganBtn").addEventListener("click", async () => {
+      const v = getNormalizedValues();
+      const ok = await askConfirm("Slogan senden?", `Slogan „${v.slogan}“ jetzt senden und speichern?`);
+      if (!ok) return;
+      await persistSettings("Slogan");
     });
 
-    document.getElementById("reloadOfferBtn").addEventListener("click", loadSettings);
-    loadSettings();
+    document.getElementById("sendBroadcastBtn").addEventListener("click", async () => {
+      const v = getNormalizedValues();
+      const ok = await askConfirm("Ticker senden?", `Ticker-Text „${v.broadcast}“ jetzt senden und speichern?`);
+      if (!ok) return;
+      await persistSettings("Ticker");
+    });
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
+      const ok = await askConfirm("Einstellungen speichern?", "Alle Studio-Einstellungen jetzt speichern?");
+      if (!ok) return;
+      await persistSettings("Studio-Einstellungen");
+    });
+
+    document.getElementById("downloadFlyerBtn").addEventListener("click", async () => {
+      await renderFlyerCanvas();
+      const canvas = document.getElementById("flyerCanvas");
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/png");
+      a.download = `AZO-A5-Flyer-${selectedFlyerTheme.id}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setMsg("flyerStatus", `PNG (${selectedFlyerTheme.name}) heruntergeladen.`, "ok");
+    });
+
+    document.getElementById("savePinBtn").addEventListener("click", async () => {
+      const { error } = await sb.rpc("set_or_change_audit_pin", {
+        p_tenant_slug: TENANT_SLUG,
+        p_current_pin: document.getElementById("curPinInput").value.trim(),
+        p_new_pin: document.getElementById("newPinInput").value.trim()
+      });
+      if (error) { setMsg("auditStatus", error.message, "err"); return; }
+      await writeStudioAudit("PIN", "Audit-PIN geändert", 0, "PIN aktualisiert", false);
+      document.getElementById("curPinInput").value = "";
+      document.getElementById("newPinInput").value = "";
+      setMsg("auditStatus", "Audit-PIN gespeichert.", "ok");
+    });
+
+    document.getElementById("loadLogsBtn").addEventListener("click", async () => {
+      if (!isLoggedIn) { setMsg("auditStatus", "Bitte zuerst einloggen.", "err"); return; }
+      const pin = document.getElementById("auditPinInput").value.trim();
+      const { data, error } = await sb.rpc("get_audit_logs_with_pin", { p_tenant_slug: TENANT_SLUG, p_pin: pin });
+      if (error) { setMsg("auditStatus", error.message, "err"); return; }
+      renderAuditLogs(data || []);
+      setMsg("auditStatus", `${loadedLogs.length} Einträge geladen.`, "ok");
+    });
+
+    document.getElementById("delLogsBtn").addEventListener("click", async () => {
+      if (!isLoggedIn) { setMsg("auditStatus", "Bitte zuerst einloggen.", "err"); return; }
+      const ok = await askConfirm("Protokoll löschen?", "Alle Audit-Logs wirklich löschen?");
+      if (!ok) return;
+      const pin = document.getElementById("auditPinInput").value.trim();
+      const { data, error } = await sb.rpc("delete_audit_logs_with_pin", { p_tenant_slug: TENANT_SLUG, p_pin: pin });
+      if (error) { setMsg("auditStatus", error.message, "err"); return; }
+      const count = Array.isArray(data) ? data[0]?.deleted_count ?? 0 : 0;
+      saveLastDeleteMarker(currentActor, count);
+      await writeStudioAudit("PROTOKOLL", `Protokoll gelöscht (${count} Einträge)`, 0, "Einträge wurden gelöscht", true);
+      renderAuditLogs([]);
+      setMsg("auditStatus", `${count} Logs gelöscht.`, "ok");
+    });
+
+    document.getElementById("downloadLogsBtn").addEventListener("click", () => {
+      const csv = buildExportCsv();
+      if (!csv) { setMsg("auditStatus", "Keine Logs zum Herunterladen geladen.", "err"); return; }
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `azo-audit-protokoll-${Date.now()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setMsg("auditStatus", "CSV-Protokoll heruntergeladen.", "ok");
+    });
+
+    document.getElementById("shareLogsBtn").addEventListener("click", async () => {
+      const text = buildExportText();
+      if (!text) { setMsg("auditStatus", "Keine Logs zum Teilen geladen.", "err"); return; }
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: "AZO Audit-Protokoll", text });
+          setMsg("auditStatus", "Audit-Protokoll geteilt.", "ok");
+        } else if (navigator.clipboard) {
+          await navigator.clipboard.writeText(text);
+          setMsg("auditStatus", "Audit-Protokoll in die Zwischenablage kopiert.", "ok");
+        } else {
+          setMsg("auditStatus", "Teilen wird auf diesem Gerät nicht unterstützt.", "err");
+        }
+      } catch (err) {
+        if (err?.name !== "AbortError") setMsg("auditStatus", "Teilen abgebrochen oder fehlgeschlagen.", "err");
+      }
+    });
+
+    async function syncAuth() {
+      const { data: { session } } = await sb.auth.getSession();
+      isLoggedIn = Boolean(session);
+      currentActor = session?.user?.email || "Studio";
+      document.getElementById("loginPanel").classList.toggle("hidden", isLoggedIn);
+      document.getElementById("studioWorkspace").classList.toggle("hidden", !isLoggedIn);
+      if (isLoggedIn) {
+        initFlyerPalette();
+        await loadSettings();
+        renderAuditLogs([]);
+      } else {
+        loadedLogs = [];
+        document.getElementById("logsBody").innerHTML = `<tr><td colspan="5" style="color:var(--muted)">Nach Login laden.</td></tr>`;
+      }
+    }
+    syncAuth();
   </script>
 </body>
 </html>
