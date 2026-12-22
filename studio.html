@@ -3,281 +3,157 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>AZO Studio — Flyer v76</title>
+  <title>AZO Studio — Stempelkarte v76</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #070604;
-      --surface: #121215;
-      --panel: #18181d;
-      --text: #f4f4f5;
-      --muted: #a1a1aa;
+      --surface: #131210;
+      --surface-2: #22201b;
+      --inset: rgba(11, 10, 8, 0.78);
+      --text: #f7f3e8;
+      --muted: #b8b09f;
       --gold: #e5be62;
-      --line: rgba(229, 190, 98, 0.28);
-      --line-soft: rgba(255, 255, 255, 0.09);
-      --ok: #34d399;
+      --gold-deep: #855e12;
+      --gold-glow: rgba(229, 190, 98, 0.16);
+      --border: rgba(229, 190, 98, 0.30);
+      --pill-bg: rgba(18, 17, 15, 0.92);
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.68);
     }
     html[data-theme="light"] {
-      --bg: #ece7dc;
+      --bg: #efe9dc;
       --surface: #fffdf8;
-      --panel: #f5efe2;
+      --surface-2: #f6efe0;
+      --inset: #ebe2ce;
       --text: #17130d;
       --muted: #5a4f3f;
       --gold: #9a7016;
-      --line: rgba(122, 88, 18, 0.34);
-      --line-soft: rgba(23, 19, 13, 0.12);
-      --ok: #0f766e;
+      --gold-deep: #664608;
+      --gold-glow: rgba(154, 112, 22, 0.14);
+      --border: rgba(122, 88, 18, 0.34);
+      --pill-bg: rgba(255, 253, 248, 0.94);
+      --shadow: 0 18px 42px rgba(24, 18, 8, 0.12);
     }
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; min-height: 100dvh; }
     body {
-      background: var(--bg);
+      background: radial-gradient(ellipse 85% 32% at 50% 0%, var(--gold-glow), transparent 65%), var(--bg);
       color: var(--text);
-      font-family: "Inter", system-ui, sans-serif;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
       padding: 18px 14px 48px;
     }
-    .wrap {
-      max-width: 1040px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .wrap { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .nav { display: flex; gap: 8px; flex-wrap: wrap; }
     .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 9px 15px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: var(--surface);
-      color: var(--text);
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--pill-bg); color: var(--text); font-size: 13.5px; font-weight: 700;
+      text-decoration: none; cursor: pointer;
     }
-    .pill.gold {
-      background: linear-gradient(180deg, #fff3c9 0%, #e5be62 55%, #9d7116 100%);
-      color: #161108;
-      border-color: transparent;
+    .btn-gold {
+      background: linear-gradient(180deg, #fff3c9 0%, #e5be62 52%, #9d7116 100%);
+      color: #161108; border-color: rgba(255, 243, 201, 0.35); font-weight: 800;
     }
-    .layout {
-      display: grid;
-      grid-template-columns: 340px 1fr;
-      gap: 18px;
-      align-items: start;
+    .layout { display: grid; grid-template-columns: 330px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+    .panel {
+      position: relative;
+      background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
+      border: 1px solid var(--border); border-radius: 28px; box-shadow: var(--shadow);
+      padding: 18px; display: flex; flex-direction: column; gap: 12px;
     }
-    @media (max-width: 860px) {
-      .layout { grid-template-columns: 1fr; }
+    .panel h2 {
+      margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 22px; color: var(--gold);
     }
-    .controls {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .controls h2 {
-      margin: 0;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--gold);
-    }
-    label {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 12px;
-      color: var(--muted);
-    }
+    label { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: var(--muted); }
     input, textarea, select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--line-soft);
-      background: var(--panel);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 13px;
+      width: 100%; padding: 11px 13px; border-radius: 14px;
+      border: 1px solid var(--border); background: var(--inset);
+      color: var(--text); font-family: inherit; font-size: 14px; outline: none;
     }
-    textarea { min-height: 70px; resize: vertical; }
-    .preview-stage {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 20px;
-      display: grid;
-      place-items: center;
-      overflow-x: auto;
+    textarea { min-height: 76px; resize: vertical; }
+    .stage {
+      background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
+      border: 1px solid var(--border); border-radius: 28px; box-shadow: var(--shadow);
+      padding: 22px; display: grid; place-items: center; overflow-x: auto;
     }
 
-    /* Flyer / Tech-Luxury Canvas */
+    /* Gold/Obsidian Flyer im ursprünglichen Stil */
     .flyer {
-      width: 148mm;
-      min-height: 210mm;
-      background:
-        radial-gradient(circle at 86% 12%, rgba(229, 190, 98, 0.12), transparent 42%),
-        linear-gradient(180deg, #0c0c0f 0%, #070709 100%);
-      color: #f4f4f5;
-      border: 1px solid rgba(229, 190, 98, 0.34);
-      padding: 14mm;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10mm;
       position: relative;
-      transition: width 0.2s ease, min-height 0.2s ease;
+      width: 148mm; min-height: 210mm;
+      border-radius: 30px;
+      border: 1px solid rgba(229, 190, 98, 0.36);
+      background:
+        radial-gradient(ellipse 85% 32% at 50% 0%, rgba(229, 190, 98, 0.18), transparent 65%),
+        linear-gradient(180deg, #22201b 0%, #131210 55%, #070604 100%);
+      color: #f7f3e8;
+      padding: 14mm 12mm;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 9mm;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
-    .flyer::after {
-      content: "";
-      position: absolute;
-      inset: 5mm;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      pointer-events: none;
+    .flyer::before {
+      content: ""; position: absolute; inset: 6mm; border-radius: 24px;
+      border: 1px solid rgba(229, 190, 98, 0.16); pointer-events: none;
     }
-    .flyer.format-a6 { width: 105mm; min-height: 148mm; padding: 9mm; gap: 6mm; }
+    .flyer.format-a6 { width: 105mm; min-height: 148mm; padding: 9mm; gap: 5mm; }
     .flyer.format-story { width: 108mm; min-height: 192mm; padding: 12mm 10mm; }
 
-    .meta-top {
-      display: flex;
-      justify-content: space-between;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 9.5px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: #a1a1aa;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-      padding-bottom: 3.5mm;
-    }
-    .meta-top .live { color: #34d399; }
-    .brand-row { display: flex; align-items: center; gap: 3mm; margin-top: 6mm; }
-    .crown { width: 26px; height: 18px; color: #e5be62; flex: 0 0 auto; }
+    .flyer-head { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4mm; }
+    .crown-top { width: 64px; height: 42px; color: #e5be62; filter: drop-shadow(0 4px 14px rgba(229, 190, 98, 0.25)); }
     .flyer h1 {
-      margin: 0;
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: 34px;
-      line-height: 1;
-      letter-spacing: 0.08em;
+      margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 34px; letter-spacing: 0.06em;
       text-transform: uppercase;
+      background: linear-gradient(180deg, #fff5cf 0%, #e5be62 58%, #855e12 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    .lead {
-      margin: 3mm 0 0;
-      color: #a1a1aa;
-      font-size: 12.5px;
-      line-height: 1.55;
-      max-width: 44ch;
+    .flyer-lead { margin: 0; max-width: 38ch; font-size: 13.5px; line-height: 1.55; color: #d6cfc0; }
+
+    .stamps-box {
+      border-radius: 22px; border: 1px solid rgba(229, 190, 98, 0.26);
+      background: rgba(11, 10, 8, 0.78); padding: 5mm;
     }
-    .spec-box {
-      margin-top: 6mm;
-      border: 1px solid rgba(229, 190, 98, 0.30);
-      background: #111114;
-      padding: 5.5mm;
-      display: flex;
-      flex-direction: column;
-      gap: 4.5mm;
-    }
-    .spec-head {
-      display: flex;
-      justify-content: space-between;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 10.5px;
-      color: #e5be62;
-    }
-    .grid-10 {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 2.5mm;
-    }
+    .grid-10 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3mm; }
     .cell {
-      aspect-ratio: 1 / 1;
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      background: rgba(255, 255, 255, 0.015);
-      display: grid;
-      place-items: center;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11.5px;
-      color: #a1a1aa;
-      position: relative;
-      overflow: hidden;
+      position: relative; overflow: hidden; aspect-ratio: 1 / 1; border-radius: 16px;
+      border: 1px solid rgba(229, 190, 98, 0.28); background: rgba(19, 18, 16, 0.9);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px; color: #b8b09f;
     }
-    .cell svg {
-      position: absolute;
-      width: 62%;
-      height: 40%;
-      color: #e5be62;
-      opacity: 0.14;
-      pointer-events: none;
-    }
+    .cell svg { position: absolute; width: 64%; height: 42%; color: #e5be62; opacity: 0.14; pointer-events: none; }
     .cell span { position: relative; z-index: 1; }
-    .cell.active {
-      border-color: #e5be62;
-      color: #e5be62;
-      background: rgba(229, 190, 98, 0.10);
+    .cell.done {
+      background: linear-gradient(180deg, #fff3c9 0%, #e5be62 55%, #9d7116 100%);
+      color: #161108; border-color: rgba(255, 243, 201, 0.5);
     }
-    .offer {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 5mm;
-      align-items: center;
-      border-top: 1px solid rgba(229, 190, 98, 0.30);
-      padding-top: 4.5mm;
+    .cell.done svg { color: #161108; opacity: 0.22; }
+
+    .offer-box {
+      border-radius: 22px; border: 1px solid rgba(229, 190, 98, 0.28);
+      border-left: 4px solid #e5be62; background: rgba(11, 10, 8, 0.78);
+      padding: 5mm; display: grid; grid-template-columns: 1fr auto; gap: 4mm; align-items: center;
     }
-    .offer-kicker {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 9.5px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: #e5be62;
-      margin-bottom: 1.5mm;
-    }
-    .offer-title {
-      margin: 0 0 1.5mm;
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: 23px;
-      line-height: 1.1;
-    }
-    .offer-sub { margin: 0; font-size: 11.5px; color: #a1a1aa; }
+    .offer-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #e5be62; }
+    .offer-title { margin: 2mm 0 1mm; font-family: "Cormorant Garamond", Georgia, serif; font-size: 26px; line-height: 1.05; }
+    .offer-sub { margin: 0; font-size: 13px; color: #d6cfc0; }
     .qr-box {
-      width: 25mm;
-      height: 25mm;
-      background: #fff;
-      padding: 1.5mm;
-      border: 1px solid rgba(229, 190, 98, 0.35);
-      display: grid;
-      place-items: center;
+      width: 26mm; height: 26mm; border-radius: 14px; background: #fff; padding: 1.5mm;
+      border: 1px solid rgba(229, 190, 98, 0.45); display: grid; place-items: center;
     }
     .qr-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
-    .footer {
-      margin-top: 5mm;
-      display: flex;
-      justify-content: space-between;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 9px;
-      color: #a1a1aa;
-      border-top: 1px solid rgba(255, 255, 255, 0.09);
-      padding-top: 3mm;
+    .flyer-foot {
+      text-align: center; font-size: 12px; color: #b8b09f;
+      display: flex; justify-content: space-between; gap: 8px; padding: 0 2mm;
     }
 
     @media print {
       body { background: none; padding: 0; }
-      .topbar, .controls { display: none !important; }
-      .wrap, .preview-stage { border: none; padding: 0; background: none; }
-      .flyer { width: 100% !important; min-height: 100% !important; border: none; }
+      .topbar, .panel { display: none !important; }
+      .wrap, .stage { border: none; padding: 0; background: none; box-shadow: none; }
+      .flyer { width: 100% !important; min-height: 100% !important; box-shadow: none; }
     }
   </style>
 </head>
@@ -291,81 +167,70 @@
       </div>
       <div class="nav">
         <button class="pill" id="themeBtn" type="button">Hell / Dunkel</button>
-        <button class="pill gold" id="printBtn" type="button">Drucken / PDF</button>
+        <button class="pill btn-gold" id="printBtn" type="button">Drucken / PDF</button>
       </div>
     </div>
 
     <div class="layout">
-      <aside class="controls">
-        <h2>Studio // Flyer-Specs</h2>
+      <aside class="panel">
+        <h2>Flyer-Einstellungen</h2>
         <label>Format
           <select id="formatSelect">
-            <option value="format-a5" selected>A5 Flyer (148 × 210 mm)</option>
-            <option value="format-a6">A6 Karte (105 × 148 mm)</option>
-            <option value="format-story">Story / Reel (9:16)</option>
+            <option value="format-a5" selected>A5 Flyer</option>
+            <option value="format-a6">A6 Karte</option>
+            <option value="format-story">Story (9:16)</option>
           </select>
         </label>
-        <label>Titel
-          <input id="titleInput" type="text" value="Stempelkarte" />
+        <label>Überschrift
+          <input id="titleInput" type="text" value="AZO STEMPELKARTE" />
         </label>
-        <label>Beschreibung
-          <textarea id="leadInput">Digitale Kundenkarte ohne Papierverlust. Nummer auf den Home-Bildschirm legen, an der Kasse stempeln lassen und Prämien sichern.</textarea>
+        <label>Text
+          <textarea id="leadInput">Karte auf den Home-Bildschirm legen, bei jedem Besuch stempeln lassen und Prämien sichern.</textarea>
         </label>
         <label>Angebotstitel
           <input id="offerTitleInput" type="text" value="10 Stempel = Prämie" />
         </label>
         <label>Angebotstext
-          <input id="offerSubInput" type="text" value="Ab 5 € Einkaufswert wird dein Besuch automatisch erfasst." />
+          <input id="offerSubInput" type="text" value="Schon ab einem Einkaufswert von 5 € veredeln wir deinen Besuch mit einem Stempel." />
         </label>
         <label>Vorschau-Stempel (0–10)
-          <input id="stampsInput" type="number" min="0" max="10" value="1" />
+          <input id="stampsInput" type="number" min="0" max="10" value="0" />
         </label>
-        <label>Ziel-URL (QR)
+        <label>Link für QR-Code
           <input id="urlInput" type="text" value="https://azo-system.github.io/Azo-Print-/karte.html?new=1&v=76" />
         </label>
       </aside>
 
-      <div class="preview-stage">
+      <div class="stage">
         <article class="flyer format-a5" id="flyerCanvas">
-          <div>
-            <div class="meta-top">
-              <span>AZO-SYSTEM // LOYALTY</span>
-              <span class="live">SYNC: LIVE</span>
-            </div>
+          <div class="flyer-head">
+            <svg class="crown-top" viewBox="0 0 64 42" fill="currentColor" aria-hidden="true">
+              <path d="M5 33 12 10l13 12L32 6l7 16 13-12 7 25H5Zm1 3h52v4H6v-4Z"/>
+              <circle cx="12" cy="8" r="2.2"/><circle cx="25" cy="19" r="2.1"/><circle cx="32" cy="4" r="2.5"/><circle cx="39" cy="19" r="2.1"/><circle cx="52" cy="8" r="2.2"/>
+            </svg>
+            <h1 id="outTitle">AZO STEMPELKARTE</h1>
+            <p class="flyer-lead" id="outLead">Karte auf den Home-Bildschirm legen, bei jedem Besuch stempeln lassen und Prämien sichern.</p>
+          </div>
 
-            <div class="brand-row">
-              <svg class="crown" viewBox="0 0 64 42" fill="currentColor" aria-hidden="true">
-                <path d="M5 33 12 10l13 12L32 6l7 16 13-12 7 25H5Zm1 3h52v4H6v-4Z"/>
-              </svg>
-              <h1 id="outTitle">Stempelkarte</h1>
-            </div>
-            <p class="lead" id="outLead">Digitale Kundenkarte ohne Papierverlust. Nummer auf den Home-Bildschirm legen, an der Kasse stempeln lassen und Prämien sichern.</p>
-
-            <section class="spec-box">
-              <div class="spec-head">
-                <span>CARD_ID: #0001</span>
-                <span id="outStampsMeta">01 / 10</span>
-              </div>
-              <div class="grid-10" id="grid10"></div>
-            </section>
+          <div class="stamps-box">
+            <div class="grid-10" id="grid10"></div>
           </div>
 
           <div>
-            <section class="offer">
+            <div class="offer-box">
               <div>
-                <div class="offer-kicker">Reward Protocol</div>
+                <div class="offer-kicker">Persönliches Angebot</div>
                 <h2 class="offer-title" id="outOfferTitle">10 Stempel = Prämie</h2>
-                <p class="offer-sub" id="outOfferSub">Ab 5 € Einkaufswert wird dein Besuch automatisch erfasst.</p>
+                <p class="offer-sub" id="outOfferSub">Schon ab einem Einkaufswert von 5 € veredeln wir deinen Besuch mit einem Stempel.</p>
               </div>
               <div class="qr-box">
                 <img id="qrImg" alt="QR Code zur Stempelkarte" />
               </div>
-            </section>
-
-            <footer class="footer">
-              <span id="outFooterUrl">azo-system.github.io/Azo-Print-</span>
+            </div>
+            <div class="flyer-foot">
+              <span>Aktuell mit Kasse synchronisiert</span>
               <span>v76</span>
-            </footer>
+            </div>
           </div>
         </article>
       </div>
@@ -373,16 +238,15 @@
   </div>
 
   <script>
-    const CROWN_BG = `<svg viewBox="0 0 64 42" fill="currentColor" aria-hidden="true"><path d="M5 33 12 10l13 12L32 6l7 16 13-12 7 25H5Z"/></svg>`;
+    const CROWN_WM = `<svg viewBox="0 0 64 42" fill="currentColor" aria-hidden="true"><path d="M5 33 12 10l13 12L32 6l7 16 13-12 7 25H5Z"/></svg>`;
     const flyer = document.getElementById("flyerCanvas");
     const grid10 = document.getElementById("grid10");
 
     function renderGrid(activeCount) {
       const n = Math.max(0, Math.min(10, Number(activeCount) || 0));
-      document.getElementById("outStampsMeta").textContent = `${String(n).padStart(2, "0")} / 10`;
       grid10.innerHTML = Array.from({ length: 10 }, (_, i) => {
         const done = i < n;
-        return `<div class="cell ${done ? "active" : ""}">${CROWN_BG}<span>${done ? "✓" : String(i + 1).padStart(2, "0")}</span></div>`;
+        return `<div class="cell ${done ? "done" : ""}">${CROWN_WM}<span>${done ? "✓" : i + 1}</span></div>`;
       }).join("");
     }
 
@@ -390,12 +254,11 @@
       const clean = (url || "").trim();
       document.getElementById("qrImg").src =
         `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=0&data=${encodeURIComponent(clean)}`;
-      document.getElementById("outFooterUrl").textContent = clean.replace(/^https?:\/\//, "").slice(0, 36);
     }
 
     function sync() {
       flyer.className = `flyer ${document.getElementById("formatSelect").value}`;
-      document.getElementById("outTitle").textContent = document.getElementById("titleInput").value || "Stempelkarte";
+      document.getElementById("outTitle").textContent = document.getElementById("titleInput").value || "AZO STEMPELKARTE";
       document.getElementById("outLead").textContent = document.getElementById("leadInput").value || "";
       document.getElementById("outOfferTitle").textContent = document.getElementById("offerTitleInput").value || "";
       document.getElementById("outOfferSub").textContent = document.getElementById("offerSubInput").value || "";
