@@ -37,8 +37,8 @@
       padding: 11px 18px; border-radius: 999px; border: 1px solid var(--border);
       background: var(--pill-bg); color: var(--text); font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer;
     }
-    .icon-btn-top { width: 44px; height: 44px; padding: 0; border-radius: 999px; }
-    .icon-btn-top svg { width: 19px; height: 19px; display: block; }
+    .icon-btn-top { width: 44px; height: 44px; padding: 0; }
+    .icon-btn-top svg { width: 19px; height: 19px; }
     .card-panel {
       position: relative; background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
       border: 1px solid var(--border); border-radius: 30px; padding: 24px 18px 20px;
@@ -69,14 +69,13 @@
       padding: 13px 16px; border-radius: 18px; border: 1px solid rgba(229, 190, 98, 0.20); background: var(--inset);
       font-size: 13.5px; font-weight: 600;
     }
-    .stats-bar strong { color: var(--text); font-weight: 700; }
     .stamps-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
     .stamp {
       aspect-ratio: 1.05 / 1; border-radius: 18px; border: 1px solid rgba(229, 190, 98, 0.20); background: var(--inset);
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
       font-size: 14px; font-weight: 700; color: var(--muted);
     }
-    .stamp svg { width: 18px; height: 12px; display: block; opacity: 0.45; }
+    .stamp svg { width: 18px; height: 12px; opacity: 0.45; }
     .stamp.filled {
       background: linear-gradient(160deg, #fff4cc 0%, #e5be62 52%, #9a6d14 100%);
       color: #161108; border-color: #7c560d; box-shadow: 0 6px 18px rgba(229, 190, 98, 0.26);
@@ -98,7 +97,6 @@
       border: 1px solid rgba(229, 190, 98, 0.24); background: rgba(255, 243, 201, 0.06);
       color: var(--gold); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
     }
-    .pen-btn svg { width: 16px; height: 16px; display: block; }
     .save-btn {
       padding: 0 24px; border-radius: 18px; border: 1px solid rgba(255, 243, 201, 0.35);
       background: linear-gradient(180deg, #fff3c9 0%, #e5be62 52%, #9d7116 100%);
@@ -106,18 +104,23 @@
     }
     .footer-bar {
       background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
-      border: 1px solid var(--border); border-radius: 26px; padding: 18px 24px;
+      border: 1px solid var(--border); border-radius: 26px; padding: 14px 18px;
       display: flex; justify-content: space-between; align-items: center; gap: 12px; box-shadow: var(--shadow);
     }
     .refresh-btn {
-      background: none; border: none; padding: 4px 6px; color: var(--text); font-size: 16px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 9px; padding: 11px 18px; border-radius: 16px;
+      border: 1px solid rgba(229, 190, 98, 0.38);
+      background: linear-gradient(180deg, rgba(229, 190, 98, 0.20) 0%, rgba(133, 94, 18, 0.16) 100%);
+      color: var(--gold-bright); font-size: 15px; font-weight: 700; cursor: pointer;
     }
-    .conn-status { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; }
+    html[data-theme="light"] .refresh-btn { color: var(--gold-deep); }
+    .refresh-btn svg { width: 17px; height: 17px; transition: transform 0.5s ease; }
+    .refresh-btn.spinning svg { transform: rotate(360deg); }
+    .conn-status { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; }
     .conn-dot { width: 9px; height: 9px; border-radius: 999px; background: var(--err); }
     .conn-status.online { color: var(--ok); }
-    .conn-status.online .conn-dot { background: var(--ok); }
+    .conn-status.online .conn-dot { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
     .conn-status.offline { color: var(--err); }
-    .conn-status.offline .conn-dot { background: var(--err); }
     .offer-card {
       position: relative; background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
       border: 1px solid var(--border); border-radius: 28px; padding: 22px 22px 24px;
@@ -128,7 +131,11 @@
       border-radius: 0 4px 4px 0; background: linear-gradient(180deg, var(--gold-bright), var(--gold));
     }
     .offer-kicker { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
-    .offer-title { margin: 0; font-size: 21px; font-weight: 700; }
+    .offer-title {
+      margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 25px; font-weight: 700;
+      background: linear-gradient(180deg, #fff5cf 0%, var(--gold) 62%, var(--gold-deep) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
     .offer-text { margin: 0; font-size: 15px; line-height: 1.5; color: var(--muted); }
     .slogan-pill {
       margin-top: 6px; padding: 12px 18px; border-radius: 16px;
@@ -139,13 +146,13 @@
 <body>
   <main class="app">
     <div class="topbar">
-      <a class="pill" href="./index.html?v=56">← Start</a>
+      <a class="pill" href="./index.html?v=60">← Start</a>
       <button class="pill icon-btn-top" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
     </div>
 
     <section class="card-panel">
       <div class="card-hero">
-        <svg class="hero-crown" viewBox="0 0 64 42" fill="currentColor" aria-hidden="true">
+        <svg class="hero-crown" id="heroCrown" viewBox="0 0 64 42" fill="currentColor" aria-hidden="true">
           <path d="M5 33 12 10l13 12L32 6l7 16 13-12 7 25H5Zm1 3h52v4H6v-4Z"/>
         </svg>
         <h1 class="card-title" id="cardTitle">AZO STEMPELKARTE</h1>
@@ -164,9 +171,8 @@
         <div class="input-wrap" id="inputWrap">
           <input class="holder-input" id="holderInput" type="text" maxlength="40" placeholder="Name eingeben…" readonly />
           <button class="pen-btn" id="editPenBtn" type="button" aria-label="Namen bearbeiten" title="Namen bearbeiten">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 20h9"/>
-              <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px">
+              <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
             </svg>
           </button>
         </div>
@@ -175,7 +181,12 @@
     </section>
 
     <div class="footer-bar">
-      <button class="refresh-btn" id="refreshBtn" type="button">Aktualisieren</button>
+      <button class="refresh-btn" id="refreshBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>
+        </svg>
+        <span>Aktualisieren</span>
+      </button>
       <span class="conn-status offline" id="connStatus">
         <span class="conn-dot"></span>
         <span id="connText">Getrennt</span>
@@ -184,12 +195,12 @@
 
     <section class="offer-card">
       <p class="offer-kicker">PERSÖNLICHES ANGEBOT</p>
-      <h2 class="offer-title">10 Stempel = 5 € Rabatt</h2>
-      <p class="offer-text">
+      <h2 class="offer-title" id="offerTitle">10 Stempel = Prämie</h2>
+      <p class="offer-text" id="offerText">
         Schon ab einem Einkaufswert von 5 € veredeln wir deinen Besuch mit einem Stempel.
         Wir würden uns freuen, dich heute wieder begrüßen zu dürfen – sichere dir den nächsten Schritt Richtung Prämie.
       </p>
-      <span class="slogan-pill">DeinLaden-Slogan</span>
+      <span class="slogan-pill" id="sloganPill">DeinLaden-Slogan</span>
     </section>
   </main>
 
@@ -199,9 +210,9 @@
     const TENANT_SLUG = "pilot-01";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
-    const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>`;
-    const MINI_CROWN = `<svg viewBox="0 0 24 14" fill="currentColor" aria-hidden="true"><path d="M2 12 5 3l7 6 7-6 3 9H2Z"/></svg>`;
+    const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
+    const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>`;
+    const MINI_CROWN = `<svg viewBox="0 0 24 14" fill="currentColor"><path d="M2 12 5 3l7 6 7-6 3 9H2Z"/></svg>`;
 
     const themeBtn = document.getElementById("themeBtn");
     function applyTheme(t) {
@@ -221,52 +232,42 @@
       const d = String(v || "").replace(/\D/g, "");
       return d ? d.padStart(4, "0") : "";
     };
-
     function setConnection(online) {
       const badge = document.getElementById("connStatus");
-      const text = document.getElementById("connText");
       badge.className = `conn-status ${online ? "online" : "offline"}`;
-      text.textContent = online ? "Verbunden" : "Getrennt";
+      document.getElementById("connText").textContent = online ? "Verbunden" : "Getrennt";
     }
-
     function setSyncNote(msg, type = "") {
       const el = document.getElementById("syncNote");
       el.textContent = msg;
       el.className = `sync-note ${type}`;
     }
-
     function applyCardTitle(holderName) {
       const clean = String(holderName || "").trim();
-      const brandPrefix = (!clean || clean === "VIP-Gast") ? "AZO" : clean.toUpperCase();
-      document.getElementById("cardTitle").textContent = `${brandPrefix} STEMPELKARTE`;
+      const prefix = (!clean || clean === "VIP-Gast") ? "AZO" : clean.toUpperCase();
+      document.getElementById("cardTitle").textContent = `${prefix} STEMPELKARTE`;
     }
-
     function renderStamps(stamps) {
       const n = Math.max(0, Math.min(10, Number(stamps || 0)));
-      const grid = document.getElementById("stampsGrid");
-      grid.innerHTML = Array.from({ length: 10 }, (_, i) => {
+      document.getElementById("stampsGrid").innerHTML = Array.from({ length: 10 }, (_, i) => {
         const filled = i < n;
         return `<div class="stamp ${filled ? "filled" : ""}">${MINI_CROWN}<span>${filled ? "★" : i + 1}</span></div>`;
       }).join("");
       document.getElementById("stampsLabel").textContent = `${n} / 10`;
     }
-
     function setEditingMode(enabled) {
       isEditingHolder = enabled;
       const input = document.getElementById("holderInput");
-      const wrap = document.getElementById("inputWrap");
+      document.getElementById("inputWrap").classList.toggle("editing", enabled);
       input.readOnly = !enabled;
-      wrap.classList.toggle("editing", enabled);
       input.value = "";
       if (enabled) input.focus();
     }
-
     function applyCardRow(row) {
       const no = normCardNo(row.out_card_number ?? row.card_number) || "0001";
       const holder = String(row.out_holder_name ?? row.holder_name ?? "VIP-Gast").trim() || "VIP-Gast";
       const stamps = Number(row.out_stamps ?? row.stamps ?? 0);
       const redeemed = Number(row.out_redeemed_count ?? row.redeemed_count ?? 0);
-
       currentCardNo = no;
       localStorage.setItem("azo_last_card", no);
       document.getElementById("cardNoLabel").textContent = no;
@@ -275,84 +276,61 @@
       renderStamps(stamps);
       setConnection(navigator.onLine);
     }
-
-    async function claimNewCard() {
-      const { data, error } = await sb.rpc("claim_next_public_card", {
-        p_tenant_slug: TENANT_SLUG,
-        p_holder_name: "VIP-Gast"
-      });
+    async function loadTenantSettings() {
+      const { data } = await sb.rpc("get_public_tenant_settings", { p_tenant_slug: TENANT_SLUG });
       const row = Array.isArray(data) ? data[0] : data;
-      if (error || !row) {
-        setConnection(false);
-        setSyncNote(error?.message || "Verbindung fehlgeschlagen.", "err");
-        return;
-      }
+      if (!row) return;
+      if (row.out_offer_title) document.getElementById("offerTitle").textContent = row.out_offer_title;
+      if (row.out_offer_text) document.getElementById("offerText").textContent = row.out_offer_text;
+      if (row.out_slogan) document.getElementById("sloganPill").textContent = row.out_slogan;
+    }
+    async function claimNewCard() {
+      const { data, error } = await sb.rpc("claim_next_public_card", { p_tenant_slug: TENANT_SLUG, p_holder_name: "VIP-Gast" });
+      const row = Array.isArray(data) ? data[0] : data;
+      if (error || !row) { setConnection(false); setSyncNote(error?.message || "Verbindung fehlgeschlagen.", "err"); return; }
       applyCardRow(row);
       setSyncNote("Aktuell mit Kasse synchronisiert.");
     }
-
     async function refreshCard(showSavedMsg = false) {
-      const savedNo = currentCardNo || normCardNo(localStorage.getItem("azo_last_card"));
-      if (!savedNo || savedNo === "0000") {
-        await claimNewCard();
-        return;
+      const btn = document.getElementById("refreshBtn");
+      btn.classList.add("spinning");
+      try {
+        const savedNo = currentCardNo || normCardNo(localStorage.getItem("azo_last_card"));
+        if (!savedNo || savedNo === "0000") { await claimNewCard(); return; }
+        const { data, error } = await sb.rpc("get_public_card", { p_tenant_slug: TENANT_SLUG, p_card_number: savedNo });
+        const row = Array.isArray(data) ? data[0] : data;
+        if (error) { setConnection(false); setSyncNote(error.message, "err"); return; }
+        if (!row) { localStorage.removeItem("azo_last_card"); currentCardNo = ""; await claimNewCard(); return; }
+        applyCardRow(row);
+        setSyncNote(showSavedMsg ? "Name gespeichert." : "Aktuell mit Kasse synchronisiert.", showSavedMsg ? "ok" : "");
+      } finally {
+        setTimeout(() => btn.classList.remove("spinning"), 450);
       }
-      const { data, error } = await sb.rpc("get_public_card", {
-        p_tenant_slug: TENANT_SLUG,
-        p_card_number: savedNo
-      });
-      const row = Array.isArray(data) ? data[0] : data;
-      if (error) {
-        setConnection(false);
-        setSyncNote(error.message, "err");
-        return;
-      }
-      if (!row) {
-        localStorage.removeItem("azo_last_card");
-        currentCardNo = "";
-        await claimNewCard();
-        return;
-      }
-      applyCardRow(row);
-      setSyncNote(showSavedMsg ? "Name gespeichert." : "Aktuell mit Kasse synchronisiert.", showSavedMsg ? "ok" : "");
     }
-
-    document.getElementById("editPenBtn").addEventListener("click", () => {
-      setEditingMode(!isEditingHolder);
-    });
-
+    document.getElementById("editPenBtn").addEventListener("click", () => setEditingMode(!isEditingHolder));
     document.getElementById("holderForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!currentCardNo) return;
-      const input = document.getElementById("holderInput");
-      const raw = input.value.trim();
-      if (!isEditingHolder || !raw) {
-        setEditingMode(false);
-        return;
-      }
-
+      const raw = document.getElementById("holderInput").value.trim();
+      if (!isEditingHolder || !raw) { setEditingMode(false); return; }
       const { data, error } = await sb.rpc("set_public_card_holder", {
-        p_tenant_slug: TENANT_SLUG,
-        p_card_number: currentCardNo,
-        p_holder_name: raw
+        p_tenant_slug: TENANT_SLUG, p_card_number: currentCardNo, p_holder_name: raw
       });
       const row = Array.isArray(data) ? data[0] : data;
-      if (error || !row) {
-        setConnection(false);
-        setSyncNote(error?.message || "Name konnte nicht gespeichert werden.", "err");
-        return;
-      }
+      if (error || !row) { setConnection(false); setSyncNote(error?.message || "Name fehlgeschlagen.", "err"); return; }
       applyCardRow(row);
       setEditingMode(false);
       setSyncNote("Name gespeichert.", "ok");
     });
-
     document.getElementById("refreshBtn").addEventListener("click", () => refreshCard(false));
     window.addEventListener("online", () => refreshCard(false));
     window.addEventListener("offline", () => setConnection(false));
 
+    loadTenantSettings();
+    const forceNew = new URLSearchParams(location.search).get("new") === "1";
     setConnection(navigator.onLine);
-    refreshCard(false);
+    if (forceNew) { localStorage.removeItem("azo_last_card"); currentCardNo = ""; claimNewCard(); }
+    else { refreshCard(false); }
   </script>
 </body>
 </html>
