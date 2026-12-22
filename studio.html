@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <style>
     :root {
       --bg: #070604; --surface: #12141c; --surface-2: #191d28; --inset: rgba(8, 10, 15, 0.76);
@@ -114,8 +115,8 @@
   <main class="app">
     <div class="topbar">
       <div class="topbar-left">
-        <a class="pill" href="./index.html?v=70">← Start</a>
-        <a class="pill" href="./kasse.html?v=70">Kasse</a>
+        <a class="pill" href="./index.html?v=71">← Start</a>
+        <a class="pill" href="./kasse.html?v=71">Kasse</a>
       </div>
       <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
     </div>
@@ -161,7 +162,7 @@
         <h2 class="h2">A5-Flyer-Generator (6 Farbwelten)</h2>
         <div class="palette-grid" id="flyerPalette"></div>
         <input class="input" id="flyerBrandInput" type="text" placeholder="AZO STEMPELKARTE" value="AZO STEMPELKARTE" />
-        <input class="input" id="flyerUrlInput" type="url" placeholder="https://azo-system.github.io/Azo-Print-/karte.html?new=1" value="https://azo-system.github.io/Azo-Print-/karte.html?new=1" />
+        <input class="input" id="flyerUrlInput" type="url" placeholder="https://azo-system.github.io/Azo-Print-/karte.html?new=1&v=71" value="https://azo-system.github.io/Azo-Print-/karte.html?new=1&v=71" />
         <div class="flyer-preview-wrap">
           <canvas id="flyerCanvas" width="1240" height="1754"></canvas>
         </div>
@@ -182,7 +183,7 @@
           <button class="pill" id="delLogsBtn" type="button">Löschen</button>
         </div>
         <div class="row">
-          <button class="pill" id="downloadLogsBtn" type="button">⬇ Herunterladen</button>
+          <button class="pill" id="downloadLogsBtn" type="button">⬇ CSV herunterladen</button>
           <button class="pill" id="shareLogsBtn" type="button">⤴ Teilen</button>
         </div>
         <div class="logs-wrap">
@@ -197,7 +198,7 @@
               </tr>
             </thead>
             <tbody id="logsBody">
-              <tr><td colspan="5" style="color:var(--muted)">Keine Einträge.</td></tr>
+              <tr><td colspan="5" style="color:var(--muted)">Nach Login laden.</td></tr>
             </tbody>
           </table>
         </div>
@@ -223,6 +224,7 @@
     const TENANT_SLUG = "pilot-01";
     const DEFAULT_SLOGAN = "DeinLaden-Slogan";
     const DEFAULT_BROADCAST = "VIP-Stempelkarte mit automatischer Nummernvergabe und Kassen-Synchronisation.";
+    const LAST_DELETE_KEY = `azo_last_audit_delete_${TENANT_SLUG}`;
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const FLYER_THEMES = [
@@ -234,6 +236,7 @@
       { id: "burgundy", name: "Burgundy", bgTop: "#4a1222", bgBot: "#1e050d", accent: "#f3b3c4", text: "#fff5f7", muted: "#e2bcc6", qrBg: "#fff9fa", qrFg: "#290711" }
     ];
     let selectedFlyerTheme = FLYER_THEMES[0];
+    let isLoggedIn = false;
 
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
     const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>`;
@@ -265,45 +268,31 @@
       ctx.restore();
     }
 
-    function drawDeterministicQr(ctx, x, y, size, text, bg, fg) {
-      ctx.save();
+    async function buildRealQrCanvas(text, size, bg, fg) {
+      const qrCanvas = document.createElement("canvas");
+      qrCanvas.width = size;
+      qrCanvas.height = size;
+      if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
+        await window.QRCode.toCanvas(qrCanvas, text, {
+          width: size,
+          margin: 2,
+          color: { dark: fg, light: bg }
+        });
+        return qrCanvas;
+      }
+      const ctx = qrCanvas.getContext("2d");
       ctx.fillStyle = bg;
-      ctx.fillRect(x, y, size, size);
-      const cells = 25;
-      const cell = size / cells;
-      let hash = 2166136261;
-      for (let i = 0; i < text.length; i++) {
-        hash ^= text.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-      const isFinder = (r, c) =>
-        (r < 7 && c < 7) || (r < 7 && c >= cells - 7) || (r >= cells - 7 && c < 7);
-      const drawFinder = (r0, c0) => {
-        ctx.fillStyle = fg;
-        ctx.fillRect(x + c0 * cell, y + r0 * cell, 7 * cell, 7 * cell);
-        ctx.fillStyle = bg;
-        ctx.fillRect(x + (c0 + 1) * cell, y + (r0 + 1) * cell, 5 * cell, 5 * cell);
-        ctx.fillStyle = fg;
-        ctx.fillRect(x + (c0 + 2) * cell, y + (r0 + 2) * cell, 3 * cell, 3 * cell);
-      };
-      drawFinder(0, 0);
-      drawFinder(0, cells - 7);
-      drawFinder(cells - 7, 0);
+      ctx.fillRect(0, 0, size, size);
       ctx.fillStyle = fg;
-      for (let r = 0; r < cells; r++) {
-        for (let c = 0; c < cells; c++) {
-          if (isFinder(r, c)) continue;
-          hash = (hash ^ (r * 31 + c * 17)) >>> 0;
-          hash = Math.imul(hash, 1664525) + 1013904223;
-          if ((hash >>> 30) === 0) {
-            ctx.fillRect(x + c * cell, y + r * cell, cell - 0.5, cell - 0.5);
-          }
-        }
-      }
-      ctx.restore();
+      ctx.font = "700 26px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("QR OFFLINE", size / 2, size / 2);
+      return qrCanvas;
     }
 
-    function renderFlyerCanvas() {
+    let renderToken = 0;
+    async function renderFlyerCanvas() {
+      const token = ++renderToken;
       const canvas = document.getElementById("flyerCanvas");
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
@@ -312,7 +301,7 @@
       const offer = (document.getElementById("offerTitleInput")?.value || "10 Stempel = Prämie").trim() || "10 Stempel = Prämie";
       const slogan = (document.getElementById("sloganInput")?.value || DEFAULT_SLOGAN).trim() || DEFAULT_SLOGAN;
       const brand = (document.getElementById("flyerBrandInput")?.value || "AZO STEMPELKARTE").trim() || "AZO STEMPELKARTE";
-      const url = (document.getElementById("flyerUrlInput")?.value || "https://azo-system.github.io/Azo-Print-/karte.html?new=1").trim();
+      const url = (document.getElementById("flyerUrlInput")?.value || "https://azo-system.github.io/Azo-Print-/karte.html?new=1&v=71").trim();
 
       const grad = ctx.createLinearGradient(0, 0, 0, h);
       grad.addColorStop(0, t.bgTop);
@@ -342,7 +331,9 @@
       ctx.fillText(offer, w / 2, 508);
 
       const qrSize = 550;
-      drawDeterministicQr(ctx, (w - qrSize) / 2, 595, qrSize, url, t.qrBg, t.qrFg);
+      const qrCanvas = await buildRealQrCanvas(url, qrSize, t.qrBg, t.qrFg);
+      if (token !== renderToken) return;
+      ctx.drawImage(qrCanvas, (w - qrSize) / 2, 595, qrSize, qrSize);
 
       ctx.fillStyle = t.text;
       ctx.font = "700 42px Inter, sans-serif";
@@ -383,7 +374,6 @@
 
     let currentActor = "Studio";
     let loadedLogs = [];
-    const DELETE_MARKER_KEY = `azo_audit_delete_markers_${TENANT_SLUG}`;
 
     function escapeHtml(value) {
       return String(value ?? "")
@@ -391,6 +381,10 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+    function csvCell(value) {
+      const s = String(value ?? "").replace(/"/g, '""');
+      return `"${s}"`;
     }
     function formatDateTimeSec(input = new Date()) {
       const d = input instanceof Date ? input : new Date(input);
@@ -421,21 +415,24 @@
         actor,
         timeText,
         details: cleanDetails,
-        timestampMs
+        timestampMs,
+        isDelete: /gelöscht/i.test(String(r.action || "")) && String(r.card_number || "") === "PROTOKOLL"
       };
     }
-    function loadDeleteMarkers() {
+    function loadLastDeleteMarker() {
+      if (!isLoggedIn) return null;
       try {
-        const list = JSON.parse(localStorage.getItem(DELETE_MARKER_KEY) || "[]");
-        return Array.isArray(list) ? list : [];
+        const raw = localStorage.getItem(LAST_DELETE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" ? parsed : null;
       } catch {
-        return [];
+        return null;
       }
     }
-    function saveDeleteMarker(actor, count) {
+    function saveLastDeleteMarker(actor, count) {
       const now = new Date();
-      const markers = loadDeleteMarkers();
-      markers.unshift({
+      const marker = {
         cardNumber: "PROTOKOLL",
         action: `Protokoll gelöscht (${count} Einträge)`,
         area: "Studio",
@@ -443,11 +440,16 @@
         timeText: formatDateTimeSec(now),
         details: "Einträge wurden gelöscht",
         timestampMs: now.getTime(),
-        isDeleteMarker: true
-      });
-      localStorage.setItem(DELETE_MARKER_KEY, JSON.stringify(markers.slice(0, 20)));
+        isDelete: true
+      };
+      localStorage.setItem(LAST_DELETE_KEY, JSON.stringify(marker));
+      return marker;
     }
-    async function writeStudioAudit(cardNo, action, delta, details = "") {
+    function clearLastDeleteMarker() {
+      localStorage.removeItem(LAST_DELETE_KEY);
+    }
+    async function writeStudioAudit(cardNo, action, delta, details = "", isDeleteAction = false) {
+      if (!isDeleteAction) clearLastDeleteMarker();
       const stamp = formatDateTimeSec(new Date());
       const fullDetails = `[Wer: ${currentActor}] [Bereich: Studio] [Zeit: ${stamp}] ${details}`.trim();
       await sb.rpc("log_audit_entry", {
@@ -460,13 +462,18 @@
       });
     }
     function renderAuditLogs(rows) {
-      const markers = loadDeleteMarkers();
-      const merged = [
-        ...(rows || []).map(parseLogEntry),
-        ...markers
-      ].sort((a, b) => (b.timestampMs || 0) - (a.timestampMs || 0));
-      loadedLogs = merged;
       const tbody = document.getElementById("logsBody");
+      if (!isLoggedIn) {
+        loadedLogs = [];
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted)">Nach Login laden.</td></tr>`;
+        return;
+      }
+      const parsed = (rows || []).map(parseLogEntry);
+      const hasServerDelete = parsed.some((e) => e.isDelete);
+      const lastDelete = hasServerDelete ? null : loadLastDeleteMarker();
+      const merged = lastDelete ? [lastDelete, ...parsed] : parsed;
+      merged.sort((a, b) => (b.timestampMs || 0) - (a.timestampMs || 0));
+      loadedLogs = merged;
       if (!merged.length) {
         tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted)">Keine Einträge.</td></tr>`;
         return;
@@ -481,13 +488,19 @@
         </tr>
       `).join("");
     }
+    function buildExportCsv() {
+      if (!loadedLogs.length) return "";
+      const header = ["Karte", "Aktion", "Details", "Bereich", "Wer", "Zeit"].map(csvCell).join(";");
+      const lines = loadedLogs.map((e) =>
+        [e.cardNumber, e.action, e.details || "", e.area, e.actor, e.timeText].map(csvCell).join(";")
+      );
+      return "\uFEFF" + [header, ...lines].join("\r\n");
+    }
     function buildExportText() {
       if (!loadedLogs.length) return "";
-      const header = `AZO STUDIO AUDIT-PROTOKOLL (${formatDateTimeSec(new Date())})\n--------------------------------------------\n`;
-      const lines = loadedLogs.map((e) =>
-        `${e.timeText} | Bereich: ${e.area} | Wer: ${e.actor} | Karte: #${e.cardNumber} | Aktion: ${e.action}${e.details ? ` | ${e.details}` : ""}`
-      );
-      return header + lines.join("\n");
+      return loadedLogs.map((e) =>
+        `${e.timeText} | ${e.area} | ${e.actor} | #${e.cardNumber} | ${e.action}`
+      ).join("\n");
     }
 
     function askConfirm(title, text) {
@@ -535,7 +548,7 @@
         p_broadcast_active: v.broadcastActive
       });
       if (error) { setMsg("settingsStatus", error.message, "err"); return; }
-      await writeStudioAudit("STUDIO", `${label} gespeichert`, 0, v.slogan);
+      await writeStudioAudit("STUDIO", `${label} gespeichert`, 0, v.slogan, false);
       document.getElementById("sloganInput").value = v.slogan;
       document.getElementById("broadcastInput").value = v.broadcast;
       renderFlyerCanvas();
@@ -587,8 +600,8 @@
       await persistSettings("Studio-Einstellungen");
     });
 
-    document.getElementById("downloadFlyerBtn").addEventListener("click", () => {
-      renderFlyerCanvas();
+    document.getElementById("downloadFlyerBtn").addEventListener("click", async () => {
+      await renderFlyerCanvas();
       const canvas = document.getElementById("flyerCanvas");
       const a = document.createElement("a");
       a.href = canvas.toDataURL("image/png");
@@ -606,47 +619,48 @@
         p_new_pin: document.getElementById("newPinInput").value.trim()
       });
       if (error) { setMsg("auditStatus", error.message, "err"); return; }
-      await writeStudioAudit("PIN", "Audit-PIN geändert", 0, "PIN aktualisiert");
+      await writeStudioAudit("PIN", "Audit-PIN geändert", 0, "PIN aktualisiert", false);
       document.getElementById("curPinInput").value = "";
       document.getElementById("newPinInput").value = "";
       setMsg("auditStatus", "Audit-PIN gespeichert.", "ok");
     });
 
     document.getElementById("loadLogsBtn").addEventListener("click", async () => {
+      if (!isLoggedIn) { setMsg("auditStatus", "Bitte zuerst einloggen.", "err"); return; }
       const pin = document.getElementById("auditPinInput").value.trim();
       const { data, error } = await sb.rpc("get_audit_logs_with_pin", { p_tenant_slug: TENANT_SLUG, p_pin: pin });
       if (error) { setMsg("auditStatus", error.message, "err"); return; }
-      const rows = data || [];
-      renderAuditLogs(rows);
+      renderAuditLogs(data || []);
       setMsg("auditStatus", `${loadedLogs.length} Einträge geladen.`, "ok");
     });
 
     document.getElementById("delLogsBtn").addEventListener("click", async () => {
+      if (!isLoggedIn) { setMsg("auditStatus", "Bitte zuerst einloggen.", "err"); return; }
       const ok = await askConfirm("Protokoll löschen?", "Alle Audit-Logs wirklich löschen?");
       if (!ok) return;
       const pin = document.getElementById("auditPinInput").value.trim();
       const { data, error } = await sb.rpc("delete_audit_logs_with_pin", { p_tenant_slug: TENANT_SLUG, p_pin: pin });
       if (error) { setMsg("auditStatus", error.message, "err"); return; }
       const count = Array.isArray(data) ? data[0]?.deleted_count ?? 0 : 0;
-      saveDeleteMarker(currentActor, count);
-      await writeStudioAudit("PROTOKOLL", `Protokoll gelöscht (${count} Einträge)`, 0, "Einträge wurden gelöscht");
+      saveLastDeleteMarker(currentActor, count);
+      await writeStudioAudit("PROTOKOLL", `Protokoll gelöscht (${count} Einträge)`, 0, "Einträge wurden gelöscht", true);
       renderAuditLogs([]);
-      setMsg("auditStatus", `${count} Logs gelöscht (Hinweis bleibt beim Laden sichtbar).`, "ok");
+      setMsg("auditStatus", `${count} Logs gelöscht.`, "ok");
     });
 
     document.getElementById("downloadLogsBtn").addEventListener("click", () => {
-      const text = buildExportText();
-      if (!text) { setMsg("auditStatus", "Keine Logs zum Herunterladen geladen.", "err"); return; }
-      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const csv = buildExportCsv();
+      if (!csv) { setMsg("auditStatus", "Keine Logs zum Herunterladen geladen.", "err"); return; }
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `azo-audit-protokoll-${Date.now()}.txt`;
+      a.download = `azo-audit-protokoll-${Date.now()}.csv`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      setMsg("auditStatus", "Audit-Protokoll heruntergeladen.", "ok");
+      setMsg("auditStatus", "CSV-Protokoll heruntergeladen.", "ok");
     });
 
     document.getElementById("shareLogsBtn").addEventListener("click", async () => {
@@ -669,14 +683,17 @@
 
     async function syncAuth() {
       const { data: { session } } = await sb.auth.getSession();
-      const loggedIn = Boolean(session);
-      currentActor = session?.user?.email || currentActor || "Studio";
-      document.getElementById("loginPanel").classList.toggle("hidden", loggedIn);
-      document.getElementById("studioWorkspace").classList.toggle("hidden", !loggedIn);
-      if (loggedIn) {
+      isLoggedIn = Boolean(session);
+      currentActor = session?.user?.email || "Studio";
+      document.getElementById("loginPanel").classList.toggle("hidden", isLoggedIn);
+      document.getElementById("studioWorkspace").classList.toggle("hidden", !isLoggedIn);
+      if (isLoggedIn) {
         initFlyerPalette();
         await loadSettings();
         renderAuditLogs([]);
+      } else {
+        loadedLogs = [];
+        document.getElementById("logsBody").innerHTML = `<tr><td colspan="5" style="color:var(--muted)">Nach Login laden.</td></tr>`;
       }
     }
     syncAuth();
