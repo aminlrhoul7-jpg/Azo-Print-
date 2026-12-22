@@ -181,7 +181,7 @@
           <option value="inactive_14d">Ohne Stempel seit 14+ Tagen</option>
           <option value="all">Alle Karten</option>
         </select>
-        <input class="input" id="bcTitleInput" type="text" maxlength="80" value="10 Stempel = 5 € Rabatt" />
+        <input class="input" id="bcTitleInput" type="text" maxlength="80" value="10 Stempel Prämie" />
         <textarea class="textarea" id="bcMessageInput">Schon ab einem Einkaufswert von 5 € veredeln wir deinen Besuch mit einem Stempel.</textarea>
         <div class="row">
           <input class="input" id="bcCtaInput" type="text" maxlength="40" value="Jetzt Stempel sichern" style="flex:1;min-width:150px;" />
@@ -237,8 +237,8 @@
 
           <div class="filter-row">
             <button class="filter-btn active" data-filter="all" type="button">Alle</button>
-            <button class="filter-btn" data-filter="plus" type="button">+ Stempel</button>
-            <button class="filter-btn" data-filter="minus" type="button">- Stempel</button>
+            <button class="filter-btn" data-filter="plus" type="button">+1</button>
+            <button class="filter-btn" data-filter="minus" type="button">-</button>
             <button class="filter-btn" data-filter="system" type="button">System / PIN</button>
           </div>
 
@@ -296,6 +296,13 @@
       return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     }
 
+    function formatDeltaBadge(delta) {
+      const d = Number(delta || 0);
+      if (d > 0) return d === 1 ? "+1" : `+${d}`;
+      if (d < 0) return d === -1 ? "-" : `${d}`;
+      return "Info";
+    }
+
     function renderAudit() {
       const box = document.getElementById("auditList");
       const filtered = auditRows.filter((r) => {
@@ -312,7 +319,7 @@
       box.innerHTML = filtered.map((r) => {
         const d = Number(r.delta || 0);
         const cls = d > 0 ? "plus" : d < 0 ? "minus" : "";
-        const badgeText = d > 0 ? `+${d} Stempel` : d < 0 ? `${d} Stempel` : "Info / System";
+        const badgeText = formatDeltaBadge(d);
         const whenStr = new Date(r.created_at).toLocaleString("de-DE");
         const whoStr = r.actor_email || "System";
         const whereStr = r.source || "Kasse";
@@ -406,9 +413,9 @@
     }
 
     function buildAuditCsv() {
-      const header = "Karte;Aktion;Delta;Wer;Wann;Bereich;Was";
+      const header = "Karte;Aktion;Buchung;Wer;Wann;Bereich;Was";
       const lines = auditRows.map((r) =>
-        `"${r.card_number}";"${r.action}";${r.delta};"${r.actor_email || ""}";"${r.created_at}";"${r.source || ""}";"${r.details || ""}"`
+        `"${r.card_number}";"${r.action}";"${formatDeltaBadge(r.delta)}";"${r.actor_email || ""}";"${r.created_at}";"${r.source || ""}";"${r.details || ""}"`
       );
       return [header, ...lines].join("\n");
     }
