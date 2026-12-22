@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-style="royal-blue">
+<html lang="de" data-style="royal-gold">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
@@ -9,71 +9,77 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root, html[data-style="royal-blue"] {
-      --bg: #07090f; --surface: #101624; --surface-2: #182236; --text: #f3f7ff;
-      --muted: #9eb0cf; --accent: #4da3ff; --accent-bright: #b8dcff; --accent-deep: #1b4f9c;
-      --accent-soft: rgba(77,163,255,0.18); --border: rgba(77,163,255,0.38);
+    :root, html[data-style="royal-gold"] {
+      --bg: #07080b; --surface: #12151c; --surface-2: #1c212d; --text: #f7f3ea;
+      --muted: #aca598; --border: rgba(228,189,97,0.38); --glow: rgba(228,189,97,0.22);
     }
     html[data-style="obsidian"] {
       --bg: #050506; --surface: #0e1014; --surface-2: #171a21; --text: #f4f5f8;
-      --muted: #98a0b0; --accent: #5b9dff; --accent-bright: #c5dcff; --accent-deep: #244882;
-      --accent-soft: rgba(91,157,255,0.14); --border: rgba(91,157,255,0.32);
+      --muted: #98a0b0; --border: rgba(212,175,55,0.32); --glow: rgba(212,175,55,0.14);
     }
     html[data-style="ivory"] {
-      --bg: #f1f5fb; --surface: #ffffff; --surface-2: #e7eef8; --text: #141c2b;
-      --muted: #5c6b82; --accent: #2563eb; --accent-bright: #93c5fd; --accent-deep: #1d4ed8;
-      --accent-soft: rgba(37,99,235,0.12); --border: rgba(37,99,235,0.32);
+      --bg: #f4efe4; --surface: #ffffff; --surface-2: #efe8d8; --text: #181510;
+      --muted: #6c6355; --border: rgba(158,118,30,0.34); --glow: rgba(158,118,30,0.16);
     }
     html[data-style="emerald"] {
       --bg: #06120e; --surface: #0d2019; --surface-2: #153127; --text: #eef7f3;
-      --muted: #9dbcb0; --accent: #4da3ff; --accent-bright: #b8dcff; --accent-deep: #1b5e45;
-      --accent-soft: rgba(77,163,255,0.16); --border: rgba(77,163,255,0.36);
+      --muted: #9dbcb0; --border: rgba(64,196,146,0.42); --glow: rgba(27,94,69,0.48);
     }
     html[data-style="burgundy"] {
       --bg: #120609; --surface: #210c12; --surface-2: #33131c; --text: #faf0f3;
-      --muted: #c9a6b0; --accent: #5da9ff; --accent-bright: #c4e0ff; --accent-deep: #6b1d32;
-      --accent-soft: rgba(93,169,255,0.16); --border: rgba(93,169,255,0.36);
+      --muted: #c9a6b0; --border: rgba(214,96,130,0.42); --glow: rgba(107,29,50,0.52);
     }
+
+    /* Feste Gold-Markenfarben für Krone, Titel & Speichern-Knopf */
+    --gold: #e4bd61;
+    --gold-bright: #fff0bd;
+    --gold-deep: #8b6314;
+
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; width: 100%; overflow-x: clip; min-height: 100dvh; }
     body {
-      background: radial-gradient(circle at 50% 0%, var(--accent-soft), transparent 54%), var(--bg);
+      background: radial-gradient(circle at 50% 0%, var(--glow), transparent 56%), var(--bg);
       color: var(--text); font-family: "Inter", system-ui, sans-serif;
       display: flex; justify-content: center; padding: 18px 14px 52px;
+      transition: background 0.25s ease, color 0.2s ease;
     }
     .app { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 14px; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .topbar { display: flex; justify-content: flex-start; align-items: center; gap: 8px; }
     .pill {
       display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px;
       border: 1px solid var(--border); background: var(--surface); color: var(--text);
       font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer;
     }
     .card {
-      background: linear-gradient(155deg, rgba(184,220,255,0.15), transparent 46%), linear-gradient(170deg, var(--surface-2), var(--surface));
+      background: linear-gradient(155deg, rgba(255,240,189,0.12), transparent 46%), linear-gradient(170deg, var(--surface-2), var(--surface));
       border: 1px solid var(--border); border-radius: 28px; padding: 22px 18px 20px;
       box-shadow: 0 24px 52px rgba(0,0,0,0.45);
+      transition: background 0.25s ease, border-color 0.25s ease;
     }
     .card-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
-    .crown-logo { width: 66px; height: 50px; display: block; filter: drop-shadow(0 6px 14px var(--accent-soft)); }
+    .crown-logo {
+      width: 66px; height: 50px; display: block;
+      filter: drop-shadow(0 6px 14px rgba(228, 189, 97, 0.35));
+    }
     .brand {
       font-family: "Cormorant Garamond", Georgia, serif; font-size: 28px; letter-spacing: 0.05em;
-      background: linear-gradient(180deg, #eef7ff 0%, var(--accent) 58%, var(--accent-deep) 100%);
+      background: linear-gradient(180deg, #fff5d6 0%, var(--gold) 58%, var(--gold-deep) 100%);
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
     .meta-row {
       width: 100%; display: flex; justify-content: space-between; margin-top: 12px;
-      padding: 10px 12px; border-radius: 15px; background: rgba(0,0,0,0.26);
+      padding: 10px 12px; border-radius: 15px; background: rgba(0,0,0,0.22);
       border: 1px solid var(--border); font-size: 12.5px;
     }
     .stamps-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 16px; }
     .slot {
       aspect-ratio: 1 / 1; border-radius: 14px; border: 1px solid var(--border);
-      background: rgba(0,0,0,0.28); display: flex; align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.24); display: flex; align-items: center; justify-content: center;
       font-size: 13px; font-weight: 800; color: var(--muted);
     }
     .slot.filled {
-      background: linear-gradient(160deg, var(--accent-bright) 0%, var(--accent) 65%, var(--accent-deep) 100%);
-      color: #091322; border-color: var(--accent-bright);
+      background: linear-gradient(160deg, var(--gold-bright) 0%, var(--gold) 65%, var(--gold-deep) 100%);
+      color: #161108; border-color: var(--gold-bright);
     }
     .name-box { display: flex; gap: 8px; margin-top: 16px; }
     .input {
@@ -84,18 +90,19 @@
       padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border);
       background: var(--surface-2); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
     }
-    .btn-blue {
-      background: linear-gradient(180deg, var(--accent-bright) 0%, var(--accent) 58%, var(--accent-deep) 100%);
-      color: #091322; border: none; font-weight: 800;
+    .btn-gold {
+      background: linear-gradient(180deg, var(--gold-bright) 0%, var(--gold) 58%, var(--gold-deep) 100%);
+      color: #141009; border: none; font-weight: 800;
+      box-shadow: 0 3px 0 #6f4e0f;
     }
     .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
     .swatch {
       border: 1px solid var(--border); background: var(--surface); color: var(--text);
       border-radius: 11px; padding: 8px 2px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
-    .swatch.active { outline: 2px solid var(--accent-bright); }
+    .swatch.active { outline: 2px solid var(--gold-bright); }
     .broadcast {
-      display: none; background: var(--accent-soft); border: 1px solid var(--border);
+      display: none; background: rgba(228, 189, 97, 0.14); border: 1px solid var(--border);
       border-radius: 20px; padding: 14px 16px;
     }
     .broadcast.show { display: flex; flex-direction: column; gap: 6px; }
@@ -126,19 +133,19 @@
       <div class="card-head">
         <svg class="crown-logo" viewBox="0 0 100 72" fill="none" aria-label="AZO Krone Logo">
           <defs>
-            <linearGradient id="crownBlueKarte" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#e3f1ff" />
-              <stop offset="55%" stop-color="#4da3ff" />
-              <stop offset="100%" stop-color="#1b4f9c" />
+            <linearGradient id="crownGoldKarte" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fff3c9" />
+              <stop offset="55%" stop-color="#e4bd61" />
+              <stop offset="100%" stop-color="#8b6314" />
             </linearGradient>
           </defs>
-          <path d="M10 54 L6 20 L27 37 L50 10 L73 37 L94 20 L90 54 Z" fill="url(#crownBlueKarte)" stroke="#b8dcff" stroke-width="2" stroke-linejoin="round" />
-          <rect x="12" y="57" width="76" height="9" rx="4.5" fill="url(#crownBlueKarte)" />
-          <circle cx="50" cy="7" r="4" fill="#d9ecff" />
-          <circle cx="26" cy="34" r="3.2" fill="#d9ecff" />
-          <circle cx="74" cy="34" r="3.2" fill="#d9ecff" />
-          <circle cx="6" cy="17" r="3.2" fill="#d9ecff" />
-          <circle cx="94" cy="17" r="3.2" fill="#d9ecff" />
+          <path d="M10 54 L6 20 L27 37 L50 10 L73 37 L94 20 L90 54 Z" fill="url(#crownGoldKarte)" stroke="#fff0bd" stroke-width="2" stroke-linejoin="round" />
+          <rect x="12" y="57" width="76" height="9" rx="4.5" fill="url(#crownGoldKarte)" />
+          <circle cx="50" cy="7" r="4" fill="#fff0bd" />
+          <circle cx="26" cy="34" r="3.2" fill="#fff0bd" />
+          <circle cx="74" cy="34" r="3.2" fill="#fff0bd" />
+          <circle cx="6" cy="17" r="3.2" fill="#fff0bd" />
+          <circle cx="94" cy="17" r="3.2" fill="#fff0bd" />
         </svg>
         <div class="brand">AZO STEMPELKARTE</div>
         <p class="muted" id="statusText">Synchronisiere Karte…</p>
@@ -151,12 +158,12 @@
       <div class="stamps-grid" id="stampsGrid"></div>
       <div class="name-box">
         <input class="input" id="holderInput" type="text" maxlength="60" placeholder="Name auf der Karte (optional)" />
-        <button class="btn btn-blue" id="saveNameBtn" type="button">Speichern</button>
+        <button class="btn btn-gold" id="saveNameBtn" type="button">Speichern</button>
       </div>
     </section>
 
     <div class="swatches">
-      <button class="swatch" data-style="royal-blue" type="button">Blau</button>
+      <button class="swatch" data-style="royal-gold" type="button">Gold</button>
       <button class="swatch" data-style="obsidian" type="button">Dark</button>
       <button class="swatch" data-style="ivory" type="button">Creme</button>
       <button class="swatch" data-style="emerald" type="button">Grün</button>
@@ -178,8 +185,8 @@
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const params = new URLSearchParams(location.search);
-    const rawStyle = params.get("style") || localStorage.getItem(STYLE_KEY) || "royal-blue";
-    const initialStyle = rawStyle === "royal-gold" ? "royal-blue" : rawStyle;
+    const rawStyle = params.get("style") || localStorage.getItem(STYLE_KEY) || "royal-gold";
+    const initialStyle = rawStyle === "royal-blue" ? "royal-gold" : rawStyle;
 
     function applyStyle(style) {
       document.documentElement.setAttribute("data-style", style);
