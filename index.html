@@ -3,92 +3,129 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>AZO</title>
+  <title>AZO Stempelkarte — Start</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #07080b; --surface: #12151c; --surface-2: #1c212d; --text: #f7f3ea;
       --muted: #aca598; --gold: #e4bd61; --gold-bright: #fff0bd; --gold-deep: #8b6314;
-      --border: rgba(228, 189, 97, 0.36); --err: #e55353;
+      --gold-soft: rgba(228, 189, 97, 0.16); --border: rgba(228, 189, 97, 0.34);
     }
     html[data-theme="light"] {
       --bg: #f4efe4; --surface: #ffffff; --surface-2: #efe8d8; --text: #181510;
       --muted: #6c6355; --gold: #9e761e; --gold-bright: #e0b95c; --gold-deep: #6b4e10;
-      --border: rgba(158, 118, 30, 0.34);
+      --gold-soft: rgba(158, 118, 30, 0.12); --border: rgba(158, 118, 30, 0.32);
     }
-    * { box-sizing: border-box; }
-    @keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.42); opacity: 0.55; } }
-    @keyframes floatGlow { 0%, 100% { transform: translateY(0px) scale(1); opacity: 0.65; } 50% { transform: translateY(-8px) scale(1.06); opacity: 1; } }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; width: 100%; overflow-x: clip; min-height: 100dvh; }
     body {
-      margin: 0; min-height: 100dvh;
-      background: radial-gradient(circle at 50% 12%, rgba(228, 189, 97, 0.24), transparent 52%), radial-gradient(circle at 15% 88%, rgba(139, 99, 20, 0.22), transparent 48%), var(--bg);
+      background: radial-gradient(circle at 50% 0%, rgba(228, 189, 97, 0.22), transparent 52%), var(--bg);
       color: var(--text); font-family: "Inter", system-ui, sans-serif;
-      display: flex; flex-direction: column; justify-content: space-between; padding: 20px 16px 28px; overflow-x: hidden;
+      display: flex; justify-content: center; padding: 20px 14px 48px;
     }
-    .topbar { width: 100%; max-width: 520px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; position: relative; z-index: 10; }
+    .app { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 14px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .pill {
-      display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
-      border: 1px solid var(--border); background: rgba(18, 21, 28, 0.85); backdrop-filter: blur(10px);
-      color: var(--text); font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.12); transition: transform .16s ease, border-color .16s ease;
+      display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer;
     }
-    html[data-theme="light"] .pill { background: rgba(255,255,255,0.9); }
-    .pill:hover { transform: translateY(-2px); border-color: var(--gold); }
-    .live-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--gold); box-shadow: 0 0 10px var(--gold); animation: pulseDot 1.8s infinite; }
-    .stage { width: 100%; max-width: 480px; margin: 0 auto; perspective: 1100px; position: relative; z-index: 1; }
-    .aura { position: absolute; inset: 12% 8%; border-radius: 36px; pointer-events: none; background: radial-gradient(circle, rgba(228, 189, 97, 0.32), transparent 70%); filter: blur(28px); animation: floatGlow 4.5s ease-in-out infinite; z-index: 0; }
     .hero {
-      position: relative; z-index: 1; overflow: hidden;
-      background: linear-gradient(145deg, rgba(255, 240, 189, 0.14), transparent 36%), linear-gradient(165deg, var(--surface-2), var(--surface));
-      border: 1px solid var(--border); border-radius: 32px; padding: 48px 26px 38px; text-align: center;
-      transform-style: preserve-3d; transition: transform .2s ease-out;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 240, 189, 0.08) inset, 0 14px 0 -6px var(--gold-deep);
+      background: linear-gradient(155deg, rgba(255, 240, 189, 0.14), transparent 45%), linear-gradient(170deg, var(--surface-2), var(--surface));
+      border: 1px solid var(--border); border-radius: 28px; padding: 26px 20px 22px;
+      text-align: center; box-shadow: 0 22px 48px rgba(0,0,0,0.42);
     }
-    .spot { position: absolute; inset: -40%; pointer-events: none; background: radial-gradient(circle at var(--mx, 50%) var(--my, 20%), rgba(255, 240, 189, 0.24), transparent 36%); }
-    .brand {
-      margin: 6px 0 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: clamp(56px, 15vw, 80px); font-weight: 700; letter-spacing: 0.22em;
-      background: linear-gradient(180deg, #fff5d6 0%, var(--gold) 52%, var(--gold-deep) 100%);
-      -webkit-background-clip: text; background-clip: text; color: transparent; line-height: 1; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.45)); transform: translateZ(42px);
+    .crown-logo {
+      width: 66px; height: 50px; margin: 0 auto 12px; display: block;
+      filter: drop-shadow(0 6px 14px rgba(228, 189, 97, 0.35));
     }
-    .subtitle { margin: 16px 0 32px; font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 25px; color: var(--text); transform: translateZ(22px); }
+    .hero h1 {
+      margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 32px; letter-spacing: 0.06em;
+      background: linear-gradient(180deg, #fff5d6 0%, var(--gold) 58%, var(--gold-deep) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero p { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); line-height: 1.45; }
     .btn-gold {
-      position: relative; width: 100%; padding: 17px 20px; border-radius: 18px; border: none;
-      background: linear-gradient(180deg, #fff0bd 0%, var(--gold) 48%, #b38324 100%); color: #141009; font-size: 15px; font-weight: 800; cursor: pointer;
-      box-shadow: 0 6px 0 #6f4e0f, 0 18px 34px rgba(228, 189, 97, 0.34), 0 1px 0 rgba(255,255,255,0.65) inset;
-      transform: translateZ(34px); transition: transform .14s ease;
+      width: 100%; margin-top: 18px; padding: 14px 16px; border: none; border-radius: 16px;
+      background: linear-gradient(180deg, #fff0bd 0%, var(--gold) 55%, #b38324 100%);
+      color: #141009; font-size: 14.5px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 5px 0 #6f4e0f;
     }
-    .btn-gold:hover { transform: translateZ(38px) translateY(-2px); }
-    .btn-gold:active { transform: translateZ(28px) translateY(4px); }
-    .btn-gold:disabled { opacity: 0.65; cursor: wait; }
-    .msg { margin-top: 14px; min-height: 20px; font-size: 13px; color: var(--muted); transform: translateZ(16px); }
-    .msg.err { color: var(--err); }
-    .footer-links { width: 100%; max-width: 520px; margin: 18px auto 0; display: flex; justify-content: center; gap: 14px; font-size: 12px; position: relative; z-index: 10; }
-    .footer-links a { padding: 6px 12px; border-radius: 999px; border: 1px solid transparent; color: var(--muted); text-decoration: none; }
-    .footer-links a:hover { color: var(--gold); border-color: var(--border); }
+    .grid-links { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .card-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+      padding: 16px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .card-box h2 { margin: 0; font-size: 14px; color: var(--gold-bright); display: flex; justify-content: space-between; align-items: center; }
+    .badge {
+      background: var(--gold-soft); border: 1px solid var(--border); color: var(--gold-bright);
+      font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+    }
+    .nums { display: flex; flex-wrap: wrap; gap: 6px; min-height: 24px; }
+    .num-chip {
+      font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 9px;
+      background: rgba(0,0,0,0.28); border: 1px solid var(--border); color: var(--text);
+    }
+    .btn-sec {
+      display: inline-flex; justify-content: center; align-items: center; text-decoration: none;
+      padding: 11px 13px; border-radius: 13px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .muted { font-size: 12px; color: var(--muted); margin: 0; }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <a class="pill" id="live24Link" href="./index.html"><span class="live-dot"></span><span id="live24Text">24/7 Live</span></a>
-    <button class="pill" id="themeBtn" type="button">Hell / Dunkel</button>
-  </header>
-  <div class="stage">
-    <div class="aura"></div>
-    <main class="hero" id="tiltHero">
-      <div class="spot"></div>
-      <h1 class="brand">AZO</h1>
-      <p class="subtitle">10 Stempel = Prämie</p>
+  <main class="app">
+    <div class="topbar">
+      <span class="pill" id="live24Pill">● 24/7 Live</span>
+      <button class="pill" id="themeBtn" type="button">Hell / Dunkel</button>
+    </div>
+
+    <section class="hero">
+      <!-- 5-Zacken-Kronen-Emblem (Logo) -->
+      <svg class="crown-logo" viewBox="0 0 100 72" fill="none" aria-label="AZO Krone Logo">
+        <defs>
+          <linearGradient id="crownGold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fff3c9" />
+            <stop offset="55%" stop-color="#e4bd61" />
+            <stop offset="100%" stop-color="#8b6314" />
+          </linearGradient>
+        </defs>
+        <path d="M10 54 L6 20 L27 37 L50 10 L73 37 L94 20 L90 54 Z" fill="url(#crownGold)" stroke="#fff0bd" stroke-width="2" stroke-linejoin="round" />
+        <rect x="12" y="57" width="76" height="9" rx="4.5" fill="url(#crownGold)" />
+        <circle cx="50" cy="7" r="4" fill="#fff0bd" />
+        <circle cx="26" cy="34" r="3.2" fill="#fff0bd" />
+        <circle cx="74" cy="34" r="3.2" fill="#fff0bd" />
+        <circle cx="6" cy="17" r="3.2" fill="#fff0bd" />
+        <circle cx="94" cy="17" r="3.2" fill="#fff0bd" />
+      </svg>
+
+      <h1>AZO CLUB</h1>
+      <p>Digitale Stempelkarte — 10 Stempel sammeln und Prämie sichern.</p>
       <button class="btn-gold" id="openCardBtn" type="button">Meine Stempelkarte öffnen</button>
-      <div class="msg" id="msg"></div>
-    </main>
-  </div>
-  <footer class="footer-links">
-    <a href="./kasse.html">Kasse</a>
-    <a href="./studio.html">Studio</a>
-  </footer>
+      <p class="muted" id="claimStatus" style="margin-top:10px;">Bereit</p>
+    </section>
+
+    <section class="card-box">
+      <h2>
+        <span>Ohne Stempel seit 14+ Tagen</span>
+        <span class="badge" id="inactiveCount">0 Nr.</span>
+      </h2>
+      <p class="muted">Für diese Gruppe kannst du gezielt ein Extra-Angebot verschicken.</p>
+      <div class="nums" id="inactiveNums">
+        <span class="muted">Lade Auswertung…</span>
+      </div>
+      <a class="btn-sec" href="./studio.html?group=inactive_14d">Extra-Angebot im Studio senden</a>
+    </section>
+
+    <div class="grid-links">
+      <a class="btn-sec" href="./kasse.html">Kasse</a>
+      <a class="btn-sec" href="./studio.html">Studio</a>
+    </div>
+  </main>
 
   <script>
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
@@ -98,54 +135,73 @@
     const DEVICE_KEY_STORAGE = `azo_device_key_${TENANT_SLUG}`;
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const tiltHero = document.getElementById("tiltHero");
-    if (window.matchMedia("(pointer: fine)").matches) {
-      tiltHero.addEventListener("pointermove", (e) => {
-        const r = tiltHero.getBoundingClientRect();
-        const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-        tiltHero.style.transform = `rotateX(${((0.5 - py) * 16).toFixed(2)}deg) rotateY(${((px - 0.5) * 16).toFixed(2)}deg)`;
-        tiltHero.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
-        tiltHero.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
-      });
-      tiltHero.addEventListener("pointerleave", () => { tiltHero.style.transform = "rotateX(0deg) rotateY(0deg)"; });
-    }
-
     const themeBtn = document.getElementById("themeBtn");
-    function applyTheme(theme) { document.documentElement.setAttribute("data-theme", theme); localStorage.setItem("azo_theme", theme); }
+    function applyTheme(t) { document.documentElement.setAttribute("data-theme", t); localStorage.setItem("azo_theme", t); }
     applyTheme(localStorage.getItem("azo_theme") || "dark");
     themeBtn.addEventListener("click", () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
 
     function getDeviceKey() {
       let key = localStorage.getItem(DEVICE_KEY_STORAGE);
-      if (!key) { key = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(36).slice(2)); localStorage.setItem(DEVICE_KEY_STORAGE, key); }
+      if (!key) {
+        key = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(36).slice(2));
+        localStorage.setItem(DEVICE_KEY_STORAGE, key);
+      }
       return key;
     }
-    function readLocalCard() { try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : null; } catch { return null; } }
 
     async function loadLive24() {
-      const { data, error } = await sb.rpc("get_studio_live24", { p_tenant_slug: TENANT_SLUG });
-      if (error || !data) return;
+      const { data } = await sb.rpc("get_studio_live24", { p_tenant_slug: TENANT_SLUG });
       const row = Array.isArray(data) ? data[0] : data;
-      if (row?.text) document.getElementById("live24Text").textContent = row.text;
-      if (row?.url) document.getElementById("live24Link").href = row.url;
+      if (row?.text) document.getElementById("live24Pill").textContent = `● ${row.text}`;
+    }
+
+    async function loadInactive14d() {
+      const countEl = document.getElementById("inactiveCount");
+      const listEl = document.getElementById("inactiveNums");
+      const { data, error } = await sb.rpc("get_inactive_14d_summary", { p_tenant_slug: TENANT_SLUG });
+      const row = Array.isArray(data) ? data[0] : data;
+      if (error || !row) {
+        countEl.textContent = "—";
+        listEl.innerHTML = `<span class="muted">Auswertung derzeit nicht verfügbar.</span>`;
+        return;
+      }
+      const count = Number(row.inactive_count || 0);
+      const nums = Array.isArray(row.card_numbers) ? row.card_numbers : [];
+      countEl.textContent = `${count} Nr.`;
+      if (!nums.length) {
+        listEl.innerHTML = `<span class="muted">Aktuell keine Karten seit 14 Tagen ohne Stempel.</span>`;
+        return;
+      }
+      listEl.innerHTML = nums.map(n => `<span class="num-chip">#${n}</span>`).join("");
     }
 
     document.getElementById("openCardBtn").addEventListener("click", async () => {
-      const btn = document.getElementById("openCardBtn"), msgEl = document.getElementById("msg");
-      btn.disabled = true; msgEl.textContent = "Karte wird geöffnet…"; msgEl.className = "msg";
-      const local = readLocalCard();
-      if (local?.token && local?.sig) { location.href = `./karte.html?t=${encodeURIComponent(local.token)}&sig=${encodeURIComponent(local.sig)}`; return; }
-      const { data, error } = await sb.rpc("claim_next_card_simple", { p_tenant_slug: TENANT_SLUG, p_device_key: getDeviceKey() });
+      const statusEl = document.getElementById("claimStatus");
+      statusEl.textContent = "Öffne Karte…";
+      try {
+        const local = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (local?.token && local?.sig) {
+          location.href = `./karte.html?t=${encodeURIComponent(local.token)}&sig=${encodeURIComponent(local.sig)}`;
+          return;
+        }
+      } catch {}
+      const { data, error } = await sb.rpc("claim_next_card_simple", {
+        p_tenant_slug: TENANT_SLUG,
+        p_device_key: getDeviceKey()
+      });
       const row = Array.isArray(data) ? data[0] : data;
       if (error || !row?.ok || !row.token || !row.sig) {
-        msgEl.textContent = error ? `Fehler: ${error.message}` : "Karte konnte nicht erstellt werden.";
-        msgEl.className = "msg err"; btn.disabled = false; return;
+        statusEl.textContent = "Karte konnte nicht geladen werden.";
+        return;
       }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ token: row.token, sig: row.sig, card_number: row.card_number, holder_name: "", stamps: 0, redeemed_count: 0 }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        token: row.token, sig: row.sig, card_number: row.card_number, holder_name: "", stamps: 0, redeemed_count: 0
+      }));
       location.href = `./karte.html?t=${encodeURIComponent(row.token)}&sig=${encodeURIComponent(row.sig)}`;
     });
 
     loadLive24();
+    loadInactive14d();
   </script>
 </body>
 </html>
