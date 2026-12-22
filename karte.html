@@ -71,7 +71,6 @@
       border: 1px solid var(--border); background: var(--inset); color: var(--gold); white-space: nowrap;
     }
     .badge.bound { color: var(--ok); border-color: rgba(52, 211, 153, 0.45); }
-    .badge.locked { color: var(--err); border-color: rgba(248, 113, 113, 0.5); }
     .meta-bar {
       padding: 13px 16px; border-radius: 18px; background: var(--inset);
       border: 1px solid rgba(229, 190, 98, 0.24);
@@ -143,9 +142,9 @@
   <main class="app">
     <div class="topbar">
       <div class="nav-group">
-        <a class="pill" href="./index.html?v=74">← Start</a>
-        <a class="pill" href="./kasse.html?v=74">Kasse</a>
-        <a class="pill" href="./studio.html?v=74">Studio</a>
+        <a class="pill" href="./index.html?v=75">← Start</a>
+        <a class="pill" href="./kasse.html?v=75">Kasse</a>
+        <a class="pill" href="./studio.html?v=75">Studio</a>
       </div>
       <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
     </div>
@@ -159,7 +158,7 @@
         <h1 class="title" id="cardHeaderTitle">AZO STEMPELKARTE</h1>
         <div class="sub-row">
           <p class="subtitle">Aktuell mit Kasse synchronisiert.</p>
-          <span class="badge" id="bindBadge">Prüfe...</span>
+          <span class="badge bound" id="bindBadge">Gebunden</span>
         </div>
       </div>
 
@@ -182,11 +181,6 @@
           </button>
         </div>
         <button class="btn" id="saveNameBtn" type="button">Speichern</button>
-      </div>
-
-      <div id="foreignNotice" class="hidden" style="display:flex;flex-direction:column;gap:10px">
-        <p class="status err">Übernahme verweigert: Diese Kartennummer gehört einem anderen Gerät.</p>
-        <a class="pill" href="./karte.html?new=1&v=74">Eigene Karte öffnen</a>
       </div>
 
       <p class="status" id="cardStatus"></p>
@@ -252,40 +246,22 @@
       const url = new URL(window.location.href);
       url.searchParams.delete("card");
       url.searchParams.delete("new");
-      url.searchParams.set("v", "74");
+      url.searchParams.set("v", "75");
       window.history.replaceState({}, "", url.toString());
     }
     function renderCard(row) {
       const badge = document.getElementById("bindBadge");
-      const ownerControls = document.getElementById("ownerControls");
-      const foreignNotice = document.getElementById("foreignNotice");
-
-      if (row.locked_foreign) {
-        badge.textContent = "Gesperrt";
-        badge.className = "badge locked";
-        ownerControls.classList.add("hidden");
-        foreignNotice.classList.remove("hidden");
-        updateHeaderTitle("");
-        document.getElementById("cardNumberDisplay").textContent = row.card_number || "----";
-        document.getElementById("stampsCount").textContent = `${row.stamps || 0} / 10`;
-        document.getElementById("redeemedCount").textContent = String(row.redeemed_count || 0);
-        document.getElementById("stampsGrid").innerHTML = Array.from({ length: 10 }, (_, i) =>
-          `<div class="stamp">${CROWN_WM}<span class="stamp-label">${i + 1}</span></div>`
-        ).join("");
-        return;
-      }
-
-      badge.textContent = "Gebunden";
-      badge.className = "badge bound";
-      ownerControls.classList.remove("hidden");
-      foreignNotice.classList.add("hidden");
-
       currentCard = row;
       updateHeaderTitle(row.holder_name || "");
       document.getElementById("cardNumberDisplay").textContent = row.card_number || "----";
       document.getElementById("stampsCount").textContent = `${row.stamps || 0} / 10`;
       document.getElementById("redeemedCount").textContent = String(row.redeemed_count || 0);
       document.getElementById("holderInput").value = row.holder_name || "";
+
+      const canEdit = Boolean(row.owner_token);
+      badge.textContent = canEdit ? "Gebunden" : "Ansicht";
+      badge.className = "badge bound";
+      document.getElementById("saveNameBtn").disabled = !canEdit;
 
       const stamps = Math.max(0, Math.min(10, Number(row.stamps || 0)));
       document.getElementById("stampsGrid").innerHTML = Array.from({ length: 10 }, (_, i) =>
@@ -308,9 +284,11 @@
       const boundCard = normNo(localStorage.getItem(BOUND_KEY) || "");
       const ownerToken = String(localStorage.getItem(TOKEN_KEY) || "").trim();
 
+      const requestedCard = (ownerToken && !forceNew) ? boundCard : (paramCard || boundCard);
+
       const { data, error } = await sb.rpc("claim_or_load_card", {
         p_tenant_slug: TENANT_SLUG,
-        p_card_number: (!ownerToken && paramCard && !forceNew) ? paramCard : boundCard,
+        p_card_number: requestedCard,
         p_owner_token: ownerToken,
         p_force_new: forceNew && !ownerToken
       });
@@ -324,8 +302,11 @@
       if (!row) return;
 
       setConnected(true, "Verbunden");
-      if (row.locked_foreign) {
-        renderCard(row);
+
+      // Wenn eine fremde Karte per ?card=XXXX geöffnet wurde, trotzdem anzeigen statt blockieren
+      if (row.locked_foreign && paramCard && !ownerToken) {
+        renderCard({ ...row, owner_token: null, holder_name: "" });
+        setStatus("Nur-Lese-Ansicht (kein Gerät gebunden).", "");
         return;
       }
 
@@ -346,7 +327,10 @@
     });
 
     document.getElementById("saveNameBtn").addEventListener("click", async () => {
-      if (!currentCard || !currentCard.owner_token) return;
+      if (!currentCard || !currentCard.owner_token) {
+        setStatus("Name kann nur auf einer gebundenen Karte gespeichert werden.", "err");
+        return;
+      }
       const holder = document.getElementById("holderInput").value.trim();
       const { data, error } = await sb.rpc("update_card_holder_with_token", {
         p_tenant_slug: TENANT_SLUG,
