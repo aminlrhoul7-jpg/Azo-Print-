@@ -6,98 +6,108 @@
   <title>AZO Stempelkarte — Kasse</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #06070a; --surface: #11151e; --surface-2: #1a202d; --inset: rgba(5, 7, 12, 0.56);
+      --bg: #06070a; --surface: #11151e; --surface-2: #1a202d; --inset: rgba(5, 7, 12, 0.58);
       --text: #f8f4eb; --muted: #b9b1a2; --gold: #e5be62; --gold-bright: #fff3c9;
-      --gold-deep: #855e12; --border: rgba(229, 190, 98, 0.36); --ok: #34d399; --err: #f87171;
+      --gold-deep: #855e12; --gold-glow: rgba(229, 190, 98, 0.24);
+      --border: rgba(229, 190, 98, 0.36); --border-strong: rgba(255, 243, 201, 0.55);
+      --pill-bg: rgba(18, 22, 31, 0.88); --ok: #34d399; --err: #f87171;
+      --shadow: 0 28px 64px rgba(0, 0, 0, 0.62);
     }
     html[data-theme="light"] {
       --bg: #eee7d8; --surface: #fffdf8; --surface-2: #f6f0e3; --inset: #e7decb;
       --text: #16120c; --muted: #52483a; --gold: #9a7016; --gold-bright: #f5d88e;
-      --gold-deep: #664608; --border: rgba(122, 88, 18, 0.38); --ok: #0f766e; --err: #b91c1c;
+      --gold-deep: #664608; --gold-glow: rgba(154, 112, 22, 0.16);
+      --border: rgba(122, 88, 18, 0.38); --border-strong: rgba(154, 112, 22, 0.65);
+      --pill-bg: rgba(255, 253, 248, 0.92); --ok: #0f766e; --err: #b91c1c;
+      --shadow: 0 20px 44px rgba(24, 18, 8, 0.12);
     }
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; width: 100%; overflow-x: clip; min-height: 100dvh; }
     body {
-      background: radial-gradient(ellipse 85% 40% at 50% 0%, rgba(229, 190, 98, 0.2), transparent 62%), var(--bg);
-      color: var(--text); font-family: "Inter", system-ui, sans-serif;
-      display: flex; justify-content: center; padding: 18px 14px 56px;
+      background:
+        radial-gradient(ellipse 85% 42% at 50% 0%, var(--gold-glow), transparent 65%),
+        radial-gradient(circle at 15% 85%, rgba(229, 190, 98, 0.06), transparent 45%),
+        var(--bg);
+      color: var(--text); font-family: "Inter", system-ui, -apple-system, sans-serif;
+      display: flex; justify-content: center; padding: 20px 14px 56px; -webkit-font-smoothing: antialiased;
     }
     .app { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 14px; }
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pill {
-      display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 7px; padding: 9px 15px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--pill-bg); backdrop-filter: blur(10px);
+      color: var(--text); font-size: 12.5px; font-weight: 600; text-decoration: none; cursor: pointer;
     }
     .panel {
-      background: linear-gradient(165deg, var(--surface-2), var(--surface));
-      border: 1px solid var(--border); border-radius: 24px; padding: 16px;
-      display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 44px rgba(0,0,0,0.35);
+      position: relative; overflow: hidden;
+      background:
+        linear-gradient(135deg, rgba(255, 243, 201, 0.15) 0%, rgba(255, 243, 201, 0.02) 38%, transparent 60%),
+        linear-gradient(170deg, var(--surface-2) 0%, var(--surface) 100%);
+      border: 1px solid var(--border); border-radius: 28px; padding: 18px;
+      display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow);
     }
+    .panel::before {
+      content: ""; position: absolute; inset: 6px; border-radius: 22px;
+      border: 1px solid rgba(229, 190, 98, 0.14); pointer-events: none;
+    }
+    .panel > * { position: relative; }
     .head-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .brand {
-      font-family: "Cormorant Garamond", Georgia, serif; font-size: 26px; font-weight: 700;
-      letter-spacing: 0.05em; color: var(--gold-bright); margin: 0;
+      font-family: "Cormorant Garamond", Georgia, serif; font-size: 28px; font-weight: 700; letter-spacing: 0.06em;
+      background: linear-gradient(180deg, #fff8de 0%, var(--gold) 56%, var(--gold-deep) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent; margin: 0;
     }
-    html[data-theme="light"] .brand { color: var(--gold-deep); }
+    html[data-theme="light"] .brand {
+      background: linear-gradient(180deg, #b8871d 0%, #6d4b09 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
     .section-title { font-size: 13.5px; font-weight: 800; color: var(--gold); margin: 0; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; }
     .input {
-      flex: 1; min-width: 120px; padding: 11px 13px; border-radius: 13px;
+      flex: 1; min-width: 120px; padding: 12px 14px; border-radius: 14px;
       border: 1px solid var(--border); background: var(--inset); color: var(--text); font-size: 13.5px;
     }
     .btn {
-      padding: 11px 13px; border-radius: 13px; border: 1px solid var(--border);
+      padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border);
       background: var(--surface-2); color: var(--text); font-size: 12.5px; font-weight: 700; cursor: pointer;
-      transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
     }
-    .btn:active { transform: scale(0.98); }
+    html[data-theme="light"] .btn { background: #fffdf8; }
     .btn-gold {
       background: linear-gradient(180deg, #fff3c9 0%, #e5be62 55%, #9a6e16 100%);
       color: #151008; border: 1px solid #7c560d; font-weight: 800;
+      box-shadow: 0 4px 0 #664608, 0 8px 18px rgba(229, 190, 98, 0.22);
     }
-    .btn-danger { border-color: rgba(248, 113, 113, 0.5); color: var(--err); background: rgba(248, 113, 113, 0.08); }
+    .btn-danger { border-color: rgba(248, 113, 113, 0.52); color: var(--err); background: rgba(248, 113, 113, 0.08); }
     .btn-redeem-locked {
-      background: rgba(248, 113, 113, 0.18);
-      color: #fecaca;
-      border: 1px solid rgba(248, 113, 113, 0.72);
-      box-shadow: 0 0 14px rgba(248, 113, 113, 0.34);
+      background: rgba(248, 113, 113, 0.2); color: #fecaca;
+      border: 1px solid rgba(248, 113, 113, 0.78); box-shadow: 0 0 14px rgba(248, 113, 113, 0.36);
     }
     html[data-theme="light"] .btn-redeem-locked {
-      background: rgba(185, 28, 28, 0.14);
-      color: #991b1b;
-      border-color: rgba(185, 28, 28, 0.65);
-      box-shadow: 0 0 12px rgba(185, 28, 28, 0.2);
+      background: rgba(185, 28, 28, 0.14); color: #991b1b;
+      border-color: rgba(185, 28, 28, 0.65); box-shadow: 0 0 12px rgba(185, 28, 28, 0.2);
     }
     .btn-redeem-ready {
       background: linear-gradient(180deg, #6ee7b7 0%, #10b981 58%, #047857 100%);
-      color: #052e16;
-      border: 1px solid #34d399;
-      font-weight: 800;
-      box-shadow: 0 0 18px rgba(52, 211, 153, 0.62);
+      color: #052e16; border: 1px solid #34d399; font-weight: 800;
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.65);
     }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .cards-list {
-      display: flex; flex-direction: column; gap: 8px;
-      max-height: 280px; overflow-y: auto; padding-right: 2px;
-    }
+    .cards-list { display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow-y: auto; padding-right: 2px; }
     .card-item {
       width: 100%; text-align: left; border: 1px solid var(--border); border-radius: 16px;
       background: var(--inset); color: var(--text); padding: 11px 13px; cursor: pointer;
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      transition: border-color 0.15s ease, transform 0.15s ease;
     }
     .card-item:hover, .card-item.selected { border-color: var(--gold); background: rgba(229, 190, 98, 0.14); }
     .card-item strong { font-size: 13.5px; }
     .meta { font-size: 11.5px; color: var(--muted); }
     .tag-14 {
       font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
-      background: rgba(248, 113, 113, 0.16); color: var(--err); border: 1px solid rgba(248, 113, 113, 0.35);
-      white-space: nowrap;
+      background: rgba(248, 113, 113, 0.16); color: var(--err); border: 1px solid rgba(248, 113, 113, 0.35); white-space: nowrap;
     }
     .status { font-size: 12.5px; color: var(--muted); margin: 0; min-height: 18px; }
     .status.ok { color: var(--ok); }
@@ -127,8 +137,7 @@
     </section>
 
     <div id="posApp" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
-      <!-- 1. Buchung oben -->
-      <section class="panel">
+      <section class="panel" id="bookingPanel">
         <div class="head-row">
           <h2 class="section-title">Buchung <span class="meta" id="selectedMeta"></span></h2>
           <button class="pill" id="logoutBtn" type="button">Logout</button>
@@ -148,8 +157,7 @@
         <p class="status" id="posStatus">Karte antippen oder Nummer eingeben.</p>
       </section>
 
-      <!-- 2. Kartenübersicht darunter -->
-      <section class="panel">
+      <section class="panel" id="overviewPanel">
         <div class="head-row">
           <h2 class="section-title">Kartenübersicht (<span id="cardsCount">0</span>)</h2>
           <button class="pill" id="refreshCardsBtn" type="button">↻ Laden</button>
@@ -176,20 +184,9 @@
     applyTheme(localStorage.getItem("azo_theme") || "dark");
     themeBtn.addEventListener("click", () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
 
-    let allCards = [];
-    let onlyInactive14d = false;
-    let selectedNumber = "";
-
-    function normCardNo(val) {
-      const digits = String(val || "").replace(/\D/g, "");
-      return digits ? digits.padStart(4, "0") : "";
-    }
-
-    function setPosStatus(msg, type = "") {
-      const el = document.getElementById("posStatus");
-      el.textContent = msg;
-      el.className = `status ${type}`;
-    }
+    let allCards = [], onlyInactive14d = false, selectedNumber = "";
+    const normCardNo = (v) => { const d = String(v || "").replace(/\D/g, ""); return d ? d.padStart(4, "0") : ""; };
+    const setPosStatus = (msg, type = "") => { const el = document.getElementById("posStatus"); el.textContent = msg; el.className = `status ${type}`; };
 
     function updateRedeemButtonState(stamps) {
       const btn = document.getElementById("redeemBtn");
@@ -214,10 +211,7 @@
       });
       document.getElementById("cardsCount").textContent = String(filtered.length);
       const list = document.getElementById("cardsList");
-      if (!filtered.length) {
-        list.innerHTML = `<p class="meta">Keine passenden Karten gefunden.</p>`;
-        return;
-      }
+      if (!filtered.length) { list.innerHTML = `<p class="meta">Keine passenden Karten gefunden.</p>`; return; }
       list.innerHTML = filtered.map(c => {
         const isSel = c.card_number === selectedNumber;
         const inactive = Number(c.days_inactive || 0) >= 14;
@@ -229,48 +223,36 @@
               <div class="meta">Stempel: ${c.stamps}/10 · Eingelöst: ${c.redeemed_count}</div>
             </div>
             ${inactive ? `<span class="tag-14">${c.days_inactive}T</span>` : `<span class="meta">Aktiv</span>`}
-          </button>
-        `;
+          </button>`;
       }).join("");
-
-      list.querySelectorAll(".card-item").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const no = btn.dataset.no;
-          document.getElementById("cardNumberInput").value = no;
-          syncSelectionUi(no);
-          renderCards();
-          setPosStatus(`Karte #${no} ausgewählt.`, "ok");
-        });
-      });
+      list.querySelectorAll(".card-item").forEach(btn => btn.addEventListener("click", () => {
+        const no = btn.dataset.no;
+        document.getElementById("cardNumberInput").value = no;
+        syncSelectionUi(no); renderCards(); setPosStatus(`Karte #${no} ausgewählt.`, "ok");
+      }));
     }
 
     async function loadCards() {
       const { data, error } = await sb.rpc("list_studio_cards", { p_tenant_slug: TENANT_SLUG });
       if (error) { setPosStatus("Karten konnten nicht geladen werden.", "err"); return; }
       allCards = Array.isArray(data) ? data : [];
-      if (!selectedNumber && allCards.length) {
-        selectedNumber = allCards[0].card_number;
-        document.getElementById("cardNumberInput").value = selectedNumber;
-      }
-      syncSelectionUi(selectedNumber);
-      renderCards();
+      if (!selectedNumber && allCards.length) { selectedNumber = allCards[0].card_number; document.getElementById("cardNumberInput").value = selectedNumber; }
+      syncSelectionUi(selectedNumber); renderCards();
     }
 
     async function adjust(delta, mode = "delta") {
       const no = normCardNo(document.getElementById("cardNumberInput").value);
       if (!no || no === "0000") { setPosStatus("Bitte gültige Kartennummer eingeben.", "err"); return; }
       if (mode === "redeem") {
-        const current = allCards.find(c => c.card_number === no);
-        if (current && Number(current.stamps || 0) < 10) {
-          updateRedeemButtonState(current.stamps);
-          setPosStatus(`Karte #${no} hat erst ${current.stamps}/10 Stempel – Prämie noch nicht freigeschaltet.`, "err");
+        const cur = allCards.find(c => c.card_number === no);
+        if (cur && Number(cur.stamps || 0) < 10) {
+          updateRedeemButtonState(cur.stamps);
+          setPosStatus(`Karte #${no} hat erst ${cur.stamps}/10 Stempel – Prämie noch nicht freigeschaltet.`, "err");
           return;
         }
       }
       selectedNumber = no;
-      const { data, error } = await sb.rpc("adjust_card_stamps", {
-        p_card_number: no, p_delta: delta, p_mode: mode, p_tenant_slug: TENANT_SLUG, p_source: "Kasse"
-      });
+      const { data, error } = await sb.rpc("adjust_card_stamps", { p_card_number: no, p_delta: delta, p_mode: mode, p_tenant_slug: TENANT_SLUG, p_source: "Kasse" });
       const row = Array.isArray(data) ? data[0] : data;
       if (error || !row) { setPosStatus(error?.message || "Buchung fehlgeschlagen.", "err"); return; }
       updateRedeemButtonState(row.stamps);
@@ -279,38 +261,20 @@
     }
 
     document.getElementById("loginBtn").addEventListener("click", async () => {
-      const email = document.getElementById("emailInput").value.trim();
-      const password = document.getElementById("passwordInput").value;
-      const st = document.getElementById("loginStatus");
-      st.textContent = "Melde an…";
-      const { error } = await sb.auth.signInWithPassword({ email, password });
+      const st = document.getElementById("loginStatus"); st.textContent = "Melde an…";
+      const { error } = await sb.auth.signInWithPassword({ email: document.getElementById("emailInput").value.trim(), password: document.getElementById("passwordInput").value });
       if (error) { st.textContent = error.message; st.className = "status err"; return; }
-      st.textContent = "";
-      await checkSession();
+      st.textContent = ""; await checkSession();
     });
-
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      await sb.auth.signOut();
-      await checkSession();
-    });
-
+    document.getElementById("logoutBtn").addEventListener("click", async () => { await sb.auth.signOut(); await checkSession(); });
     document.getElementById("refreshCardsBtn").addEventListener("click", loadCards);
     document.getElementById("searchInput").addEventListener("input", renderCards);
-    document.getElementById("filter14Btn").addEventListener("click", (e) => {
-      onlyInactive14d = !onlyInactive14d;
-      e.currentTarget.classList.toggle("btn-gold", onlyInactive14d);
-      renderCards();
-    });
-    document.getElementById("cardNumberInput").addEventListener("input", (e) => {
-      syncSelectionUi(normCardNo(e.target.value));
-    });
+    document.getElementById("filter14Btn").addEventListener("click", (e) => { onlyInactive14d = !onlyInactive14d; e.currentTarget.classList.toggle("btn-gold", onlyInactive14d); renderCards(); });
+    document.getElementById("cardNumberInput").addEventListener("input", (e) => syncSelectionUi(normCardNo(e.target.value)));
     document.getElementById("loadSingleBtn").addEventListener("click", () => {
       const no = normCardNo(document.getElementById("cardNumberInput").value);
       if (!no || no === "0000") { setPosStatus("Ungültige Nummer.", "err"); return; }
-      document.getElementById("cardNumberInput").value = no;
-      syncSelectionUi(no);
-      renderCards();
-      setPosStatus(`Karte #${no} übernommen.`, "ok");
+      document.getElementById("cardNumberInput").value = no; syncSelectionUi(no); renderCards(); setPosStatus(`Karte #${no} übernommen.`, "ok");
     });
     document.getElementById("plus1Btn").addEventListener("click", () => adjust(1, "delta"));
     document.getElementById("minus1Btn").addEventListener("click", () => adjust(-1, "delta"));
@@ -320,8 +284,7 @@
       if (!no || no === "0000") { setPosStatus("Ungültige Nummer.", "err"); return; }
       const { error } = await sb.rpc("delete_studio_card", { p_tenant_slug: TENANT_SLUG, p_card_number: no });
       if (error) { setPosStatus("Löschen fehlgeschlagen.", "err"); return; }
-      setPosStatus(`Karte #${no} gelöscht.`, "ok");
-      await loadCards();
+      setPosStatus(`Karte #${no} gelöscht.`, "ok"); await loadCards();
     });
 
     async function checkSession() {
@@ -331,7 +294,6 @@
       document.getElementById("posApp").classList.toggle("hidden", !loggedIn);
       if (loggedIn) await loadCards();
     }
-
     checkSession();
   </script>
 </body>
