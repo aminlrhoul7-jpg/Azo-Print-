@@ -79,16 +79,6 @@
     }
     .meta-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .meta { font-size: 12px; color: var(--muted); margin: 0; }
-    .row { display: flex; gap: 8px; }
-    .input {
-      flex: 1; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border);
-      background: var(--inset); color: var(--text); font-size: 13.5px;
-    }
-    .btn {
-      padding: 12px 16px; border-radius: 14px; border: 1px solid var(--border);
-      background: linear-gradient(180deg, #fff3c9 0%, #e5be62 55%, #9a6e16 100%);
-      color: #151008; font-size: 12.5px; font-weight: 800; cursor: pointer;
-    }
     .status { font-size: 12.5px; color: var(--muted); margin: 0; min-height: 18px; word-break: break-word; }
     .status.ok { color: var(--ok); }
     .status.err { color: var(--err); }
@@ -104,7 +94,7 @@
     <section class="panel">
       <div class="head-row">
         <h1 class="brand">AZO VIP</h1>
-        <span class="card-no" id="cardNoLabel">#0001</span>
+        <span class="card-no" id="cardNoLabel">#—</span>
       </div>
 
       <div class="reward-banner" id="rewardBanner">10 Stempel = Prämie</div>
@@ -116,13 +106,9 @@
       </div>
       <div class="meta-row">
         <span class="meta" id="redeemedLabel">Eingelöst: 0</span>
-        <span class="meta" id="statusHint">10 Stempel = Prämie</span>
+        <span class="meta" id="statusHint">Automatische Zuteilung</span>
       </div>
 
-      <form class="row" id="lookupForm">
-        <input class="input" id="lookupInput" type="text" inputmode="numeric" maxlength="6" placeholder="Kartennummer (z. B. 0001)" />
-        <button class="btn" type="submit">Laden</button>
-      </form>
       <p class="status" id="statusText"></p>
     </section>
   </main>
@@ -173,51 +159,14 @@
       const no = normCardNo(row.card_number) || "0001";
       localStorage.setItem("azo_last_card", no);
       document.getElementById("cardNoLabel").textContent = `#${no}`;
-      document.getElementById("lookupInput").value = no;
       renderStamps(row.stamps);
       document.getElementById("holderLabel").textContent = `Kunde: ${row.holder_name || "VIP-Gast"}`;
       document.getElementById("redeemedLabel").textContent = `Eingelöst: ${Number(row.redeemed_count || 0)}`;
       setStatus(statusMsg, statusType);
     }
 
-    async function loadCard(rawNo, { fallbackClaim = false } = {}) {
-      const no = normCardNo(rawNo);
-      if (!no || no === "0000") {
-        if (fallbackClaim) return claimNewCard();
-        setStatus("Bitte gültige Kartennummer eingeben.", "err");
-        return;
-      }
-
-      document.getElementById("cardNoLabel").textContent = `#${no}`;
-      document.getElementById("lookupInput").value = no;
-      setStatus("Lade Karte…");
-
-      const { data, error } = await sb.rpc("get_public_card", {
-        p_tenant_slug: TENANT_SLUG,
-        p_card_number: no
-      });
-      const row = Array.isArray(data) ? data[0] : data;
-
-      if (error) {
-        renderStamps(0);
-        setStatus(`Fehler: ${error.message}`, "err");
-        return;
-      }
-
-      if (!row) {
-        if (fallbackClaim) return claimNewCard();
-        renderStamps(0);
-        document.getElementById("holderLabel").textContent = "Kunde: —";
-        document.getElementById("redeemedLabel").textContent = "Eingelöst: 0";
-        setStatus(`Karte #${no} nicht gefunden.`, "err");
-        return;
-      }
-
-      applyCardRow(row, "Aktueller Stand geladen.", "ok");
-    }
-
     async function claimNewCard() {
-      setStatus("Erstelle neue Stempelkarte…");
+      setStatus("Teile Stempelkarte zu…");
       const { data, error } = await sb.rpc("claim_next_public_card", {
         p_tenant_slug: TENANT_SLUG,
         p_holder_name: "VIP-Gast"
@@ -227,32 +176,44 @@
       if (error || !row) {
         localStorage.removeItem("azo_last_card");
         renderStamps(0);
+        document.getElementById("cardNoLabel").textContent = "#—";
         document.getElementById("holderLabel").textContent = "Kunde: —";
         document.getElementById("redeemedLabel").textContent = "Eingelöst: 0";
-        setStatus(`Fehler: ${error?.message || "Karte konnte nicht erstellt werden."}`, "err");
+        setStatus(`Fehler: ${error?.message || "Karte konnte nicht zugeteilt werden."}`, "err");
         return;
       }
 
-      applyCardRow(row, `Neue Karte #${row.card_number} zugewiesen.`, "ok");
+      applyCardRow(row, `Karte #${row.card_number} automatisch zugeteilt.`, "ok");
     }
 
-    document.getElementById("lookupForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      loadCard(document.getElementById("lookupInput").value, { fallbackClaim: false });
-    });
-
-    const params = new URLSearchParams(location.search);
-    const explicitNo = params.get("card") || params.get("nr");
-    if (explicitNo) {
-      loadCard(explicitNo, { fallbackClaim: false });
-    } else {
-      const savedNo = localStorage.getItem("azo_last_card");
-      if (savedNo) {
-        loadCard(savedNo, { fallbackClaim: true });
-      } else {
-        claimNewCard();
+    async function initCard() {
+      const savedNo = normCardNo(localStorage.getItem("azo_last_card"));
+      if (!savedNo || savedNo === "0000") {
+        return claimNewCard();
       }
+
+      document.getElementById("cardNoLabel").textContent = `#${savedNo}`;
+      setStatus("Lade deine Stempelkarte…");
+
+      const { data, error } = await sb.rpc("get_public_card", {
+        p_tenant_slug: TENANT_SLUG,
+        p_card_number: savedNo
+      });
+      const row = Array.isArray(data) ? data[0] : data;
+
+      if (error) {
+        localStorage.removeItem("azo_last_card");
+        return claimNewCard();
+      }
+      if (!row) {
+        localStorage.removeItem("azo_last_card");
+        return claimNewCard();
+      }
+
+      applyCardRow(row, "Aktueller Stand geladen.", "ok");
     }
+
+    initCard();
   </script>
 </body>
 </html>
