@@ -100,8 +100,8 @@
   <main class="app">
     <div class="topbar">
       <div class="nav-group">
-        <a class="pill" href="./kasse.html?v=61">Kasse</a>
-        <a class="pill" href="./studio.html?v=61">Studio</a>
+        <a class="pill" href="./kasse.html?v=64">Kasse</a>
+        <a class="pill" href="./studio.html?v=64">Studio</a>
       </div>
       <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
     </div>
@@ -112,7 +112,7 @@
       </svg>
       <h1 class="title">AZO STEMPELKARTE</h1>
       <p class="reward-gold" id="rewardTitle">10 Stempel = Prämie</p>
-      <a class="cta-btn" href="./karte.html?new=1&v=61">Meine Stempelkarte öffnen</a>
+      <a class="cta-btn" href="./karte.html?new=1&v=64">Meine Stempelkarte öffnen</a>
       <p class="welcome">Herzlich willkommen</p>
     </section>
 
@@ -134,7 +134,7 @@
         <path d="M6 21C18 8 30 30 44 17s26-10 40 5 18 7 28-2" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round"/>
         <path d="M108 17l8 3-8 4" stroke="#e5be62" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
-      <span class="shop-label" id="sloganLabel">DEIN LADEN</span>
+      <span class="shop-label" id="sloganLabel">DeinLaden-Slogan</span>
     </section>
   </main>
 
@@ -142,6 +142,8 @@
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
     const TENANT_SLUG = "pilot-01";
+    const DEFAULT_SLOGAN = "DeinLaden-Slogan";
+    const DEFAULT_BROADCAST = "VIP-Stempelkarte mit automatischer Nummernvergabe und Kassen-Synchronisation.";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
@@ -162,8 +164,9 @@
       const row = Array.isArray(data) ? data[0] : data;
       if (!row) return;
       if (row.out_offer_title) document.getElementById("rewardTitle").textContent = row.out_offer_title;
-      if (row.out_slogan) document.getElementById("sloganLabel").textContent = row.out_slogan;
-      const msg = row.out_broadcast_text || "VIP-Stempelkarte mit automatischer Nummernvergabe und Kassen-Synchronisation.";
+      const slogan = (row.out_slogan || "").trim() || DEFAULT_SLOGAN;
+      document.getElementById("sloganLabel").textContent = slogan;
+      const msg = (row.out_broadcast_text || "").trim() || DEFAULT_BROADCAST;
       document.getElementById("broadcastTrack").textContent = `${msg}   •   ${msg}`;
       document.getElementById("broadcastCard").style.display = row.out_broadcast_active === false ? "none" : "flex";
     })();
