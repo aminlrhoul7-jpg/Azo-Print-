@@ -78,19 +78,12 @@
     .btn.compact { padding: 0 18px; white-space: nowrap; }
     .btn.danger { width: 100%; background: var(--danger-bg); color: var(--err); border: 1px solid var(--danger-border); font-weight: 700; }
     .btn.redeem-locked {
-      background: var(--redeem-locked-bg);
-      color: var(--redeem-locked-text);
-      border: 1px solid var(--redeem-locked-border);
-      font-weight: 700;
-      opacity: 0.92;
-      cursor: not-allowed;
+      background: var(--redeem-locked-bg); color: var(--redeem-locked-text);
+      border: 1px solid var(--redeem-locked-border); font-weight: 700; opacity: 0.92; cursor: not-allowed;
     }
     .btn.redeem-ready {
-      background: var(--redeem-ready-bg);
-      color: var(--redeem-ready-text);
-      border: 1px solid var(--redeem-ready-border);
-      font-weight: 800;
-      cursor: pointer;
+      background: var(--redeem-ready-bg); color: var(--redeem-ready-text);
+      border: 1px solid var(--redeem-ready-border); font-weight: 800; cursor: pointer;
       box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
     }
     .card-list { display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; padding-right: 4px; }
@@ -127,8 +120,8 @@
   <main class="app">
     <div class="topbar">
       <div class="topbar-left">
-        <a class="pill" href="./index.html?v=68">← Start</a>
-        <a class="pill" href="./studio.html?v=68">Studio</a>
+        <a class="pill" href="./index.html?v=71">← Start</a>
+        <a class="pill" href="./studio.html?v=71">Studio</a>
       </div>
       <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
     </div>
@@ -198,6 +191,7 @@
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
     const TENANT_SLUG = "pilot-01";
+    const LAST_DELETE_KEY = `azo_last_audit_delete_${TENANT_SLUG}`;
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
@@ -273,7 +267,7 @@
       activeCard = card || null;
       if (syncInput && card) document.getElementById("cardNumberInput").value = card.card_number;
       document.getElementById("bookingHint").textContent = card
-        ? `Gewählt: #${card.card_number} · ${displayHolder(card.holder_name)} (${card.stamps}/10)`
+        ? `Gewählt: #${card.card_number} · ${displayHolder(card.holder_name)} (${card.stamps}/10 · ${card.redeemed_count || 0}× eingelöst)`
         : "Karte antippen oder Nummer eingeben.";
       syncRedeemButton();
       renderList();
@@ -312,6 +306,7 @@
       setMsg("posStatus", "Übersicht aktualisiert.", "ok");
     }
     async function writeAudit(cardNo, action, delta, details = "") {
+      localStorage.removeItem(LAST_DELETE_KEY);
       const stamp = formatStampTimestamp();
       const fullDetails = `[Wer: ${currentActor}] [Bereich: Kasse] [Zeit: ${stamp}] ${details}`.trim();
       await sb.rpc("log_audit_entry", {
@@ -343,7 +338,9 @@
       if (error) { setMsg("posStatus", error.message, "err"); return; }
       await writeAudit(data.card_number, action, delta, `${displayHolder(data.holder_name)} · ${data.stamps}/10`);
       await loadCards(data.card_number);
-      setMsg("posStatus", `${action} gespeichert.`, "ok");
+      setMsg("posStatus", mode === "redeem"
+        ? `Prämie eingelöst gespeichert. Gesamt eingelöst: ${data.redeemed_count || 0}`
+        : `${action} gespeichert.`, "ok");
     }
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
