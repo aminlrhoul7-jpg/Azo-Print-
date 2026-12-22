@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>AZO STUDIO — Kasse</title>
+  <title>AZO KASSE</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -39,6 +39,7 @@
       display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border-radius: 999px;
       border: 1px solid var(--border); background: var(--pill-bg); color: var(--text); font-size: 13.5px; font-weight: 700; text-decoration: none; cursor: pointer;
     }
+    .pill.active { border-color: var(--gold); background: linear-gradient(180deg, rgba(229,190,98,0.22), rgba(133,94,18,0.16)); }
     .panel {
       position: relative; background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
       border: 1px solid var(--border); border-radius: 30px; padding: 22px 18px;
@@ -56,7 +57,7 @@
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
     .h2 { margin: 0; font-size: 19px; font-weight: 700; }
-    .row { display: flex; gap: 10px; align-items: stretch; }
+    .row { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .input {
       flex: 1; min-width: 0; padding: 14px 16px; border-radius: 16px;
@@ -78,31 +79,45 @@
     }
     .card-item.active { border-color: var(--gold); }
     .card-meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
-    .badge-ok { color: var(--ok); font-size: 14px; font-weight: 700; }
+    .badge-ok { color: var(--ok); font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .badge-warn { color: var(--gold); font-size: 12px; font-weight: 700; white-space: nowrap; }
     .hint { margin: 0; font-size: 13px; color: var(--muted); }
     .status { margin: 0; font-size: 13.5px; color: var(--muted); min-height: 18px; }
     .status.ok { color: var(--ok); }
     .status.err { color: var(--err); }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 50;
+    }
+    .modal-card {
+      width: 100%; max-width: 390px; background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
+      border: 1px solid var(--border); border-radius: 26px; padding: 22px 20px;
+      display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow);
+    }
+    .modal-title { margin: 0; font-size: 19px; font-weight: 800; }
+    .modal-text { margin: 0; font-size: 14.5px; color: var(--muted); line-height: 1.45; }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   </style>
 </head>
 <body>
   <main class="app">
     <div class="topbar">
-      <a class="pill" href="./index.html?v=61">← Start</a>
+      <a class="pill" href="./index.html?v=64">← Start</a>
       <div class="topbar-right">
-        <a class="pill" href="./studio.html?v=61">Studio</a>
+        <a class="pill" href="./studio.html?v=64">Studio</a>
         <button class="pill" id="themeBtn" type="button">Hell / Dunkel</button>
       </div>
     </div>
 
     <section class="panel" id="loginPanel">
       <div class="head-row">
-        <h1 class="brand">AZO STUDIO</h1>
+        <h1 class="brand">AZO KASSE</h1>
         <span class="hint">Login</span>
       </div>
       <form style="display:flex;flex-direction:column;gap:12px" id="loginForm">
-        <input class="input" id="emailInput" type="email" autocomplete="email" required placeholder="E-Mail (Studio)" />
+        <input class="input" id="emailInput" type="email" autocomplete="email" required placeholder="E-Mail (Kasse)" />
         <input class="input" id="passwordInput" type="password" autocomplete="current-password" required placeholder="Passwort" />
         <button class="btn" type="submit">Einloggen</button>
       </form>
@@ -135,13 +150,27 @@
           <button class="pill" id="reloadBtn" type="button">↻ Laden</button>
         </div>
         <div class="row">
+          <button class="pill active" id="filterAllBtn" type="button">Alle Kunden</button>
+          <button class="pill" id="filter14Btn" type="button">+14 Tage inaktiv</button>
+        </div>
+        <div class="row">
           <input class="input" id="searchInput" type="search" placeholder="Nr. oder Name suchen..." />
-          <button class="pill" id="filter14Btn" type="button">Nur 14+ Tage</button>
         </div>
         <div class="card-list" id="cardList"></div>
       </section>
     </div>
   </main>
+
+  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <h3 class="modal-title" id="confirmTitle">Bestätigung</h3>
+      <p class="modal-text" id="confirmText">Möchtest du fortfahren?</p>
+      <div class="modal-actions">
+        <button class="btn ghost" id="confirmNoBtn" type="button">Nein</button>
+        <button class="btn" id="confirmYesBtn" type="button">Ja</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
@@ -154,8 +183,33 @@
     applyTheme(localStorage.getItem("azo_theme") || "dark");
     themeBtn.addEventListener("click", () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
 
+    function askConfirm(title, text) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById("confirmModal");
+        const yesBtn = document.getElementById("confirmYesBtn");
+        const noBtn = document.getElementById("confirmNoBtn");
+        document.getElementById("confirmTitle").textContent = title;
+        document.getElementById("confirmText").textContent = text;
+        modal.classList.remove("hidden");
+        const cleanup = (ans) => {
+          modal.classList.add("hidden");
+          yesBtn.removeEventListener("click", onYes);
+          noBtn.removeEventListener("click", onNo);
+          resolve(ans);
+        };
+        const onYes = () => cleanup(true);
+        const onNo = () => cleanup(false);
+        yesBtn.addEventListener("click", onYes);
+        noBtn.addEventListener("click", onNo);
+      });
+    }
+
     let tenantId = null, allCards = [], activeCard = null, only14Days = false;
     const normNo = (v) => { const d = String(v || "").replace(/\D/g, ""); return d ? d.padStart(4, "0") : ""; };
+    const displayHolder = (v) => {
+      const s = String(v || "").trim();
+      return (!s || s.toLowerCase() === "vip-gast") ? "Kunde" : s;
+    };
     function setMsg(id, msg, type = "") { const el = document.getElementById(id); el.textContent = msg; el.className = `status ${type}`; }
     async function ensureTenant() {
       if (tenantId) return tenantId;
@@ -168,11 +222,15 @@
       const ts = c.last_stamp_at || c.created_at;
       return ts ? (Date.now() - new Date(ts).getTime()) >= 14 * 86400000 : false;
     }
+    function syncFilterButtons() {
+      document.getElementById("filterAllBtn").classList.toggle("active", !only14Days);
+      document.getElementById("filter14Btn").classList.toggle("active", only14Days);
+    }
     function selectCard(card, syncInput = true) {
       activeCard = card || null;
       if (syncInput && card) document.getElementById("cardNumberInput").value = card.card_number;
       document.getElementById("bookingHint").textContent = card
-        ? `Gewählt: #${card.card_number} · ${card.holder_name || "Ohne Name"} (${card.stamps}/10)`
+        ? `Gewählt: #${card.card_number} · ${displayHolder(card.holder_name)} (${card.stamps}/10)`
         : "Karte antippen oder Nummer eingeben.";
       renderList();
     }
@@ -181,17 +239,18 @@
       const filtered = allCards.filter((c) => {
         if (only14Days && !isOlderThan14Days(c)) return false;
         if (!q) return true;
-        return String(c.card_number).toLowerCase().includes(q) || String(c.holder_name || "").toLowerCase().includes(q);
+        return String(c.card_number).toLowerCase().includes(q) || displayHolder(c.holder_name).toLowerCase().includes(q);
       });
       document.getElementById("overviewTitle").textContent = `Kartenübersicht (${filtered.length})`;
       const list = document.getElementById("cardList");
       if (!filtered.length) { list.innerHTML = `<p class="hint">Keine Karten gefunden.</p>`; return; }
       list.innerHTML = filtered.map((c) => {
         const active = activeCard && activeCard.id === c.id;
+        const inactive = isOlderThan14Days(c);
         return `<button class="card-item ${active ? "active" : ""}" type="button" data-id="${c.id}">
-          <div><strong>#${c.card_number}</strong> · ${(c.holder_name || "").trim() || "Ohne Name"}
+          <div><strong>#${c.card_number}</strong> · ${displayHolder(c.holder_name)}
           <div class="card-meta">Stempel: ${c.stamps}/10 · Eingelöst: ${c.redeemed_count || 0}</div></div>
-          <span class="badge-ok">Aktiv</span></button>`;
+          <span class="${inactive ? "badge-warn" : "badge-ok"}">${inactive ? "+14 Tage" : "Aktiv"}</span></button>`;
       }).join("");
       list.querySelectorAll(".card-item").forEach((btn) =>
         btn.addEventListener("click", () => { const f = allCards.find((x) => x.id === btn.dataset.id); if (f) selectCard(f, true); })
@@ -213,6 +272,10 @@
     }
     async function mutateStamps(mode) {
       if (!activeCard) { setMsg("posStatus", "Bitte zuerst eine Karte wählen.", "err"); return; }
+      if (mode === "redeem") {
+        const ok = await askConfirm("Prämie einlösen?", `Karte #${activeCard.card_number} (${displayHolder(activeCard.holder_name)}) wirklich einlösen und auf 0 Stempel zurücksetzen?`);
+        if (!ok) return;
+      }
       let nextStamps = Number(activeCard.stamps || 0), nextRedeemed = Number(activeCard.redeemed_count || 0), action = "", delta = 0;
       if (mode === "add") { nextStamps = Math.min(10, nextStamps + 1); action = "+1 Stempel"; delta = 1; }
       else if (mode === "sub") { nextStamps = Math.max(0, nextStamps - 1); action = "-1 Stempel"; delta = -1; }
@@ -220,7 +283,7 @@
       const { data, error } = await sb.from("cards").update({ stamps: nextStamps, redeemed_count: nextRedeemed, last_stamp_at: new Date().toISOString() })
         .eq("id", activeCard.id).select("id, tenant_id, card_number, holder_name, stamps, redeemed_count, last_stamp_at, created_at").single();
       if (error) { setMsg("posStatus", error.message, "err"); return; }
-      await writeAudit(data.card_number, action, delta, `${data.holder_name || "Ohne Name"} · ${data.stamps}/10`);
+      await writeAudit(data.card_number, action, delta, `${displayHolder(data.holder_name)} · ${data.stamps}/10`);
       await loadCards(data.card_number);
       setMsg("posStatus", `${action} gespeichert.`, "ok");
     }
@@ -233,14 +296,14 @@
       if (error) { setMsg("loginStatus", error.message, "err"); return; }
       await syncAuth();
     });
-    document.getElementById("logoutBtn").addEventListener("click", async () => { await sb.auth.signOut(); await syncAuth(); });
+    document.getElementById("logoutBtn").addEventListener("click", async () => { await sb.auth.signOut(); activeCard = null; await syncAuth(); });
     document.getElementById("takeoverForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const no = normNo(document.getElementById("cardNumberInput").value);
       if (!no || no === "0000") { setMsg("posStatus", "Gültige Kartennummer eingeben.", "err"); return; }
       const tid = await ensureTenant();
       if (!allCards.find((c) => normNo(c.card_number) === no)) {
-        const { error } = await sb.from("cards").insert({ tenant_id: tid, card_number: no, holder_name: "VIP-Gast", stamps: 0, redeemed_count: 0, last_stamp_at: new Date().toISOString() });
+        const { error } = await sb.from("cards").insert({ tenant_id: tid, card_number: no, holder_name: "", stamps: 0, redeemed_count: 0, last_stamp_at: new Date().toISOString() });
         if (error) { setMsg("posStatus", error.message, "err"); return; }
       }
       await loadCards(no);
@@ -251,6 +314,8 @@
     document.getElementById("redeemBtn").addEventListener("click", () => mutateStamps("redeem"));
     document.getElementById("deleteCardBtn").addEventListener("click", async () => {
       if (!activeCard) return;
+      const ok = await askConfirm("Karte löschen?", `Karte #${activeCard.card_number} (${displayHolder(activeCard.holder_name)}) wirklich dauerhaft löschen?`);
+      if (!ok) return;
       const no = activeCard.card_number;
       const { error } = await sb.from("cards").delete().eq("id", activeCard.id);
       if (error) { setMsg("posStatus", error.message, "err"); return; }
@@ -261,11 +326,8 @@
     });
     document.getElementById("reloadBtn").addEventListener("click", () => loadCards());
     document.getElementById("searchInput").addEventListener("input", renderList);
-    document.getElementById("filter14Btn").addEventListener("click", (e) => {
-      only14Days = !only14Days;
-      e.currentTarget.style.borderColor = only14Days ? "var(--gold)" : "var(--border)";
-      renderList();
-    });
+    document.getElementById("filterAllBtn").addEventListener("click", () => { only14Days = false; syncFilterButtons(); renderList(); });
+    document.getElementById("filter14Btn").addEventListener("click", () => { only14Days = true; syncFilterButtons(); renderList(); });
     async function syncAuth() {
       const { data: { session } } = await sb.auth.getSession();
       const loggedIn = Boolean(session);
