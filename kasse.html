@@ -53,12 +53,33 @@
     .btn {
       padding: 11px 13px; border-radius: 13px; border: 1px solid var(--border);
       background: var(--surface-2); color: var(--text); font-size: 12.5px; font-weight: 700; cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
     }
+    .btn:active { transform: scale(0.98); }
     .btn-gold {
       background: linear-gradient(180deg, #fff3c9 0%, #e5be62 55%, #9a6e16 100%);
       color: #151008; border: 1px solid #7c560d; font-weight: 800;
     }
     .btn-danger { border-color: rgba(248, 113, 113, 0.5); color: var(--err); background: rgba(248, 113, 113, 0.08); }
+    .btn-redeem-locked {
+      background: rgba(248, 113, 113, 0.18);
+      color: #fecaca;
+      border: 1px solid rgba(248, 113, 113, 0.72);
+      box-shadow: 0 0 14px rgba(248, 113, 113, 0.34);
+    }
+    html[data-theme="light"] .btn-redeem-locked {
+      background: rgba(185, 28, 28, 0.14);
+      color: #991b1b;
+      border-color: rgba(185, 28, 28, 0.65);
+      box-shadow: 0 0 12px rgba(185, 28, 28, 0.2);
+    }
+    .btn-redeem-ready {
+      background: linear-gradient(180deg, #6ee7b7 0%, #10b981 58%, #047857 100%);
+      color: #052e16;
+      border: 1px solid #34d399;
+      font-weight: 800;
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.62);
+    }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .cards-list {
       display: flex; flex-direction: column; gap: 8px;
@@ -106,7 +127,28 @@
     </section>
 
     <div id="posApp" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
-      <!-- 1. Kartenübersicht direkt oben in der Kasse -->
+      <!-- 1. Buchung oben -->
+      <section class="panel">
+        <div class="head-row">
+          <h2 class="section-title">Buchung <span class="meta" id="selectedMeta"></span></h2>
+          <button class="pill" id="logoutBtn" type="button">Logout</button>
+        </div>
+        <div class="row">
+          <input class="input" id="cardNumberInput" type="text" inputmode="numeric" maxlength="6" placeholder="Kartennummer (z. B. 0001)" />
+          <button class="btn" id="loadSingleBtn" type="button">Übernehmen</button>
+        </div>
+        <div class="grid-3">
+          <button class="btn btn-gold" id="plus1Btn" type="button">+1 Stempel</button>
+          <button class="btn" id="minus1Btn" type="button">-1 Stempel</button>
+          <button class="btn btn-redeem-locked" id="redeemBtn" type="button">Prämie einlösen</button>
+        </div>
+        <div class="row">
+          <button class="btn btn-danger" id="deleteCardBtn" type="button" style="flex:1;">Karte löschen</button>
+        </div>
+        <p class="status" id="posStatus">Karte antippen oder Nummer eingeben.</p>
+      </section>
+
+      <!-- 2. Kartenübersicht darunter -->
       <section class="panel">
         <div class="head-row">
           <h2 class="section-title">Kartenübersicht (<span id="cardsCount">0</span>)</h2>
@@ -119,27 +161,6 @@
         <div class="cards-list" id="cardsList">
           <p class="meta">Lade Karten…</p>
         </div>
-      </section>
-
-      <!-- 2. Direkte Kassenbuchung für die gewählte Karte -->
-      <section class="panel">
-        <div class="head-row">
-          <h2 class="section-title">Buchung</h2>
-          <button class="pill" id="logoutBtn" type="button">Logout</button>
-        </div>
-        <div class="row">
-          <input class="input" id="cardNumberInput" type="text" inputmode="numeric" maxlength="6" placeholder="Kartennummer (z. B. 0001)" />
-          <button class="btn" id="loadSingleBtn" type="button">Übernehmen</button>
-        </div>
-        <div class="grid-3">
-          <button class="btn btn-gold" id="plus1Btn" type="button">+1 Stempel</button>
-          <button class="btn" id="minus1Btn" type="button">-1 Stempel</button>
-          <button class="btn" id="redeemBtn" type="button">Prämie einlösen</button>
-        </div>
-        <div class="row">
-          <button class="btn btn-danger" id="deleteCardBtn" type="button" style="flex:1;">Karte löschen</button>
-        </div>
-        <p class="status" id="posStatus">Karte antippen oder Nummer eingeben.</p>
       </section>
     </div>
   </main>
@@ -168,6 +189,20 @@
       const el = document.getElementById("posStatus");
       el.textContent = msg;
       el.className = `status ${type}`;
+    }
+
+    function updateRedeemButtonState(stamps) {
+      const btn = document.getElementById("redeemBtn");
+      const ready = Number(stamps || 0) >= 10;
+      btn.classList.toggle("btn-redeem-ready", ready);
+      btn.classList.toggle("btn-redeem-locked", !ready);
+    }
+
+    function syncSelectionUi(no) {
+      selectedNumber = no || "";
+      const card = allCards.find(c => c.card_number === selectedNumber);
+      document.getElementById("selectedMeta").textContent = card ? `· #${card.card_number} (${card.stamps}/10)` : "";
+      updateRedeemButtonState(card ? card.stamps : 0);
     }
 
     function renderCards() {
@@ -200,10 +235,11 @@
 
       list.querySelectorAll(".card-item").forEach(btn => {
         btn.addEventListener("click", () => {
-          selectedNumber = btn.dataset.no;
-          document.getElementById("cardNumberInput").value = selectedNumber;
+          const no = btn.dataset.no;
+          document.getElementById("cardNumberInput").value = no;
+          syncSelectionUi(no);
           renderCards();
-          setPosStatus(`Karte #${selectedNumber} ausgewählt.`, "ok");
+          setPosStatus(`Karte #${no} ausgewählt.`, "ok");
         });
       });
     }
@@ -212,18 +248,32 @@
       const { data, error } = await sb.rpc("list_studio_cards", { p_tenant_slug: TENANT_SLUG });
       if (error) { setPosStatus("Karten konnten nicht geladen werden.", "err"); return; }
       allCards = Array.isArray(data) ? data : [];
+      if (!selectedNumber && allCards.length) {
+        selectedNumber = allCards[0].card_number;
+        document.getElementById("cardNumberInput").value = selectedNumber;
+      }
+      syncSelectionUi(selectedNumber);
       renderCards();
     }
 
     async function adjust(delta, mode = "delta") {
       const no = normCardNo(document.getElementById("cardNumberInput").value);
       if (!no || no === "0000") { setPosStatus("Bitte gültige Kartennummer eingeben.", "err"); return; }
+      if (mode === "redeem") {
+        const current = allCards.find(c => c.card_number === no);
+        if (current && Number(current.stamps || 0) < 10) {
+          updateRedeemButtonState(current.stamps);
+          setPosStatus(`Karte #${no} hat erst ${current.stamps}/10 Stempel – Prämie noch nicht freigeschaltet.`, "err");
+          return;
+        }
+      }
       selectedNumber = no;
       const { data, error } = await sb.rpc("adjust_card_stamps", {
         p_card_number: no, p_delta: delta, p_mode: mode, p_tenant_slug: TENANT_SLUG, p_source: "Kasse"
       });
       const row = Array.isArray(data) ? data[0] : data;
       if (error || !row) { setPosStatus(error?.message || "Buchung fehlgeschlagen.", "err"); return; }
+      updateRedeemButtonState(row.stamps);
       setPosStatus(`#${row.card_number}: ${row.stamps}/10 Stempel (Eingelöst: ${row.redeemed_count}).`, "ok");
       await loadCards();
     }
@@ -251,11 +301,14 @@
       e.currentTarget.classList.toggle("btn-gold", onlyInactive14d);
       renderCards();
     });
+    document.getElementById("cardNumberInput").addEventListener("input", (e) => {
+      syncSelectionUi(normCardNo(e.target.value));
+    });
     document.getElementById("loadSingleBtn").addEventListener("click", () => {
       const no = normCardNo(document.getElementById("cardNumberInput").value);
       if (!no || no === "0000") { setPosStatus("Ungültige Nummer.", "err"); return; }
-      selectedNumber = no;
       document.getElementById("cardNumberInput").value = no;
+      syncSelectionUi(no);
       renderCards();
       setPosStatus(`Karte #${no} übernommen.`, "ok");
     });
