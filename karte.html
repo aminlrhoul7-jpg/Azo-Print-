@@ -72,16 +72,29 @@
     }
     .stamps-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
     .stamp {
-      aspect-ratio: 1.05 / 1; border-radius: 18px; border: 1px solid rgba(229, 190, 98, 0.20); background: var(--inset);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-      font-size: 14px; font-weight: 700; color: var(--muted);
+      position: relative; aspect-ratio: 1.05 / 1; border-radius: 18px;
+      border: 1px solid rgba(229, 190, 98, 0.22); background: var(--inset);
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+      font-size: 15px; font-weight: 800; color: var(--text);
     }
-    .stamp svg { width: 18px; height: 12px; opacity: 0.45; }
+    .stamp-crown-bg {
+      position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px);
+      color: var(--gold); opacity: 0.24; pointer-events: none;
+    }
+    .stamp-num {
+      position: relative; z-index: 1; line-height: 1;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+    }
     .stamp.filled {
       background: linear-gradient(160deg, #fff4cc 0%, #e5be62 52%, #9a6d14 100%);
-      color: #161108; border-color: #7c560d; box-shadow: 0 6px 18px rgba(229, 190, 98, 0.26);
+      color: #161108; border-color: #7c560d; box-shadow: 0 6px 18px rgba(229, 190, 98, 0.28);
     }
-    .stamp.filled svg { opacity: 1; color: #161108; }
+    .stamp.filled .stamp-crown-bg {
+      color: #4a3104; opacity: 0.34;
+    }
+    .stamp.filled .stamp-num {
+      color: #161108; text-shadow: none;
+    }
     .holder-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-top: 2px; }
     .input-wrap {
       position: relative; display: flex; align-items: center; border-radius: 18px;
@@ -147,7 +160,7 @@
 <body>
   <main class="app">
     <div class="topbar">
-      <a class="pill" href="./index.html?v=64">← Start</a>
+      <a class="pill" href="./index.html?v=66">← Start</a>
       <button class="pill icon-btn-top" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
     </div>
 
@@ -155,6 +168,7 @@
       <div class="card-hero">
         <svg class="hero-crown" id="heroCrown" viewBox="0 0 64 42" fill="currentColor" aria-hidden="true">
           <path d="M5 33 12 10l13 12L32 6l7 16 13-12 7 25H5Zm1 3h52v4H6v-4Z"/>
+          <circle cx="12" cy="8" r="2.2"/><circle cx="25" cy="19" r="2.1"/><circle cx="32" cy="4" r="2.5"/><circle cx="39" cy="19" r="2.1"/><circle cx="52" cy="8" r="2.2"/>
         </svg>
         <h1 class="card-title" id="cardTitle">AZO STEMPELKARTE</h1>
         <p class="sync-note" id="syncNote">Aktuell mit Kasse synchronisiert.</p>
@@ -213,7 +227,10 @@
 
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
     const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>`;
-    const MINI_CROWN = `<svg viewBox="0 0 24 14" fill="currentColor"><path d="M2 12 5 3l7 6 7-6 3 9H2Z"/></svg>`;
+    const ROLEX_CROWN_BG = `<svg class="stamp-crown-bg" viewBox="0 0 64 44" fill="currentColor" aria-hidden="true">
+      <path d="M6 34 12 11l12 12 8-15 8 15 12-12 6 23H6Zm1 3h50v4H7v-4Z"/>
+      <circle cx="12" cy="9" r="2.6"/><circle cx="24" cy="20" r="2.3"/><circle cx="32" cy="5" r="3"/><circle cx="40" cy="20" r="2.3"/><circle cx="52" cy="9" r="2.6"/>
+    </svg>`;
 
     const themeBtn = document.getElementById("themeBtn");
     function applyTheme(t) {
@@ -252,7 +269,8 @@
       const n = Math.max(0, Math.min(10, Number(stamps || 0)));
       document.getElementById("stampsGrid").innerHTML = Array.from({ length: 10 }, (_, i) => {
         const filled = i < n;
-        return `<div class="stamp ${filled ? "filled" : ""}">${MINI_CROWN}<span>${filled ? "★" : i + 1}</span></div>`;
+        const label = filled ? "★" : String(i + 1);
+        return `<div class="stamp ${filled ? "filled" : ""}" title="Krone ${i + 1} = 1 Stempel">${ROLEX_CROWN_BG}<span class="stamp-num">${label}</span></div>`;
       }).join("");
       document.getElementById("stampsLabel").textContent = `${n} / 10`;
     }
