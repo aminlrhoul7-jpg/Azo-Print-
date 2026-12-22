@@ -3,232 +3,175 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>AzoStudio</title>
+  <title>AZO Stempelkarte — Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script>
-    if (typeof window.qrcode !== "function") {
-      document.write('<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"><\/script>');
-    }
-  </script>
   <style>
     :root {
-      --bg: #07080b; --surface: #12151c; --surface-2: #1c212d; --text: #f7f3ea;
-      --muted: #aca598; --gold: #e4bd61; --gold-bright: #fff0bd; --gold-deep: #8b6314;
-      --border: rgba(228, 189, 97, 0.32); --ok: #38c172; --err: #e55353;
+      --bg: #06070a; --surface: #11151e; --surface-2: #1a202d; --inset: rgba(5, 7, 12, 0.58);
+      --text: #f8f4eb; --muted: #b9b1a2; --gold: #e5be62; --gold-bright: #fff3c9;
+      --gold-deep: #855e12; --gold-glow: rgba(229, 190, 98, 0.24);
+      --border: rgba(229, 190, 98, 0.36); --border-strong: rgba(255, 243, 201, 0.55);
+      --pill-bg: rgba(18, 22, 31, 0.88); --ok: #34d399; --err: #f87171;
+      --shadow: 0 28px 64px rgba(0, 0, 0, 0.62);
     }
     html[data-theme="light"] {
-      --bg: #f4efe4; --surface: #ffffff; --surface-2: #efe8d8; --text: #181510;
-      --muted: #6c6355; --gold: #9e761e; --gold-bright: #e0b95c; --gold-deep: #6b4e10;
-      --border: rgba(158, 118, 30, 0.32);
+      --bg: #eee7d8; --surface: #fffdf8; --surface-2: #f6f0e3; --inset: #e7decb;
+      --text: #16120c; --muted: #52483a; --gold: #9a7016; --gold-bright: #f5d88e;
+      --gold-deep: #664608; --gold-glow: rgba(154, 112, 22, 0.16);
+      --border: rgba(122, 88, 18, 0.38); --border-strong: rgba(154, 112, 22, 0.65);
+      --pill-bg: rgba(255, 253, 248, 0.92); --ok: #0f766e; --err: #b91c1c;
+      --shadow: 0 20px 44px rgba(24, 18, 8, 0.12);
     }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100dvh; background: radial-gradient(circle at top left, rgba(228, 189, 97, 0.18), transparent 46%), var(--bg); color: var(--text); font-family: "Inter", system-ui, sans-serif; padding: 20px 14px 48px; display: flex; justify-content: center; }
-    .app { width: 100%; max-width: 980px; display: flex; flex-direction: column; gap: 16px; }
-    .topbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
-    .nav-left { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .nav-pill { padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); text-decoration: none; font-size: 12px; font-weight: 600; white-space: nowrap; }
-    .title { margin: 0; text-align: center; font-family: "Cormorant Garamond", Georgia, serif; font-size: 35px; color: var(--gold); letter-spacing: 0.05em; white-space: nowrap; }
-    .topbar-right { display: flex; justify-content: flex-end; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
-    .kpi { background: linear-gradient(155deg, var(--surface-2), var(--surface)); border: 1px solid var(--border); border-radius: 20px; padding: 16px; box-shadow: 0 12px 26px rgba(0,0,0,0.28), 0 6px 0 -3px var(--gold-deep); }
-    .kpi .val { font-size: 29px; font-weight: 800; color: var(--gold); }
-    .kpi .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
-    .card { background: linear-gradient(165deg, var(--surface-2), var(--surface)); border: 1px solid var(--border); border-radius: 24px; padding: 18px 20px; box-shadow: 0 18px 40px rgba(0,0,0,0.32), 0 8px 0 -4px rgba(0,0,0,0.45); }
-    h2 { margin: 0 0 12px; font-size: 17px; display: flex; align-items: center; gap: 8px; }
-    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; font-family: inherit; }
-    button { padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-weight: 600; font-size: 13px; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,0.42); white-space: nowrap; }
-    .btn-gold { background: linear-gradient(180deg, #fff0bd 0%, var(--gold) 55%, #b38324 100%); color: #141009; border: none; font-weight: 800; box-shadow: 0 4px 0 #6f4e0f; }
-    .btn-err { border-color: rgba(229, 83, 83, 0.55); color: var(--err); background: rgba(229, 83, 83, 0.1); }
-    .preview-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 6px; }
-    .preview-box { background: linear-gradient(145deg, rgba(255, 240, 189, 0.14), var(--surface-2)); border: 1px solid var(--gold); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
-    .preview-title { font-size: 14px; font-weight: 700; color: var(--gold-bright); }
-    .preview-msg { font-size: 13px; line-height: 1.4; }
-    .preview-cta { align-self: flex-start; padding: 8px 13px; border-radius: 10px; background: linear-gradient(180deg, #fff0bd 0%, var(--gold) 55%, #b38324 100%); color: #141009; font-size: 12px; font-weight: 800; }
-
-    .palette-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .swatch-btn { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 10px; border-radius: 14px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 11.5px; font-weight: 700; cursor: pointer; }
-    .swatch-btn.active { border-color: var(--gold-bright); box-shadow: 0 0 0 2px rgba(228,189,97,0.35); }
-    .swatch-dot { width: 16px; height: 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.35); flex-shrink: 0; }
-
-    .flyer-layout { display: grid; grid-template-columns: minmax(295px, 365px) 1fr; gap: 18px; align-items: start; }
-    .flyer-stage { display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,0.22); border: 1px dashed var(--border); border-radius: 20px; padding: 14px; }
-    .flyer-sheet {
-      width: 100%; aspect-ratio: 148 / 210; position: relative; overflow: hidden; border-radius: 20px;
-      padding: 22px 18px 20px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center;
-      background: var(--f-bg); color: var(--f-text); border: 1.5px solid var(--f-accent);
-      box-shadow: 0 24px 52px rgba(0,0,0,0.48), inset 0 0 0 1px rgba(255,255,255,0.08);
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; width: 100%; overflow-x: clip; min-height: 100dvh; }
+    body {
+      background:
+        radial-gradient(ellipse 85% 42% at 50% 0%, var(--gold-glow), transparent 65%),
+        radial-gradient(circle at 15% 85%, rgba(229, 190, 98, 0.06), transparent 45%),
+        var(--bg);
+      color: var(--text); font-family: "Inter", system-ui, -apple-system, sans-serif;
+      display: flex; justify-content: center; padding: 20px 14px 56px; -webkit-font-smoothing: antialiased;
     }
-    .flyer-inner-frame { position: absolute; inset: 8px; border-radius: 15px; border: 1px solid var(--f-frame); pointer-events: none; }
-    .flyer-badge { position: relative; z-index: 1; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--f-frame); background: rgba(255,255,255,0.06); color: var(--f-accent-bright); font-size: 9px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
-    .flyer-crown { position: relative; z-index: 1; width: 62px; height: 40px; margin: 2px auto 0; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.4)); }
-    .flyer-brand { position: relative; z-index: 1; margin: 2px 0 2px; font-family: "Cormorant Garamond", Georgia, serif; font-size: 48px; font-weight: 700; letter-spacing: 0.24em; line-height: 0.98; background: linear-gradient(180deg, var(--f-accent-bright) 0%, var(--f-accent) 60%, var(--f-accent-deep) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .flyer-tag { position: relative; z-index: 1; font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 17px; margin: 2px 0 0; color: var(--f-text); opacity: 0.92; }
-    .flyer-box { position: relative; z-index: 1; width: 100%; background: var(--f-panel); border: 1px solid var(--f-frame); border-radius: 16px; padding: 14px 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-    .flyer-head { font-family: "Cormorant Garamond", Georgia, serif; font-size: 20px; font-weight: 700; letter-spacing: 0.06em; color: var(--f-accent-bright); margin: 0; line-height: 1.15; text-transform: uppercase; }
-    .flyer-devices { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 18px; font-weight: 700; color: var(--f-text); margin: 2px 0 0; }
-    .flyer-qr-wrap { width: 122px; height: 122px; border-radius: 14px; background: #ffffff; padding: 8px; border: 1.5px solid var(--f-accent); box-shadow: 0 10px 24px rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center; }
-    .flyer-qr-caption { font-size: 9.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--f-muted); }
-    .flyer-reward { position: relative; z-index: 1; width: 100%; padding: 10px 12px; border-radius: 12px; font-family: "Cormorant Garamond", Georgia, serif; font-size: 23px; font-weight: 700; letter-spacing: 0.05em; color: var(--f-btn-text); background: linear-gradient(180deg, var(--f-accent-bright) 0%, var(--f-accent) 58%, var(--f-accent-deep) 100%); box-shadow: 0 6px 18px rgba(0,0,0,0.32); }
-
-    .pin-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
-    .pin-badge { font-size: 11px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--gold); font-weight: 600; }
-    .tag-plus { color: var(--ok); font-weight: 700; } .tag-minus { color: var(--err); font-weight: 700; } .tag-redeem { color: var(--gold); font-weight: 700; }
-    .muted { color: var(--muted); font-size: 13px; } .ok { color: var(--ok); font-size: 13px; } .err { color: var(--err); font-size: 13px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,0.06); }
-    .stack { display: flex; flex-direction: column; gap: 10px; }
+    .app { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 14px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 9px 15px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--pill-bg); backdrop-filter: blur(10px);
+      color: var(--text); font-size: 12.5px; font-weight: 600; text-decoration: none; cursor: pointer;
+    }
+    .panel {
+      position: relative; overflow: hidden;
+      background:
+        linear-gradient(135deg, rgba(255, 243, 201, 0.15) 0%, rgba(255, 243, 201, 0.02) 38%, transparent 60%),
+        linear-gradient(170deg, var(--surface-2) 0%, var(--surface) 100%);
+      border: 1px solid var(--border); border-radius: 28px; padding: 18px;
+      display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow);
+    }
+    .panel::before {
+      content: ""; position: absolute; inset: 6px; border-radius: 22px;
+      border: 1px solid rgba(229, 190, 98, 0.14); pointer-events: none;
+    }
+    .panel > * { position: relative; }
+    .head-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .brand {
+      font-family: "Cormorant Garamond", Georgia, serif; font-size: 28px; font-weight: 700; letter-spacing: 0.06em;
+      background: linear-gradient(180deg, #fff8de 0%, var(--gold) 56%, var(--gold-deep) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent; margin: 0;
+    }
+    html[data-theme="light"] .brand {
+      background: linear-gradient(180deg, #b8871d 0%, #6d4b09 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .section-title { font-size: 13.5px; font-weight: 800; color: var(--gold); margin: 0; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .input, .textarea {
+      width: 100%; padding: 12px 14px; border-radius: 14px;
+      border: 1px solid var(--border); background: var(--inset); color: var(--text); font-size: 13.5px;
+      font-family: inherit;
+    }
+    .textarea { min-height: 98px; resize: vertical; }
+    .btn {
+      padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    html[data-theme="light"] .btn { background: #fffdf8; }
+    .btn-gold {
+      background: linear-gradient(180deg, #fff3c9 0%, #e5be62 55%, #9a6e16 100%);
+      color: #151008; border: 1px solid #7c560d; font-weight: 800;
+      box-shadow: 0 4px 0 #664608, 0 8px 18px rgba(229, 190, 98, 0.22);
+    }
+    .kpi-box {
+      padding: 12px 14px; border-radius: 16px; background: var(--inset); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .preview-box {
+      padding: 14px 16px; border-radius: 18px; background: var(--inset);
+      border: 1px solid var(--border); border-left: 4px solid var(--gold);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .meta { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.45; }
+    .status { font-size: 12.5px; color: var(--muted); margin: 0; min-height: 18px; }
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--err); }
     .hidden { display: none; }
-    @media (max-width: 780px) { .flyer-layout { grid-template-columns: 1fr; } }
-    @media (max-width: 640px) { .topbar { grid-template-columns: 1fr auto; } .title { grid-column: 1 / -1; order: -1; } }
   </style>
 </head>
 <body>
   <main class="app">
-    <header class="topbar">
-      <div class="nav-left">
-        <a href="./index.html" class="nav-pill">Start</a>
-        <a href="./kasse.html" class="nav-pill">Kasse</a>
+    <div class="topbar">
+      <a class="pill" href="./index.html">← Start</a>
+      <div class="row" style="gap:6px;">
+        <a class="pill" href="./kasse.html">Kasse</a>
+        <button class="pill" id="themeBtn" type="button">Hell / Dunkel</button>
       </div>
-      <h1 class="title">AzoStudio</h1>
-      <div class="topbar-right">
-        <button id="themeBtn" type="button">Hell / Dunkel</button>
-        <button id="logoutBtn" type="button" class="hidden">Logout</button>
-      </div>
-    </header>
+    </div>
 
-    <section class="card" id="loginCard">
-      <h2>Studio-Login</h2>
-      <form id="loginForm" class="row">
-        <input id="emailInput" type="email" required placeholder="E-Mail" style="max-width:260px;" />
-        <input id="passwordInput" type="password" required placeholder="Passwort" style="max-width:220px;" />
-        <button type="submit" class="btn-gold">Einloggen</button>
-      </form>
-      <div id="loginMsg" class="err" style="margin-top:8px;"></div>
+    <section class="panel" id="loginPanel">
+      <div class="head-row">
+        <h1 class="brand">AZO STUDIO</h1>
+        <span class="meta">Login</span>
+      </div>
+      <input class="input" id="emailInput" type="email" autocomplete="email" placeholder="E-Mail (Studio)" />
+      <input class="input" id="passwordInput" type="password" autocomplete="current-password" placeholder="Passwort" />
+      <button class="btn btn-gold" id="loginBtn" type="button">Einloggen</button>
+      <p class="status" id="loginStatus"></p>
     </section>
 
-    <div id="studioContent" class="stack hidden">
-      <section class="kpis">
-        <div class="kpi"><div class="val" id="kpiActive">0</div><div class="lbl">Aktive Karten</div></div>
-        <div class="kpi"><div class="val" id="kpiFree">1000</div><div class="lbl">Freie Nummern</div></div>
-        <div class="kpi"><div class="val" id="kpiReady">0</div><div class="lbl">Voll (10/10)</div></div>
-        <div class="kpi"><div class="val" id="kpiRedeemed">0</div><div class="lbl">Einlösungen gesamt</div></div>
-      </section>
-
-      <div class="grid-2">
-        <section class="card">
-          <h2>24/7 Live</h2>
-          <form id="liveForm" class="stack">
-            <input id="liveText" type="text" placeholder="Text (z. B. 24/7 Live)" />
-            <input id="liveUrl" type="text" placeholder="URL (z. B. ./index.html)" />
-            <div class="row"><button type="submit" class="btn-gold">Speichern</button><span id="liveMsg" class="muted"></span></div>
-          </form>
-        </section>
-
-        <section class="card">
-          <h2>Broadcast &amp; Vorschau</h2>
-          <form id="broadcastForm" class="stack">
-            <input id="bcTitle" type="text" placeholder="Titel (z. B. Heute lohnt sich der Besuch!)" />
-            <textarea id="bcMessage" rows="2" placeholder="Nachricht an deine Kunden"></textarea>
-            <div class="row">
-              <input id="bcCta" type="text" placeholder="Button-Text (z. B. Karte hervorheben)" style="flex:1;" />
-              <select id="bcGroup" style="width:170px;"><option value="all">Alle Karten</option><option value="inactive_14d">Inaktiv 14+ Tage</option></select>
-            </div>
-            <div>
-              <div class="preview-label">Kunden-Vorschau auf der Stempelkarte</div>
-              <div class="preview-box">
-                <div class="preview-title" id="prevTitle">Heute lohnt sich der Besuch!</div>
-                <div class="preview-msg" id="prevMsg">Wir vermissen dich! Komm heute vorbei und sichere dir deinen nächsten Stempel.</div>
-                <span class="preview-cta" id="prevCta">Karte hervorheben</span>
-              </div>
-            </div>
-            <div class="row"><button type="submit" class="btn-gold">Broadcast senden</button><span id="bcMsg" class="muted"></span></div>
-          </form>
-        </section>
-      </div>
-
-      <section class="card" id="flyerSection">
-        <h2>A5-Flyer Editor &amp; Download</h2>
-        <div class="flyer-layout">
-          <div class="flyer-stage">
-            <div class="preview-label" style="margin:0;">Vorschau (DIN A5)</div>
-            <article class="flyer-sheet" id="flyerPreview">
-              <div class="flyer-inner-frame"></div>
-              <span class="flyer-badge" id="fBadgeView">DIGITALE STEMPELKARTE</span>
-              <div>
-                <div class="flyer-crown" id="fCrownView"></div>
-                <div class="flyer-brand" id="fBrandView">AZO</div>
-                <p class="flyer-tag" id="fTagView">DeinLaden-Slogan</p>
-              </div>
-              <div class="flyer-box">
-                <p class="flyer-head" id="fHeadView">EINFACH EINSCANNEN</p>
-                <p class="flyer-devices" id="fDevicesView">Für iPhone und Samsung</p>
-                <div class="flyer-qr-wrap" id="fQrBox"></div>
-                <div class="flyer-qr-caption" id="fQrCaptionView">QR-Code zur AZO Startseite</div>
-              </div>
-              <div class="flyer-reward" id="fRewardView">10 Stempel = Prämie</div>
-            </article>
-          </div>
-
-          <div class="stack">
-            <div class="preview-label" style="margin:0;">LUXUS-FARBWELT VIP (6 STILE)</div>
-            <div class="palette-row" id="paletteRow">
-              <button type="button" class="swatch-btn active" data-theme="obsidian"><span class="swatch-dot" style="background:linear-gradient(135deg,#0d1017,#e4bd61)"></span>Obsidian</button>
-              <button type="button" class="swatch-btn" data-theme="ivory"><span class="swatch-dot" style="background:linear-gradient(135deg,#f6f1e6,#9e761e)"></span>Ivory</button>
-              <button type="button" class="swatch-btn" data-theme="emerald"><span class="swatch-dot" style="background:linear-gradient(135deg,#0c241d,#d4b26a)"></span>Emerald</button>
-              <button type="button" class="swatch-btn" data-theme="burgundy"><span class="swatch-dot" style="background:linear-gradient(135deg,#240d14,#e5b39b)"></span>Burgundy</button>
-              <button type="button" class="swatch-btn" data-theme="sapphire"><span class="swatch-dot" style="background:linear-gradient(135deg,#0c172b,#cfd8ea)"></span>Sapphire</button>
-              <button type="button" class="swatch-btn" data-theme="royal"><span class="swatch-dot" style="background:linear-gradient(135deg,#3b2908,#fff0bd)"></span>Royal Gold</button>
-            </div>
-            <input id="fBadgeInput" type="text" value="DIGITALE STEMPELKARTE" placeholder="Badge oben" />
-            <input id="fBrandInput" type="text" value="AZO" placeholder="Markenname" />
-            <input id="fTagInput" type="text" value="DeinLaden-Slogan" placeholder="Slogan" />
-            <input id="fHeadInput" type="text" value="EINFACH EINSCANNEN" placeholder="Überschrift" />
-            <input id="fDevicesInput" type="text" value="Für iPhone und Samsung" placeholder="Gerätezeile über QR-Code" />
-            <input id="fQrCaptionInput" type="text" value="QR-Code zur AZO Startseite" placeholder="Beschriftung unter QR-Code" />
-            <input id="fRewardInput" type="text" value="10 Stempel = Prämie" placeholder="Prämien-Zeile" />
-            <input id="fUrlInput" type="url" value="https://shorturl.at/sB9AW" placeholder="Ziel-Link (AZO Kurzlink)" />
-            <div class="row">
-              <button type="button" class="btn-gold" id="dlPngBtn">PNG herunterladen</button>
-              <span id="flyerMsg" class="muted"></span>
-            </div>
-          </div>
+    <div id="studioApp" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <!-- 24/7 Live-Slogan -->
+      <section class="panel">
+        <div class="head-row">
+          <h2 class="section-title">24/7 Live-Slogan</h2>
+          <button class="pill" id="logoutBtn" type="button">Logout</button>
+        </div>
+        <div class="row">
+          <input class="input" id="live24Input" type="text" maxlength="60" placeholder="z. B. 24/7 Live" style="flex:1;min-width:160px;" />
+          <button class="btn btn-gold" id="saveLive24Btn" type="button">Speichern</button>
         </div>
       </section>
 
-      <section class="card">
-        <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-          <h2 style="margin:0;">Kartenübersicht</h2>
-          <div class="row"><button id="refreshAllBtn" type="button">↻ Aktualisieren</button><span id="studioMsg" class="muted"></span></div>
+      <!-- 14-Tage-Auswertung -->
+      <section class="panel">
+        <div class="head-row">
+          <h2 class="section-title">Ohne Stempel seit 14+ Tagen</h2>
+          <button class="pill" id="refreshSummaryBtn" type="button">↻ Aktualisieren</button>
         </div>
-        <div style="overflow:auto;"><table><thead><tr><th>Nr.</th><th>Name</th><th>Stempel</th><th>Einlösungen</th><th>Inaktiv (Tage)</th><th>Aktionen</th></tr></thead><tbody id="cardsTbody"></tbody></table></div>
+        <div class="kpi-box">
+          <strong id="inactiveCount">0 Karten</strong>
+          <p class="meta" id="inactiveNumbers">Keine Karten seit 14+ Tagen ohne Stempel.</p>
+        </div>
       </section>
 
-      <section class="card">
-        <div class="row" style="justify-content:space-between;margin-bottom:12px;">
-          <h2 style="margin:0;">Audit-Protokoll <span class="pin-badge" id="pinStatusBadge">PIN fehlt</span></h2>
+      <!-- Broadcast senden & Vorschau -->
+      <section class="panel">
+        <h2 class="section-title">Broadcast senden</h2>
+        <select class="input" id="bcGroupSelect">
+          <option value="inactive_14d">Ohne Stempel seit 14+ Tagen</option>
+          <option value="all">Alle Karten</option>
+        </select>
+        <input class="input" id="bcTitleInput" type="text" maxlength="80" value="10 Stempel = 5 € Rabatt" placeholder="Titel" />
+        <textarea class="textarea" id="bcMessageInput">Schon ab einem Einkaufswert von 5 € veredeln wir deinen Besuch mit einem Stempel. Wir würden uns freuen, dich heute wieder begrüßen zu dürfen – sichere dir den nächsten Schritt Richtung Prämie.</textarea>
+        <div class="row">
+          <input class="input" id="bcCtaInput" type="text" maxlength="40" value="Jetzt Stempel sichern" placeholder="Button-Text" style="flex:1;min-width:160px;" />
+          <input class="input" id="bcUrlInput" type="text" maxlength="120" value="./index.html" placeholder="Ziel-Link" style="flex:1;min-width:130px;" />
         </div>
-        <div class="pin-box stack">
-          <div class="row" style="justify-content:space-between;"><strong style="font-size:13px;" id="pinBoxTitle">4-stellige Audit-PIN erstellen</strong><span class="muted" id="pinMsg"></span></div>
-          <form id="pinForm" class="row">
-            <input id="oldPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Aktuelle PIN (4-stellig)" style="max-width:210px;" class="hidden" />
-            <input id="newPinInput" type="password" inputmode="numeric" maxlength="4" required placeholder="Neue PIN (4 Ziffern)" style="max-width:190px;" />
-            <button type="submit" class="btn-gold" id="savePinBtn">PIN speichern</button>
-          </form>
-          <form id="auditPinActionForm" class="row" style="padding-top:6px;border-top:1px solid rgba(255,255,255,0.06);">
-            <input id="auditActionPin" type="password" inputmode="numeric" maxlength="4" required placeholder="4-stellige PIN" style="max-width:170px;" />
-            <button type="button" id="shareAuditBtn">↗ Audit teilen</button>
-            <button type="button" id="csvAuditBtn">CSV herunterladen</button>
-            <button type="button" id="resetAuditBtn" class="btn-err">Audit löschen</button>
-            <span id="auditMsg" class="muted"></span>
-          </form>
+        <label class="row" style="align-items:center;font-size:12.5px;">
+          <input id="bcActiveCheckbox" type="checkbox" checked />
+          <span>Broadcast aktiv anzeigen</span>
+        </label>
+
+        <div class="preview-box">
+          <span class="meta" style="color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:0.08em;">Vorschau auf der Karte</span>
+          <strong id="prevTitle">10 Stempel = 5 € Rabatt</strong>
+          <p class="meta" id="prevMsg"></p>
+          <span class="pill" id="prevCta" style="align-self:flex-start;pointer-events:none;">Jetzt Stempel sichern</span>
         </div>
-        <div style="overflow:auto;"><table><thead><tr><th>Wann</th><th>Wer</th><th>Karte</th><th>Aktionen</th><th>Wo</th></tr></thead><tbody id="auditTbody"></tbody></table></div>
+
+        <button class="btn btn-gold" id="saveBroadcastBtn" type="button">Broadcast speichern</button>
+        <p class="status" id="studioStatus"></p>
       </section>
     </div>
   </main>
@@ -237,338 +180,72 @@
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
     const TENANT_SLUG = "pilot-01";
-    const DEFAULT_START_URL = "https://shorturl.at/sB9AW";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const LUX_THEMES = {
-      obsidian: { bgTop: "#1d222e", bgMid: "#10131a", bgBot: "#06070a", text: "#f7f3ea", muted: "#b7b0a1", panel: "rgba(18,21,28,0.84)", accent: "#e4bd61", accentBright: "#fff2c6", accentDeep: "#8b6314", frame: "rgba(228,189,97,0.38)", btnText: "#141009" },
-      ivory:    { bgTop: "#fbf7ef", bgMid: "#f2ead9", bgBot: "#e5d9c1", text: "#1b1610", muted: "#685d4e", panel: "rgba(255,252,246,0.9)", accent: "#9e761e", accentBright: "#cfa645", accentDeep: "#5e430b", frame: "rgba(158,118,30,0.36)", btnText: "#fff9ec" },
-      emerald:  { bgTop: "#16382e", bgMid: "#0c221b", bgBot: "#06130f", text: "#f2f7f4", muted: "#a5bdb3", panel: "rgba(12,34,27,0.86)", accent: "#d4b26a", accentBright: "#f7e5b5", accentDeep: "#7a5d22", frame: "rgba(212,178,106,0.38)", btnText: "#0b1a15" },
-      burgundy: { bgTop: "#36141f", bgMid: "#210b12", bgBot: "#110509", text: "#f9f1f3", muted: "#c7aeb5", panel: "rgba(33,11,18,0.86)", accent: "#e5b39b", accentBright: "#ffe2d4", accentDeep: "#8c5742", frame: "rgba(229,179,155,0.38)", btnText: "#1c080f" },
-      sapphire: { bgTop: "#152747", bgMid: "#0d182d", bgBot: "#060c18", text: "#f2f5fb", muted: "#a9b7d0", panel: "rgba(13,24,45,0.86)", accent: "#cfd8ea", accentBright: "#ffffff", accentDeep: "#6e7f9e", frame: "rgba(207,216,234,0.38)", btnText: "#0b1426" },
-      royal:    { bgTop: "#4a330a", bgMid: "#261a05", bgBot: "#100b02", text: "#fff7e2", muted: "#dcc898", panel: "rgba(38,26,5,0.88)", accent: "#f0c869", accentBright: "#fff5d2", accentDeep: "#9a6c16", frame: "rgba(240,200,105,0.45)", btnText: "#1b1203" }
-    };
-
-    let hasPin = false, auditCache = [], currentLux = "obsidian";
     const themeBtn = document.getElementById("themeBtn");
-    function applyTheme(theme) { document.documentElement.setAttribute("data-theme", theme); localStorage.setItem("azo_theme", theme); }
+    function applyTheme(t) { document.documentElement.setAttribute("data-theme", t); localStorage.setItem("azo_theme", t); }
     applyTheme(localStorage.getItem("azo_theme") || "dark");
     themeBtn.addEventListener("click", () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
-    const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-    const cleanWhere = raw => (String(raw || "").trim().split("·")[0].trim()) || "Studio";
 
-    function crownSvg(color) {
-      return `<svg viewBox="0 0 96 58" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 46 L6 16 L27 31 L48 8 L69 31 L90 16 L84 46 Z" fill="${color}"/>
-        <circle cx="6" cy="13" r="4.5" fill="${color}"/>
-        <circle cx="48" cy="6" r="5" fill="${color}"/>
-        <circle cx="90" cy="13" r="4.5" fill="${color}"/>
-        <rect x="14" y="49" width="68" height="6" rx="3" fill="${color}"/>
-      </svg>`;
-    }
+    const setStatus = (msg, type = "") => { const el = document.getElementById("studioStatus"); el.textContent = msg; el.className = `status ${type}`; };
 
-    function applyLuxVars() {
-      const t = LUX_THEMES[currentLux] || LUX_THEMES.obsidian;
-      const sheet = document.getElementById("flyerPreview");
-      sheet.style.setProperty("--f-bg", `radial-gradient(circle at 50% 18%, ${t.frame}, transparent 55%), linear-gradient(165deg, ${t.bgTop} 0%, ${t.bgMid} 58%, ${t.bgBot} 100%)`);
-      sheet.style.setProperty("--f-text", t.text);
-      sheet.style.setProperty("--f-muted", t.muted);
-      sheet.style.setProperty("--f-panel", t.panel);
-      sheet.style.setProperty("--f-accent", t.accent);
-      sheet.style.setProperty("--f-accent-bright", t.accentBright);
-      sheet.style.setProperty("--f-accent-deep", t.accentDeep);
-      sheet.style.setProperty("--f-frame", t.frame);
-      sheet.style.setProperty("--f-btn-text", t.btnText);
-      document.getElementById("fCrownView").innerHTML = crownSvg(t.accentBright);
-    }
-
-    document.querySelectorAll("#paletteRow .swatch-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        currentLux = btn.dataset.theme;
-        document.querySelectorAll("#paletteRow .swatch-btn").forEach(b => b.classList.toggle("active", b === btn));
-        applyLuxVars();
-      });
-    });
-
-    function createQrInstance(text) {
-      if (typeof window.qrcode !== "function") return null;
-      const qr = window.qrcode(0, "M");
-      qr.addData(text);
-      qr.make();
-      return qr;
-    }
-
-    function buildRealQrDataUrl(text) {
-      const qr = createQrInstance(text);
-      if (!qr) return null;
-      const count = qr.getModuleCount();
-      const scale = 12, margin = 4;
-      const size = (count + margin * 2) * scale;
-      const c = document.createElement("canvas");
-      c.width = size; c.height = size;
-      const ctx = c.getContext("2d");
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, size, size);
-      ctx.fillStyle = "#111111";
-      for (let r = 0; r < count; r++) {
-        for (let col = 0; col < count; col++) {
-          if (qr.isDark(r, col)) ctx.fillRect((col + margin) * scale, (r + margin) * scale, scale, scale);
-        }
-      }
-      return { url: c.toDataURL("image/png"), qr, count };
-    }
-
-    function getFlyerState() {
-      const rawUrl = (document.getElementById("fUrlInput").value || "").trim() || DEFAULT_START_URL;
-      const safeUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : DEFAULT_START_URL;
-      return {
-        badge: document.getElementById("fBadgeInput").value.trim() || "DIGITALE STEMPELKARTE",
-        brand: document.getElementById("fBrandInput").value.trim() || "AZO",
-        tag: document.getElementById("fTagInput").value.trim() || "DeinLaden-Slogan",
-        head: document.getElementById("fHeadInput").value.trim() || "EINFACH EINSCANNEN",
-        devices: document.getElementById("fDevicesInput").value.trim() || "Für iPhone und Samsung",
-        qrCaption: document.getElementById("fQrCaptionInput").value.trim() || "QR-Code zur AZO Startseite",
-        reward: document.getElementById("fRewardInput").value.trim() || "10 Stempel = Prämie",
-        url: safeUrl
-      };
-    }
-
-    function syncFlyer() {
-      applyLuxVars();
-      const st = getFlyerState();
-      document.getElementById("fBadgeView").textContent = st.badge;
-      document.getElementById("fBrandView").textContent = st.brand;
-      document.getElementById("fTagView").textContent = st.tag;
-      document.getElementById("fHeadView").textContent = st.head;
-      document.getElementById("fDevicesView").textContent = st.devices;
-      document.getElementById("fQrCaptionView").textContent = st.qrCaption;
-      document.getElementById("fRewardView").textContent = st.reward;
-
-      const qrBox = document.getElementById("fQrBox");
-      const built = buildRealQrDataUrl(st.url);
-      if (built) {
-        qrBox.innerHTML = `<img src="${built.url}" alt="QR-Code zur AZO Startseite" style="width:100%;height:100%;object-fit:contain;border-radius:6px;" />`;
-      } else {
-        qrBox.innerHTML = `<span style="color:#141009;font-size:10px;font-weight:700;">QR nicht verfügbar</span>`;
-      }
-    }
-
-    ["fBadgeInput","fBrandInput","fTagInput","fHeadInput","fDevicesInput","fQrCaptionInput","fRewardInput","fUrlInput"].forEach(id =>
-      document.getElementById(id).addEventListener("input", syncFlyer)
-    );
-    syncFlyer();
-
-    function roundRectPath(ctx, x, y, w, h, r) {
-      ctx.beginPath(); ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
-    }
-
-    document.getElementById("dlPngBtn").addEventListener("click", async () => {
-      if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch {} }
-      const st = getFlyerState();
-      const t = LUX_THEMES[currentLux] || LUX_THEMES.obsidian;
-      const W = 1748, H = 2480;
-      const canvas = document.createElement("canvas"); canvas.width = W; canvas.height = H;
-      const ctx = canvas.getContext("2d");
-
-      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-      bgGrad.addColorStop(0, t.bgTop); bgGrad.addColorStop(0.58, t.bgMid); bgGrad.addColorStop(1, t.bgBot);
-      ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
-
-      roundRectPath(ctx, 64, 64, W - 128, H - 128, 72);
-      ctx.strokeStyle = t.accent; ctx.lineWidth = 8; ctx.stroke();
-      roundRectPath(ctx, 104, 104, W - 208, H - 208, 56);
-      ctx.strokeStyle = t.frame; ctx.lineWidth = 3; ctx.stroke();
-
-      ctx.textAlign = "center";
-      ctx.fillStyle = t.accentBright; ctx.font = "700 38px Inter, sans-serif";
-      ctx.fillText(st.badge.toUpperCase(), W / 2, 235);
-
-      ctx.fillStyle = t.accentBright;
-      ctx.beginPath();
-      ctx.moveTo(W / 2 - 150, 405); ctx.lineTo(W / 2 - 180, 290); ctx.lineTo(W / 2 - 75, 348);
-      ctx.lineTo(W / 2, 260); ctx.lineTo(W / 2 + 75, 348); ctx.lineTo(W / 2 + 180, 290);
-      ctx.lineTo(W / 2 + 150, 405); ctx.closePath(); ctx.fill();
-      roundRectPath(ctx, W / 2 - 145, 415, 290, 20, 10); ctx.fill();
-
-      const brandGrad = ctx.createLinearGradient(0, 460, 0, 670);
-      brandGrad.addColorStop(0, t.accentBright); brandGrad.addColorStop(0.55, t.accent); brandGrad.addColorStop(1, t.accentDeep);
-      ctx.fillStyle = brandGrad; ctx.font = "700 220px 'Cormorant Garamond', Georgia, serif";
-      ctx.fillText(st.brand, W / 2, 640);
-
-      ctx.fillStyle = t.text; ctx.font = "italic 68px 'Cormorant Garamond', Georgia, serif";
-      ctx.fillText(st.tag, W / 2, 745);
-
-      roundRectPath(ctx, 176, 825, W - 352, 1175, 54);
-      ctx.fillStyle = t.panel; ctx.fill();
-      ctx.strokeStyle = t.frame; ctx.lineWidth = 4; ctx.stroke();
-
-      ctx.fillStyle = t.accentBright; ctx.font = "700 84px 'Cormorant Garamond', Georgia, serif";
-      ctx.fillText(st.head.toUpperCase(), W / 2, 945);
-
-      ctx.fillStyle = t.text; ctx.font = "italic 72px 'Cormorant Garamond', Georgia, serif";
-      ctx.fillText(st.devices, W / 2, 1040);
-
-      const built = buildRealQrDataUrl(st.url);
-      const qrOuter = 680, qx = (W - qrOuter) / 2, qy = 1110;
-      roundRectPath(ctx, qx, qy, qrOuter, qrOuter, 44);
-      ctx.fillStyle = "#ffffff"; ctx.fill();
-      ctx.strokeStyle = t.accent; ctx.lineWidth = 6; ctx.stroke();
-      if (built) {
-        const { qr, count } = built;
-        const quiet = 3;
-        const cell = (qrOuter - 48) / (count + quiet * 2);
-        const startX = qx + 24 + quiet * cell;
-        const startY = qy + 24 + quiet * cell;
-        ctx.fillStyle = "#111111";
-        for (let r = 0; r < count; r++) for (let c = 0; c < count; c++) {
-          if (qr.isDark(r, c)) ctx.fillRect(startX + c * cell, startY + r * cell, Math.ceil(cell), Math.ceil(cell));
-        }
-      }
-
-      ctx.fillStyle = t.muted; ctx.font = "700 36px Inter, sans-serif";
-      ctx.fillText(st.qrCaption.toUpperCase(), W / 2, 1895);
-
-      const rewGrad = ctx.createLinearGradient(0, 2060, 0, 2230);
-      rewGrad.addColorStop(0, t.accentBright); rewGrad.addColorStop(0.58, t.accent); rewGrad.addColorStop(1, t.accentDeep);
-      roundRectPath(ctx, 220, 2065, W - 440, 165, 42);
-      ctx.fillStyle = rewGrad; ctx.fill();
-      ctx.fillStyle = t.btnText; ctx.font = "700 94px 'Cormorant Garamond', Georgia, serif";
-      ctx.fillText(st.reward, W / 2, 2178);
-
-      const a = document.createElement("a");
-      a.download = `azo-flyer-a5-${currentLux}.png`;
-      a.href = canvas.toDataURL("image/png");
-      a.click();
-      document.getElementById("flyerMsg").textContent = built ? `PNG gespeichert (${currentLux}, QR -> ${st.url}).` : `PNG gespeichert (${currentLux}, QR-Skript prüfen).`;
-    });
-
-    function normalizeAction(raw) {
-      const t = String(raw || "").trim();
-      if (/einl/i.test(t) || /redeem/i.test(t)) return { label: "Prämie eingelöst", cls: "tag-redeem" };
-      const m = t.match(/([+-]\d+)\s*Stempel/i);
-      if (m) { const v = Number(m[1]); return { label: v > 0 ? `+${v} Stempel` : `${v} Stempel`, cls: v > 0 ? "tag-plus" : "tag-minus" }; }
-      return { label: t || "Aktion", cls: "" };
-    }
     function updatePreview() {
-      document.getElementById("prevTitle").textContent = document.getElementById("bcTitle").value.trim() || "Heute lohnt sich der Besuch!";
-      document.getElementById("prevMsg").textContent = document.getElementById("bcMessage").value.trim() || "Wir vermissen dich! Komm heute vorbei und sichere dir deinen nächsten Stempel.";
-      document.getElementById("prevCta").textContent = document.getElementById("bcCta").value.trim() || "Karte hervorheben";
+      document.getElementById("prevTitle").textContent = document.getElementById("bcTitleInput").value.trim() || "10 Stempel = 5 € Rabatt";
+      document.getElementById("prevMsg").textContent = document.getElementById("bcMessageInput").value.trim();
+      document.getElementById("prevCta").textContent = document.getElementById("bcCtaInput").value.trim() || "Jetzt Stempel sichern";
     }
-    ["bcTitle", "bcMessage", "bcCta"].forEach(id => document.getElementById(id).addEventListener("input", updatePreview));
+    ["bcTitleInput", "bcMessageInput", "bcCtaInput"].forEach(id => document.getElementById(id).addEventListener("input", updatePreview));
+    updatePreview();
 
-    async function verifyAuditPin() {
-      const auditMsg = document.getElementById("auditMsg");
-      const pin = document.getElementById("auditActionPin").value.replace(/\D/g, "");
-      if (!hasPin) { auditMsg.textContent = "Bitte zuerst oben eine 4-stellige Audit-PIN erstellen."; auditMsg.className = "err"; return null; }
-      if (pin.length !== 4) { auditMsg.textContent = "Bitte die 4-stellige PIN eingeben."; auditMsg.className = "err"; return null; }
-      const { data, error } = await sb.rpc("verify_studio_audit_pin", { p_tenant_slug: TENANT_SLUG, p_pin: pin });
-      const ok = !error && (Array.isArray(data) ? Boolean(data[0]) : Boolean(data));
-      if (!ok) { auditMsg.textContent = "Falsche PIN."; auditMsg.className = "err"; return null; }
-      return pin;
+    async function loadStudioData() {
+      const [{ data: live }, { data: summary }] = await Promise.all([
+        sb.rpc("get_studio_live24", { p_tenant_slug: TENANT_SLUG }),
+        sb.rpc("get_inactive_14d_summary", { p_tenant_slug: TENANT_SLUG })
+      ]);
+      const liveRow = Array.isArray(live) ? live[0] : live;
+      if (liveRow?.text) document.getElementById("live24Input").value = liveRow.text;
+      const sumRow = Array.isArray(summary) ? summary[0] : summary;
+      const count = Number(sumRow?.count ?? 0);
+      document.getElementById("inactiveCount").textContent = `${count} Karten`;
+      document.getElementById("inactiveNumbers").textContent = count
+        ? `Nummern: ${(sumRow.card_numbers || []).join(", ")}`
+        : "Keine Karten seit 14+ Tagen ohne Stempel.";
     }
-    function buildAuditShareText() {
-      return ["AZO Audit-Protokoll (" + new Date().toLocaleString("de-DE") + ")", "", ...auditCache.map(r => `${new Date(r.created_at).toLocaleString("de-DE")} | ${r.actor_email || "–"} | ${r.target || "–"} | ${normalizeAction(r.action).label} | ${cleanWhere(r.where_from)}`)].join("\n");
-    }
-    document.getElementById("shareAuditBtn").addEventListener("click", async () => {
-      const auditMsg = document.getElementById("auditMsg"); if (!(await verifyAuditPin())) return;
-      if (!auditCache.length) { auditMsg.textContent = "Kein Audit vorhanden."; auditMsg.className = "err"; return; }
-      const text = buildAuditShareText();
-      if (navigator.share) { try { await navigator.share({ title: "AZO Audit-Protokoll", text }); auditMsg.textContent = "PIN bestätigt – geteilt."; auditMsg.className = "ok"; return; } catch (e) { if (e?.name === "AbortError") return; } }
-      try { await navigator.clipboard.writeText(text); auditMsg.textContent = "PIN bestätigt – kopiert."; auditMsg.className = "ok"; } catch { auditMsg.textContent = "Teilen nicht unterstützt."; auditMsg.className = "err"; }
-    });
-    document.getElementById("csvAuditBtn").addEventListener("click", async () => {
-      const auditMsg = document.getElementById("auditMsg"); if (!(await verifyAuditPin())) return;
-      if (!auditCache.length) { auditMsg.textContent = "Kein Audit für CSV."; auditMsg.className = "err"; return; }
-      const rows = [["Wann", "Wer", "Karte", "Aktionen", "Wo"], ...auditCache.map(r => [new Date(r.created_at).toLocaleString("de-DE"), r.actor_email || "", r.target || "", normalizeAction(r.action).label, cleanWhere(r.where_from)])];
-      const blob = new Blob(["\ufeff" + rows.map(c => c.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";")).join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob), a = document.createElement("a");
-      a.href = url; a.download = `azo-audit-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(url);
-      auditMsg.textContent = "PIN bestätigt – CSV geladen."; auditMsg.className = "ok";
-    });
-    document.getElementById("resetAuditBtn").addEventListener("click", async () => {
-      const auditMsg = document.getElementById("auditMsg"); const pin = await verifyAuditPin(); if (!pin) return;
-      auditMsg.textContent = "Lösche…";
-      const { data, error } = await sb.rpc("reset_studio_audit_with_pin", { p_tenant_slug: TENANT_SLUG, p_pin: pin });
-      const row = Array.isArray(data) ? data[0] : data;
-      if (error || !row?.ok) { auditMsg.textContent = error?.message || row?.error || "Fehler"; auditMsg.className = "err"; return; }
-      document.getElementById("auditActionPin").value = ""; auditMsg.textContent = "Audit gelöscht – Nachweis gespeichert."; auditMsg.className = "ok";
-      await loadAudit();
-    });
 
-    async function loadLive24() { const { data } = await sb.rpc("get_studio_live24", { p_tenant_slug: TENANT_SLUG }); const r = Array.isArray(data) ? data[0] : data; if (r) { document.getElementById("liveText").value = r.text || ""; document.getElementById("liveUrl").value = r.url || ""; } }
-    async function loadBroadcast() { const { data } = await sb.rpc("get_studio_broadcast", { p_tenant_slug: TENANT_SLUG }); const r = Array.isArray(data) ? data[0] : data; if (r) { document.getElementById("bcTitle").value = r.title || ""; document.getElementById("bcMessage").value = r.message || ""; document.getElementById("bcCta").value = r.cta_text || ""; document.getElementById("bcGroup").value = r.target_group || "all"; updatePreview(); } }
-    async function loadCards() {
-      const studioMsg = document.getElementById("studioMsg");
-      const { data, error } = await sb.rpc("list_studio_cards", { p_tenant_slug: TENANT_SLUG });
-      if (error) { studioMsg.textContent = error.message; studioMsg.className = "err"; return; }
-      const rows = Array.isArray(data) ? data : [];
-      document.getElementById("kpiActive").textContent = String(rows.length);
-      document.getElementById("kpiFree").textContent = String(Math.max(0, 1000 - rows.length));
-      document.getElementById("kpiReady").textContent = String(rows.filter(r => Number(r.stamps) >= 10).length);
-      document.getElementById("kpiRedeemed").textContent = String(rows.reduce((s, r) => s + Number(r.redeemed_count || 0), 0));
-      document.getElementById("cardsTbody").innerHTML = rows.map(r => `<tr><td><strong>#${esc(r.card_number)}</strong></td><td>${esc(r.holder_name || "–")}</td><td>${Number(r.stamps)} / 10</td><td>${Number(r.redeemed_count)}×</td><td>${Number(r.days_inactive)}</td><td><button type="button" class="btn-err" data-del="${esc(r.card_number)}">Löschen</button></td></tr>`).join("");
-      studioMsg.textContent = `${rows.length} Karten`; studioMsg.className = "ok";
-    }
-    async function loadPinStatus() {
-      const { data, error } = await sb.rpc("has_studio_audit_pin", { p_tenant_slug: TENANT_SLUG });
-      if (error) return; hasPin = Boolean(data);
-      document.getElementById("pinStatusBadge").textContent = hasPin ? "PIN aktiv" : "PIN fehlt";
-      document.getElementById("pinBoxTitle").textContent = hasPin ? "Audit-PIN ändern (alte PIN nötig)" : "4-stellige Audit-PIN erstellen";
-      const oldInput = document.getElementById("oldPinInput"); oldInput.classList.toggle("hidden", !hasPin); oldInput.required = hasPin;
-    }
-    async function loadAudit() {
-      const { data, error } = await sb.rpc("list_studio_audit", { p_tenant_slug: TENANT_SLUG, p_limit: 150 });
-      if (error) return; auditCache = Array.isArray(data) ? data : [];
-      document.getElementById("auditTbody").innerHTML = auditCache.length
-        ? auditCache.map(r => { const act = normalizeAction(r.action); return `<tr><td>${esc(new Date(r.created_at).toLocaleString("de-DE"))}</td><td>${esc(r.actor_email || "–")}</td><td><strong>${esc(r.target || "–")}</strong></td><td><span class="${act.cls}">${esc(act.label)}</span></td><td>${esc(cleanWhere(r.where_from))}</td></tr>`; }).join("")
-        : `<tr><td colspan="5" class="muted">Keine Einträge vorhanden.</td></tr>`;
-    }
-    async function refreshAll() { await Promise.all([loadLive24(), loadBroadcast(), loadCards(), loadPinStatus(), loadAudit()]); }
-
-    document.getElementById("cardsTbody").addEventListener("click", async (e) => {
-      const btn = e.target.closest("button[data-del]"); if (!btn) return;
-      if (!confirm(`Karte #${btn.dataset.del} wirklich löschen?`)) return;
-      await sb.rpc("delete_studio_card", { p_tenant_slug: TENANT_SLUG, p_card_number: btn.dataset.del });
-      await Promise.all([loadCards(), loadAudit()]);
-    });
-    document.getElementById("liveForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const { error } = await sb.rpc("save_studio_live24", { p_tenant_slug: TENANT_SLUG, p_text: document.getElementById("liveText").value.trim(), p_url: document.getElementById("liveUrl").value.trim() });
-      const m = document.getElementById("liveMsg"); m.textContent = error ? error.message : "Gespeichert"; m.className = error ? "err" : "ok";
-      await loadAudit();
-    });
-    document.getElementById("broadcastForm").addEventListener("submit", async (e) => {
-      e.preventDefault(); updatePreview();
-      const { data, error } = await sb.rpc("send_studio_broadcast", { p_tenant_slug: TENANT_SLUG, p_title: document.getElementById("bcTitle").value.trim(), p_message: document.getElementById("bcMessage").value.trim(), p_cta_text: document.getElementById("bcCta").value.trim(), p_cta_url: "", p_target_group: document.getElementById("bcGroup").value });
-      const row = Array.isArray(data) ? data[0] : data, m = document.getElementById("bcMsg");
-      m.textContent = error ? error.message : `Gesendet (${row?.recipients_count ?? 0} Karten)`; m.className = error ? "err" : "ok";
-      await loadAudit();
-    });
-    document.getElementById("pinForm").addEventListener("submit", async (e) => {
-      e.preventDefault(); const m = document.getElementById("pinMsg"); m.textContent = "Prüfe…";
-      const { data, error } = await sb.rpc("set_studio_audit_pin", { p_tenant_slug: TENANT_SLUG, p_old_pin: hasPin ? document.getElementById("oldPinInput").value.trim() : "", p_new_pin: document.getElementById("newPinInput").value.trim() });
-      const row = Array.isArray(data) ? data[0] : data;
-      if (error || !row?.ok) { m.textContent = error?.message || row?.error || "Fehler"; m.className = "err"; return; }
-      document.getElementById("oldPinInput").value = ""; document.getElementById("newPinInput").value = "";
-      m.textContent = hasPin ? "PIN geändert" : "PIN gespeichert"; m.className = "ok";
-      await Promise.all([loadPinStatus(), loadAudit()]);
-    });
-    document.getElementById("refreshAllBtn").addEventListener("click", refreshAll);
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      const st = document.getElementById("loginStatus"); st.textContent = "Melde an…";
       const { error } = await sb.auth.signInWithPassword({ email: document.getElementById("emailInput").value.trim(), password: document.getElementById("passwordInput").value });
-      if (error) { document.getElementById("loginMsg").textContent = error.message; return; }
-      await checkSession();
+      if (error) { st.textContent = error.message; st.className = "status err"; return; }
+      st.textContent = ""; await checkSession();
     });
     document.getElementById("logoutBtn").addEventListener("click", async () => { await sb.auth.signOut(); await checkSession(); });
+    document.getElementById("refreshSummaryBtn").addEventListener("click", loadStudioData);
+
+    document.getElementById("saveLive24Btn").addEventListener("click", async () => {
+      const text = document.getElementById("live24Input").value.trim();
+      const { error } = await sb.rpc("save_studio_live24", { p_tenant_slug: TENANT_SLUG, p_text: text });
+      setStatus(error ? "Live-Slogan fehlgeschlagen." : "Live-Slogan gespeichert.", error ? "err" : "ok");
+    });
+
+    document.getElementById("saveBroadcastBtn").addEventListener("click", async () => {
+      const { error } = await sb.rpc("save_studio_broadcast", {
+        p_tenant_slug: TENANT_SLUG,
+        p_group: document.getElementById("bcGroupSelect").value,
+        p_title: document.getElementById("bcTitleInput").value.trim(),
+        p_message: document.getElementById("bcMessageInput").value.trim(),
+        p_cta_text: document.getElementById("bcCtaInput").value.trim(),
+        p_cta_url: document.getElementById("bcUrlInput").value.trim() || "./index.html",
+        p_active: document.getElementById("bcActiveCheckbox").checked
+      });
+      setStatus(error ? "Broadcast konnte nicht gespeichert werden." : "Broadcast gespeichert.", error ? "err" : "ok");
+    });
+
     async function checkSession() {
-      const { data: { session } } = await sb.auth.getSession(); const loggedIn = Boolean(session?.user);
-      document.getElementById("loginCard").classList.toggle("hidden", loggedIn);
-      document.getElementById("studioContent").classList.toggle("hidden", !loggedIn);
-      document.getElementById("logoutBtn").classList.toggle("hidden", !loggedIn);
-      if (loggedIn) await refreshAll();
+      const { data: { session } } = await sb.auth.getSession();
+      const loggedIn = Boolean(session);
+      document.getElementById("loginPanel").classList.toggle("hidden", loggedIn);
+      document.getElementById("studioApp").classList.toggle("hidden", !loggedIn);
+      if (loggedIn) await loadStudioData();
     }
     checkSession();
   </script>
