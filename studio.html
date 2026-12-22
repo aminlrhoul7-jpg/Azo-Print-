@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="de" data-theme="dark">
 <head>
@@ -12,10 +11,9 @@
   <style>
     :root {
       --bg: #06070a; --surface: #11151e; --surface-2: #1a202d; --inset: rgba(5, 7, 12, 0.58);
-      --text: #f8f4eb; --muted: #b9b1a2; --gold: #e5be62; --gold-deep: #855e12;
-      --gold-glow: rgba(229, 190, 98, 0.24); --border: rgba(229, 190, 98, 0.36);
-      --pill-bg: rgba(18, 22, 31, 0.88); --ok: #34d399; --err: #f87171;
-      --shadow: 0 28px 64px rgba(0, 0, 0, 0.62);
+      --text: #f8f4eb; --muted: #b9b1a2; --gold: #e5be62; --gold-glow: rgba(229, 190, 98, 0.24);
+      --border: rgba(229, 190, 98, 0.36); --pill-bg: rgba(18, 22, 31, 0.88);
+      --ok: #34d399; --err: #f87171; --shadow: 0 28px 64px rgba(0, 0, 0, 0.62);
     }
     html[data-theme="light"] {
       --bg: #eee7d8; --surface: #fffdf8; --surface-2: #f6f0e3; --inset: #e7decb;
@@ -147,13 +145,13 @@
         <h2 class="section-title">Audit</h2>
 
         <div class="row">
-          <input class="input" id="auditPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="4-stelliger PIN" style="flex:1;min-width:150px;" />
+          <input class="input" id="auditPinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4-stelliger PIN" style="flex:1;min-width:150px;" />
           <button class="btn btn-gold" id="unlockAuditBtn" type="button">Entsperren</button>
         </div>
 
         <div class="row">
-          <input class="input" id="currentPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Aktueller PIN" style="flex:1;min-width:110px;" />
-          <input class="input" id="newPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Neuer PIN" style="flex:1;min-width:110px;" />
+          <input class="input" id="currentPinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Aktueller PIN" style="flex:1;min-width:110px;" />
+          <input class="input" id="newPinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="Neuer PIN" style="flex:1;min-width:110px;" />
           <button class="btn" id="savePinBtn" type="button">PIN speichern</button>
         </div>
 
@@ -196,9 +194,15 @@
 
     let auditRows = [];
     let verifiedPin = "";
-    const pin4 = (v) => /^\d{4}$/.test(String(v || "").trim());
+    const digitsOnly = (v) => String(v || "").replace(/\D/g, "").slice(0, 4);
+    const pin4 = (v) => /^\d{4}$/.test(digitsOnly(v));
     const setStatus = (m, t = "") => { const e = document.getElementById("studioStatus"); e.textContent = m; e.className = `status ${t}`; };
     const setAuditStatus = (m, t = "") => { const e = document.getElementById("auditStatus"); e.textContent = m; e.className = `status ${t}`; };
+
+    ["auditPinInput", "currentPinInput", "newPinInput"].forEach((id) => {
+      const el = document.getElementById(id);
+      el.addEventListener("input", () => { el.value = digitsOnly(el.value); });
+    });
 
     function renderAudit() {
       const box = document.getElementById("auditList");
@@ -222,10 +226,11 @@
     }
 
     async function loadAuditWithPin(pin) {
-      if (!pin4(pin)) { setAuditStatus("Bitte 4-stelligen PIN eingeben.", "err"); return false; }
-      const { data, error } = await sb.rpc("get_audit_logs_with_pin", { p_tenant_slug: TENANT_SLUG, p_pin: pin });
+      const clean = digitsOnly(pin);
+      if (!pin4(clean)) { setAuditStatus("Bitte 4-stelligen PIN eingeben.", "err"); return false; }
+      const { data, error } = await sb.rpc("get_audit_logs_with_pin", { p_tenant_slug: TENANT_SLUG, p_pin: clean });
       if (error) { verifiedPin = ""; auditRows = []; renderAudit(); setAuditStatus(error.message, "err"); return false; }
-      verifiedPin = pin;
+      verifiedPin = clean;
       auditRows = Array.isArray(data) ? data : [];
       renderAudit();
       await loadDeletionInfo();
@@ -290,12 +295,12 @@
     });
 
     document.getElementById("unlockAuditBtn").addEventListener("click", () => {
-      loadAuditWithPin(document.getElementById("auditPinInput").value.trim());
+      loadAuditWithPin(document.getElementById("auditPinInput").value);
     });
 
     document.getElementById("savePinBtn").addEventListener("click", async () => {
-      const curPin = document.getElementById("currentPinInput").value.trim();
-      const newPin = document.getElementById("newPinInput").value.trim();
+      const curPin = digitsOnly(document.getElementById("currentPinInput").value);
+      const newPin = digitsOnly(document.getElementById("newPinInput").value);
       if (!pin4(newPin)) { setAuditStatus("Neuer PIN muss 4 Ziffern haben.", "err"); return; }
       const { error } = await sb.rpc("set_or_change_audit_pin", {
         p_tenant_slug: TENANT_SLUG, p_current_pin: curPin || null, p_new_pin: newPin
@@ -309,7 +314,7 @@
     });
 
     document.getElementById("exportAuditCsvBtn").addEventListener("click", async () => {
-      const pin = document.getElementById("auditPinInput").value.trim() || verifiedPin;
+      const pin = digitsOnly(document.getElementById("auditPinInput").value) || verifiedPin;
       if (!(await loadAuditWithPin(pin))) return;
       const blob = new Blob([buildAuditCsv()], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
@@ -320,7 +325,7 @@
     });
 
     document.getElementById("shareAuditBtn").addEventListener("click", async () => {
-      const pin = document.getElementById("auditPinInput").value.trim() || verifiedPin;
+      const pin = digitsOnly(document.getElementById("auditPinInput").value) || verifiedPin;
       if (!(await loadAuditWithPin(pin))) return;
       const text = buildAuditCsv();
       if (navigator.share) { await navigator.share({ title: "AZO Audit", text }); }
@@ -329,7 +334,7 @@
     });
 
     document.getElementById("deleteAuditBtn").addEventListener("click", async () => {
-      const pin = document.getElementById("auditPinInput").value.trim();
+      const pin = digitsOnly(document.getElementById("auditPinInput").value);
       if (!pin4(pin)) { setAuditStatus("Bitte 4-stelligen PIN eingeben.", "err"); return; }
       const { data, error } = await sb.rpc("delete_audit_logs_with_pin", { p_tenant_slug: TENANT_SLUG, p_pin: pin });
       if (error) { setAuditStatus(error.message, "err"); return; }
