@@ -15,7 +15,7 @@
       --gold-deep: #855e12; --gold-glow: rgba(229, 190, 98, 0.24);
       --border: rgba(229, 190, 98, 0.36); --border-strong: rgba(255, 243, 201, 0.55);
       --pill-bg: rgba(18, 22, 31, 0.88); --shadow: 0 28px 64px rgba(0, 0, 0, 0.62);
-      --rolex-green: #0b3b28; --rolex-green-deep: #041d13;
+      --crimson: #8f1d2c;
     }
     html[data-theme="light"] {
       --bg: #eee7d8; --surface: #fffdf8; --surface-2: #f6f0e3; --inset: #e7decb;
@@ -23,7 +23,7 @@
       --gold-deep: #664608; --gold-glow: rgba(154, 112, 22, 0.16);
       --border: rgba(122, 88, 18, 0.38); --border-strong: rgba(154, 112, 22, 0.65);
       --pill-bg: rgba(255, 253, 248, 0.92); --shadow: 0 20px 44px rgba(24, 18, 8, 0.12);
-      --rolex-green: #0f4c34; --rolex-green-deep: #07281b;
+      --crimson: #7a1825;
     }
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; width: 100%; overflow-x: clip; min-height: 100dvh; }
@@ -83,36 +83,52 @@
     html[data-theme="light"] .btn-sec { background: #fffdf8; }
     .muted { font-size: 12.5px; color: var(--muted); margin: 12px 0 0; }
 
-    .rolex-banner {
-      margin: 6px auto 0;
-      width: 100%;
+    .snake-banner {
       position: relative;
       overflow: hidden;
-      border-radius: 999px;
-      padding: 11px 18px;
+      margin: 4px auto 0;
+      width: 100%;
+      border-radius: 24px;
+      padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 9px;
+      gap: 10px;
       background:
-        repeating-linear-gradient(90deg, rgba(255, 243, 201, 0.14) 0 2px, transparent 2px 5px),
-        linear-gradient(180deg, var(--rolex-green) 0%, var(--rolex-green-deep) 100%);
-      border: 1.5px solid var(--gold);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 243, 201, 0.42),
-        0 10px 26px rgba(0, 0, 0, 0.45);
-      color: var(--gold-bright);
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
+        linear-gradient(135deg, rgba(255, 243, 201, 0.14) 0%, transparent 45%),
+        linear-gradient(170deg, var(--surface-2) 0%, var(--surface) 100%);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
     }
-    .rolex-dot {
-      width: 8px; height: 8px; border-radius: 999px;
-      background: #34d399;
-      box-shadow: 0 0 10px #34d399;
+    .snake-banner::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 20px;
+      border: 1px solid rgba(229, 190, 98, 0.16);
+      pointer-events: none;
+    }
+    .snake-svg {
+      position: relative;
+      width: 126px;
+      height: 36px;
       flex-shrink: 0;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+    }
+    .snake-label {
+      position: relative;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      white-space: nowrap;
+    }
+    html[data-theme="light"] .snake-label { color: var(--gold-deep); }
+    .snake-eye {
+      fill: #22c55e;
+      filter: drop-shadow(0 0 4px rgba(34, 197, 94, 0.95));
     }
   </style>
 </head>
@@ -151,9 +167,29 @@
       <a class="btn-sec" href="./studio.html">Studio</a>
     </div>
 
-    <div class="rolex-banner" id="live24Banner" role="status" aria-live="polite">
-      <span class="rolex-dot"></span>
-      <span id="live24Text">24/7 Live</span>
+    <div class="snake-banner" id="live24Banner" role="status" aria-live="polite">
+      <svg class="snake-svg" viewBox="0 0 160 46" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="gucciGold" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#855e12" />
+            <stop offset="50%" stop-color="#e5be62" />
+            <stop offset="100%" stop-color="#fff3c9" />
+          </linearGradient>
+        </defs>
+        <!-- Schlängelnder Körper in Gold + Gucci-Akzenten -->
+        <path d="M8 31 C22 12, 36 40, 52 24 C67 10, 82 38, 98 22 C108 13, 117 16, 125 20" stroke="url(#gucciGold)" stroke-width="7.5" stroke-linecap="round" />
+        <path d="M24 27 L30 22" stroke="#198754" stroke-width="3.2" stroke-linecap="round" />
+        <path d="M46 28 L52 22" stroke="#9f1239" stroke-width="3.2" stroke-linecap="round" />
+        <path d="M70 25 L76 20" stroke="#198754" stroke-width="3.2" stroke-linecap="round" />
+        <path d="M92 26 L98 21" stroke="#9f1239" stroke-width="3.2" stroke-linecap="round" />
+        <!-- Schlangenkopf -->
+        <path d="M122 13 L148 16 L154 23 L145 31 L122 28 Z" fill="url(#gucciGold)" stroke="#664608" stroke-width="1.4" stroke-linejoin="round" />
+        <!-- Gespaltene Zunge -->
+        <path d="M154 23 L159 20 M154 23 L159 26" stroke="#e11d48" stroke-width="1.6" stroke-linecap="round" />
+        <!-- Grünes Auge = Live-Punkt -->
+        <circle class="snake-eye" cx="141" cy="20.5" r="3.4" />
+      </svg>
+      <span class="snake-label" id="live24Text">24/7 Live</span>
     </div>
   </main>
 
