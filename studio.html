@@ -56,7 +56,7 @@
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
     .h2 { margin: 0; font-size: 18px; font-weight: 700; }
-    .row { display: flex; gap: 10px; align-items: stretch; }
+    .row { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
     .input, .textarea {
       width: 100%; min-width: 0; padding: 14px 16px; border-radius: 16px;
       border: 1px solid rgba(229, 190, 98, 0.24); background: var(--inset); color: var(--text); font-size: 15px; outline: none;
@@ -69,8 +69,10 @@
     }
     .btn.ghost { background: var(--inset); color: var(--text); border: 1px solid rgba(229, 190, 98, 0.28); font-weight: 700; width: auto; padding: 0 18px; white-space: nowrap; }
     .check-row { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
-    .logs { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; }
-    .log-item { padding: 11px 13px; border-radius: 14px; border: 1px solid rgba(229, 190, 98, 0.18); background: var(--inset); font-size: 13px; }
+    .logs { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; }
+    .log-item { padding: 11px 13px; border-radius: 14px; border: 1px solid rgba(229, 190, 98, 0.18); background: var(--inset); font-size: 13px; line-height: 1.45; }
+    .log-meta { color: var(--muted); font-size: 12px; margin-top: 3px; }
+    .log-tag { color: var(--gold); font-weight: 700; }
     .status { margin: 0; font-size: 13.5px; color: var(--muted); min-height: 18px; }
     .status.ok { color: var(--ok); }
     .status.err { color: var(--err); }
@@ -94,8 +96,8 @@
   <main class="app">
     <div class="topbar">
       <div class="topbar-left">
-        <a class="pill" href="./index.html?v=66">← Start</a>
-        <a class="pill" href="./kasse.html?v=66">Kasse</a>
+        <a class="pill" href="./index.html?v=68">← Start</a>
+        <a class="pill" href="./kasse.html?v=68">Kasse</a>
       </div>
       <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
     </div>
@@ -131,7 +133,7 @@
         </div>
         <label class="check-row">
           <input id="broadcastActiveInput" type="checkbox" checked />
-          <span>24/7 Kunden-Ticker auf Startseite aktiv</span>
+          <span>24/7 KundenAnzeige auf Startseite aktiv</span>
         </label>
         <button class="btn" id="saveSettingsBtn" type="button">Studio-Einstellungen speichern</button>
         <p class="status" id="settingsStatus"></p>
@@ -148,6 +150,10 @@
           <input class="input" id="auditPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="PIN für Protokoll" />
           <button class="pill" id="loadLogsBtn" type="button">Laden</button>
           <button class="pill" id="delLogsBtn" type="button">Löschen</button>
+        </div>
+        <div class="row">
+          <button class="pill" id="downloadLogsBtn" type="button">⬇ Herunterladen</button>
+          <button class="pill" id="shareLogsBtn" type="button">⤴ Teilen</button>
         </div>
         <div class="logs" id="logsList"></div>
         <p class="status" id="auditStatus"></p>
@@ -186,6 +192,106 @@
     themeBtn.addEventListener("click", () =>
       applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark")
     );
+
+    let currentActor = "Studio";
+    let loadedLogs = [];
+    const DELETE_MARKER_KEY = `azo_audit_delete_markers_${TENANT_SLUG}`;
+
+    function formatDateTimeSec(input = new Date()) {
+      const d = input instanceof Date ? input : new Date(input);
+      if (Number.isNaN(d.getTime())) return String(input || "");
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+    function parseLogEntry(r) {
+      const rawSource = String(r.source || "System");
+      const rawDetails = String(r.details || "");
+      const werMatch = rawDetails.match(/\[Wer:\s*([^\]]+)\]/i);
+      const bereichMatch = rawDetails.match(/\[Bereich:\s*([^\]]+)\]/i);
+      const zeitMatch = rawDetails.match(/\[Zeit:\s*([^\]]+)\]/i);
+      const sourceParts = rawSource.split("·").map((s) => s.trim());
+      const area = bereichMatch ? bereichMatch[1].trim() : (sourceParts[0] || "System");
+      const actor = werMatch ? werMatch[1].trim() : (sourceParts[1] || currentActor || "Unbekannt");
+      const timeText = zeitMatch ? zeitMatch[1].trim() : formatDateTimeSec(r.created_at || Date.now());
+      const cleanDetails = rawDetails
+        .replace(/\[Wer:\s*[^\]]+\]/gi, "")
+        .replace(/\[Bereich:\s*[^\]]+\]/gi, "")
+        .replace(/\[Zeit:\s*[^\]]+\]/gi, "")
+        .trim();
+      const timestampMs = r.created_at ? new Date(r.created_at).getTime() : Date.now();
+      return {
+        cardNumber: r.card_number || "0000",
+        action: r.action || "Aktion",
+        area,
+        actor,
+        timeText,
+        details: cleanDetails,
+        timestampMs
+      };
+    }
+    function loadDeleteMarkers() {
+      try {
+        const list = JSON.parse(localStorage.getItem(DELETE_MARKER_KEY) || "[]");
+        return Array.isArray(list) ? list : [];
+      } catch {
+        return [];
+      }
+    }
+    function saveDeleteMarker(actor, count) {
+      const now = new Date();
+      const markers = loadDeleteMarkers();
+      markers.unshift({
+        cardNumber: "PROTOKOLL",
+        action: `Protokoll gelöscht (${count} Einträge)`,
+        area: "Studio",
+        actor: actor || currentActor || "Studio",
+        timeText: formatDateTimeSec(now),
+        details: "Einträge wurden gelöscht",
+        timestampMs: now.getTime(),
+        isDeleteMarker: true
+      });
+      localStorage.setItem(DELETE_MARKER_KEY, JSON.stringify(markers.slice(0, 20)));
+    }
+    async function writeStudioAudit(cardNo, action, delta, details = "") {
+      const stamp = formatDateTimeSec(new Date());
+      const fullDetails = `[Wer: ${currentActor}] [Bereich: Studio] [Zeit: ${stamp}] ${details}`.trim();
+      await sb.rpc("log_audit_entry", {
+        p_tenant_slug: TENANT_SLUG,
+        p_card_number: cardNo,
+        p_action: action,
+        p_delta: delta,
+        p_source: `Studio · ${currentActor}`,
+        p_details: fullDetails
+      });
+    }
+    function renderAuditLogs(rows) {
+      const markers = loadDeleteMarkers();
+      const merged = [
+        ...(rows || []).map(parseLogEntry),
+        ...markers
+      ].sort((a, b) => (b.timestampMs || 0) - (a.timestampMs || 0));
+      loadedLogs = merged;
+      const box = document.getElementById("logsList");
+      if (!merged.length) {
+        box.innerHTML = `<p style="color:var(--muted);margin:0">Keine Einträge.</p>`;
+        return;
+      }
+      box.innerHTML = merged.map((entry) => `
+        <div class="log-item">
+          <div><strong>#${entry.cardNumber}</strong> · ${entry.action} <span class="log-tag">[${entry.area}]</span></div>
+          <div class="log-meta">Wer: ${entry.actor} · Zeit: ${entry.timeText}</div>
+          ${entry.details ? `<div class="log-meta">${entry.details}</div>` : ""}
+        </div>
+      `).join("");
+    }
+    function buildExportText() {
+      if (!loadedLogs.length) return "";
+      const header = `AZO STUDIO AUDIT-PROTOKOLL (${formatDateTimeSec(new Date())})\n--------------------------------------------\n`;
+      const lines = loadedLogs.map((e) =>
+        `${e.timeText} | Bereich: ${e.area} | Wer: ${e.actor} | Karte: #${e.cardNumber} | Aktion: ${e.action}${e.details ? ` | ${e.details}` : ""}`
+      );
+      return header + lines.join("\n");
+    }
 
     function askConfirm(title, text) {
       return new Promise((resolve) => {
@@ -232,6 +338,7 @@
         p_broadcast_active: v.broadcastActive
       });
       if (error) { setMsg("settingsStatus", error.message, "err"); return; }
+      await writeStudioAudit("STUDIO", `${label} gespeichert`, 0, v.slogan);
       document.getElementById("sloganInput").value = v.slogan;
       document.getElementById("broadcastInput").value = v.broadcast;
       setMsg("settingsStatus", `${label} gesendet & gespeichert.`, "ok");
@@ -250,14 +357,16 @@
 
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const email = document.getElementById("emailInput").value.trim();
       const { error } = await sb.auth.signInWithPassword({
-        email: document.getElementById("emailInput").value.trim(),
+        email,
         password: document.getElementById("passwordInput").value
       });
       if (error) { setMsg("loginStatus", error.message, "err"); return; }
+      currentActor = email || "Studio";
       await syncAuth();
     });
-    document.getElementById("logoutBtn").addEventListener("click", async () => { await sb.auth.signOut(); await syncAuth(); });
+    document.getElementById("logoutBtn").addEventListener("click", async () => { await sb.auth.signOut(); currentActor = "Studio"; await syncAuth(); });
 
     document.getElementById("sendSloganBtn").addEventListener("click", async () => {
       const v = getNormalizedValues();
@@ -286,6 +395,7 @@
         p_new_pin: document.getElementById("newPinInput").value.trim()
       });
       if (error) { setMsg("auditStatus", error.message, "err"); return; }
+      await writeStudioAudit("PIN", "Audit-PIN geändert", 0, "PIN aktualisiert");
       document.getElementById("curPinInput").value = "";
       document.getElementById("newPinInput").value = "";
       setMsg("auditStatus", "Audit-PIN gespeichert.", "ok");
@@ -296,10 +406,8 @@
       const { data, error } = await sb.rpc("get_audit_logs_with_pin", { p_tenant_slug: TENANT_SLUG, p_pin: pin });
       if (error) { setMsg("auditStatus", error.message, "err"); return; }
       const rows = data || [];
-      document.getElementById("logsList").innerHTML = rows.length
-        ? rows.map((r) => `<div class="log-item"><strong>#${r.card_number}</strong> · ${r.action} (${r.source})<br><span style="color:var(--muted)">${r.details || ""}</span></div>`).join("")
-        : `<p style="color:var(--muted);margin:0">Keine Einträge.</p>`;
-      setMsg("auditStatus", `${rows.length} Einträge geladen.`, "ok");
+      renderAuditLogs(rows);
+      setMsg("auditStatus", `${loadedLogs.length} Einträge geladen.`, "ok");
     });
 
     document.getElementById("delLogsBtn").addEventListener("click", async () => {
@@ -309,16 +417,55 @@
       const { data, error } = await sb.rpc("delete_audit_logs_with_pin", { p_tenant_slug: TENANT_SLUG, p_pin: pin });
       if (error) { setMsg("auditStatus", error.message, "err"); return; }
       const count = Array.isArray(data) ? data[0]?.deleted_count ?? 0 : 0;
-      document.getElementById("logsList").innerHTML = "";
-      setMsg("auditStatus", `${count} Logs gelöscht.`, "ok");
+      saveDeleteMarker(currentActor, count);
+      await writeStudioAudit("PROTOKOLL", `Protokoll gelöscht (${count} Einträge)`, 0, "Löschvorgang protokolliert");
+      renderAuditLogs([]);
+      setMsg("auditStatus", `${count} Logs gelöscht (Hinweis bleibt beim Laden sichtbar).`, "ok");
+    });
+
+    document.getElementById("downloadLogsBtn").addEventListener("click", () => {
+      const text = buildExportText();
+      if (!text) { setMsg("auditStatus", "Keine Logs zum Herunterladen geladen.", "err"); return; }
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `azo-audit-protokoll-${Date.now()}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setMsg("auditStatus", "Audit-Protokoll heruntergeladen.", "ok");
+    });
+
+    document.getElementById("shareLogsBtn").addEventListener("click", async () => {
+      const text = buildExportText();
+      if (!text) { setMsg("auditStatus", "Keine Logs zum Teilen geladen.", "err"); return; }
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: "AZO Audit-Protokoll", text });
+          setMsg("auditStatus", "Audit-Protokoll geteilt.", "ok");
+        } else if (navigator.clipboard) {
+          await navigator.clipboard.writeText(text);
+          setMsg("auditStatus", "Audit-Protokoll in die Zwischenablage kopiert.", "ok");
+        } else {
+          setMsg("auditStatus", "Teilen wird auf diesem Gerät nicht unterstützt.", "err");
+        }
+      } catch (err) {
+        if (err?.name !== "AbortError") setMsg("auditStatus", "Teilen abgebrochen oder fehlgeschlagen.", "err");
+      }
     });
 
     async function syncAuth() {
       const { data: { session } } = await sb.auth.getSession();
       const loggedIn = Boolean(session);
+      currentActor = session?.user?.email || currentActor || "Studio";
       document.getElementById("loginPanel").classList.toggle("hidden", loggedIn);
       document.getElementById("studioWorkspace").classList.toggle("hidden", !loggedIn);
-      if (loggedIn) await loadSettings();
+      if (loggedIn) {
+        await loadSettings();
+        renderAuditLogs([]);
+      }
     }
     syncAuth();
   </script>
