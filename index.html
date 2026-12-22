@@ -107,8 +107,8 @@
   <main class="app">
     <div class="topbar">
       <div class="nav-group">
-        <a class="pill" href="./kasse.html?v=71">Kasse</a>
-        <a class="pill" href="./studio.html?v=71">Studio</a>
+        <a class="pill" href="./kasse.html?v=73">Kasse</a>
+        <a class="pill" href="./studio.html?v=73">Studio</a>
       </div>
       <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
     </div>
@@ -120,7 +120,7 @@
       </svg>
       <h1 class="title">AZO STEMPELKARTE</h1>
       <p class="reward-gold" id="rewardTitle">10 Stempel = Prämie</p>
-      <a class="cta-btn" href="./karte.html?new=1&v=71">Meine Stempelkarte öffnen</a>
+      <a class="cta-btn" id="cardCta" href="./karte.html?new=1&v=73">Meine Stempelkarte öffnen</a>
       <p class="welcome">Herzlich willkommen</p>
     </section>
 
@@ -150,6 +150,7 @@
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
     const TENANT_SLUG = "pilot-01";
+    const BIND_KEY = `azo_bound_card_${TENANT_SLUG}`;
     const DEFAULT_SLOGAN = "DeinLaden-Slogan";
     const DEFAULT_BROADCAST = "VIP-Stempelkarte mit automatischer Nummernvergabe und Kassen-Synchronisation.";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -166,6 +167,13 @@
     themeBtn.addEventListener("click", () =>
       applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark")
     );
+
+    const boundNo = String(localStorage.getItem(BIND_KEY) || "").replace(/\D/g, "");
+    const cta = document.getElementById("cardCta");
+    if (boundNo) {
+      cta.href = `./karte.html?v=73`;
+      cta.textContent = `Meine Stempelkarte (#${boundNo.padStart(4, "0")}) öffnen`;
+    }
 
     (async () => {
       const { data } = await sb.rpc("get_public_tenant_settings", { p_tenant_slug: TENANT_SLUG });
