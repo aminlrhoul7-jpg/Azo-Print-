@@ -61,7 +61,7 @@
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
     .reward-gold {
-      margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 23px; font-weight: 700;
+      margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 24px; font-weight: 700;
       letter-spacing: 0.03em;
       background: linear-gradient(180deg, #fff5cf 0%, var(--gold) 62%, var(--gold-deep) 100%);
       -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -91,7 +91,7 @@
     @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
     .shop-card { padding: 18px 20px; display: flex; align-items: center; justify-content: center; gap: 14px; }
     .snake-svg { width: 104px; height: 30px; flex: 0 0 auto; }
-    .snake-svg path { stroke-dasharray: 240; stroke-dashoffset: 0; animation: slither 3.2s ease-in-out infinite alternate; }
+    .snake-svg path { animation: slither 3.2s ease-in-out infinite alternate; }
     @keyframes slither { from { transform: translateY(-1px); } to { transform: translateY(2px); } }
     .shop-label { font-size: 15px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text); }
   </style>
@@ -100,8 +100,8 @@
   <main class="app">
     <div class="topbar">
       <div class="nav-group">
-        <a class="pill" href="./kasse.html?v=60">Kasse</a>
-        <a class="pill" href="./studio.html?v=60">Studio</a>
+        <a class="pill" href="./kasse.html?v=61">Kasse</a>
+        <a class="pill" href="./studio.html?v=61">Studio</a>
       </div>
       <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
     </div>
@@ -112,7 +112,7 @@
       </svg>
       <h1 class="title">AZO STEMPELKARTE</h1>
       <p class="reward-gold" id="rewardTitle">10 Stempel = Prämie</p>
-      <a class="cta-btn" href="./karte.html?new=1&v=60">Meine Stempelkarte öffnen</a>
+      <a class="cta-btn" href="./karte.html?new=1&v=61">Meine Stempelkarte öffnen</a>
       <p class="welcome">Herzlich willkommen</p>
     </section>
 
