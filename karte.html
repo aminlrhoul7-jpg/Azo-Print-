@@ -92,7 +92,7 @@
 <body>
   <main class="app">
     <div class="topbar">
-      <a class="pill" id="startLink" href="./index.html">← Start</a>
+      <a class="pill" id="startLink" href="./">← Start</a>
       <button class="pill" id="themeBtn" type="button">Hell / Dunkel</button>
     </div>
     <section class="broadcast-banner hidden" id="broadcastBanner">
@@ -185,9 +185,7 @@
         if (i <= stamps) el.style.animationDelay = `${i * 45}ms`;
         el.textContent = i <= stamps ? "★" : String(i); grid.appendChild(el);
       }
-      if (token && sig) {
-        writeLocalCard({ token, sig, card_number: cardNo, holder_name: name, stamps, redeemed_count: redeemed });
-      }
+      writeLocalCard({ token, sig, card_number: cardNo, holder_name: name, stamps, redeemed_count: redeemed });
     }
 
     async function loadBroadcast() {
