@@ -60,10 +60,224 @@
     }
     .badge {
       padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
-      border: 1px solid rgba(52, 211, 153, 0.45); background: var(--inset); color: var(--ok); white-space: nowrap;
+      border: 1px solid var(--border); background: var(--inset); color: var(--gold); white-space: nowrap;
     }
+    .badge.bound { color: var(--ok); border-color: rgba(52, 211, 153, 0.45); }
+    .badge.locked { color: var(--err); border-color: rgba(248, 113, 113, 0.5); }
     .number-box {
       padding: 16px; border-radius: 20px; background: var(--inset);
       border: 1px solid rgba(229, 190, 98, 0.24); text-align: center;
     }
-    .card-no { font-size: 32px; font-weight: 800; letter-spacing: 0.08em; color: var(--
+    .card-no { font-size: 32px; font-weight: 800; letter-spacing: 0.08em; color: var(--gold); }
+    .card-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .stamps-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    .stamp {
+      aspect-ratio: 1 / 1; border-radius: 18px; border: 1px solid rgba(229, 190, 98, 0.28);
+      background: var(--inset); color: var(--muted); font-weight: 800; font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .stamp.done {
+      background: linear-gradient(180deg, #fff3c9 0%, #e5be62 55%, #9d7116 100%);
+      color: #161108; border-color: rgba(255, 243, 201, 0.5);
+    }
+    .input {
+      width: 100%; padding: 13px 15px; border-radius: 16px;
+      border: 1px solid rgba(229, 190, 98, 0.24); background: var(--inset); color: var(--text); font-size: 15px; outline: none;
+    }
+    .btn {
+      width: 100%; padding: 15px 18px; border-radius: 16px; border: 1px solid rgba(255, 243, 201, 0.35);
+      background: linear-gradient(180deg, #fff3c9 0%, #e5be62 52%, #9d7116 100%);
+      color: #161108; font-size: 15.5px; font-weight: 800; cursor: pointer;
+    }
+    .btn.ghost {
+      background: var(--inset); color: var(--text); border: 1px solid rgba(229, 190, 98, 0.28); font-weight: 700;
+    }
+    .status { margin: 0; font-size: 13.5px; color: var(--muted); min-height: 18px; }
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--err); }
+    .hint { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="topbar">
+      <div class="nav-group">
+        <a class="pill" href="./index.html?v=73">← Start</a>
+        <a class="pill" href="./kasse.html?v=73">Kasse</a>
+        <a class="pill" href="./studio.html?v=73">Studio</a>
+      </div>
+      <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
+    </div>
+
+    <section class="card">
+      <div class="head-row">
+        <h1 class="title">Meine Karte</h1>
+        <span class="badge" id="bindBadge">Prüfe...</span>
+      </div>
+
+      <div class="number-box">
+        <div class="card-no" id="cardNumberDisplay">#----</div>
+        <div class="card-sub" id="stampCounter">Stempel: 0/10 · Eingelöst: 0</div>
+      </div>
+
+      <div class="stamps-grid" id="stampsGrid"></div>
+
+      <div id="ownerControls" style="display:flex;flex-direction:column;gap:12px">
+        <input class="input" id="holderInput" type="text" maxlength="40" placeholder="Spitzname / Name (optional)" />
+        <button class="btn" id="bindHomeBtn" type="button">Nummer fest behalten & Home-Hinweis</button>
+        <button class="btn ghost" id="saveNameBtn" type="button">Namen speichern</button>
+      </div>
+
+      <div id="foreignNotice" class="hidden" style="display:flex;flex-direction:column;gap:10px">
+        <p class="status err">Übernahme verweigert: Diese Kartennummer gehört einem anderen Gerät (owner_token fehlt oder stimmt nicht).</p>
+        <a class="pill" href="./karte.html?new=1&v=73">Eigene Karte öffnen</a>
+      </div>
+
+      <p class="hint" id="homeHint">
+        Deine Nummer bleibt beim Einlösen einer Prämie erhalten. Wird die Karte in der Kasse gelöscht, wird sie beim nächsten Kunden mit 0/10 neu vergeben.
+      </p>
+      <p class="status" id="cardStatus"></p>
+    </section>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
+    const TENANT_SLUG = "pilot-01";
+    const BOUND_KEY = `azo_bound_card_${TENANT_SLUG}`;
+    const TOKEN_KEY = `azo_owner_token_${TENANT_SLUG}`;
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
+    const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>`;
+    const themeBtn = document.getElementById("themeBtn");
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      localStorage.setItem("azo_theme", t);
+      themeBtn.innerHTML = t === "dark" ? ICON_SUN : ICON_MOON;
+    }
+    applyTheme(localStorage.getItem("azo_theme") || "dark");
+    themeBtn.addEventListener("click", () =>
+      applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark")
+    );
+
+    let currentCard = null;
+    const normNo = (v) => {
+      const d = String(v || "").replace(/\D/g, "");
+      return d ? d.padStart(4, "0") : "";
+    };
+    function setStatus(msg, type = "") {
+      const el = document.getElementById("cardStatus");
+      el.textContent = msg;
+      el.className = `status ${type}`;
+    }
+    function cleanUrl() {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("card");
+      url.searchParams.delete("new");
+      url.searchParams.set("v", "73");
+      window.history.replaceState({}, "", url.toString());
+    }
+    function renderCard(row) {
+      const badge = document.getElementById("bindBadge");
+      const ownerControls = document.getElementById("ownerControls");
+      const foreignNotice = document.getElementById("foreignNotice");
+
+      if (row.locked_foreign) {
+        badge.textContent = "Gesperrt";
+        badge.className = "badge locked";
+        ownerControls.classList.add("hidden");
+        foreignNotice.classList.remove("hidden");
+        document.getElementById("cardNumberDisplay").textContent = `#${row.card_number}`;
+        document.getElementById("stampCounter").textContent = "Fremde Karte · Zugriff verweigert";
+        document.getElementById("stampsGrid").innerHTML = Array.from({ length: 10 }, (_, i) =>
+          `<div class="stamp">${i + 1}</div>`
+        ).join("");
+        return;
+      }
+
+      badge.textContent = "Gebunden";
+      badge.className = "badge bound";
+      ownerControls.classList.remove("hidden");
+      foreignNotice.classList.add("hidden");
+
+      currentCard = row;
+      document.getElementById("cardNumberDisplay").textContent = `#${row.card_number}`;
+      document.getElementById("stampCounter").textContent =
+        `Stempel: ${row.stamps || 0}/10 · Eingelöst: ${row.redeemed_count || 0}`;
+      document.getElementById("holderInput").value = row.holder_name || "";
+
+      const stamps = Math.max(0, Math.min(10, Number(row.stamps || 0)));
+      document.getElementById("stampsGrid").innerHTML = Array.from({ length: 10 }, (_, i) =>
+        `<div class="stamp ${i < stamps ? "done" : ""}">${i < stamps ? "✓" : i + 1}</div>`
+      ).join("");
+    }
+
+    document.getElementById("bindHomeBtn").addEventListener("click", () => {
+      if (!currentCard || !currentCard.owner_token) return;
+      localStorage.setItem(BOUND_KEY, currentCard.card_number);
+      localStorage.setItem(TOKEN_KEY, currentCard.owner_token);
+      localStorage.setItem("azo_last_card", currentCard.card_number);
+      cleanUrl();
+      const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+      setStatus(
+        standalone
+          ? `Karte #${currentCard.card_number} ist fest mit diesem Home-Bildschirm verknüpft.`
+          : `Karte #${currentCard.card_number} gebunden. Jetzt über „Zum Home-Bildschirm“ hinzufügen.`,
+        "ok"
+      );
+    });
+
+    document.getElementById("saveNameBtn").addEventListener("click", async () => {
+      if (!currentCard || !currentCard.owner_token) return;
+      const holder = document.getElementById("holderInput").value.trim();
+      const { data, error } = await sb.rpc("update_card_holder_with_token", {
+        p_tenant_slug: TENANT_SLUG,
+        p_card_number: currentCard.card_number,
+        p_owner_token: currentCard.owner_token,
+        p_holder_name: holder
+      });
+      if (error) { setStatus(error.message, "err"); return; }
+      const row = Array.isArray(data) ? data[0] : data;
+      if (row) {
+        currentCard = { ...currentCard, ...row, is_owner: true, locked_foreign: false };
+        renderCard(currentCard);
+        setStatus("Name gespeichert.", "ok");
+      }
+    });
+
+    (async () => {
+      const params = new URLSearchParams(window.location.search);
+      const paramCard = normNo(params.get("card") || "");
+      const forceNew = params.get("new") === "1";
+      const boundCard = normNo(localStorage.getItem(BOUND_KEY) || "");
+      const ownerToken = String(localStorage.getItem(TOKEN_KEY) || "").trim();
+
+      const { data, error } = await sb.rpc("claim_or_load_card", {
+        p_tenant_slug: TENANT_SLUG,
+        p_card_number: (!ownerToken && paramCard && !forceNew) ? paramCard : boundCard,
+        p_owner_token: ownerToken,
+        p_force_new: forceNew && !ownerToken
+      });
+
+      if (error) { setStatus(error.message, "err"); return; }
+      const row = Array.isArray(data) ? data[0] : data;
+      if (!row) return;
+
+      if (row.locked_foreign) {
+        renderCard(row);
+        return;
+      }
+
+      if (row.card_number && row.owner_token) {
+        localStorage.setItem(BOUND_KEY, row.card_number);
+        localStorage.setItem(TOKEN_KEY, row.owner_token);
+        localStorage.setItem("azo_last_card", row.card_number);
+        cleanUrl();
+      }
+      renderCard(row);
+    })();
+  </script>
+</body>
+</html>
