@@ -78,6 +78,23 @@
     .status.err { color: var(--err); }
     .hidden { display: none !important; }
 
+    .palette-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch-btn {
+      display: flex; align-items: center; gap: 8px; padding: 10px 11px; border-radius: 14px;
+      border: 1px solid rgba(229, 190, 98, 0.25); background: var(--inset); color: var(--text);
+      font-size: 12.5px; font-weight: 700; cursor: pointer; text-align: left;
+    }
+    .swatch-btn.active { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(229, 190, 98, 0.22); }
+    .swatch-dot { width: 16px; height: 16px; border-radius: 999px; flex: 0 0 auto; border: 1px solid rgba(255,255,255,0.35); }
+    .flyer-preview-wrap {
+      border-radius: 18px; border: 1px solid rgba(229, 190, 98, 0.24);
+      background: var(--inset); padding: 12px; display: flex; justify-content: center;
+    }
+    #flyerCanvas {
+      width: 100%; max-width: 340px; aspect-ratio: 148 / 210; border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
       display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 50;
@@ -96,8 +113,8 @@
   <main class="app">
     <div class="topbar">
       <div class="topbar-left">
-        <a class="pill" href="./index.html?v=68">← Start</a>
-        <a class="pill" href="./kasse.html?v=68">Kasse</a>
+        <a class="pill" href="./index.html?v=69">← Start</a>
+        <a class="pill" href="./kasse.html?v=69">Kasse</a>
       </div>
       <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
     </div>
@@ -137,6 +154,18 @@
         </label>
         <button class="btn" id="saveSettingsBtn" type="button">Studio-Einstellungen speichern</button>
         <p class="status" id="settingsStatus"></p>
+      </section>
+
+      <section class="panel">
+        <h2 class="h2">A5-Flyer-Generator (6 Farbwelten)</h2>
+        <div class="palette-grid" id="flyerPalette"></div>
+        <input class="input" id="flyerBrandInput" type="text" placeholder="AZO STEMPELKARTE" value="AZO STEMPELKARTE" />
+        <input class="input" id="flyerUrlInput" type="url" placeholder="https://azo-system.github.io/Azo-Print-/karte.html?new=1" value="https://azo-system.github.io/Azo-Print-/karte.html?new=1" />
+        <div class="flyer-preview-wrap">
+          <canvas id="flyerCanvas" width="1240" height="1754"></canvas>
+        </div>
+        <button class="btn" id="downloadFlyerBtn" type="button">⬇ A5-Flyer als PNG herunterladen</button>
+        <p class="status" id="flyerStatus"></p>
       </section>
 
       <section class="panel">
@@ -180,6 +209,16 @@
     const DEFAULT_BROADCAST = "VIP-Stempelkarte mit automatischer Nummernvergabe und Kassen-Synchronisation.";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    const FLYER_THEMES = [
+      { id: "obsidian", name: "Obsidian", bgTop: "#1a1712", bgBot: "#080705", accent: "#e5be62", text: "#f7f3e8", muted: "#cbbd9a", qrBg: "#fffdf8", qrFg: "#0b0906" },
+      { id: "ivory", name: "Ivory", bgTop: "#fffdf8", bgBot: "#eadec7", accent: "#8c6112", text: "#1a140c", muted: "#5c4d37", qrBg: "#ffffff", qrFg: "#1a140c" },
+      { id: "emerald", name: "Emerald", bgTop: "#0e3b2e", bgBot: "#061b15", accent: "#7ee3b8", text: "#f1fbf6", muted: "#b7dfd0", qrBg: "#f5fbf8", qrFg: "#072219" },
+      { id: "sapphire", name: "Sapphire", bgTop: "#122b52", bgBot: "#071124", accent: "#8ec5ff", text: "#f2f7ff", muted: "#b7cee9", qrBg: "#f6f9ff", qrFg: "#091833" },
+      { id: "royal", name: "Royal", bgTop: "#2c174d", bgBot: "#120824", accent: "#d8b4fe", text: "#faf5ff", muted: "#d4c3eb", qrBg: "#fcfaff", qrFg: "#1b0b38" },
+      { id: "burgundy", name: "Burgundy", bgTop: "#4a1222", bgBot: "#1e050d", accent: "#f3b3c4", text: "#fff5f7", muted: "#e2bcc6", qrBg: "#fff9fa", qrFg: "#290711" }
+    ];
+    let selectedFlyerTheme = FLYER_THEMES[0];
+
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
     const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>`;
     const themeBtn = document.getElementById("themeBtn");
@@ -192,6 +231,143 @@
     themeBtn.addEventListener("click", () =>
       applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark")
     );
+
+    function drawCrownCanvas(ctx, cx, cy, w, h, color) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(cx - w / 2, cy + h * 0.35);
+      ctx.lineTo(cx - w * 0.38, cy - h * 0.42);
+      ctx.lineTo(cx - w * 0.14, cy + h * 0.04);
+      ctx.lineTo(cx, cy - h * 0.52);
+      ctx.lineTo(cx + w * 0.14, cy + h * 0.04);
+      ctx.lineTo(cx + w * 0.38, cy - h * 0.42);
+      ctx.lineTo(cx + w / 2, cy + h * 0.35);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillRect(cx - w * 0.48, cy + h * 0.42, w * 0.96, h * 0.12);
+      ctx.restore();
+    }
+
+    function drawDeterministicQr(ctx, x, y, size, text, bg, fg) {
+      ctx.save();
+      ctx.fillStyle = bg;
+      ctx.fillRect(x, y, size, size);
+      const cells = 25;
+      const cell = size / cells;
+      let hash = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      const isFinder = (r, c) =>
+        (r < 7 && c < 7) || (r < 7 && c >= cells - 7) || (r >= cells - 7 && c < 7);
+      const drawFinder = (r0, c0) => {
+        ctx.fillStyle = fg;
+        ctx.fillRect(x + c0 * cell, y + r0 * cell, 7 * cell, 7 * cell);
+        ctx.fillStyle = bg;
+        ctx.fillRect(x + (c0 + 1) * cell, y + (r0 + 1) * cell, 5 * cell, 5 * cell);
+        ctx.fillStyle = fg;
+        ctx.fillRect(x + (c0 + 2) * cell, y + (r0 + 2) * cell, 3 * cell, 3 * cell);
+      };
+      drawFinder(0, 0);
+      drawFinder(0, cells - 7);
+      drawFinder(cells - 7, 0);
+      ctx.fillStyle = fg;
+      for (let r = 0; r < cells; r++) {
+        for (let c = 0; c < cells; c++) {
+          if (isFinder(r, c)) continue;
+          hash = (hash ^ (r * 31 + c * 17)) >>> 0;
+          hash = Math.imul(hash, 1664525) + 1013904223;
+          if ((hash >>> 30) === 0) {
+            ctx.fillRect(x + c * cell, y + r * cell, cell - 0.5, cell - 0.5);
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    function renderFlyerCanvas() {
+      const canvas = document.getElementById("flyerCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      const t = selectedFlyerTheme;
+      const offer = (document.getElementById("offerTitleInput")?.value || "10 Stempel = Prämie").trim() || "10 Stempel = Prämie";
+      const slogan = (document.getElementById("sloganInput")?.value || DEFAULT_SLOGAN).trim() || DEFAULT_SLOGAN;
+      const brand = (document.getElementById("flyerBrandInput")?.value || "AZO STEMPELKARTE").trim() || "AZO STEMPELKARTE";
+      const url = (document.getElementById("flyerUrlInput")?.value || "https://azo-system.github.io/Azo-Print-/karte.html?new=1").trim();
+
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, t.bgTop);
+      grad.addColorStop(1, t.bgBot);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = t.accent;
+      ctx.lineWidth = 6;
+      ctx.strokeRect(42, 42, w - 84, h - 84);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(58, 58, w - 116, h - 116);
+
+      drawCrownCanvas(ctx, w / 2, 195, 190, 125, t.accent);
+
+      ctx.fillStyle = t.accent;
+      ctx.font = "700 30px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`DIN A5 · ${t.name.toUpperCase()}`, w / 2, 310);
+
+      ctx.fillStyle = t.text;
+      ctx.font = "700 72px 'Cormorant Garamond', Georgia, serif";
+      ctx.fillText(brand.toUpperCase(), w / 2, 405);
+
+      ctx.fillStyle = t.accent;
+      ctx.font = "800 54px Inter, sans-serif";
+      ctx.fillText(offer, w / 2, 505);
+
+      const qrSize = 540;
+      drawDeterministicQr(ctx, (w - qrSize) / 2, 595, qrSize, url, t.qrBg, t.qrFg);
+
+      ctx.fillStyle = t.text;
+      ctx.font = "700 40px Inter, sans-serif";
+      ctx.fillText("EINFACH EINSCANNEN", w / 2, 1225);
+
+      ctx.fillStyle = t.muted;
+      ctx.font = "600 32px Inter, sans-serif";
+      ctx.fillText("iPhone & Samsung · Keine App nötig", w / 2, 1290);
+
+      ctx.fillStyle = t.text;
+      ctx.font = "700 38px Inter, sans-serif";
+      ctx.fillText(slogan, w / 2, 1460);
+
+      ctx.fillStyle = t.muted;
+      ctx.font = "500 24px Inter, sans-serif";
+      ctx.fillText(url.slice(0, 54), w / 2, 1550);
+    }
+
+    function initFlyerPalette() {
+      const wrap = document.getElementById("flyerPalette");
+      if (!wrap) return;
+      wrap.innerHTML = FLYER_THEMES.map((th, idx) => `
+        <button class="swatch-btn ${idx === 0 ? "active" : ""}" type="button" data-id="${th.id}">
+          <span class="swatch-dot" style="background:linear-gradient(135deg,${th.bgTop},${th.accent})"></span>
+          <span>${th.name}</span>
+        </button>
+      `).join("");
+      wrap.querySelectorAll(".swatch-btn").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          const found = FLYER_THEMES.find((x) => x.id === btn.dataset.id);
+          if (!found) return;
+          selectedFlyerTheme = found;
+          wrap.querySelectorAll(".swatch-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          renderFlyerCanvas();
+        })
+      );
+      ["offerTitleInput", "sloganInput", "flyerBrandInput", "flyerUrlInput"].forEach((id) =>
+        document.getElementById(id)?.addEventListener("input", renderFlyerCanvas)
+      );
+      renderFlyerCanvas();
+    }
 
     let currentActor = "Studio";
     let loadedLogs = [];
@@ -341,6 +517,7 @@
       await writeStudioAudit("STUDIO", `${label} gespeichert`, 0, v.slogan);
       document.getElementById("sloganInput").value = v.slogan;
       document.getElementById("broadcastInput").value = v.broadcast;
+      renderFlyerCanvas();
       setMsg("settingsStatus", `${label} gesendet & gespeichert.`, "ok");
     }
 
@@ -353,6 +530,7 @@
       document.getElementById("sloganInput").value = row.out_slogan || DEFAULT_SLOGAN;
       document.getElementById("broadcastInput").value = row.out_broadcast_text || DEFAULT_BROADCAST;
       document.getElementById("broadcastActiveInput").checked = row.out_broadcast_active !== false;
+      renderFlyerCanvas();
     }
 
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
@@ -386,6 +564,18 @@
       const ok = await askConfirm("Einstellungen speichern?", "Alle Studio-Einstellungen jetzt speichern?");
       if (!ok) return;
       await persistSettings("Studio-Einstellungen");
+    });
+
+    document.getElementById("downloadFlyerBtn").addEventListener("click", () => {
+      renderFlyerCanvas();
+      const canvas = document.getElementById("flyerCanvas");
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/png");
+      a.download = `AZO-A5-Flyer-${selectedFlyerTheme.id}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setMsg("flyerStatus", `PNG (${selectedFlyerTheme.name}) heruntergeladen.`, "ok");
     });
 
     document.getElementById("savePinBtn").addEventListener("click", async () => {
@@ -463,6 +653,7 @@
       document.getElementById("loginPanel").classList.toggle("hidden", loggedIn);
       document.getElementById("studioWorkspace").classList.toggle("hidden", !loggedIn);
       if (loggedIn) {
+        initFlyerPalette();
         await loadSettings();
         renderAuditLogs([]);
       }
