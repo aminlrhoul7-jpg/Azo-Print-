@@ -7,220 +7,91 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #06070a; --surface: #11151e; --surface-2: #1a202d; --inset: rgba(5, 7, 12, 0.58);
-      --text: #f8f4eb; --muted: #b9b1a2; --gold: #e5be62; --gold-bright: #fff3c9;
-      --gold-deep: #855e12; --gold-glow: rgba(229, 190, 98, 0.24);
-      --border: rgba(229, 190, 98, 0.36); --border-strong: rgba(255, 243, 201, 0.55);
-      --pill-bg: rgba(18, 22, 31, 0.88); --shadow: 0 28px 64px rgba(0, 0, 0, 0.62);
+      --bg: #070604; --surface: #131210; --surface-2: #22201b; --inset: rgba(11, 10, 8, 0.78);
+      --text: #f7f3e8; --muted: #b8b09f; --gold: #e5be62; --gold-bright: #fff4cc;
+      --gold-deep: #855e12; --gold-glow: rgba(229, 190, 98, 0.16);
+      --border: rgba(229, 190, 98, 0.30); --pill-bg: rgba(18, 17, 15, 0.92);
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.68);
     }
     html[data-theme="light"] {
-      --bg: #eee7d8; --surface: #fffdf8; --surface-2: #f6f0e3; --inset: #e7decb;
-      --text: #16120c; --muted: #52483a; --gold: #9a7016; --gold-bright: #f5d88e;
-      --gold-deep: #664608; --gold-glow: rgba(154, 112, 22, 0.16);
-      --border: rgba(122, 88, 18, 0.38); --border-strong: rgba(154, 112, 22, 0.65);
-      --pill-bg: rgba(255, 253, 248, 0.92); --shadow: 0 20px 44px rgba(24, 18, 8, 0.12);
+      --bg: #efe9dc; --surface: #fffdf8; --surface-2: #f6efe0; --inset: #ebe2ce;
+      --text: #17130d; --muted: #5a4f3f; --gold: #9a7016; --gold-deep: #664608;
+      --gold-glow: rgba(154, 112, 22, 0.14); --border: rgba(122, 88, 18, 0.34);
+      --pill-bg: rgba(255, 253, 248, 0.94); --shadow: 0 18px 42px rgba(24, 18, 8, 0.12);
     }
     *, *::before, *::after { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; width: 100%; overflow-x: clip; min-height: 100dvh; }
+    html, body { margin: 0; padding: 0; min-height: 100dvh; overflow-x: clip; }
     body {
-      background:
-        radial-gradient(ellipse 85% 42% at 50% 0%, var(--gold-glow), transparent 65%),
-        radial-gradient(circle at 15% 85%, rgba(229, 190, 98, 0.06), transparent 45%),
-        var(--bg);
+      background: radial-gradient(ellipse 85% 32% at 50% 0%, var(--gold-glow), transparent 65%), var(--bg);
       color: var(--text); font-family: "Inter", system-ui, -apple-system, sans-serif;
-      display: flex; justify-content: center; padding: 20px 14px 56px; -webkit-font-smoothing: antialiased;
+      display: flex; justify-content: center; align-items: center; padding: 20px 14px 52px;
     }
-    .app { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 14px; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .nav-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .app { width: 100%; max-width: 470px; display: flex; flex-direction: column; gap: 16px; }
+    .topbar { display: flex; justify-content: flex-end; }
     .pill {
-      display: inline-flex; align-items: center; gap: 7px; padding: 9px 15px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--pill-bg); backdrop-filter: blur(10px);
-      color: var(--text); font-size: 12.5px; font-weight: 600; text-decoration: none; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 11px 18px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--pill-bg); color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer;
     }
-    .theme-btn { width: 38px; height: 38px; padding: 0; justify-content: center; border-radius: 999px; }
-    .theme-btn svg { width: 17px; height: 17px; display: block; }
-    .hero {
-      position: relative; overflow: hidden; margin-top: 24px;
-      background:
-        linear-gradient(135deg, rgba(255, 243, 201, 0.18) 0%, rgba(255, 243, 201, 0.02) 38%, transparent 60%),
-        linear-gradient(170deg, var(--surface-2) 0%, var(--surface) 100%);
-      border: 1px solid var(--border); border-radius: 30px; padding: 36px 20px 30px;
-      text-align: center; box-shadow: var(--shadow);
+    .panel {
+      position: relative;
+      background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
+      border: 1px solid var(--border); border-radius: 30px; padding: 28px 22px;
+      display: flex; flex-direction: column; gap: 16px; box-shadow: var(--shadow); text-align: center;
     }
-    .hero::before {
-      content: ""; position: absolute; inset: 7px; border-radius: 23px;
-      border: 1px solid rgba(229, 190, 98, 0.16); pointer-events: none;
+    .panel::before {
+      content: ""; position: absolute; inset: 6px; border-radius: 24px;
+      border: 1px solid rgba(229, 190, 98, 0.14); pointer-events: none;
     }
-    .crown-logo { width: 70px; height: 52px; margin: 0 auto 14px; display: block; filter: drop-shadow(0 8px 18px rgba(229, 190, 98, 0.34)); }
-    .hero h1 {
-      margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 30px; font-weight: 700; letter-spacing: 0.07em;
-      background: linear-gradient(180deg, #fff8de 0%, var(--gold) 56%, var(--gold-deep) 100%);
+    .panel > * { position: relative; }
+    .crown { width: 64px; height: 42px; color: var(--gold); margin: 0 auto; }
+    h1 {
+      margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 32px; letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #fff5cf 0%, var(--gold) 58%, var(--gold-deep) 100%);
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    html[data-theme="light"] .hero h1 {
-      background: linear-gradient(180deg, #b8871d 0%, #6d4b09 100%);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
+    p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+    .actions { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
+    .btn {
+      display: block; width: 100%; padding: 16px 20px; border-radius: 18px; text-decoration: none;
+      font-size: 16px; font-weight: 800; border: 1px solid rgba(255, 243, 201, 0.35);
+      background: linear-gradient(180deg, #fff3c9 0%, #e5be62 52%, #9d7116 100%); color: #161108;
     }
-    .subtitle {
-      margin: 10px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.35;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    .btn.secondary {
+      background: var(--inset); color: var(--text); border: 1px solid var(--border); font-weight: 700;
     }
-    .btn-gold {
-      width: 100%; margin-top: 22px; padding: 14px 16px; border-radius: 16px;
-      background: linear-gradient(180deg, #fff3c9 0%, #e5be62 55%, #9a6e16 100%);
-      color: #151008; border: 1px solid #7c560d; font-size: 14.5px; font-weight: 800; cursor: pointer;
-      box-shadow: 0 4px 0 #664608, 0 8px 18px rgba(229, 190, 98, 0.22);
-    }
-    .muted { font-size: 12.5px; color: var(--muted); margin: 12px 0 0; }
-
-    .snake-banner {
-      position: relative; overflow: hidden; margin: 4px auto 0; width: 100%;
-      border-radius: 24px; padding: 12px 16px; display: flex; align-items: center; justify-content: center; gap: 10px;
-      background:
-        linear-gradient(135deg, rgba(255, 243, 201, 0.14) 0%, transparent 45%),
-        linear-gradient(170deg, var(--surface-2) 0%, var(--surface) 100%);
-      border: 1px solid var(--border); box-shadow: var(--shadow);
-    }
-    .snake-banner::before {
-      content: ""; position: absolute; inset: 4px; border-radius: 20px;
-      border: 1px solid rgba(229, 190, 98, 0.16); pointer-events: none;
-    }
-    .snake-svg { position: relative; width: 126px; height: 36px; flex-shrink: 0; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35)); }
-    .snake-label {
-      position: relative; font-family: "Cormorant Garamond", Georgia, serif; font-size: 16.5px; font-weight: 700;
-      letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-bright); white-space: nowrap;
-    }
-    html[data-theme="light"] .snake-label { color: var(--gold-deep); }
-    .snake-eye { fill: #22c55e; filter: drop-shadow(0 0 4px rgba(34, 197, 94, 0.95)); }
   </style>
 </head>
 <body>
   <main class="app">
     <div class="topbar">
-      <div class="nav-left">
-        <a class="pill" href="./kasse.html">Kasse</a>
-        <a class="pill" href="./studio.html">Studio</a>
-      </div>
-      <button class="pill theme-btn" id="themeBtn" type="button" aria-label="Theme wechseln" title="Theme wechseln"></button>
+      <button class="pill" id="themeBtn" type="button">Hell / Dunkel</button>
     </div>
-
-    <section class="hero">
-      <svg class="crown-logo" viewBox="0 0 100 72" fill="none" aria-label="AZO Krone Logo">
-        <defs>
-          <linearGradient id="crownGoldIndex" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#fff6d6" />
-            <stop offset="55%" stop-color="#e5be62" />
-            <stop offset="100%" stop-color="#855e12" />
-          </linearGradient>
-        </defs>
-        <path d="M10 54 L6 20 L27 37 L50 10 L73 37 L94 20 L90 54 Z" fill="url(#crownGoldIndex)" stroke="#855e12" stroke-width="2" stroke-linejoin="round" />
-        <rect x="12" y="57" width="76" height="9" rx="4.5" fill="url(#crownGoldIndex)" />
-        <circle cx="50" cy="7" r="4" fill="#fff3c9" />
-        <circle cx="26" cy="34" r="3.2" fill="#fff3c9" />
-        <circle cx="74" cy="34" r="3.2" fill="#fff3c9" />
-        <circle cx="6" cy="17" r="3.2" fill="#fff3c9" />
-        <circle cx="94" cy="17" r="3.2" fill="#fff3c9" />
+    <section class="panel">
+      <svg class="crown" viewBox="0 0 64 42" fill="currentColor" aria-hidden="true">
+        <path d="M5 33 12 10l13 12L32 6l7 16 13-12 7 25H5Zm1 3h52v4H6v-4Z"/>
       </svg>
-
       <h1>AZO STEMPELKARTE</h1>
-      <p class="subtitle">10 Stempel sammeln und Prämie sichern.</p>
-      <button class="btn-gold" id="openCardBtn" type="button">Meine Stempelkarte öffnen</button>
-      <p class="muted" id="claimStatus">Herzlich willkommen</p>
+      <p>VIP-Stempelkarte mit automatischer Nummernvergabe und Kassen-Synchronisation.</p>
+      <div class="actions">
+        <a class="btn" href="./karte.html?v=56">Meine Stempelkarte</a>
+        <a class="btn secondary" href="./kasse.html?v=56">Kasse / Studio Login</a>
+      </div>
     </section>
-
-    <div class="snake-banner" id="live24Banner" role="status" aria-live="polite">
-      <svg class="snake-svg" viewBox="0 0 160 46" fill="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="gucciGold" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#855e12" />
-            <stop offset="50%" stop-color="#e5be62" />
-            <stop offset="100%" stop-color="#fff3c9" />
-          </linearGradient>
-        </defs>
-        <path d="M8 31 C22 12, 36 40, 52 24 C67 10, 82 38, 98 22 C108 13, 117 16, 125 20" stroke="url(#gucciGold)" stroke-width="7.5" stroke-linecap="round" />
-        <path d="M24 27 L30 22" stroke="#198754" stroke-width="3.2" stroke-linecap="round" />
-        <path d="M46 28 L52 22" stroke="#9f1239" stroke-width="3.2" stroke-linecap="round" />
-        <path d="M70 25 L76 20" stroke="#198754" stroke-width="3.2" stroke-linecap="round" />
-        <path d="M92 26 L98 21" stroke="#9f1239" stroke-width="3.2" stroke-linecap="round" />
-        <path d="M122 13 L148 16 L154 23 L145 31 L122 28 Z" fill="url(#gucciGold)" stroke="#664608" stroke-width="1.4" stroke-linejoin="round" />
-        <path d="M154 23 L159 20 M154 23 L159 26" stroke="#e11d48" stroke-width="1.6" stroke-linecap="round" />
-        <circle class="snake-eye" cx="141" cy="20.5" r="3.4" />
-      </svg>
-      <span class="snake-label" id="live24Text">24/7 Live</span>
-    </div>
   </main>
-
   <script>
-    const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
-    const TENANT_SLUG = "pilot-01";
-    const STORAGE_KEY = `azo_card_${TENANT_SLUG}`;
-    const DEVICE_KEY_STORAGE = `azo_device_key_${TENANT_SLUG}`;
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-    const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
-    const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>`;
-
     const themeBtn = document.getElementById("themeBtn");
-    function renderThemeIcon(t) {
-      themeBtn.innerHTML = t === "dark" ? ICON_SUN : ICON_MOON;
-      const label = t === "dark" ? "Hell-Modus aktivieren" : "Dunkel-Modus aktivieren";
-      themeBtn.setAttribute("aria-label", label);
-      themeBtn.setAttribute("title", label);
-    }
     function applyTheme(t) {
       document.documentElement.setAttribute("data-theme", t);
       localStorage.setItem("azo_theme", t);
-      renderThemeIcon(t);
     }
     applyTheme(localStorage.getItem("azo_theme") || "dark");
     themeBtn.addEventListener("click", () =>
       applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark")
     );
-
-    function getDeviceKey() {
-      let key = localStorage.getItem(DEVICE_KEY_STORAGE);
-      if (!key) {
-        key = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(36).slice(2));
-        localStorage.setItem(DEVICE_KEY_STORAGE, key);
-      }
-      return key;
-    }
-
-    async function loadLive24() {
-      const { data } = await sb.rpc("get_studio_live24", { p_tenant_slug: TENANT_SLUG });
-      const row = Array.isArray(data) ? data[0] : data;
-      if (row?.text) document.getElementById("live24Text").textContent = row.text;
-    }
-
-    document.getElementById("openCardBtn").addEventListener("click", async () => {
-      const statusEl = document.getElementById("claimStatus");
-      statusEl.textContent = "Öffne Karte…";
-      try {
-        const local = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-        if (local?.token && local?.sig) {
-          location.href = `./karte.html?t=${encodeURIComponent(local.token)}&sig=${encodeURIComponent(local.sig)}`;
-          return;
-        }
-      } catch {}
-      const { data, error } = await sb.rpc("claim_next_card_simple", { p_tenant_slug: TENANT_SLUG, p_device_key: getDeviceKey() });
-      const row = Array.isArray(data) ? data[0] : data;
-      if (error || !row?.ok || !row.token || !row.sig) {
-        statusEl.textContent = "Karte konnte nicht geladen werden.";
-        return;
-      }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        token: row.token, sig: row.sig, card_number: row.card_number, holder_name: "", stamps: 0, redeemed_count: 0
-      }));
-      statusEl.textContent = "Herzlich willkommen";
-      location.href = `./karte.html?t=${encodeURIComponent(row.token)}&sig=${encodeURIComponent(row.sig)}`;
-    });
-
-    loadLive24();
   </script>
 </body>
 </html>
