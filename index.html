@@ -120,8 +120,8 @@
       </svg>
       <h1 class="title">AZO STEMPELKARTE</h1>
       <p class="reward-gold" id="rewardTitle">10 Stempel = Prämie</p>
-      <a class="cta-btn" id="cardCta" href="./karte.html?new=1&v=73">Meine Stempelkarte öffnen</a>
-      <p class="welcome">Herzlich willkommen</p>
+      <a class="cta-btn" id="cardCtaBtn" href="./karte.html?new=1&v=73">Meine Stempelkarte öffnen</a>
+      <p class="welcome" id="welcomeText">Herzlich willkommen</p>
     </section>
 
     <section class="broadcast-card" id="broadcastCard">
@@ -150,7 +150,8 @@
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
     const TENANT_SLUG = "pilot-01";
-    const BIND_KEY = `azo_bound_card_${TENANT_SLUG}`;
+    const BOUND_KEY = `azo_bound_card_${TENANT_SLUG}`;
+    const TOKEN_KEY = `azo_owner_token_${TENANT_SLUG}`;
     const DEFAULT_SLOGAN = "DeinLaden-Slogan";
     const DEFAULT_BROADCAST = "VIP-Stempelkarte mit automatischer Nummernvergabe und Kassen-Synchronisation.";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -168,11 +169,19 @@
       applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark")
     );
 
-    const boundNo = String(localStorage.getItem(BIND_KEY) || "").replace(/\D/g, "");
-    const cta = document.getElementById("cardCta");
-    if (boundNo) {
-      cta.href = `./karte.html?v=73`;
-      cta.textContent = `Meine Stempelkarte (#${boundNo.padStart(4, "0")}) öffnen`;
+    const boundCard = String(localStorage.getItem(BOUND_KEY) || "").replace(/\D/g, "").padStart(4, "0");
+    const ownerToken = String(localStorage.getItem(TOKEN_KEY) || "").trim();
+    const ctaBtn = document.getElementById("cardCtaBtn");
+    const welcomeText = document.getElementById("welcomeText");
+
+    if (boundCard && boundCard !== "0000" && ownerToken) {
+      ctaBtn.href = "./karte.html?v=73";
+      ctaBtn.textContent = `Meine Stempelkarte (#${boundCard}) öffnen`;
+      welcomeText.textContent = `Gerät gebunden an Karte #${boundCard}`;
+    } else {
+      ctaBtn.href = "./karte.html?new=1&v=73";
+      ctaBtn.textContent = "Meine Stempelkarte öffnen";
+      welcomeText.textContent = "Herzlich willkommen";
     }
 
     (async () => {
