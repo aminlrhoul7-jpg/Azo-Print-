@@ -275,6 +275,17 @@
       syncSelectionUi(selectedNumber); renderCards();
     }
 
+    async function writeAudit(cardNumber, action, delta) {
+      const { error } = await sb.rpc("log_audit_entry", {
+        p_tenant_slug: TENANT_SLUG,
+        p_card_number: cardNumber,
+        p_action: action,
+        p_delta: delta,
+        p_source: "Kasse"
+      });
+      if (error) console.warn("Audit-Log fehlgeschlagen:", error.message);
+    }
+
     async function adjust(delta, mode = "delta") {
       const no = normCardNo(document.getElementById("cardNumberInput").value);
       if (!no || no === "0000") { setPosStatus("Bitte gültige Kartennummer eingeben.", "err"); return; }
@@ -290,6 +301,11 @@
       const { data, error } = await sb.rpc("adjust_card_stamps", { p_card_number: no, p_delta: delta, p_mode: mode, p_tenant_slug: TENANT_SLUG, p_source: "Kasse" });
       const row = Array.isArray(data) ? data[0] : data;
       if (error || !row) { setPosStatus(error?.message || "Buchung fehlgeschlagen.", "err"); return; }
+      await writeAudit(
+        row.card_number || no,
+        mode === "redeem" ? "Prämie eingelöst" : "Stempelbuchung",
+        mode === "redeem" ? 0 : delta
+      );
       updateRedeemButtonState(row.stamps);
       setPosStatus(`#${row.card_number}: ${row.stamps}/10 Stempel (Eingelöst: ${row.redeemed_count}).`, "ok");
       await loadCards();
@@ -319,6 +335,7 @@
       if (!no || no === "0000") { setPosStatus("Ungültige Nummer.", "err"); return; }
       const { error } = await sb.rpc("delete_studio_card", { p_tenant_slug: TENANT_SLUG, p_card_number: no });
       if (error) { setPosStatus("Löschen fehlgeschlagen.", "err"); return; }
+      await writeAudit(no, "Karte gelöscht", 0);
       setPosStatus(`Karte #${no} gelöscht.`, "ok"); await loadCards();
     });
 
