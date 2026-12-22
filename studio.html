@@ -32,7 +32,7 @@
     }
     .app { width: 100%; max-width: 470px; display: flex; flex-direction: column; gap: 16px; }
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .topbar-left { display: flex; align-items: center; gap: 8px; }
     .pill {
       display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border-radius: 999px;
       border: 1px solid var(--border); background: var(--pill-bg); color: var(--text); font-size: 13.5px; font-weight: 700; text-decoration: none; cursor: pointer;
@@ -91,11 +91,11 @@
 <body>
   <main class="app">
     <div class="topbar">
-      <a class="pill" href="./index.html?v=64">← Start</a>
-      <div class="topbar-right">
-        <a class="pill" href="./kasse.html?v=64">Kasse</a>
-        <button class="pill" id="themeBtn" type="button">Hell / Dunkel</button>
+      <div class="topbar-left">
+        <a class="pill" href="./index.html?v=66">← Start</a>
+        <a class="pill" href="./kasse.html?v=66">Kasse</a>
       </div>
+      <button class="pill" id="themeBtn" type="button">Hell / Dunkel</button>
     </div>
 
     <section class="panel" id="loginPanel">
@@ -129,7 +129,7 @@
         </div>
         <label class="check-row">
           <input id="broadcastActiveInput" type="checkbox" checked />
-          <span>24/7 Live Broadcast auf Startseite aktiv</span>
+          <span>24/7 Kunden-Ticker auf Startseite aktiv</span>
         </label>
         <button class="btn" id="saveSettingsBtn" type="button">Studio-Einstellungen speichern</button>
         <p class="status" id="settingsStatus"></p>
@@ -258,9 +258,9 @@
 
     document.getElementById("sendBroadcastBtn").addEventListener("click", async () => {
       const v = getNormalizedValues();
-      const ok = await askConfirm("Lauftext senden?", `Broadcast-Text „${v.broadcast}“ jetzt senden und speichern?`);
+      const ok = await askConfirm("Ticker senden?", `Ticker-Text „${v.broadcast}“ jetzt senden und speichern?`);
       if (!ok) return;
-      await persistSettings("Broadcast");
+      await persistSettings("Ticker");
     });
 
     document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
