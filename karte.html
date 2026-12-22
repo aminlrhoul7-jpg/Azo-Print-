@@ -37,12 +37,13 @@
     }
     .app { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 14px; }
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .nav-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .pill {
       display: inline-flex; align-items: center; gap: 7px; padding: 9px 15px; border-radius: 999px;
       border: 1px solid var(--border); background: var(--pill-bg); backdrop-filter: blur(10px);
       color: var(--text); font-size: 12.5px; font-weight: 600; text-decoration: none; cursor: pointer;
     }
+    .theme-btn { width: 38px; height: 38px; padding: 0; justify-content: center; border-radius: 999px; }
+    .theme-btn svg { width: 17px; height: 17px; display: block; }
     .card {
       position: relative; overflow: hidden;
       background:
@@ -126,11 +127,8 @@
 <body>
   <main class="app">
     <div class="topbar">
-      <div class="nav-left">
-        <a class="pill" href="./index.html">← Start</a>
-        <a class="pill" href="./kasse.html">Kasse</a>
-      </div>
-      <button class="pill" id="themeBtn" type="button">Hell / Dunkel</button>
+      <a class="pill" href="./index.html">← Start</a>
+      <button class="pill theme-btn" id="themeBtn" type="button" aria-label="Theme wechseln" title="Theme wechseln"></button>
     </div>
 
     <section class="card">
@@ -189,10 +187,25 @@
     const STORAGE_KEY = `azo_card_${TENANT_SLUG}`;
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
+    const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>`;
+
     const themeBtn = document.getElementById("themeBtn");
-    function applyTheme(t) { document.documentElement.setAttribute("data-theme", t); localStorage.setItem("azo_theme", t); }
+    function renderThemeIcon(t) {
+      themeBtn.innerHTML = t === "dark" ? ICON_SUN : ICON_MOON;
+      const label = t === "dark" ? "Hell-Modus aktivieren" : "Dunkel-Modus aktivieren";
+      themeBtn.setAttribute("aria-label", label);
+      themeBtn.setAttribute("title", label);
+    }
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      localStorage.setItem("azo_theme", t);
+      renderThemeIcon(t);
+    }
     applyTheme(localStorage.getItem("azo_theme") || "dark");
-    themeBtn.addEventListener("click", () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+    themeBtn.addEventListener("click", () =>
+      applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark")
+    );
 
     const params = new URLSearchParams(location.search);
     const localCard = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch { return null; } })();
