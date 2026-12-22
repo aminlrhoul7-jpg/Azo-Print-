@@ -54,7 +54,7 @@
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
     .h2 { margin: 0; font-size: 18px; font-weight: 700; }
-    .row { display: flex; gap: 10px; }
+    .row { display: flex; gap: 10px; align-items: stretch; }
     .input, .textarea {
       width: 100%; min-width: 0; padding: 14px 16px; border-radius: 16px;
       border: 1px solid rgba(229, 190, 98, 0.24); background: var(--inset); color: var(--text); font-size: 15px; outline: none;
@@ -65,21 +65,35 @@
       background: linear-gradient(180deg, #fff3c9 0%, #e5be62 52%, #9d7116 100%);
       color: #161108; font-size: 15.5px; font-weight: 800; cursor: pointer;
     }
+    .btn.ghost { background: var(--inset); color: var(--text); border: 1px solid rgba(229, 190, 98, 0.28); font-weight: 700; width: auto; padding: 0 18px; white-space: nowrap; }
     .check-row { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
     .logs { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; }
     .log-item { padding: 11px 13px; border-radius: 14px; border: 1px solid rgba(229, 190, 98, 0.18); background: var(--inset); font-size: 13px; }
     .status { margin: 0; font-size: 13.5px; color: var(--muted); min-height: 18px; }
     .status.ok { color: var(--ok); }
     .status.err { color: var(--err); }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 50;
+    }
+    .modal-card {
+      width: 100%; max-width: 390px; background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
+      border: 1px solid var(--border); border-radius: 26px; padding: 22px 20px;
+      display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow);
+    }
+    .modal-title { margin: 0; font-size: 19px; font-weight: 800; }
+    .modal-text { margin: 0; font-size: 14.5px; color: var(--muted); line-height: 1.45; }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   </style>
 </head>
 <body>
   <main class="app">
     <div class="topbar">
-      <a class="pill" href="./index.html?v=61">← Start</a>
+      <a class="pill" href="./index.html?v=64">← Start</a>
       <div class="topbar-right">
-        <a class="pill" href="./kasse.html?v=61">Kasse</a>
+        <a class="pill" href="./kasse.html?v=64">Kasse</a>
         <button class="pill" id="themeBtn" type="button">Hell / Dunkel</button>
       </div>
     </div>
@@ -105,8 +119,14 @@
         </div>
         <input class="input" id="offerTitleInput" type="text" placeholder="10 Stempel = Prämie" />
         <textarea class="textarea" id="offerTextInput" placeholder="Angebotstext..."></textarea>
-        <input class="input" id="sloganInput" type="text" placeholder="DeinLaden-Slogan" />
-        <input class="input" id="broadcastInput" type="text" placeholder="24/7 Live Broadcast Lauftext..." />
+        <div class="row">
+          <input class="input" id="sloganInput" type="text" placeholder="DeinLaden-Slogan" />
+          <button class="btn ghost" id="sendSloganBtn" type="button">Senden</button>
+        </div>
+        <div class="row">
+          <input class="input" id="broadcastInput" type="text" placeholder="VIP-Stempelkarte mit automatischer Nummernvergabe und Kassen-Synchronisation." />
+          <button class="btn ghost" id="sendBroadcastBtn" type="button">Senden</button>
+        </div>
         <label class="check-row">
           <input id="broadcastActiveInput" type="checkbox" checked />
           <span>24/7 Live Broadcast auf Startseite aktiv</span>
@@ -133,10 +153,23 @@
     </div>
   </main>
 
+  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <h3 class="modal-title" id="confirmTitle">Bestätigung</h3>
+      <p class="modal-text" id="confirmText">Möchtest du fortfahren?</p>
+      <div class="modal-actions">
+        <button class="btn ghost" style="width:100%" id="confirmNoBtn" type="button">Nein</button>
+        <button class="btn" id="confirmYesBtn" type="button">Ja</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
     const TENANT_SLUG = "pilot-01";
+    const DEFAULT_SLOGAN = "DeinLaden-Slogan";
+    const DEFAULT_BROADCAST = "VIP-Stempelkarte mit automatischer Nummernvergabe und Kassen-Synchronisation.";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const themeBtn = document.getElementById("themeBtn");
@@ -144,7 +177,55 @@
     applyTheme(localStorage.getItem("azo_theme") || "dark");
     themeBtn.addEventListener("click", () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
 
+    function askConfirm(title, text) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById("confirmModal");
+        const yesBtn = document.getElementById("confirmYesBtn");
+        const noBtn = document.getElementById("confirmNoBtn");
+        document.getElementById("confirmTitle").textContent = title;
+        document.getElementById("confirmText").textContent = text;
+        modal.classList.remove("hidden");
+        const cleanup = (ans) => {
+          modal.classList.add("hidden");
+          yesBtn.removeEventListener("click", onYes);
+          noBtn.removeEventListener("click", onNo);
+          resolve(ans);
+        };
+        const onYes = () => cleanup(true);
+        const onNo = () => cleanup(false);
+        yesBtn.addEventListener("click", onYes);
+        noBtn.addEventListener("click", onNo);
+      });
+    }
+
     function setMsg(id, msg, type = "") { const el = document.getElementById(id); el.textContent = msg; el.className = `status ${type}`; }
+
+    function getNormalizedValues() {
+      const offerTitle = document.getElementById("offerTitleInput").value.trim() || "10 Stempel = Prämie";
+      const offerText = document.getElementById("offerTextInput").value.trim();
+      const rawSlogan = document.getElementById("sloganInput").value.trim();
+      const rawBroadcast = document.getElementById("broadcastInput").value.trim();
+      const slogan = (!rawSlogan || rawSlogan === DEFAULT_SLOGAN) ? DEFAULT_SLOGAN : rawSlogan;
+      const broadcast = (!rawBroadcast || rawBroadcast === DEFAULT_BROADCAST) ? DEFAULT_BROADCAST : rawBroadcast;
+      const broadcastActive = document.getElementById("broadcastActiveInput").checked;
+      return { offerTitle, offerText, slogan, broadcast, broadcastActive };
+    }
+
+    async function persistSettings(label) {
+      const v = getNormalizedValues();
+      const { error } = await sb.rpc("update_studio_settings", {
+        p_tenant_slug: TENANT_SLUG,
+        p_offer_title: v.offerTitle,
+        p_offer_text: v.offerText,
+        p_slogan: v.slogan,
+        p_broadcast_text: v.broadcast,
+        p_broadcast_active: v.broadcastActive
+      });
+      if (error) { setMsg("settingsStatus", error.message, "err"); return; }
+      document.getElementById("sloganInput").value = v.slogan;
+      document.getElementById("broadcastInput").value = v.broadcast;
+      setMsg("settingsStatus", `${label} gesendet & gespeichert.`, "ok");
+    }
 
     async function loadSettings() {
       const { data } = await sb.rpc("get_public_tenant_settings", { p_tenant_slug: TENANT_SLUG });
@@ -152,8 +233,8 @@
       if (!row) return;
       document.getElementById("offerTitleInput").value = row.out_offer_title || "10 Stempel = Prämie";
       document.getElementById("offerTextInput").value = row.out_offer_text || "";
-      document.getElementById("sloganInput").value = row.out_slogan || "DeinLaden-Slogan";
-      document.getElementById("broadcastInput").value = row.out_broadcast_text || "";
+      document.getElementById("sloganInput").value = row.out_slogan || DEFAULT_SLOGAN;
+      document.getElementById("broadcastInput").value = row.out_broadcast_text || DEFAULT_BROADCAST;
       document.getElementById("broadcastActiveInput").checked = row.out_broadcast_active !== false;
     }
 
@@ -168,17 +249,24 @@
     });
     document.getElementById("logoutBtn").addEventListener("click", async () => { await sb.auth.signOut(); await syncAuth(); });
 
+    document.getElementById("sendSloganBtn").addEventListener("click", async () => {
+      const v = getNormalizedValues();
+      const ok = await askConfirm("Slogan senden?", `Slogan „${v.slogan}“ jetzt senden und speichern?`);
+      if (!ok) return;
+      await persistSettings("Slogan");
+    });
+
+    document.getElementById("sendBroadcastBtn").addEventListener("click", async () => {
+      const v = getNormalizedValues();
+      const ok = await askConfirm("Lauftext senden?", `Broadcast-Text „${v.broadcast}“ jetzt senden und speichern?`);
+      if (!ok) return;
+      await persistSettings("Broadcast");
+    });
+
     document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
-      const { error } = await sb.rpc("update_studio_settings", {
-        p_tenant_slug: TENANT_SLUG,
-        p_offer_title: document.getElementById("offerTitleInput").value.trim(),
-        p_offer_text: document.getElementById("offerTextInput").value.trim(),
-        p_slogan: document.getElementById("sloganInput").value.trim(),
-        p_broadcast_text: document.getElementById("broadcastInput").value.trim(),
-        p_broadcast_active: document.getElementById("broadcastActiveInput").checked
-      });
-      if (error) { setMsg("settingsStatus", error.message, "err"); return; }
-      setMsg("settingsStatus", "Studio-Einstellungen gespeichert.", "ok");
+      const ok = await askConfirm("Einstellungen speichern?", "Alle Studio-Einstellungen jetzt speichern?");
+      if (!ok) return;
+      await persistSettings("Studio-Einstellungen");
     });
 
     document.getElementById("savePinBtn").addEventListener("click", async () => {
@@ -205,6 +293,8 @@
     });
 
     document.getElementById("delLogsBtn").addEventListener("click", async () => {
+      const ok = await askConfirm("Protokoll löschen?", "Alle Audit-Logs wirklich löschen?");
+      if (!ok) return;
       const pin = document.getElementById("auditPinInput").value.trim();
       const { data, error } = await sb.rpc("delete_audit_logs_with_pin", { p_tenant_slug: TENANT_SLUG, p_pin: pin });
       if (error) { setMsg("auditStatus", error.message, "err"); return; }
