@@ -3,244 +3,133 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>AZO Stempelkarte — Studio</title>
+  <title>AZO STUDIO</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #06070a; --surface: #11151e; --surface-2: #1a202d; --inset: rgba(5, 7, 12, 0.58);
-      --text: #f8f4eb; --muted: #b9b1a2; --gold: #e5be62; --gold-glow: rgba(229, 190, 98, 0.24);
-      --border: rgba(229, 190, 98, 0.36); --pill-bg: rgba(18, 22, 31, 0.88);
-      --ok: #34d399; --ok-bg: rgba(52, 211, 153, 0.14); --ok-border: rgba(52, 211, 153, 0.42);
-      --err: #f87171; --err-bg: rgba(248, 113, 113, 0.14); --err-border: rgba(248, 113, 113, 0.42);
-      --shadow: 0 28px 64px rgba(0, 0, 0, 0.62);
+      --bg: #070604; --surface: #12141c; --surface-2: #191d28; --inset: rgba(8, 10, 15, 0.76);
+      --text: #f7f3e8; --muted: #b8b09f; --gold: #e5be62; --gold-deep: #855e12;
+      --gold-glow: rgba(229, 190, 98, 0.16); --border: rgba(229, 190, 98, 0.34);
+      --pill-bg: rgba(18, 17, 15, 0.92); --ok: #34d399; --err: #f87171;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.68);
     }
     html[data-theme="light"] {
-      --bg: #eee7d8; --surface: #fffdf8; --surface-2: #f6f0e3; --inset: #e7decb;
-      --text: #16120c; --muted: #52483a; --gold: #9a7016; --gold-glow: rgba(154, 112, 22, 0.16);
-      --border: rgba(122, 88, 18, 0.38); --pill-bg: rgba(255, 253, 248, 0.92);
-      --ok: #0f766e; --ok-bg: rgba(15, 118, 110, 0.12); --ok-border: rgba(15, 118, 110, 0.4);
-      --err: #b91c1c; --err-bg: rgba(185, 28, 28, 0.1); --err-border: rgba(185, 28, 28, 0.38);
-      --shadow: 0 20px 44px rgba(24, 18, 8, 0.12);
+      --bg: #efe9dc; --surface: #fffdf8; --surface-2: #f6efe0; --inset: #ebe2ce;
+      --text: #17130d; --muted: #5a4f3f; --gold: #9a7016; --gold-deep: #664608;
+      --gold-glow: rgba(154, 112, 22, 0.14); --border: rgba(122, 88, 18, 0.34);
+      --pill-bg: rgba(255, 253, 248, 0.94); --ok: #0f766e; --err: #b91c1c;
+      --shadow: 0 18px 42px rgba(24, 18, 8, 0.12);
     }
     *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100dvh; overflow-x: clip; }
     body {
-      margin: 0; min-height: 100dvh; padding: 20px 14px 56px;
-      background: radial-gradient(ellipse 85% 42% at 50% 0%, var(--gold-glow), transparent 65%), var(--bg);
-      color: var(--text); font-family: "Inter", system-ui, sans-serif;
-      display: flex; justify-content: center; -webkit-font-smoothing: antialiased;
+      background: radial-gradient(ellipse 85% 32% at 50% 0%, var(--gold-glow), transparent 65%), var(--bg);
+      color: var(--text); font-family: "Inter", system-ui, -apple-system, sans-serif;
+      display: flex; justify-content: center; padding: 18px 14px 52px; -webkit-font-smoothing: antialiased;
     }
-    .app { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 14px; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .nav-left { display: flex; gap: 6px; }
+    .app { width: 100%; max-width: 470px; display: flex; flex-direction: column; gap: 16px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
     .pill {
-      display: inline-flex; align-items: center; gap: 7px; padding: 9px 15px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--pill-bg); color: var(--text);
-      font-size: 12.5px; font-weight: 600; text-decoration: none; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--pill-bg); color: var(--text); font-size: 13.5px; font-weight: 700; text-decoration: none; cursor: pointer;
     }
-    .theme-btn { width: 38px; height: 38px; padding: 0; justify-content: center; }
-    .theme-btn svg { width: 17px; height: 17px; }
     .panel {
-      background: linear-gradient(170deg, var(--surface-2) 0%, var(--surface) 100%);
-      border: 1px solid var(--border); border-radius: 28px; padding: 18px;
-      display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow);
+      position: relative; background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
+      border: 1px solid var(--border); border-radius: 30px; padding: 22px 18px;
+      display: flex; flex-direction: column; gap: 13px; box-shadow: var(--shadow);
     }
-    .head-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .brand { font-family: "Cormorant Garamond", Georgia, serif; font-size: 28px; color: var(--gold); margin: 0; }
-    .section-title { font-size: 14px; font-weight: 800; color: var(--gold); margin: 0; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .panel::before {
+      content: ""; position: absolute; inset: 6px; border-radius: 24px;
+      border: 1px solid rgba(229, 190, 98, 0.14); pointer-events: none;
+    }
+    .panel > * { position: relative; }
+    .head-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .brand {
+      margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 30px; font-weight: 700;
+      text-transform: uppercase; background: linear-gradient(180deg, #fff5cf 0%, var(--gold) 58%, var(--gold-deep) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .h2 { margin: 0; font-size: 18px; font-weight: 700; }
+    .row { display: flex; gap: 10px; }
     .input, .textarea {
-      width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border);
-      background: var(--inset); color: var(--text); font-size: 13.5px; font-family: inherit; outline: none;
+      width: 100%; min-width: 0; padding: 14px 16px; border-radius: 16px;
+      border: 1px solid rgba(229, 190, 98, 0.24); background: var(--inset); color: var(--text); font-size: 15px; outline: none;
     }
-    .textarea { min-height: 92px; resize: vertical; }
+    .textarea { min-height: 76px; resize: vertical; font-family: inherit; }
     .btn {
-      padding: 11px 14px; border-radius: 14px; border: 1px solid var(--border);
-      background: var(--surface-2); color: var(--text); font-size: 12.5px; font-weight: 700; cursor: pointer;
+      width: 100%; padding: 15px 18px; border-radius: 16px; border: 1px solid rgba(255, 243, 201, 0.35);
+      background: linear-gradient(180deg, #fff3c9 0%, #e5be62 52%, #9d7116 100%);
+      color: #161108; font-size: 15.5px; font-weight: 800; cursor: pointer;
     }
-    html[data-theme="light"] .btn { background: #fffdf8; }
-    .btn-gold {
-      background: linear-gradient(180deg, #fff3c9 0%, #e5be62 55%, #9a6e16 100%);
-      color: #151008; border: 1px solid #7c560d; font-weight: 800;
-    }
-    .btn-danger { border-color: var(--err-border); color: var(--err); background: var(--err-bg); }
-    .check-row {
-      display: flex; align-items: center; gap: 10px; padding: 11px 13px; border-radius: 14px;
-      background: var(--inset); border: 1px solid var(--border); font-size: 13px; font-weight: 600;
-    }
-    .kpi-box {
-      padding: 12px 14px; border-radius: 16px; background: var(--inset); border: 1px solid var(--border);
-      display: flex; flex-direction: column; gap: 3px;
-    }
-    .meta { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.4; }
-    .status { font-size: 12.5px; color: var(--muted); margin: 0; min-height: 18px; word-break: break-word; }
+    .btn.ghost { background: var(--inset); color: var(--text); border: 1px solid rgba(229, 190, 98, 0.24); font-weight: 600; }
+    .check-row { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
+    .logs { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; }
+    .log-item { padding: 11px 13px; border-radius: 14px; border: 1px solid rgba(229, 190, 98, 0.18); background: var(--inset); font-size: 13px; }
+    .status { margin: 0; font-size: 13.5px; color: var(--muted); min-height: 18px; }
     .status.ok { color: var(--ok); }
     .status.err { color: var(--err); }
-    .hidden { display: none !important; }
-
-    /* Audit-Karten im Kategorien-Layout */
-    .audit-content { display: flex; flex-direction: column; gap: 12px; }
-    .audit-list { display: flex; flex-direction: column; gap: 10px; max-height: 420px; overflow-y: auto; padding-right: 2px; }
-    .audit-card {
-      border-radius: 18px; padding: 12px 14px; background: var(--inset);
-      border: 1px solid var(--border); border-left: 4px solid var(--gold);
-      display: flex; flex-direction: column; gap: 9px;
-    }
-    .audit-card.plus { border-left-color: var(--ok); background: linear-gradient(135deg, var(--ok-bg), var(--inset) 55%); }
-    .audit-card.minus { border-left-color: var(--err); background: linear-gradient(135deg, var(--err-bg), var(--inset) 55%); }
-    .audit-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .audit-head-title { font-size: 13.5px; font-weight: 800; color: var(--text); }
-    .badge {
-      padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
-      border: 1px solid var(--border); color: var(--gold); background: rgba(229, 190, 98, 0.12);
-      white-space: nowrap;
-    }
-    .badge.plus { color: var(--ok); border-color: var(--ok-border); background: var(--ok-bg); }
-    .badge.minus { color: var(--err); border-color: var(--err-border); background: var(--err-bg); }
-    .audit-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 7px 10px;
-      padding-top: 7px; border-top: 1px solid rgba(229, 190, 98, 0.16);
-    }
-    .audit-field { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-    .audit-label {
-      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
-      color: var(--muted);
-    }
-    .audit-val { font-size: 12px; font-weight: 600; color: var(--text); word-break: break-word; }
-    .del-box {
-      padding: 12px 14px; border-radius: 16px;
-      background: var(--inset); border: 1px solid var(--err-border);
-      display: flex; flex-direction: column; gap: 2px;
-    }
-    .del-box strong { font-size: 12.5px; color: var(--err); }
-    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
-    .filter-btn {
-      padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--inset); color: var(--muted); font-size: 11.5px; font-weight: 700; cursor: pointer;
-    }
-    .filter-btn.active { background: var(--gold); color: #151008; border-color: var(--gold); }
-    details.pin-change {
-      border: 1px solid var(--border); border-radius: 16px; padding: 10px 12px; background: var(--inset);
-    }
-    details.pin-change summary {
-      font-size: 12.5px; font-weight: 700; color: var(--gold); cursor: pointer; list-style: none;
-    }
-    details.pin-change summary::-webkit-details-marker { display: none; }
-    details.pin-change .inner { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
   <main class="app">
     <div class="topbar">
-      <div class="nav-left">
-        <a class="pill" href="./index.html">← Start</a>
-        <a class="pill" href="./kasse.html">Kasse</a>
+      <a class="pill" href="./index.html?v=60">← Start</a>
+      <div class="topbar-right">
+        <a class="pill" href="./kasse.html?v=60">Kasse</a>
+        <button class="pill" id="themeBtn" type="button">Hell / Dunkel</button>
       </div>
-      <button class="pill theme-btn" id="themeBtn" type="button" aria-label="Theme wechseln"></button>
     </div>
 
     <section class="panel" id="loginPanel">
       <div class="head-row">
         <h1 class="brand">AZO STUDIO</h1>
-        <span class="meta">Login</span>
+        <span style="color:var(--muted)">Login</span>
       </div>
-      <input class="input" id="emailInput" type="email" autocomplete="email" placeholder="E-Mail (Studio)" />
-      <input class="input" id="passwordInput" type="password" autocomplete="current-password" placeholder="Passwort" />
-      <button class="btn btn-gold" id="loginBtn" type="button">Einloggen</button>
+      <form style="display:flex;flex-direction:column;gap:12px" id="loginForm">
+        <input class="input" id="emailInput" type="email" autocomplete="email" required placeholder="E-Mail (Studio)" />
+        <input class="input" id="passwordInput" type="password" autocomplete="current-password" required placeholder="Passwort" />
+        <button class="btn" type="submit">Einloggen</button>
+      </form>
       <p class="status" id="loginStatus"></p>
     </section>
 
-    <div id="studioApp" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+    <div class="hidden" id="studioWorkspace" style="display:flex;flex-direction:column;gap:16px">
       <section class="panel">
         <div class="head-row">
-          <h2 class="section-title">24/7 Live-Slogan</h2>
+          <h1 class="brand">AZO STUDIO</h1>
           <button class="pill" id="logoutBtn" type="button">Logout</button>
         </div>
-        <div class="row">
-          <input class="input" id="live24Input" type="text" maxlength="60" placeholder="z. B. DEIN LADEN" style="flex:1;min-width:160px;" />
-          <button class="btn btn-gold" id="saveLive24Btn" type="button">Speichern</button>
-        </div>
-      </section>
-
-      <section class="panel">
-        <div class="head-row">
-          <h2 class="section-title">Ohne Stempel seit 14+ Tagen</h2>
-          <button class="pill" id="refreshSummaryBtn" type="button">↻ Aktualisieren</button>
-        </div>
-        <div class="kpi-box">
-          <strong id="inactiveCount">0 Karten</strong>
-          <p class="meta" id="inactiveNumbers">Keine Karten seit 14+ Tagen ohne Stempel.</p>
-        </div>
-      </section>
-
-      <section class="panel">
-        <h2 class="section-title">Broadcast senden</h2>
-        <select class="input" id="bcGroupSelect">
-          <option value="inactive_14d">Ohne Stempel seit 14+ Tagen</option>
-          <option value="all">Alle Karten</option>
-        </select>
-        <input class="input" id="bcTitleInput" type="text" maxlength="80" value="10 Stempel = Prämie" />
-        <textarea class="textarea" id="bcMessageInput">Schon ab einem Einkaufswert von 5 € veredeln wir deinen Besuch mit einem Stempel.</textarea>
-        <div class="row">
-          <input class="input" id="bcCtaInput" type="text" maxlength="40" value="Jetzt Stempel sichern" style="flex:1;min-width:150px;" />
-          <input class="input" id="bcUrlInput" type="text" maxlength="120" value="./index.html" style="flex:1;min-width:120px;" />
-        </div>
-        <label class="check-row" for="bcActiveCheckbox">
-          <input id="bcActiveCheckbox" type="checkbox" checked />
-          <span>Broadcast dauerhaft aktiv</span>
+        <input class="input" id="offerTitleInput" type="text" placeholder="10 Stempel = Prämie" />
+        <textarea class="textarea" id="offerTextInput" placeholder="Angebotstext..."></textarea>
+        <input class="input" id="sloganInput" type="text" placeholder="DeinLaden-Slogan" />
+        <input class="input" id="broadcastInput" type="text" placeholder="24/7 Live Broadcast Lauftext..." />
+        <label class="check-row">
+          <input id="broadcastActiveInput" type="checkbox" checked />
+          <span>24/7 Live Broadcast auf Startseite aktiv</span>
         </label>
-        <button class="btn btn-gold" id="sendBroadcastBtn" type="button">Broadcast senden</button>
-        <p class="status" id="studioStatus"></p>
+        <button class="btn" id="saveSettingsBtn" type="button">Studio-Einstellungen speichern</button>
+        <p class="status" id="settingsStatus"></p>
       </section>
 
-      <section class="panel" id="auditPanel">
-        <div class="head-row">
-          <h2 class="section-title">Audit</h2>
-          <span class="meta" id="auditBadgeState">Gesperrt</span>
+      <section class="panel">
+        <h2 class="h2">Audit-PIN & Protokoll</h2>
+        <div class="row">
+          <input class="input" id="curPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Aktueller PIN" />
+          <input class="input" id="newPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Neuer 4-stellig. PIN" />
+          <button class="pill" id="savePinBtn" type="button">PIN setzen</button>
         </div>
-
-        <div id="auditLockBox" class="row">
-          <input class="input" id="auditPinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4-stelliger PIN" style="flex:1;min-width:150px;" />
-          <button class="btn btn-gold" id="unlockAuditBtn" type="button">Entsperren</button>
+        <div class="row">
+          <input class="input" id="auditPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="PIN für Protokoll" />
+          <button class="pill" id="loadLogsBtn" type="button">Laden</button>
+          <button class="pill" id="delLogsBtn" type="button">Löschen</button>
         </div>
-
+        <div class="logs" id="logsList"></div>
         <p class="status" id="auditStatus"></p>
-
-        <div id="auditUnlockedBox" class="audit-content hidden">
-          <div class="row">
-            <button class="btn" id="refreshAuditBtn" type="button">↻ Laden</button>
-            <button class="btn" id="exportAuditCsvBtn" type="button" style="flex:1;">CSV</button>
-            <button class="btn" id="shareAuditBtn" type="button" style="flex:1;">Teilen</button>
-            <button class="btn btn-danger" id="deleteAuditBtn" type="button">Löschen</button>
-          </div>
-
-          <details class="pin-change">
-            <summary>4-stelligen PIN ändern</summary>
-            <div class="inner">
-              <div class="row">
-                <input class="input" id="currentPinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Aktueller PIN" style="flex:1;min-width:110px;" />
-                <input class="input" id="newPinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="Neuer PIN" style="flex:1;min-width:110px;" />
-              </div>
-              <button class="btn btn-gold" id="savePinBtn" type="button">PIN speichern</button>
-            </div>
-          </details>
-
-          <div class="del-box" id="lastDeletionBox">
-            <strong id="lastDeletionTitle">Letzte Löschung: keine</strong>
-            <p class="meta" id="lastDeletionMeta">Noch keine Audit-Einträge gelöscht.</p>
-          </div>
-
-          <div class="filter-row">
-            <button class="filter-btn active" data-filter="all" type="button">Alle</button>
-            <button class="filter-btn" data-filter="plus" type="button">+1</button>
-            <button class="filter-btn" data-filter="minus" type="button">-</button>
-            <button class="filter-btn" data-filter="system" type="button">System / PIN</button>
-          </div>
-
-          <div class="audit-list" id="auditList"></div>
-        </div>
       </section>
     </div>
   </main>
@@ -251,277 +140,88 @@
     const TENANT_SLUG = "pilot-01";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
-    const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>`;
     const themeBtn = document.getElementById("themeBtn");
-    function applyTheme(t) {
-      document.documentElement.setAttribute("data-theme", t);
-      localStorage.setItem("azo_theme", t);
-      themeBtn.innerHTML = t === "dark" ? ICON_SUN : ICON_MOON;
-    }
+    function applyTheme(t) { document.documentElement.setAttribute("data-theme", t); localStorage.setItem("azo_theme", t); }
     applyTheme(localStorage.getItem("azo_theme") || "dark");
     themeBtn.addEventListener("click", () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
 
-    let auditRows = [];
-    let verifiedPin = "";
-    let auditFilter = "all";
+    function setMsg(id, msg, type = "") { const el = document.getElementById(id); el.textContent = msg; el.className = `status ${type}`; }
 
-    const digitsOnly = (v) => String(v || "").replace(/\D/g, "").slice(0, 4);
-    const pin4 = (v) => /^\d{4}$/.test(digitsOnly(v));
-    const setStatus = (m, t = "") => { const e = document.getElementById("studioStatus"); e.textContent = m; e.className = `status ${t}`; };
-    const setAuditStatus = (m, t = "") => { const e = document.getElementById("auditStatus"); e.textContent = m; e.className = `status ${t}`; };
-
-    ["auditPinInput", "currentPinInput", "newPinInput"].forEach((id) => {
-      const el = document.getElementById(id);
-      el.addEventListener("input", () => { el.value = digitsOnly(el.value); });
-    });
-
-    function setAuditUnlockedUi(unlocked) {
-      document.getElementById("auditLockBox").classList.toggle("hidden", unlocked);
-      document.getElementById("auditUnlockedBox").classList.toggle("hidden", !unlocked);
-      document.getElementById("auditBadgeState").textContent = unlocked ? "Entsperrt" : "Gesperrt";
-      if (!unlocked) {
-        verifiedPin = "";
-        auditRows = [];
-        document.getElementById("auditPinInput").value = "";
-        document.getElementById("auditList").innerHTML = "";
-        setAuditStatus("");
-      }
+    async function loadSettings() {
+      const { data } = await sb.rpc("get_public_tenant_settings", { p_tenant_slug: TENANT_SLUG });
+      const row = Array.isArray(data) ? data[0] : data;
+      if (!row) return;
+      document.getElementById("offerTitleInput").value = row.out_offer_title || "10 Stempel = Prämie";
+      document.getElementById("offerTextInput").value = row.out_offer_text || "";
+      document.getElementById("sloganInput").value = row.out_slogan || "DeinLaden-Slogan";
+      document.getElementById("broadcastInput").value = row.out_broadcast_text || "";
+      document.getElementById("broadcastActiveInput").checked = row.out_broadcast_active !== false;
     }
 
-    function escapeHtml(s) {
-      return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    }
-
-    function formatDeltaBadge(delta) {
-      const d = Number(delta || 0);
-      if (d > 0) return d === 1 ? "+1" : `+${d}`;
-      if (d < 0) return d === -1 ? "-" : `${d}`;
-      return "Info";
-    }
-
-    function renderAudit() {
-      const box = document.getElementById("auditList");
-      const filtered = auditRows.filter((r) => {
-        const d = Number(r.delta || 0);
-        if (auditFilter === "plus") return d > 0;
-        if (auditFilter === "minus") return d < 0;
-        if (auditFilter === "system") return d === 0;
-        return true;
-      });
-      if (!filtered.length) {
-        box.innerHTML = `<p class="meta">Keine Einträge in dieser Kategorie.</p>`;
-        return;
-      }
-      box.innerHTML = filtered.map((r) => {
-        const d = Number(r.delta || 0);
-        const cls = d > 0 ? "plus" : d < 0 ? "minus" : "";
-        const badgeText = formatDeltaBadge(d);
-        const whenStr = new Date(r.created_at).toLocaleString("de-DE");
-        const whoStr = r.actor_email || "System";
-        const whereStr = r.source || "Kasse";
-        const whatStr = r.details ? `${r.action} (${r.details})` : (r.action || "-");
-        return `
-          <div class="audit-card ${cls}">
-            <div class="audit-top">
-              <span class="audit-head-title">#${escapeHtml(r.card_number)} · ${escapeHtml(r.action)}</span>
-              <span class="badge ${cls}">${badgeText}</span>
-            </div>
-            <div class="audit-grid">
-              <div class="audit-field">
-                <span class="audit-label">Wer</span>
-                <span class="audit-val">${escapeHtml(whoStr)}</span>
-              </div>
-              <div class="audit-field">
-                <span class="audit-label">Wann</span>
-                <span class="audit-val">${escapeHtml(whenStr)}</span>
-              </div>
-              <div class="audit-field">
-                <span class="audit-label">Bereich</span>
-                <span class="audit-val">${escapeHtml(whereStr)}</span>
-              </div>
-              <div class="audit-field">
-                <span class="audit-label">Was</span>
-                <span class="audit-val">${escapeHtml(whatStr)}</span>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    document.querySelectorAll(".filter-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        auditFilter = btn.dataset.filter;
-        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.toggle("active", b === btn));
-        renderAudit();
-      });
-    });
-
-    async function loadDeletionInfo() {
-      const { data } = await sb
-        .from("audit_deletions")
-        .select("*")
-        .eq("tenant_slug", TENANT_SLUG)
-        .order("deleted_at", { ascending: false })
-        .limit(1);
-      const lastDel = Array.isArray(data) ? data[0] : null;
-      if (lastDel) {
-        document.getElementById("lastDeletionTitle").textContent = `Zuletzt gelöscht von: ${lastDel.deleted_by_email}`;
-        document.getElementById("lastDeletionMeta").textContent =
-          `${lastDel.deleted_rows_count} Einträge am ${new Date(lastDel.deleted_at).toLocaleString("de-DE")}`;
-      } else {
-        document.getElementById("lastDeletionTitle").textContent = "Letzte Löschung: keine";
-        document.getElementById("lastDeletionMeta").textContent = "Noch keine Audit-Einträge gelöscht.";
-      }
-    }
-
-    async function loadAuditWithPin(pin) {
-      const clean = digitsOnly(pin);
-      if (!pin4(clean)) { setAuditStatus("Bitte 4-stelligen PIN eingeben.", "err"); return false; }
-      const { data, error } = await sb.rpc("get_audit_logs_with_pin", { p_tenant_slug: TENANT_SLUG, p_pin: clean });
-      if (error) {
-        setAuditUnlockedUi(false);
-        setAuditStatus(error.message, "err");
-        return false;
-      }
-      verifiedPin = clean;
-      auditRows = Array.isArray(data) ? data : [];
-      setAuditUnlockedUi(true);
-      renderAudit();
-      await loadDeletionInfo();
-      setAuditStatus(`Audit entsperrt (${auditRows.length} Einträge).`, "ok");
-      return true;
-    }
-
-    async function loadSummary() {
-      const [{ data: live }, { data: summary }] = await Promise.all([
-        sb.rpc("get_studio_live24", { p_tenant_slug: TENANT_SLUG }),
-        sb.rpc("get_inactive_14d_summary", { p_tenant_slug: TENANT_SLUG })
-      ]);
-      const liveRow = Array.isArray(live) ? live[0] : live;
-      if (liveRow?.text) document.getElementById("live24Input").value = liveRow.text;
-      const sumRow = Array.isArray(summary) ? summary[0] : summary;
-      const count = Number(sumRow?.count ?? 0);
-      document.getElementById("inactiveCount").textContent = `${count} Karten`;
-      document.getElementById("inactiveNumbers").textContent = count
-        ? `Nummern: ${(sumRow.card_numbers || []).join(", ")}`
-        : "Keine Karten seit 14+ Tagen ohne Stempel.";
-    }
-
-    function buildAuditCsv() {
-      const header = "Karte;Aktion;Buchung;Wer;Wann;Bereich;Was";
-      const lines = auditRows.map((r) =>
-        `"${r.card_number}";"${r.action}";"${formatDeltaBadge(r.delta)}";"${r.actor_email || ""}";"${r.created_at}";"${r.source || ""}";"${r.details || ""}"`
-      );
-      return [header, ...lines].join("\n");
-    }
-
-    document.getElementById("loginBtn").addEventListener("click", async () => {
-      const st = document.getElementById("loginStatus"); st.textContent = "Melde an…";
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
       const { error } = await sb.auth.signInWithPassword({
         email: document.getElementById("emailInput").value.trim(),
         password: document.getElementById("passwordInput").value
       });
-      if (error) { st.textContent = error.message; st.className = "status err"; return; }
-      st.textContent = ""; document.getElementById("passwordInput").value = ""; await checkSession();
+      if (error) { setMsg("loginStatus", error.message, "err"); return; }
+      await syncAuth();
     });
+    document.getElementById("logoutBtn").addEventListener("click", async () => { await sb.auth.signOut(); await syncAuth(); });
 
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      setAuditUnlockedUi(false);
-      await sb.auth.signOut();
-      await checkSession();
-    });
-
-    document.getElementById("refreshSummaryBtn").addEventListener("click", loadSummary);
-    document.getElementById("refreshAuditBtn").addEventListener("click", () => loadAuditWithPin(verifiedPin));
-
-    document.getElementById("saveLive24Btn").addEventListener("click", async () => {
-      const text = document.getElementById("live24Input").value.trim();
-      const { error } = await sb.rpc("save_studio_live24", { p_tenant_slug: TENANT_SLUG, p_text: text });
-      if (error) { setStatus(error.message, "err"); return; }
-      await sb.rpc("log_audit_entry", { p_tenant_slug: TENANT_SLUG, p_card_number: "LIVE", p_action: "Live-Slogan geändert", p_delta: 0, p_source: "Studio", p_details: text });
-      setStatus("Gespeichert.", "ok");
-      if (verifiedPin) await loadAuditWithPin(verifiedPin);
-    });
-
-    document.getElementById("sendBroadcastBtn").addEventListener("click", async () => {
-      const active = document.getElementById("bcActiveCheckbox").checked;
-      const title = document.getElementById("bcTitleInput").value.trim();
-      const message = document.getElementById("bcMessageInput").value.trim();
-      const group = document.getElementById("bcGroupSelect").value;
-      const ctaText = document.getElementById("bcCtaInput").value.trim() || "Jetzt Stempel sichern";
-      const ctaUrl = document.getElementById("bcUrlInput").value.trim() || "./index.html";
-      const { error } = await sb.rpc("save_studio_broadcast", {
-        p_tenant_slug: TENANT_SLUG, p_group: group, p_title: title, p_message: message,
-        p_cta_text: ctaText, p_cta_url: ctaUrl, p_active: active
+    document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
+      const { error } = await sb.rpc("update_studio_settings", {
+        p_tenant_slug: TENANT_SLUG,
+        p_offer_title: document.getElementById("offerTitleInput").value.trim(),
+        p_offer_text: document.getElementById("offerTextInput").value.trim(),
+        p_slogan: document.getElementById("sloganInput").value.trim(),
+        p_broadcast_text: document.getElementById("broadcastInput").value.trim(),
+        p_broadcast_active: document.getElementById("broadcastActiveInput").checked
       });
-      if (error) { setStatus(error.message, "err"); return; }
-      await sb.rpc("log_audit_entry", { p_tenant_slug: TENANT_SLUG, p_card_number: "BC", p_action: "Broadcast gesendet", p_delta: 0, p_source: "Studio", p_details: title });
-      setStatus("Gesendet.", "ok");
-      if (verifiedPin) await loadAuditWithPin(verifiedPin);
-    });
-
-    document.getElementById("unlockAuditBtn").addEventListener("click", () => {
-      loadAuditWithPin(document.getElementById("auditPinInput").value);
+      if (error) { setMsg("settingsStatus", error.message, "err"); return; }
+      setMsg("settingsStatus", "Studio-Einstellungen gespeichert.", "ok");
     });
 
     document.getElementById("savePinBtn").addEventListener("click", async () => {
-      const curPin = digitsOnly(document.getElementById("currentPinInput").value) || verifiedPin;
-      const newPin = digitsOnly(document.getElementById("newPinInput").value);
-      if (!pin4(newPin)) { setAuditStatus("Neuer PIN muss 4 Ziffern haben.", "err"); return; }
       const { error } = await sb.rpc("set_or_change_audit_pin", {
-        p_tenant_slug: TENANT_SLUG, p_current_pin: curPin || null, p_new_pin: newPin
+        p_tenant_slug: TENANT_SLUG,
+        p_current_pin: document.getElementById("curPinInput").value.trim(),
+        p_new_pin: document.getElementById("newPinInput").value.trim()
       });
-      if (error) { setAuditStatus(error.message, "err"); return; }
-      document.getElementById("currentPinInput").value = "";
+      if (error) { setMsg("auditStatus", error.message, "err"); return; }
+      document.getElementById("curPinInput").value = "";
       document.getElementById("newPinInput").value = "";
-      await loadAuditWithPin(newPin);
-      setAuditStatus("PIN geändert.", "ok");
+      setMsg("auditStatus", "Audit-PIN gespeichert.", "ok");
     });
 
-    document.getElementById("exportAuditCsvBtn").addEventListener("click", () => {
-      if (!verifiedPin) return;
-      const blob = new Blob([buildAuditCsv()], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = `azo-audit-${TENANT_SLUG}.csv`; a.click();
-      URL.revokeObjectURL(url);
-      setAuditStatus("CSV heruntergeladen.", "ok");
+    document.getElementById("loadLogsBtn").addEventListener("click", async () => {
+      const pin = document.getElementById("auditPinInput").value.trim();
+      const { data, error } = await sb.rpc("get_audit_logs_with_pin", { p_tenant_slug: TENANT_SLUG, p_pin: pin });
+      if (error) { setMsg("auditStatus", error.message, "err"); return; }
+      const rows = data || [];
+      document.getElementById("logsList").innerHTML = rows.length
+        ? rows.map((r) => `<div class="log-item"><strong>#${r.card_number}</strong> · ${r.action} (${r.source})<br><span style="color:var(--muted)">${r.details || ""}</span></div>`).join("")
+        : `<p style="color:var(--muted);margin:0">Keine Einträge.</p>`;
+      setMsg("auditStatus", `${rows.length} Einträge geladen.`, "ok");
     });
 
-    document.getElementById("shareAuditBtn").addEventListener("click", async () => {
-      if (!verifiedPin) return;
-      const text = buildAuditCsv();
-      if (navigator.share) { await navigator.share({ title: "AZO Audit", text }); }
-      else { await navigator.clipboard.writeText(text); }
-      setAuditStatus("Audit geteilt.", "ok");
+    document.getElementById("delLogsBtn").addEventListener("click", async () => {
+      const pin = document.getElementById("auditPinInput").value.trim();
+      const { data, error } = await sb.rpc("delete_audit_logs_with_pin", { p_tenant_slug: TENANT_SLUG, p_pin: pin });
+      if (error) { setMsg("auditStatus", error.message, "err"); return; }
+      const count = Array.isArray(data) ? data[0]?.deleted_count ?? 0 : 0;
+      document.getElementById("logsList").innerHTML = "";
+      setMsg("auditStatus", `${count} Logs gelöscht.`, "ok");
     });
 
-    document.getElementById("deleteAuditBtn").addEventListener("click", async () => {
-      if (!verifiedPin) return;
-      const { data, error } = await sb.rpc("delete_audit_logs_with_pin", { p_tenant_slug: TENANT_SLUG, p_pin: verifiedPin });
-      if (error) { setAuditStatus(error.message, "err"); return; }
-      const row = Array.isArray(data) ? data[0] : data;
-      auditRows = [];
-      renderAudit();
-      await loadDeletionInfo();
-      setAuditStatus(`Gelöscht (${row?.deleted_count ?? 0}) von ${row?.deleted_by || "Account"}.`, "ok");
-    });
-
-    async function checkSession() {
+    async function syncAuth() {
       const { data: { session } } = await sb.auth.getSession();
       const loggedIn = Boolean(session);
       document.getElementById("loginPanel").classList.toggle("hidden", loggedIn);
-      document.getElementById("studioApp").classList.toggle("hidden", !loggedIn);
-      if (loggedIn) {
-        await loadSummary();
-      } else {
-        setAuditUnlockedUi(false);
-      }
+      document.getElementById("studioWorkspace").classList.toggle("hidden", !loggedIn);
+      if (loggedIn) await loadSettings();
     }
-    sb.auth.onAuthStateChange(checkSession);
-    checkSession();
+    syncAuth();
   </script>
 </body>
 </html>
