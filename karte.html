@@ -157,7 +157,7 @@
 
     const normCardNo = (v) => {
       const d = String(v || "").replace(/\D/g, "");
-      return d ? d.padStart(4, "0") : "0001";
+      return d ? d.padStart(4, "0") : "";
     };
 
     function renderStamps(stamps) {
@@ -178,8 +178,14 @@
       el.className = `status ${type}`;
     }
 
-    async function loadCard(rawNo) {
+    async function loadCard(rawNo, { fallbackClaim = false } = {}) {
       const no = normCardNo(rawNo);
+      if (!no || no === "0000") {
+        if (fallbackClaim) return claimNewCard();
+        setStatus("Bitte gültige Kartennummer eingeben.", "err");
+        return;
+      }
+
       document.getElementById("cardNoLabel").textContent = `#${no}`;
       document.getElementById("lookupInput").value = no;
       setStatus("Lade Karte…");
@@ -191,6 +197,7 @@
       const row = Array.isArray(data) ? data[0] : data;
 
       if (error || !row) {
+        if (fallbackClaim) return claimNewCard();
         renderStamps(0);
         document.getElementById("holderLabel").textContent = "Kunde: —";
         document.getElementById("redeemedLabel").textContent = "Eingelöst: 0";
@@ -198,20 +205,55 @@
         return;
       }
 
+      localStorage.setItem("azo_last_card", row.card_number);
       renderStamps(row.stamps);
       document.getElementById("holderLabel").textContent = `Kunde: ${row.holder_name || "VIP-Gast"}`;
       document.getElementById("redeemedLabel").textContent = `Eingelöst: ${Number(row.redeemed_count || 0)}`;
       setStatus("Aktueller Stand geladen.", "ok");
     }
 
+    async function claimNewCard() {
+      setStatus("Erstelle neue Stempelkarte…");
+      const { data, error } = await sb.rpc("claim_next_public_card", {
+        p_tenant_slug: TENANT_SLUG,
+        p_holder_name: "VIP-Gast"
+      });
+      const row = Array.isArray(data) ? data[0] : data;
+
+      if (error || !row) {
+        renderStamps(0);
+        document.getElementById("holderLabel").textContent = "Kunde: —";
+        document.getElementById("redeemedLabel").textContent = "Eingelöst: 0";
+        setStatus(error?.message || "Karte konnte nicht erstellt werden.", "err");
+        return;
+      }
+
+      localStorage.setItem("azo_last_card", row.card_number);
+      document.getElementById("cardNoLabel").textContent = `#${row.card_number}`;
+      document.getElementById("lookupInput").value = row.card_number;
+      renderStamps(row.stamps);
+      document.getElementById("holderLabel").textContent = `Kunde: ${row.holder_name || "VIP-Gast"}`;
+      document.getElementById("redeemedLabel").textContent = `Eingelöst: ${Number(row.redeemed_count || 0)}`;
+      setStatus(`Neue Karte #${row.card_number} zugewiesen.`, "ok");
+    }
+
     document.getElementById("lookupForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      loadCard(document.getElementById("lookupInput").value);
+      loadCard(document.getElementById("lookupInput").value, { fallbackClaim: false });
     });
 
     const params = new URLSearchParams(location.search);
-    const initialNo = normCardNo(params.get("card") || params.get("nr") || localStorage.getItem("azo_last_card") || "0001");
-    loadCard(initialNo);
+    const explicitNo = params.get("card") || params.get("nr");
+    if (explicitNo) {
+      loadCard(explicitNo, { fallbackClaim: false });
+    } else {
+      const savedNo = localStorage.getItem("azo_last_card");
+      if (savedNo) {
+        loadCard(savedNo, { fallbackClaim: true });
+      } else {
+        claimNewCard();
+      }
+    }
   </script>
 </body>
 </html>
