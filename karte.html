@@ -68,9 +68,8 @@
     .subtitle { margin: 0; font-size: 13.5px; color: var(--muted); }
     .badge {
       padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
-      border: 1px solid var(--border); background: var(--inset); color: var(--gold); white-space: nowrap;
+      border: 1px solid var(--border); background: var(--inset); color: var(--ok); white-space: nowrap;
     }
-    .badge.bound { color: var(--ok); border-color: rgba(52, 211, 153, 0.45); }
     .meta-bar {
       padding: 13px 16px; border-radius: 18px; background: var(--inset);
       border: 1px solid rgba(229, 190, 98, 0.24);
@@ -135,16 +134,15 @@
     .status { margin: 0; font-size: 13px; color: var(--muted); min-height: 16px; }
     .status.ok { color: var(--ok); }
     .status.err { color: var(--err); }
-    .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <main class="app">
     <div class="topbar">
       <div class="nav-group">
-        <a class="pill" href="./index.html?v=75">← Start</a>
-        <a class="pill" href="./kasse.html?v=75">Kasse</a>
-        <a class="pill" href="./studio.html?v=75">Studio</a>
+        <a class="pill" href="./index.html?v=76">← Start</a>
+        <a class="pill" href="./kasse.html?v=76">Kasse</a>
+        <a class="pill" href="./studio.html?v=76">Studio</a>
       </div>
       <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
     </div>
@@ -158,7 +156,7 @@
         <h1 class="title" id="cardHeaderTitle">AZO STEMPELKARTE</h1>
         <div class="sub-row">
           <p class="subtitle">Aktuell mit Kasse synchronisiert.</p>
-          <span class="badge bound" id="bindBadge">Gebunden</span>
+          <span class="badge" id="bindBadge">Aktiv</span>
         </div>
       </div>
 
@@ -242,26 +240,23 @@
         ? `${clean} · STEMPELKARTE`
         : "AZO STEMPELKARTE";
     }
-    function cleanUrl() {
+    // Nummer dauerhaft in die URL schreiben, damit Home-Bildschirm immer exakt diese Karte öffnet
+    function pinCardInUrl(cardNumber) {
+      if (!cardNumber) return;
       const url = new URL(window.location.href);
-      url.searchParams.delete("card");
       url.searchParams.delete("new");
-      url.searchParams.set("v", "75");
+      url.searchParams.set("card", cardNumber);
+      url.searchParams.set("v", "76");
       window.history.replaceState({}, "", url.toString());
     }
     function renderCard(row) {
-      const badge = document.getElementById("bindBadge");
       currentCard = row;
       updateHeaderTitle(row.holder_name || "");
       document.getElementById("cardNumberDisplay").textContent = row.card_number || "----";
       document.getElementById("stampsCount").textContent = `${row.stamps || 0} / 10`;
       document.getElementById("redeemedCount").textContent = String(row.redeemed_count || 0);
       document.getElementById("holderInput").value = row.holder_name || "";
-
-      const canEdit = Boolean(row.owner_token);
-      badge.textContent = canEdit ? "Gebunden" : "Ansicht";
-      badge.className = "badge bound";
-      document.getElementById("saveNameBtn").disabled = !canEdit;
+      document.getElementById("bindBadge").textContent = row.owner_token ? "Gebunden" : "Aktiv";
 
       const stamps = Math.max(0, Math.min(10, Number(row.stamps || 0)));
       document.getElementById("stampsGrid").innerHTML = Array.from({ length: 10 }, (_, i) =>
@@ -281,16 +276,19 @@
       const params = new URLSearchParams(window.location.search);
       const paramCard = normNo(params.get("card") || "");
       const forceNew = params.get("new") === "1";
-      const boundCard = normNo(localStorage.getItem(BOUND_KEY) || "");
-      const ownerToken = String(localStorage.getItem(TOKEN_KEY) || "").trim();
 
-      const requestedCard = (ownerToken && !forceNew) ? boundCard : (paramCard || boundCard);
+      // Wenn eine feste Kartennummer in der URL steht (z. B. vom Home-Bildschirm), hat sie Vorrang
+      const storageCard = forceNew ? "" : normNo(localStorage.getItem(BOUND_KEY) || "");
+      const targetCard = paramCard || storageCard;
+      const tokenForTarget = (targetCard && targetCard === normNo(localStorage.getItem(BOUND_KEY) || ""))
+        ? String(localStorage.getItem(TOKEN_KEY) || "").trim()
+        : "";
 
       const { data, error } = await sb.rpc("claim_or_load_card", {
         p_tenant_slug: TENANT_SLUG,
-        p_card_number: requestedCard,
-        p_owner_token: ownerToken,
-        p_force_new: forceNew && !ownerToken
+        p_card_number: targetCard,
+        p_owner_token: tokenForTarget,
+        p_force_new: forceNew && !paramCard
       });
 
       if (error) {
@@ -303,19 +301,15 @@
 
       setConnected(true, "Verbunden");
 
-      // Wenn eine fremde Karte per ?card=XXXX geöffnet wurde, trotzdem anzeigen statt blockieren
-      if (row.locked_foreign && paramCard && !ownerToken) {
-        renderCard({ ...row, owner_token: null, holder_name: "" });
-        setStatus("Nur-Lese-Ansicht (kein Gerät gebunden).", "");
-        return;
+      if (row.card_number) {
+        pinCardInUrl(row.card_number);
+        localStorage.setItem(BOUND_KEY, row.card_number);
+        localStorage.setItem("azo_last_card", row.card_number);
+        if (row.owner_token) {
+          localStorage.setItem(TOKEN_KEY, row.owner_token);
+        }
       }
 
-      if (row.card_number && row.owner_token) {
-        localStorage.setItem(BOUND_KEY, row.card_number);
-        localStorage.setItem(TOKEN_KEY, row.owner_token);
-        localStorage.setItem("azo_last_card", row.card_number);
-        cleanUrl();
-      }
       renderCard(row);
       if (isManualRefresh) setStatus("Karte aktualisiert.", "ok");
     }
@@ -327,21 +321,23 @@
     });
 
     document.getElementById("saveNameBtn").addEventListener("click", async () => {
-      if (!currentCard || !currentCard.owner_token) {
-        setStatus("Name kann nur auf einer gebundenen Karte gespeichert werden.", "err");
+      if (!currentCard) return;
+      const holder = document.getElementById("holderInput").value.trim();
+      const token = currentCard.owner_token || String(localStorage.getItem(TOKEN_KEY) || "").trim();
+      if (!token) {
+        setStatus("Kein Token vorhanden – bitte Seite kurz neu laden.", "err");
         return;
       }
-      const holder = document.getElementById("holderInput").value.trim();
       const { data, error } = await sb.rpc("update_card_holder_with_token", {
         p_tenant_slug: TENANT_SLUG,
         p_card_number: currentCard.card_number,
-        p_owner_token: currentCard.owner_token,
+        p_owner_token: token,
         p_holder_name: holder
       });
       if (error) { setStatus(error.message, "err"); return; }
       const row = Array.isArray(data) ? data[0] : data;
       if (row) {
-        currentCard = { ...currentCard, ...row, is_owner: true, locked_foreign: false };
+        currentCard = { ...currentCard, ...row };
         renderCard(currentCard);
         setStatus("Name gespeichert.", "ok");
       }
