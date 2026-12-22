@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>AZO Stempelkarte — Karte</title>
+  <title>AZO Stempelkarte</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -44,7 +44,7 @@
       background:
         linear-gradient(135deg, rgba(255, 243, 201, 0.15) 0%, rgba(255, 243, 201, 0.02) 38%, transparent 60%),
         linear-gradient(170deg, var(--surface-2) 0%, var(--surface) 100%);
-      border: 1px solid var(--border); border-radius: 28px; padding: 20px;
+      border: 1px solid var(--border); border-radius: 28px; padding: 22px 20px;
       display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow);
     }
     .panel::before {
@@ -52,9 +52,11 @@
       border: 1px solid rgba(229, 190, 98, 0.14); pointer-events: none;
     }
     .panel > * { position: relative; }
-    .head-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .head-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .brand-wrap { display: inline-flex; align-items: center; gap: 9px; }
+    .crown-svg { width: 26px; height: 26px; color: var(--gold); flex: 0 0 auto; }
     .brand {
-      font-family: "Cormorant Garamond", Georgia, serif; font-size: 30px; font-weight: 700; letter-spacing: 0.06em;
+      font-family: "Cormorant Garamond", Georgia, serif; font-size: 28px; font-weight: 700; letter-spacing: 0.04em;
       background: linear-gradient(180deg, #fff8de 0%, var(--gold) 56%, var(--gold-deep) 100%);
       -webkit-background-clip: text; background-clip: text; color: transparent; margin: 0;
     }
@@ -62,7 +64,7 @@
       background: linear-gradient(180deg, #b8871d 0%, #6d4b09 100%);
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    .card-no { font-size: 13px; font-weight: 700; color: var(--gold); }
+    .card-no { font-size: 13px; font-weight: 800; color: var(--gold); }
     .reward-banner {
       padding: 12px 14px; border-radius: 16px;
       background: rgba(229, 190, 98, 0.12); border: 1px solid var(--border);
@@ -93,7 +95,12 @@
 
     <section class="panel">
       <div class="head-row">
-        <h1 class="brand">AZO VIP</h1>
+        <div class="brand-wrap">
+          <svg class="crown-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M3 18.5h18v2H3v-2Zm0-11 4.8 4.2L12 5.5l4.2 6.2L21 7.5l-1.5 9.5h-15L3 7.5Z"/>
+          </svg>
+          <h1 class="brand">AZO Stempelkarte</h1>
+        </div>
         <span class="card-no" id="cardNoLabel">#—</span>
       </div>
 
@@ -106,7 +113,7 @@
       </div>
       <div class="meta-row">
         <span class="meta" id="redeemedLabel">Eingelöst: 0</span>
-        <span class="meta" id="statusHint">Automatische Zuteilung</span>
+        <span class="meta">Automatische Zuteilung</span>
       </div>
 
       <p class="status" id="statusText"></p>
@@ -156,12 +163,16 @@
     }
 
     function applyCardRow(row, statusMsg, statusType = "ok") {
-      const no = normCardNo(row.card_number) || "0001";
+      const no = normCardNo(row.out_card_number ?? row.card_number) || "0001";
+      const holder = row.out_holder_name ?? row.holder_name ?? "VIP-Gast";
+      const stamps = Number(row.out_stamps ?? row.stamps ?? 0);
+      const redeemed = Number(row.out_redeemed_count ?? row.redeemed_count ?? 0);
+
       localStorage.setItem("azo_last_card", no);
       document.getElementById("cardNoLabel").textContent = `#${no}`;
-      renderStamps(row.stamps);
-      document.getElementById("holderLabel").textContent = `Kunde: ${row.holder_name || "VIP-Gast"}`;
-      document.getElementById("redeemedLabel").textContent = `Eingelöst: ${Number(row.redeemed_count || 0)}`;
+      renderStamps(stamps);
+      document.getElementById("holderLabel").textContent = `Kunde: ${holder || "VIP-Gast"}`;
+      document.getElementById("redeemedLabel").textContent = `Eingelöst: ${redeemed}`;
       setStatus(statusMsg, statusType);
     }
 
@@ -183,7 +194,7 @@
         return;
       }
 
-      applyCardRow(row, `Karte #${row.card_number} automatisch zugeteilt.`, "ok");
+      applyCardRow(row, `Karte #${normCardNo(row.out_card_number ?? row.card_number)} automatisch zugeteilt.`, "ok");
     }
 
     async function initCard() {
@@ -201,11 +212,7 @@
       });
       const row = Array.isArray(data) ? data[0] : data;
 
-      if (error) {
-        localStorage.removeItem("azo_last_card");
-        return claimNewCard();
-      }
-      if (!row) {
+      if (error || !row) {
         localStorage.removeItem("azo_last_card");
         return claimNewCard();
       }
