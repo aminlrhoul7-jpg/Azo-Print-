@@ -134,15 +134,21 @@
     .status { margin: 0; font-size: 13px; color: var(--muted); min-height: 16px; }
     .status.ok { color: var(--ok); }
     .status.err { color: var(--err); }
+    .claim-box {
+      display: none; flex-direction: column; gap: 10px;
+      padding: 14px 16px; border-radius: 18px;
+      background: var(--inset); border: 1px solid rgba(229, 190, 98, 0.34);
+    }
+    .claim-box.show { display: flex; }
   </style>
 </head>
 <body>
   <main class="app">
     <div class="topbar">
       <div class="nav-group">
-        <a class="pill" href="./index.html?v=78">← Start</a>
-        <a class="pill" href="./kasse.html?v=78">Kasse</a>
-        <a class="pill" href="./studio.html?v=78">Studio</a>
+        <a class="pill" href="./index.html?v=73">← Start</a>
+        <a class="pill" href="./kasse.html?v=73">Kasse</a>
+        <a class="pill" href="./studio.html?v=73">Studio</a>
       </div>
       <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
     </div>
@@ -167,6 +173,11 @@
       </div>
 
       <div class="stamps-grid" id="stampsGrid"></div>
+
+      <div class="claim-box" id="claimBox">
+        <p class="status" id="claimText">Auf diesem Home-Bildschirm ist noch kein Token gespeichert. Neue Karte anfordern?</p>
+        <button class="btn" id="claimNewBtn" type="button">Neue Karte anfordern</button>
+      </div>
 
       <div id="ownerControls" class="name-row">
         <div class="input-wrap">
@@ -240,14 +251,8 @@
         ? `${clean} · STEMPELKARTE`
         : "AZO STEMPELKARTE";
     }
-    function stripCardFromUrl() {
-      const url = new URL(window.location.href);
-      if (url.searchParams.has("card") || url.searchParams.has("new")) {
-        url.searchParams.delete("card");
-        url.searchParams.delete("new");
-        url.searchParams.set("v", "78");
-        window.history.replaceState({}, "", url.toString());
-      }
+    function isStandaloneMode() {
+      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
     }
     function renderCard(row) {
       currentCard = row;
@@ -257,6 +262,7 @@
       document.getElementById("redeemedCount").textContent = String(row.redeemed_count || 0);
       document.getElementById("holderInput").value = row.holder_name || "";
       document.getElementById("bindBadge").textContent = "Gerätegebunden";
+      document.getElementById("claimBox").classList.remove("show");
 
       const stamps = Math.max(0, Math.min(10, Number(row.stamps || 0)));
       document.getElementById("stampsGrid").innerHTML = Array.from({ length: 10 }, (_, i) =>
@@ -272,11 +278,47 @@
       if (row.out_offer_text) document.getElementById("offerText").textContent = row.out_offer_text;
     }
 
+    async function requestNewCard() {
+      const { data, error } = await sb.rpc("claim_or_load_card", {
+        p_tenant_slug: TENANT_SLUG,
+        p_card_number: "",
+        p_owner_token: "",
+        p_force_new: true
+      });
+      if (error) {
+        setConnected(false, "Fehler");
+        setStatus(error.message, "err");
+        return;
+      }
+      const row = Array.isArray(data) ? data[0] : data;
+      if (!row) return;
+      setConnected(true, "Verbunden");
+      if (row.card_number && row.owner_token) {
+        localStorage.setItem(BOUND_KEY, row.card_number);
+        localStorage.setItem(TOKEN_KEY, row.owner_token);
+        localStorage.setItem("azo_last_card", row.card_number);
+      }
+      renderCard(row);
+      setStatus("Neue Karte erstellt.", "ok");
+    }
+
     async function loadCard(isManualRefresh = false) {
       const params = new URLSearchParams(window.location.search);
       const wantsNew = params.get("new") === "1";
       const boundCard = normNo(localStorage.getItem(BOUND_KEY) || "");
       const ownerToken = String(localStorage.getItem(TOKEN_KEY) || "").trim();
+      const lastCard = normNo(localStorage.getItem("azo_last_card") || "");
+
+      // Im Standalone-Modus ohne eigenes Token NIEMALS automatisch eine neue Karte (z. B. Nr. 2) ziehen
+      if (!ownerToken && isStandaloneMode() && !wantsNew) {
+        setConnected(true, "Wartet");
+        document.getElementById("cardNumberDisplay").textContent = lastCard || "----";
+        document.getElementById("claimText").textContent = lastCard
+          ? `Letzte bekannte Nr. ${lastCard} ist im App-Speicher nicht tokenisiert. Tippe auf „Neue Karte anfordern“, um eine eigene Karte zu starten.`
+          : "Auf diesem Home-Bildschirm ist noch kein Token gespeichert. Tippe auf „Neue Karte anfordern“ oder öffne die Karte zuerst im Browser.";
+        document.getElementById("claimBox").classList.add("show");
+        return;
+      }
 
       const { data, error } = await sb.rpc("claim_or_load_card", {
         p_tenant_slug: TENANT_SLUG,
@@ -299,12 +341,13 @@
         localStorage.setItem(BOUND_KEY, row.card_number);
         localStorage.setItem(TOKEN_KEY, row.owner_token);
         localStorage.setItem("azo_last_card", row.card_number);
-        stripCardFromUrl();
       }
 
       renderCard(row);
       if (isManualRefresh) setStatus("Karte aktualisiert.", "ok");
     }
+
+    document.getElementById("claimNewBtn").addEventListener("click", requestNewCard);
 
     document.getElementById("editNameBtn").addEventListener("click", () => {
       const input = document.getElementById("holderInput");
