@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>AZO STUDIO</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>AZO STEMPELKARTE · Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -30,9 +32,9 @@
       color: var(--text); font-family: "Inter", system-ui, -apple-system, sans-serif;
       display: flex; justify-content: center; padding: 20px 14px 52px; -webkit-font-smoothing: antialiased;
     }
-    .app { width: 100%; max-width: 540px; display: flex; flex-direction: column; gap: 16px; }
+    .app { width: 100%; max-width: 470px; display: flex; flex-direction: column; gap: 16px; }
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .nav-group { display: flex; align-items: center; gap: 8px; }
+    .nav-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pill {
       display: inline-flex; align-items: center; justify-content: center;
       padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border);
@@ -40,58 +42,59 @@
     }
     .icon-btn { width: 42px; height: 42px; padding: 0; }
     .icon-btn svg { width: 19px; height: 19px; }
-    .panel {
+    .card, .offer-card {
       position: relative; background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
       border: 1px solid var(--border); border-radius: 30px; box-shadow: var(--shadow);
-      padding: 24px 20px; display: flex; flex-direction: column; gap: 14px;
     }
-    .panel::before {
+    .card::before, .offer-card::before {
       content: ""; position: absolute; inset: 6px; border-radius: 24px;
       border: 1px solid rgba(229, 190, 98, 0.14); pointer-events: none;
     }
-    .panel > * { position: relative; }
+    .card > *, .offer-card > * { position: relative; }
+    .card { padding: 26px 20px 22px; display: flex; flex-direction: column; gap: 14px; }
+    .hero-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+    .crown-top { width: 66px; height: 42px; color: var(--gold); filter: drop-shadow(0 4px 14px rgba(229, 190, 98, 0.25)); }
     .title {
-      margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 28px; font-weight: 700;
-      letter-spacing: 0.05em; text-transform: uppercase; color: var(--gold);
+      margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 29px; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      background: linear-gradient(180deg, #fff5cf 0%, var(--gold) 58%, var(--gold-deep) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    .section-title {
-      margin: 6px 0 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 22px; font-weight: 700;
-      color: var(--gold);
+    html[data-theme="light"] .title {
+      background: linear-gradient(180deg, #b8871d 0%, #6d4b09 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    .divider { height: 1px; background: rgba(229, 190, 98, 0.2); margin: 4px 0; }
-    .field-group { display: flex; flex-direction: column; gap: 6px; }
-    label { font-size: 13px; font-weight: 700; color: var(--text); }
-    .input {
+    .sub-row { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .subtitle { margin: 0; font-size: 13.5px; color: var(--muted); }
+    .badge {
+      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      border: 1px solid var(--border); background: var(--inset); color: var(--ok); white-space: nowrap;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; text-align: left; }
+    .label { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
+    .input, .textarea {
       width: 100%; padding: 13px 15px; border-radius: 16px;
-      border: 1px solid rgba(229, 190, 98, 0.28); background: var(--inset);
-      color: var(--text); font-size: 15px; outline: none;
+      border: 1px solid rgba(229, 190, 98, 0.24); background: var(--inset);
+      color: var(--text); font-family: inherit; font-size: 15px; outline: none;
     }
-    .input:focus { border-color: var(--gold); }
-    .hint { font-size: 12px; color: var(--muted); line-height: 1.4; }
-    .preview-box {
-      padding: 16px 18px; border-radius: 18px; background: var(--inset);
-      border: 1px solid rgba(229, 190, 98, 0.28); display: flex; flex-direction: column; gap: 6px;
-    }
-    .preview-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
-    .slogan-preview a {
-      color: var(--gold); font-size: 18px; font-weight: 700; text-decoration: underline;
-      text-underline-offset: 4px; word-break: break-word;
-    }
-    .slogan-preview span { font-size: 18px; font-weight: 700; color: var(--text); }
-    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .textarea { min-height: 86px; resize: vertical; line-height: 1.45; }
     .btn {
-      flex: 1; min-width: 150px; padding: 14px 18px; border-radius: 16px;
-      border: 1px solid rgba(255, 243, 201, 0.35);
+      display: inline-flex; align-items: center; justify-content: center; width: 100%;
+      padding: 15px 20px; border-radius: 16px; border: 1px solid rgba(255, 243, 201, 0.35);
       background: linear-gradient(180deg, #fff3c9 0%, #e5be62 52%, #9d7116 100%);
-      color: #161108; font-size: 15px; font-weight: 800; cursor: pointer;
+      color: #161108; font-size: 15px; font-weight: 800; text-decoration: none; cursor: pointer;
     }
-    .btn-ghost {
-      padding: 14px 16px; border-radius: 16px; border: 1px solid var(--border);
-      background: var(--inset); color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer;
-    }
-    .status { margin: 0; font-size: 13px; color: var(--muted); min-height: 18px; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .status { margin: 0; font-size: 13px; color: var(--muted); min-height: 16px; text-align: center; }
     .status.ok { color: var(--ok); }
     .status.err { color: var(--err); }
+    .offer-card {
+      padding: 20px 22px; display: flex; flex-direction: column; gap: 8px;
+      border-left: 4px solid var(--gold);
+    }
+    .offer-kicker { font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+    .offer-title { margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 27px; font-weight: 700; color: var(--text); }
+    .offer-text { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.5; }
   </style>
 </head>
 <body>
@@ -99,66 +102,43 @@
     <div class="topbar">
       <div class="nav-group">
         <a class="pill" href="./index.html?v=83">← Start</a>
-        <a class="pill" href="./karte.html?v=83">Karte</a>
+        <a class="pill" id="linkKarte" href="./karte.html?v=83">Karte</a>
         <a class="pill" href="./kasse.html?v=83">Kasse</a>
       </div>
       <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
     </div>
 
-    <section class="panel">
-      <h1 class="title">AZO Studio</h1>
-
-      <div class="field-group">
-        <label for="shopNameInput">Ladenname</label>
-        <input class="input" id="shopNameInput" type="text" maxlength="80" placeholder="z. B. Café Goldkante" />
+    <section class="card">
+      <div class="hero-head">
+        <svg class="crown-top" viewBox="0 0 64 42" fill="currentColor" aria-hidden="true">
+          <path d="M5 33 12 10l13 12L32 6l7 16 13-12 7 25H5Zm1 3h52v4H6v-4Z"/>
+          <circle cx="12" cy="8" r="2.2"/><circle cx="25" cy="19" r="2.1"/><circle cx="32" cy="4" r="2.5"/><circle cx="39" cy="19" r="2.1"/><circle cx="52" cy="8" r="2.2"/>
+        </svg>
+        <h1 class="title">AZO STUDIO</h1>
+        <div class="sub-row">
+          <p class="subtitle">Angebotstexte & Live-Vorschau verwalten.</p>
+          <span class="badge">v83</span>
+        </div>
       </div>
 
-      <div class="field-group">
-        <label for="sloganInput">Dein Laden-Slogan</label>
-        <input class="input" id="sloganInput" type="text" maxlength="120" placeholder="z. B. Täglich frisch – jetzt Speisekarte ansehen" />
+      <div class="field">
+        <label class="label" for="offerTitleInput">Angebots-Titel</label>
+        <input class="input" id="offerTitleInput" type="text" maxlength="60" placeholder="10 Stempel = Prämie" />
       </div>
 
-      <div class="field-group">
-        <label for="sloganLinkInput">Ziel-Link für Laden-Slogan (optional)</label>
-        <input class="input" id="sloganLinkInput" type="url" inputmode="url" placeholder="https://dein-laden.de/angebot" autocomplete="url" />
-        <span class="hint">Wenn ein gültiger Link eingetragen ist, führt ein Klick auf den Slogan direkt dorthin.</span>
+      <div class="field">
+        <label class="label" for="offerTextInput">Angebots-Text</label>
+        <textarea class="textarea" id="offerTextInput" maxlength="220" placeholder="Schon ab einem Einkaufswert von 5 € veredeln wir deinen Besuch mit einem Stempel."></textarea>
       </div>
 
-      <div class="preview-box">
-        <span class="preview-kicker">Live-Vorschau Slogan</span>
-        <div class="slogan-preview" id="sloganPreview"></div>
-      </div>
-
-      <div class="actions">
-        <button class="btn" id="saveBtn" type="button">Speichern</button>
-        <button class="btn-ghost" id="clearLinkBtn" type="button">Link entfernen</button>
-      </div>
-
+      <button class="btn" id="saveOfferBtn" type="button">Speichern</button>
       <p class="status" id="studioStatus"></p>
+    </section>
 
-      <div class="divider"></div>
-
-      <h2 class="section-title">Audit-PIN (4–12 Ziffern)</h2>
-      <div class="field-group">
-        <label for="auditPinInput">Neue Audit-PIN (z. B. 6-stellig)</label>
-        <input
-          class="input"
-          id="auditPinInput"
-          type="password"
-          inputmode="numeric"
-          pattern="[0-9]{4,12}"
-          minlength="4"
-          maxlength="12"
-          placeholder="PIN eingeben (4–12 Ziffern)"
-          autocomplete="off"
-        />
-        <span class="hint">Nur Ziffern erlaubt, Länge 4 bis 12 Zeichen (keine feste 4-Ziffern-Grenze).</span>
-      </div>
-
-      <div class="actions">
-        <button class="btn" id="savePinBtn" type="button">Audit-PIN übernehmen</button>
-      </div>
-      <p class="status" id="pinStatus"></p>
+    <section class="offer-card">
+      <span class="offer-kicker">Live-Vorschau</span>
+      <h2 class="offer-title" id="previewTitle">10 Stempel = Prämie</h2>
+      <p class="offer-text" id="previewText">Schon ab einem Einkaufswert von 5 € veredeln wir deinen Besuch mit einem Stempel.</p>
     </section>
   </main>
 
@@ -166,7 +146,8 @@
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
     const TENANT_SLUG = "pilot-01";
-    const STORAGE_KEY = `azo_studio_settings_${TENANT_SLUG}`;
+    const BOUND_KEY = `azo_bound_card_${TENANT_SLUG}`;
+    const TOKEN_KEY = `azo_owner_token_${TENANT_SLUG}`;
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
@@ -175,113 +156,3 @@
     const themeBtn = document.getElementById("themeBtn");
     function applyTheme(t) {
       document.documentElement.setAttribute("data-theme", t);
-      localStorage.setItem("azo_theme", t);
-      themeBtn.innerHTML = t === "dark" ? ICON_SUN : ICON_MOON;
-    }
-    applyTheme(localStorage.getItem("azo_theme") || "dark");
-    themeBtn.addEventListener("click", () =>
-      applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark")
-    );
-
-    const shopNameInput = document.getElementById("shopNameInput");
-    const sloganInput = document.getElementById("sloganInput");
-    const sloganLinkInput = document.getElementById("sloganLinkInput");
-    const sloganPreview = document.getElementById("sloganPreview");
-    const statusEl = document.getElementById("studioStatus");
-    const auditPinInput = document.getElementById("auditPinInput");
-    const pinStatusEl = document.getElementById("pinStatus");
-
-    function setStatus(el, msg, type = "") {
-      el.textContent = msg;
-      el.className = `status ${type}`;
-    }
-
-    function sanitizeTargetUrl(raw) {
-      const val = String(raw || "").trim();
-      if (!val) return "";
-      const withScheme = /^https?:\/\//i.test(val) ? val : `https://${val}`;
-      try {
-        const url = new URL(withScheme);
-        if (url.protocol === "https:" || url.protocol === "http:") {
-          return url.toString();
-        }
-      } catch (_) {}
-      return "";
-    }
-
-    function renderPreview() {
-      const text = sloganInput.value.trim() || "Mein Laden-Slogan";
-      const safeUrl = sanitizeTargetUrl(sloganLinkInput.value);
-      sloganPreview.innerHTML = "";
-
-      if (safeUrl) {
-        const a = document.createElement("a");
-        a.href = safeUrl;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        a.textContent = text;
-        sloganPreview.appendChild(a);
-      } else {
-        const span = document.createElement("span");
-        span.textContent = text;
-        sloganPreview.appendChild(span);
-      }
-    }
-
-    function loadSettings() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-        shopNameInput.value = saved.shopName || "";
-        sloganInput.value = saved.slogan || "";
-        sloganLinkInput.value = saved.sloganUrl || "";
-      } catch (_) {}
-      renderPreview();
-    }
-
-    [sloganInput, sloganLinkInput].forEach((el) => el.addEventListener("input", renderPreview));
-
-    document.getElementById("clearLinkBtn").addEventListener("click", () => {
-      sloganLinkInput.value = "";
-      renderPreview();
-      setStatus(statusEl, "Ziel-Link entfernt (noch nicht gespeichert).", "");
-    });
-
-    document.getElementById("saveBtn").addEventListener("click", () => {
-      const rawLink = sloganLinkInput.value.trim();
-      const safeUrl = sanitizeTargetUrl(rawLink);
-      if (rawLink && !safeUrl) {
-        setStatus(statusEl, "Bitte eine gültige http://- oder https://-URL eingeben.", "err");
-        return;
-      }
-      sloganLinkInput.value = safeUrl;
-
-      const payload = {
-        shopName: shopNameInput.value.trim(),
-        slogan: sloganInput.value.trim(),
-        sloganUrl: safeUrl,
-        updatedAt: new Date().toISOString()
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-      renderPreview();
-      setStatus(statusEl, safeUrl ? `Gespeichert – Slogan verlinkt auf ${safeUrl}` : "Gespeichert (ohne Link).", "ok");
-    });
-
-    document.getElementById("savePinBtn").addEventListener("click", async () => {
-      const pin = auditPinInput.value.trim();
-      if (!/^\d{4,12}$/.test(pin)) {
-        setStatus(pinStatusEl, "Bitte eine gültige PIN mit 4 bis 12 Ziffern eingeben.", "err");
-        return;
-      }
-
-      // Bei Bedarf eigene Supabase-RPC aktivieren (z. B. set_audit_pin_hash):
-      // const { error } = await sb.rpc("set_audit_pin_hash", { p_tenant_slug: TENANT_SLUG, p_pin: pin });
-      // if (error) { setStatus(pinStatusEl, error.message, "err"); return; }
-
-      auditPinInput.value = "";
-      setStatus(pinStatusEl, `PIN-Format geprüft (${pin.length} Ziffern). Für dauerhaftes Speichern Supabase-RPC/SQL ausführen.`, "ok");
-    });
-
-    loadSettings();
-  </script>
-</body>
-</html>
