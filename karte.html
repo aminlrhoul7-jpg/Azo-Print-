@@ -240,7 +240,6 @@
         ? `${clean} · STEMPELKARTE`
         : "AZO STEMPELKARTE";
     }
-    // Keine Kartennummer in der URL behalten, damit kopierte Links keine fremde Karte öffnen
     function stripCardFromUrl() {
       const url = new URL(window.location.href);
       if (url.searchParams.has("card") || url.searchParams.has("new")) {
@@ -274,10 +273,8 @@
     }
 
     async function loadCard(isManualRefresh = false) {
-      stripCardFromUrl();
-
-      // URL-Parameter (?card=...) werden absichtlich ignoriert:
-      // Nur eigenes Gerät (localStorage) bzw. bei erstem Öffnen neue freie Nummer.
+      const params = new URLSearchParams(window.location.search);
+      const wantsNew = params.get("new") === "1";
       const boundCard = normNo(localStorage.getItem(BOUND_KEY) || "");
       const ownerToken = String(localStorage.getItem(TOKEN_KEY) || "").trim();
 
@@ -285,7 +282,7 @@
         p_tenant_slug: TENANT_SLUG,
         p_card_number: ownerToken ? boundCard : "",
         p_owner_token: ownerToken,
-        p_force_new: !ownerToken
+        p_force_new: wantsNew && !ownerToken
       });
 
       if (error) {
@@ -302,6 +299,7 @@
         localStorage.setItem(BOUND_KEY, row.card_number);
         localStorage.setItem(TOKEN_KEY, row.owner_token);
         localStorage.setItem("azo_last_card", row.card_number);
+        stripCardFromUrl();
       }
 
       renderCard(row);
