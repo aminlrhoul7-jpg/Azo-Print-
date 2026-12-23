@@ -118,8 +118,8 @@
   <main class="app">
     <div class="topbar">
       <div class="topbar-left">
-        <a class="pill" href="./index.html?v=85">← Start</a>
-        <a class="pill" href="./kasse.html?v=85">Kasse</a>
+        <a class="pill" href="./index.html?v=86">← Start</a>
+        <a class="pill" href="./kasse.html?v=86">Kasse</a>
       </div>
       <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
     </div>
@@ -165,7 +165,7 @@
         <h2 class="h2">A5-Flyer-Generator (6 Farbwelten)</h2>
         <div class="palette-grid" id="flyerPalette"></div>
         <input class="input" id="flyerBrandInput" type="text" placeholder="AZO STEMPELKARTE" value="AZO STEMPELKARTE" />
-        <input class="input" id="flyerUrlInput" type="url" placeholder="https://azo-system.github.io/Azo-Print-/karte.html?new=1&v=85" value="https://azo-system.github.io/Azo-Print-/karte.html?new=1&v=85" />
+        <input class="input" id="flyerUrlInput" type="url" placeholder="https://azo-system.github.io/Azo-Print-/karte.html?new=1&v=86" value="https://azo-system.github.io/Azo-Print-/karte.html?new=1&v=86" />
         <div class="flyer-preview-wrap">
           <canvas id="flyerCanvas" width="1240" height="1754"></canvas>
         </div>
@@ -176,12 +176,12 @@
       <section class="panel">
         <h2 class="h2">Audit-PIN & Protokoll</h2>
         <div class="row">
-          <input class="input" id="curPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Aktueller PIN" />
-          <input class="input" id="newPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Neuer 4-stellig. PIN" />
+          <input class="input" id="curPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Aktueller PIN" />
+          <input class="input" id="newPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Neuer 6-stellig. PIN" />
           <button class="pill" id="savePinBtn" type="button">PIN setzen</button>
         </div>
         <div class="row">
-          <input class="input" id="auditPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="PIN für Protokoll" />
+          <input class="input" id="auditPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="PIN für Protokoll" />
           <button class="pill" id="loadLogsBtn" type="button">Laden</button>
           <button class="pill" id="delLogsBtn" type="button">Löschen</button>
         </div>
@@ -372,7 +372,7 @@
       const offer = (document.getElementById("offerTitleInput")?.value || "10 Stempel = Prämie").trim() || "10 Stempel = Prämie";
       const slogan = (document.getElementById("sloganInput")?.value || DEFAULT_SLOGAN).trim() || DEFAULT_SLOGAN;
       const brand = (document.getElementById("flyerBrandInput")?.value || "AZO STEMPELKARTE").trim() || "AZO STEMPELKARTE";
-      const url = (document.getElementById("flyerUrlInput")?.value || "https://azo-system.github.io/Azo-Print-/karte.html?new=1&v=85").trim();
+      const url = (document.getElementById("flyerUrlInput")?.value || "https://azo-system.github.io/Azo-Print-/karte.html?new=1&v=86").trim();
 
       const grad = ctx.createLinearGradient(0, 0, 0, h);
       grad.addColorStop(0, t.bgTop);
@@ -681,16 +681,21 @@
     });
 
     document.getElementById("savePinBtn").addEventListener("click", async () => {
+      const newPin = document.getElementById("newPinInput").value.trim();
+      if (!/^\d{6}$/.test(newPin)) {
+        setMsg("auditStatus", "Der neue PIN muss genau 6 Ziffern haben.", "err");
+        return;
+      }
       const { error } = await sb.rpc("set_or_change_audit_pin", {
         p_tenant_slug: TENANT_SLUG,
         p_current_pin: document.getElementById("curPinInput").value.trim(),
-        p_new_pin: document.getElementById("newPinInput").value.trim()
+        p_new_pin: newPin
       });
       if (error) { setMsg("auditStatus", error.message, "err"); return; }
-      await writeStudioAudit("PIN", "Audit-PIN geändert", 0, "PIN aktualisiert", false);
+      await writeStudioAudit("PIN", "Audit-PIN geändert", 0, "6-stelliger PIN aktualisiert", false);
       document.getElementById("curPinInput").value = "";
       document.getElementById("newPinInput").value = "";
-      setMsg("auditStatus", "Audit-PIN gespeichert.", "ok");
+      setMsg("auditStatus", "Audit-PIN (6-stellig) gespeichert.", "ok");
     });
 
     document.getElementById("loadLogsBtn").addEventListener("click", async () => {
