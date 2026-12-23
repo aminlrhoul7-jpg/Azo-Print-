@@ -140,9 +140,9 @@
   <main class="app">
     <div class="topbar">
       <div class="nav-group">
-        <a class="pill" href="./index.html?v=76">← Start</a>
-        <a class="pill" href="./kasse.html?v=76">Kasse</a>
-        <a class="pill" href="./studio.html?v=76">Studio</a>
+        <a class="pill" href="./index.html?v=78">← Start</a>
+        <a class="pill" href="./kasse.html?v=78">Kasse</a>
+        <a class="pill" href="./studio.html?v=78">Studio</a>
       </div>
       <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
     </div>
@@ -156,7 +156,7 @@
         <h1 class="title" id="cardHeaderTitle">AZO STEMPELKARTE</h1>
         <div class="sub-row">
           <p class="subtitle">Aktuell mit Kasse synchronisiert.</p>
-          <span class="badge" id="bindBadge">Aktiv</span>
+          <span class="badge" id="bindBadge">Gerätegebunden</span>
         </div>
       </div>
 
@@ -240,14 +240,15 @@
         ? `${clean} · STEMPELKARTE`
         : "AZO STEMPELKARTE";
     }
-    // Nummer dauerhaft in die URL schreiben, damit Home-Bildschirm immer exakt diese Karte öffnet
-    function pinCardInUrl(cardNumber) {
-      if (!cardNumber) return;
+    // Keine Kartennummer in der URL behalten, damit kopierte Links keine fremde Karte öffnen
+    function stripCardFromUrl() {
       const url = new URL(window.location.href);
-      url.searchParams.delete("new");
-      url.searchParams.set("card", cardNumber);
-      url.searchParams.set("v", "76");
-      window.history.replaceState({}, "", url.toString());
+      if (url.searchParams.has("card") || url.searchParams.has("new")) {
+        url.searchParams.delete("card");
+        url.searchParams.delete("new");
+        url.searchParams.set("v", "78");
+        window.history.replaceState({}, "", url.toString());
+      }
     }
     function renderCard(row) {
       currentCard = row;
@@ -256,7 +257,7 @@
       document.getElementById("stampsCount").textContent = `${row.stamps || 0} / 10`;
       document.getElementById("redeemedCount").textContent = String(row.redeemed_count || 0);
       document.getElementById("holderInput").value = row.holder_name || "";
-      document.getElementById("bindBadge").textContent = row.owner_token ? "Gebunden" : "Aktiv";
+      document.getElementById("bindBadge").textContent = "Gerätegebunden";
 
       const stamps = Math.max(0, Math.min(10, Number(row.stamps || 0)));
       document.getElementById("stampsGrid").innerHTML = Array.from({ length: 10 }, (_, i) =>
@@ -273,22 +274,18 @@
     }
 
     async function loadCard(isManualRefresh = false) {
-      const params = new URLSearchParams(window.location.search);
-      const paramCard = normNo(params.get("card") || "");
-      const forceNew = params.get("new") === "1";
+      stripCardFromUrl();
 
-      // Wenn eine feste Kartennummer in der URL steht (z. B. vom Home-Bildschirm), hat sie Vorrang
-      const storageCard = forceNew ? "" : normNo(localStorage.getItem(BOUND_KEY) || "");
-      const targetCard = paramCard || storageCard;
-      const tokenForTarget = (targetCard && targetCard === normNo(localStorage.getItem(BOUND_KEY) || ""))
-        ? String(localStorage.getItem(TOKEN_KEY) || "").trim()
-        : "";
+      // URL-Parameter (?card=...) werden absichtlich ignoriert:
+      // Nur eigenes Gerät (localStorage) bzw. bei erstem Öffnen neue freie Nummer.
+      const boundCard = normNo(localStorage.getItem(BOUND_KEY) || "");
+      const ownerToken = String(localStorage.getItem(TOKEN_KEY) || "").trim();
 
       const { data, error } = await sb.rpc("claim_or_load_card", {
         p_tenant_slug: TENANT_SLUG,
-        p_card_number: targetCard,
-        p_owner_token: tokenForTarget,
-        p_force_new: forceNew && !paramCard
+        p_card_number: ownerToken ? boundCard : "",
+        p_owner_token: ownerToken,
+        p_force_new: !ownerToken
       });
 
       if (error) {
@@ -301,13 +298,10 @@
 
       setConnected(true, "Verbunden");
 
-      if (row.card_number) {
-        pinCardInUrl(row.card_number);
+      if (row.card_number && row.owner_token) {
         localStorage.setItem(BOUND_KEY, row.card_number);
+        localStorage.setItem(TOKEN_KEY, row.owner_token);
         localStorage.setItem("azo_last_card", row.card_number);
-        if (row.owner_token) {
-          localStorage.setItem(TOKEN_KEY, row.owner_token);
-        }
       }
 
       renderCard(row);
