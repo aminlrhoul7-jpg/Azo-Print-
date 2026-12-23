@@ -34,14 +34,14 @@
       display: flex; justify-content: center; padding: 20px 14px 52px; -webkit-font-smoothing: antialiased;
     }
     .app { width: 100%; max-width: 470px; display: flex; flex-direction: column; gap: 16px; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .nav-group { display: flex; align-items: center; gap: 8px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: nowrap; }
+    .nav-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pill {
       display: inline-flex; align-items: center; justify-content: center;
       padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--pill-bg); color: var(--text); font-size: 13.5px; font-weight: 700; text-decoration: none; cursor: pointer;
+      background: var(--pill-bg); color: var(--text); font-size: 13.5px; font-weight: 700; text-decoration: none; cursor: pointer; white-space: nowrap;
     }
-    .icon-btn { width: 42px; height: 42px; padding: 0; }
+    .icon-btn { width: 42px; height: 42px; padding: 0; flex: 0 0 auto; }
     .icon-btn svg { width: 19px; height: 19px; }
     .card, .sync-card, .offer-card {
       position: relative; background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
@@ -94,7 +94,7 @@
       color: #161108; border-color: rgba(255, 243, 201, 0.5);
     }
     .stamp.done .crown-wm { color: #161108; opacity: 0.22; }
-    .name-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: stretch; }
+    .name-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: stretch; margin-top: 14px; }
     .input-wrap {
       position: relative; display: flex; align-items: center;
       border-radius: 16px; border: 1px solid rgba(229, 190, 98, 0.24); background: var(--inset);
@@ -150,7 +150,9 @@
   <main class="app">
     <div class="topbar">
       <div class="nav-group">
-        <a class="pill" href="./index.html?v=83">← Start</a>
+        <a class="pill" href="./index.html?v=85">← Start</a>
+        <a class="pill" href="./kasse.html?v=85">Kasse</a>
+        <a class="pill" href="./studio.html?v=85">Studio</a>
       </div>
       <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
     </div>
@@ -177,7 +179,7 @@
 
         <div class="stamps-grid" id="stampsGrid"></div>
 
-        <div id="ownerControls" class="name-row" style="margin-top:14px">
+        <div id="ownerControls" class="name-row">
           <div class="input-wrap">
             <input class="input" id="holderInput" type="text" maxlength="40" placeholder="Kunde — Name eingeben" />
             <button class="edit-btn" id="editNameBtn" type="button" aria-label="Name bearbeiten" title="Name bearbeiten">
@@ -324,9 +326,9 @@
         .join(" ");
       return /TOKEN_REQUIRED_NO_AUTO_CLAIM|INVALID_OWNER_TOKEN/i.test(text);
     }
-    function showClaimGate(text, meta) {
+    function showClaimGate(text, meta = "") {
       currentCard = null;
-      setConnected(true, "Sperre aktiv");
+      setConnected(true, "Neue Karte nötig");
       updateHeaderTitle("");
       document.getElementById("bindBadge").textContent = "Neue Karte nötig";
       document.getElementById("cardView").classList.add("hidden");
@@ -338,7 +340,7 @@
       document.getElementById("claimText").textContent = text;
       document.getElementById("claimMeta").textContent = meta;
       document.getElementById("claimBox").classList.add("show");
-      setStatus("Weitergeleitete Links übernehmen keine Karte. Bitte neue Karte anfordern.", "");
+      setStatus("", "");
     }
     function withTimeout(promise, ms = 8000) {
       let timerId;
@@ -395,26 +397,27 @@
           8000
         );
         if (error) {
-          setConnected(false, "Fehler");
-          setStatus(error.message, "err");
+          showClaimGate("Neue Karte konnte gerade nicht erstellt werden. Bitte erneut tippen.");
           return;
         }
         const row = Array.isArray(data) ? data[0] : data;
-        if (!row) return;
+        if (!row) {
+          showClaimGate("Bitte erneut auf „Neue Karte anfordern“ tippen.");
+          return;
+        }
         setConnected(true, "Verbunden");
         if (row.card_number && row.owner_token) {
           persistBinding(row.card_number, row.owner_token);
           const cleanUrl = new URL(window.location.href);
           cleanUrl.searchParams.delete("new");
-          cleanUrl.searchParams.set("v", "83");
+          cleanUrl.searchParams.delete("card");
+          cleanUrl.searchParams.set("v", "85");
           window.history.replaceState({}, "", cleanUrl.toString());
         }
         renderCard(row);
         setStatus("Neue Karte erstellt.", "ok");
-      } catch (err) {
-        const isTimeout = err && err.message === "RPC_TIMEOUT";
-        setConnected(false, isTimeout ? "Timeout" : "Fehler");
-        setStatus(isTimeout ? "Zeitüberschreitung bei Supabase." : (err?.message || "Fehler"), "err");
+      } catch (_) {
+        showClaimGate("Zeitüberschreitung – bitte erneut auf „Neue Karte anfordern“ tippen.");
       } finally {
         claimingNew = false;
         if (btn) btn.disabled = false;
@@ -430,13 +433,26 @@
 
       inFlightLoad = (async () => {
         try {
+          const hadForeignHash = Boolean(window.location.hash && window.location.hash.includes("azo_bind="));
           stripForeignHash();
+
+          const params = new URLSearchParams(window.location.search);
+          const requestedCard = normNo(params.get("card") || "");
           const { card: boundCard, token: ownerToken, hasLocalToken, hasCookieToken } = readDeviceBinding();
+
+          if (requestedCard && boundCard && requestedCard !== boundCard) {
+            showClaimGate(
+              "Diese URL passt nicht zu deiner gespeicherten Karte. Du kannst dir jetzt eine neue Karte anfordern."
+            );
+            return;
+          }
 
           if (!ownerToken || !boundCard) {
             showClaimGate(
-              "Auf diesem Gerät ist noch keine eigene Stempelkarte gespeichert. Neue Karte anfordern?",
-              `Gerätespeicher: localStorage=${hasLocalToken ? "OK" : "leer"}, Cookie=${hasCookieToken ? "OK" : "leer"}`
+              hadForeignHash
+                ? "Weitergeleitete Links übernehmen keine Karte. Bitte eine neue Karte anfordern."
+                : "Auf diesem Gerät ist noch keine eigene Stempelkarte gespeichert. Bitte eine neue Karte anfordern.",
+              `Speicher: localStorage=${hasLocalToken ? "OK" : "leer"}, Cookie=${hasCookieToken ? "OK" : "leer"}`
             );
             return;
           }
@@ -457,23 +473,18 @@
             if (isTokenGateError(error)) {
               clearDeviceBinding();
               showClaimGate(
-                "Das gespeicherte Gerätetoken ist ungültig oder gehört nicht zu diesem Gerät. Bitte eine neue Karte anfordern.",
-                "Fremde Bindung blockiert."
+                "Für diese URL liegt kein gültiges Gerätetoken vor. Bitte eine neue Karte anfordern."
               );
               return;
             }
-            setConnected(false, "Fehler");
-            setStatus(error.message, "err");
+            showClaimGate("Karte konnte gerade nicht geladen werden. Bitte eine neue Karte anfordern.");
             return;
           }
 
           const row = Array.isArray(data) ? data[0] : data;
           if (!row || !row.card_number || normNo(row.card_number) !== boundCard) {
             clearDeviceBinding();
-            showClaimGate(
-              "Die Karte konnte diesem Gerät nicht eindeutig zugeordnet werden. Bitte eine neue Karte anfordern.",
-              "Gerätebindung zurückgesetzt."
-            );
+            showClaimGate("Diese Karte gehört nicht zu diesem Gerät. Bitte eine neue Karte anfordern.");
             return;
           }
 
@@ -481,16 +492,9 @@
           persistBinding(row.card_number, row.owner_token || ownerToken);
           renderCard(row);
           if (isManualRefresh) setStatus("Karte aktualisiert.", "ok");
-        } catch (err) {
+        } catch (_) {
           if (seq !== loadSeq) return;
-          const isTimeout = err && err.message === "RPC_TIMEOUT";
-          setConnected(false, isTimeout ? "Timeout" : "Fehler");
-          setStatus(
-            isTimeout
-              ? "Zeitüberschreitung bei Supabase – bitte kurz warten und erneut tippen."
-              : (err?.message || "Unbekannter Fehler"),
-            "err"
-          );
+          showClaimGate("Verbindung unterbrochen. Bitte erneut versuchen oder eine neue Karte anfordern.");
         } finally {
           if (refreshBtn) refreshBtn.disabled = false;
           inFlightLoad = null;
@@ -517,28 +521,32 @@
       try {
         const holder = document.getElementById("holderInput").value.trim();
         const { token } = readDeviceBinding();
-        const effectiveToken = token;
-        if (!effectiveToken) {
-          showClaimGate(
-            "Kein gültiges Gerätetoken vorhanden. Bitte eine neue Karte anfordern.",
-            "Speichern blockiert."
-          );
+        if (!token) {
+          showClaimGate("Kein gültiges Gerätetoken vorhanden. Bitte eine neue Karte anfordern.");
           return;
         }
         const { data, error } = await withTimeout(
           sb.rpc("update_card_holder_with_token", {
             p_tenant_slug: TENANT_SLUG,
             p_card_number: currentCard.card_number,
-            p_owner_token: effectiveToken,
+            p_owner_token: token,
             p_holder_name: holder
           }),
           8000
         );
-        if (error) { setStatus(error.message, "err"); return; }
+        if (error) {
+          if (isTokenGateError(error)) {
+            clearDeviceBinding();
+            showClaimGate("Gerätetoken ungültig. Bitte eine neue Karte anfordern.");
+            return;
+          }
+          setStatus(error.message, "err");
+          return;
+        }
         const row = Array.isArray(data) ? data[0] : data;
         if (row) {
           currentCard = { ...currentCard, ...row };
-          persistBinding(currentCard.card_number, effectiveToken);
+          persistBinding(currentCard.card_number, token);
           renderCard(currentCard);
           setStatus("Name gespeichert.", "ok");
         }
@@ -552,6 +560,10 @@
 
     document.getElementById("refreshBtn").addEventListener("click", async () => {
       await Promise.all([loadCard(true), loadOffer()]);
+    });
+
+    window.addEventListener("hashchange", () => {
+      loadCard(false);
     });
 
     (async () => {
