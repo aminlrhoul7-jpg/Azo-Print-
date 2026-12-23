@@ -34,14 +34,14 @@
       display: flex; justify-content: center; padding: 20px 14px 52px; -webkit-font-smoothing: antialiased;
     }
     .app { width: 100%; max-width: 470px; display: flex; flex-direction: column; gap: 16px; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: nowrap; }
     .nav-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pill {
       display: inline-flex; align-items: center; justify-content: center;
       padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--pill-bg); color: var(--text); font-size: 13.5px; font-weight: 700; text-decoration: none; cursor: pointer;
+      background: var(--pill-bg); color: var(--text); font-size: 13.5px; font-weight: 700; text-decoration: none; cursor: pointer; white-space: nowrap;
     }
-    .icon-btn { width: 42px; height: 42px; padding: 0; }
+    .icon-btn { width: 42px; height: 42px; padding: 0; flex: 0 0 auto; }
     .icon-btn svg { width: 19px; height: 19px; }
     .card, .sync-card, .offer-card {
       position: relative; background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
@@ -142,8 +142,7 @@
       background: var(--inset); border: 1px solid rgba(229, 190, 98, 0.34);
     }
     .claim-box.show { display: flex; }
-    .claim-title { margin: 0; font-size: 16px; font-weight: 800; color: var(--gold); }
-    .claim-meta { font-size: 12px; color: var(--muted); margin: 0; }
+    .claim-meta { font-size: 11.5px; color: var(--muted); margin: 0; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -151,9 +150,9 @@
   <main class="app">
     <div class="topbar">
       <div class="nav-group">
-        <a class="pill" href="./index.html?v=84">← Start</a>
-        <a class="pill" href="./kasse.html?v=84">Kasse</a>
-        <a class="pill" href="./studio.html?v=84">Studio</a>
+        <a class="pill" href="./index.html?v=85">← Start</a>
+        <a class="pill" href="./kasse.html?v=85">Kasse</a>
+        <a class="pill" href="./studio.html?v=85">Studio</a>
       </div>
       <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
     </div>
@@ -195,8 +194,7 @@
       </div>
 
       <div class="claim-box" id="claimBox">
-        <p class="claim-title">Neue Stempelkarte erstellen</p>
-        <p class="status" id="claimText">Für diese Adresse ist auf diesem Gerät noch keine eigene Karte gespeichert. Du kannst jetzt eine neue Karte anfordern.</p>
+        <p class="status" id="claimText">Auf diesem Gerät ist keine eigene Karte gespeichert. Bitte eine neue Karte anfordern.</p>
         <p class="claim-meta" id="claimMeta"></p>
         <button class="btn" id="claimNewBtn" type="button">Neue Karte anfordern</button>
       </div>
@@ -312,13 +310,15 @@
       const lsToken = String(localStorage.getItem(TOKEN_KEY) || "").trim();
       const card = lsToken ? lsCard : cookie.card;
       const token = lsToken || cookie.token;
+      const hasLocalToken = Boolean(lsToken);
+      const hasCookieToken = Boolean(cookie.token);
       if (card && token) {
-        if (!lsToken) localStorage.setItem(BOUND_KEY, card);
-        if (!lsToken) localStorage.setItem(TOKEN_KEY, token);
+        if (!hasLocalToken) localStorage.setItem(BOUND_KEY, card);
+        if (!hasLocalToken) localStorage.setItem(TOKEN_KEY, token);
         localStorage.setItem(LAST_CARD_KEY, card);
-        if (!cookie.token) writeBindCookie(card, token);
+        if (!hasCookieToken) writeBindCookie(card, token);
       }
-      return { card, token };
+      return { card, token, hasLocalToken, hasCookieToken };
     }
     function isTokenGateError(error) {
       const text = [error?.message, error?.details, error?.hint, error?.code]
@@ -328,9 +328,9 @@
     }
     function showClaimGate(text, meta = "") {
       currentCard = null;
-      setConnected(true, "Bereit für neue Karte");
+      setConnected(true, "Neue Karte nötig");
       updateHeaderTitle("");
-      document.getElementById("bindBadge").textContent = "Neue Karte möglich";
+      document.getElementById("bindBadge").textContent = "Neue Karte nötig";
       document.getElementById("cardView").classList.add("hidden");
       document.getElementById("cardNumberDisplay").textContent = "----";
       document.getElementById("stampsCount").textContent = "0 / 10";
@@ -384,7 +384,7 @@
       claimingNew = true;
       const btn = document.getElementById("claimNewBtn");
       if (btn) btn.disabled = true;
-      setStatus("Erstelle neue Karte…");
+      setStatus("Erstelle Karte…");
 
       try {
         const { data, error } = await withTimeout(
@@ -397,7 +397,7 @@
           8000
         );
         if (error) {
-          showClaimGate("Es konnte aktuell keine Karte erstellt werden. Bitte erneut versuchen.");
+          showClaimGate("Neue Karte konnte gerade nicht erstellt werden. Bitte erneut tippen.");
           return;
         }
         const row = Array.isArray(data) ? data[0] : data;
@@ -410,7 +410,8 @@
           persistBinding(row.card_number, row.owner_token);
           const cleanUrl = new URL(window.location.href);
           cleanUrl.searchParams.delete("new");
-          cleanUrl.searchParams.set("v", "84");
+          cleanUrl.searchParams.delete("card");
+          cleanUrl.searchParams.set("v", "85");
           window.history.replaceState({}, "", cleanUrl.toString());
         }
         renderCard(row);
@@ -437,12 +438,11 @@
 
           const params = new URLSearchParams(window.location.search);
           const requestedCard = normNo(params.get("card") || "");
-          const { card: boundCard, token: ownerToken } = readDeviceBinding();
+          const { card: boundCard, token: ownerToken, hasLocalToken, hasCookieToken } = readDeviceBinding();
 
           if (requestedCard && boundCard && requestedCard !== boundCard) {
             showClaimGate(
-              "Diese URL gehört nicht zu deiner gespeicherten Karte. Du kannst dir eine eigene neue Karte erstellen.",
-              "Fremde Kartennummer blockiert."
+              "Diese URL passt nicht zu deiner gespeicherten Karte. Du kannst dir jetzt eine neue Karte anfordern."
             );
             return;
           }
@@ -450,8 +450,9 @@
           if (!ownerToken || !boundCard) {
             showClaimGate(
               hadForeignHash
-                ? "Weitergeleitete Links werden nicht übernommen. Erstelle dir hier deine eigene neue Karte."
-                : "Auf diesem Gerät ist noch keine Karte gespeichert. Erstelle dir jetzt eine neue Karte."
+                ? "Weitergeleitete Links übernehmen keine Karte. Bitte eine neue Karte anfordern."
+                : "Auf diesem Gerät ist noch keine eigene Stempelkarte gespeichert. Bitte eine neue Karte anfordern.",
+              `Speicher: localStorage=${hasLocalToken ? "OK" : "leer"}, Cookie=${hasCookieToken ? "OK" : "leer"}`
             );
             return;
           }
@@ -472,18 +473,18 @@
             if (isTokenGateError(error)) {
               clearDeviceBinding();
               showClaimGate(
-                "Für diese Adresse liegt keine gültige Zuordnung vor. Erstelle dir jetzt eine neue Karte."
+                "Für diese URL liegt kein gültiges Gerätetoken vor. Bitte eine neue Karte anfordern."
               );
               return;
             }
-            showClaimGate("Karte konnte gerade nicht geladen werden. Du kannst trotzdem eine neue Karte anfordern.");
+            showClaimGate("Karte konnte gerade nicht geladen werden. Bitte eine neue Karte anfordern.");
             return;
           }
 
           const row = Array.isArray(data) ? data[0] : data;
           if (!row || !row.card_number || normNo(row.card_number) !== boundCard) {
             clearDeviceBinding();
-            showClaimGate("Diese Karte ist diesem Gerät nicht zugeordnet. Erstelle dir jetzt eine neue Karte.");
+            showClaimGate("Diese Karte gehört nicht zu diesem Gerät. Bitte eine neue Karte anfordern.");
             return;
           }
 
@@ -493,7 +494,7 @@
           if (isManualRefresh) setStatus("Karte aktualisiert.", "ok");
         } catch (_) {
           if (seq !== loadSeq) return;
-          showClaimGate("Verbindung gerade unterbrochen. Du kannst es gleich erneut versuchen oder eine neue Karte anfordern.");
+          showClaimGate("Verbindung unterbrochen. Bitte erneut versuchen oder eine neue Karte anfordern.");
         } finally {
           if (refreshBtn) refreshBtn.disabled = false;
           inFlightLoad = null;
@@ -533,7 +534,15 @@
           }),
           8000
         );
-        if (error) { setStatus(error.message, "err"); return; }
+        if (error) {
+          if (isTokenGateError(error)) {
+            clearDeviceBinding();
+            showClaimGate("Gerätetoken ungültig. Bitte eine neue Karte anfordern.");
+            return;
+          }
+          setStatus(error.message, "err");
+          return;
+        }
         const row = Array.isArray(data) ? data[0] : data;
         if (row) {
           currentCard = { ...currentCard, ...row };
