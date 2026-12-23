@@ -213,6 +213,7 @@
     const TENANT_SLUG = "pilot-01";
     const BOUND_KEY = `azo_bound_card_${TENANT_SLUG}`;
     const TOKEN_KEY = `azo_owner_token_${TENANT_SLUG}`;
+    const LAST_CARD_KEY = "azo_last_card";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
@@ -254,6 +255,42 @@
     function isStandaloneMode() {
       return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
     }
+    function writeBindCookie(cardNo, token) {
+      const maxAge = 60 * 60 * 24 * 365;
+      const secure = window.location.protocol === "https:" ? "; Secure" : "";
+      document.cookie = `azo_card_${TENANT_SLUG}=${encodeURIComponent(cardNo)}; path=/; max-age=${maxAge}; SameSite=Lax${secure}`;
+      document.cookie = `azo_tok_${TENANT_SLUG}=${encodeURIComponent(token)}; path=/; max-age=${maxAge}; SameSite=Lax${secure}`;
+    }
+    function readBindCookie() {
+      const mCard = document.cookie.match(new RegExp(`(?:^|; )azo_card_${TENANT_SLUG}=([^;]+)`));
+      const mTok = document.cookie.match(new RegExp(`(?:^|; )azo_tok_${TENANT_SLUG}=([^;]+)`));
+      return {
+        card: mCard ? normNo(decodeURIComponent(mCard[1])) : "",
+        token: mTok ? decodeURIComponent(mTok[1]).trim() : ""
+      };
+    }
+    function persistBinding(cardNo, token) {
+      if (!cardNo || !token) return;
+      localStorage.setItem(BOUND_KEY, cardNo);
+      localStorage.setItem(TOKEN_KEY, token);
+      localStorage.setItem(LAST_CARD_KEY, cardNo);
+      writeBindCookie(cardNo, token);
+    }
+    function readBinding() {
+      const cookie = readBindCookie();
+      const lsCard = normNo(localStorage.getItem(BOUND_KEY) || "");
+      const lsToken = String(localStorage.getItem(TOKEN_KEY) || "").trim();
+      const card = lsToken ? lsCard : (cookie.card || lsCard);
+      const token = lsToken || cookie.token;
+      if (card && token && (!lsToken || lsCard !== card)) {
+        persistBinding(card, token);
+      }
+      return {
+        card,
+        token,
+        lastCard: normNo(localStorage.getItem(LAST_CARD_KEY) || "") || cookie.card
+      };
+    }
     function renderCard(row) {
       currentCard = row;
       updateHeaderTitle(row.holder_name || "");
@@ -294,9 +331,7 @@
       if (!row) return;
       setConnected(true, "Verbunden");
       if (row.card_number && row.owner_token) {
-        localStorage.setItem(BOUND_KEY, row.card_number);
-        localStorage.setItem(TOKEN_KEY, row.owner_token);
-        localStorage.setItem("azo_last_card", row.card_number);
+        persistBinding(row.card_number, row.owner_token);
       }
       renderCard(row);
       setStatus("Neue Karte erstellt.", "ok");
@@ -305,16 +340,14 @@
     async function loadCard(isManualRefresh = false) {
       const params = new URLSearchParams(window.location.search);
       const wantsNew = params.get("new") === "1";
-      const boundCard = normNo(localStorage.getItem(BOUND_KEY) || "");
-      const ownerToken = String(localStorage.getItem(TOKEN_KEY) || "").trim();
-      const lastCard = normNo(localStorage.getItem("azo_last_card") || "");
+      const { card: boundCard, token: ownerToken, lastCard } = readBinding();
 
-      // Im Standalone-Modus ohne eigenes Token NIEMALS automatisch eine neue Karte (z. B. Nr. 2) ziehen
+      // Standalone-Sperre: ohne Token weder im localStorage noch im Cookie nie automatisch eine neue Karte ziehen
       if (!ownerToken && isStandaloneMode() && !wantsNew) {
         setConnected(true, "Wartet");
         document.getElementById("cardNumberDisplay").textContent = lastCard || "----";
         document.getElementById("claimText").textContent = lastCard
-          ? `Letzte bekannte Nr. ${lastCard} ist im App-Speicher nicht tokenisiert. Tippe auf „Neue Karte anfordern“, um eine eigene Karte zu starten.`
+          ? `Für Nr. ${lastCard} liegt im App-Container kein Token vor. Tippe auf „Neue Karte anfordern“, um eine eigene Karte zu starten.`
           : "Auf diesem Home-Bildschirm ist noch kein Token gespeichert. Tippe auf „Neue Karte anfordern“ oder öffne die Karte zuerst im Browser.";
         document.getElementById("claimBox").classList.add("show");
         return;
@@ -338,9 +371,7 @@
       setConnected(true, "Verbunden");
 
       if (row.card_number && row.owner_token) {
-        localStorage.setItem(BOUND_KEY, row.card_number);
-        localStorage.setItem(TOKEN_KEY, row.owner_token);
-        localStorage.setItem("azo_last_card", row.card_number);
+        persistBinding(row.card_number, row.owner_token);
       }
 
       renderCard(row);
@@ -358,21 +389,23 @@
     document.getElementById("saveNameBtn").addEventListener("click", async () => {
       if (!currentCard) return;
       const holder = document.getElementById("holderInput").value.trim();
-      const token = currentCard.owner_token || String(localStorage.getItem(TOKEN_KEY) || "").trim();
-      if (!token) {
+      const { token } = readBinding();
+      const effectiveToken = currentCard.owner_token || token;
+      if (!effectiveToken) {
         setStatus("Kein Token vorhanden – bitte Seite kurz neu laden.", "err");
         return;
       }
       const { data, error } = await sb.rpc("update_card_holder_with_token", {
         p_tenant_slug: TENANT_SLUG,
         p_card_number: currentCard.card_number,
-        p_owner_token: token,
+        p_owner_token: effectiveToken,
         p_holder_name: holder
       });
       if (error) { setStatus(error.message, "err"); return; }
       const row = Array.isArray(data) ? data[0] : data;
       if (row) {
         currentCard = { ...currentCard, ...row };
+        persistBinding(currentCard.card_number, effectiveToken);
         renderCard(currentCard);
         setStatus("Name gespeichert.", "ok");
       }
