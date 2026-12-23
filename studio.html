@@ -684,7 +684,7 @@
       setMsg("flyerStatus", `PNG (${selectedFlyerTheme.name}) heruntergeladen.`, "ok");
     });
 
-    document.getElementById("savePinBtn").addEventListener("click", async () => {
+        document.getElementById("savePinBtn").addEventListener("click", async () => {
       const curPin = document.getElementById("curPinInput").value.trim();
       const newPin = document.getElementById("newPinInput").value.trim();
       if (!/^\d{4}$/.test(newPin)) {
@@ -696,6 +696,12 @@
         p_current_pin: curPin,
         p_new_pin: newPin
       });
+      if (error) { setMsg("auditStatus", error.message, "err"); return; }
+      await writeStudioAudit("PIN", "Audit-PIN geändert", 0, "PIN aktualisiert", false);
+      document.getElementById("curPinInput").value = "";
+      document.getElementById("newPinInput").value = "";
+      setMsg("auditStatus", "Audit-PIN gespeichert.", "ok");
+    });
       if (error) { setMsg("auditStatus", error.message, "err"); return; }
       await writeStudioAudit("PIN", "Audit-PIN geändert", 0, "PIN aktualisiert", false);
       document.getElementById("curPinInput").value = "";
