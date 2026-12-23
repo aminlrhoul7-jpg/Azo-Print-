@@ -2,9 +2,7 @@
 <html lang="de" data-theme="dark">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>AZO STEMPELKARTE</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,9 +10,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #070604; --surface: #131210; --surface-2: #22201b; --inset: rgba(11, 10, 8, 0.78);
+      --bg: #070604; --surface: #12141c; --surface-2: #191d28; --inset: rgba(8, 10, 15, 0.76);
       --text: #f7f3e8; --muted: #b8b09f; --gold: #e5be62; --gold-deep: #855e12;
-      --gold-glow: rgba(229, 190, 98, 0.16); --border: rgba(229, 190, 98, 0.30);
+      --gold-glow: rgba(229, 190, 98, 0.16); --border: rgba(229, 190, 98, 0.34);
       --pill-bg: rgba(18, 17, 15, 0.92); --ok: #34d399; --err: #f87171;
       --shadow: 0 24px 60px rgba(0, 0, 0, 0.68);
     }
@@ -30,537 +28,60 @@
     body {
       background: radial-gradient(ellipse 85% 32% at 50% 0%, var(--gold-glow), transparent 65%), var(--bg);
       color: var(--text); font-family: "Inter", system-ui, -apple-system, sans-serif;
-      display: flex; justify-content: center; padding: 20px 14px 52px; -webkit-font-smoothing: antialiased;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px 16px; min-height: 100vh; -webkit-font-smoothing: antialiased;
     }
-    .app { width: 100%; max-width: 470px; display: flex; flex-direction: column; gap: 16px; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .nav-group { display: flex; align-items: center; gap: 8px; }
-    .pill {
-      display: inline-flex; align-items: center; justify-content: center;
-      padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--pill-bg); color: var(--text); font-size: 13.5px; font-weight: 700; text-decoration: none; cursor: pointer;
-    }
-    .icon-btn { width: 42px; height: 42px; padding: 0; }
-    .icon-btn svg { width: 19px; height: 19px; }
-    .card, .sync-card, .offer-card {
-      position: relative; background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
-      border: 1px solid var(--border); border-radius: 30px; box-shadow: var(--shadow);
-    }
-    .card::before, .sync-card::before, .offer-card::before {
-      content: ""; position: absolute; inset: 6px; border-radius: 24px;
-      border: 1px solid rgba(229, 190, 98, 0.14); pointer-events: none;
-    }
-    .card > *, .sync-card > *, .offer-card > * { position: relative; }
-    .card { padding: 26px 20px 22px; display: flex; flex-direction: column; gap: 14px; }
-    .hero-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
-    .crown-top { width: 66px; height: 42px; color: var(--gold); filter: drop-shadow(0 4px 14px rgba(229, 190, 98, 0.25)); }
-    .title {
-      margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 29px; font-weight: 700;
-      letter-spacing: 0.06em; text-transform: uppercase;
-      background: linear-gradient(180deg, #fff5cf 0%, var(--gold) 58%, var(--gold-deep) 100%);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
-    html[data-theme="light"] .title {
-      background: linear-gradient(180deg, #b8871d 0%, #6d4b09 100%);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
-    .sub-row { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
-    .subtitle { margin: 0; font-size: 13.5px; color: var(--muted); }
-    .badge {
-      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
-      border: 1px solid var(--border); background: var(--inset); color: var(--ok); white-space: nowrap;
-    }
-    .meta-bar {
-      padding: 13px 16px; border-radius: 18px; background: var(--inset);
-      border: 1px solid rgba(229, 190, 98, 0.24);
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-      font-size: 13.5px; font-weight: 700; color: var(--text);
-    }
-    .meta-bar strong { color: var(--gold); font-weight: 800; }
-    .stamps-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
-    .stamp {
-      position: relative; overflow: hidden; aspect-ratio: 1 / 1; border-radius: 18px;
-      border: 1px solid rgba(229, 190, 98, 0.28); background: var(--inset);
-      color: var(--muted); font-weight: 800; font-size: 16px;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .stamp .crown-wm {
-      position: absolute; width: 64%; height: 42%; color: var(--gold); opacity: 0.14; pointer-events: none;
-    }
-    .stamp .stamp-label { position: relative; z-index: 1; }
-    .stamp.done {
-      background: linear-gradient(180deg, #fff3c9 0%, #e5be62 55%, #9d7116 100%);
-      color: #161108; border-color: rgba(255, 243, 201, 0.5);
-    }
-    .stamp.done .crown-wm { color: #161108; opacity: 0.22; }
-    .name-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: stretch; }
-    .input-wrap {
-      position: relative; display: flex; align-items: center;
-      border-radius: 16px; border: 1px solid rgba(229, 190, 98, 0.24); background: var(--inset);
-    }
-    .input {
-      width: 100%; padding: 14px 44px 14px 15px; border: 0; background: transparent;
-      color: var(--text); font-size: 15px; outline: none;
-    }
-    .edit-btn {
-      position: absolute; right: 6px; width: 34px; height: 34px; border: 0; border-radius: 10px;
-      background: transparent; color: var(--gold); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-    }
-    .edit-btn svg { width: 17px; height: 17px; }
-    .btn {
-      padding: 15px 20px; border-radius: 16px; border: 1px solid rgba(255, 243, 201, 0.35);
-      background: linear-gradient(180deg, #fff3c9 0%, #e5be62 52%, #9d7116 100%);
-      color: #161108; font-size: 15px; font-weight: 800; cursor: pointer; white-space: nowrap;
-    }
-    .btn:disabled, .refresh-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .sync-card { padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .refresh-btn {
-      display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border-radius: 14px;
-      border: 1px solid rgba(229, 190, 98, 0.32); background: var(--inset); color: var(--text);
+    .app { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 20px; align-items: center; }
+    .share-container { width: 100%; display: flex; justify-content: center; margin-bottom: 8px; }
+    .share-btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px;
+      border-radius: 999px; border: 1px solid var(--border);
+      background: var(--pill-bg); color: var(--text);
       font-size: 14px; font-weight: 700; cursor: pointer;
+      box-shadow: var(--shadow); transition: all 0.2s ease;
     }
-    .live-state {
-      display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 700; color: var(--ok);
-    }
-    .live-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--ok); box-shadow: 0 0 10px var(--ok); }
-    .live-state.err { color: var(--err); }
-    .live-state.err .live-dot { background: var(--err); box-shadow: 0 0 10px var(--err); }
-    .offer-card {
-      padding: 20px 22px; display: flex; flex-direction: column; gap: 8px;
-      border-left: 4px solid var(--gold);
-    }
-    .offer-kicker { font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
-    .offer-title { margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 27px; font-weight: 700; color: var(--text); }
-    .offer-text { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.5; }
-    .status { margin: 0; font-size: 13px; color: var(--muted); min-height: 16px; }
-    .status.ok { color: var(--ok); }
-    .status.err { color: var(--err); }
-    .claim-box {
-      display: none; flex-direction: column; gap: 10px;
-      padding: 14px 16px; border-radius: 18px;
-      background: var(--inset); border: 1px solid rgba(229, 190, 98, 0.34);
-    }
-    .claim-box.show { display: flex; }
-    .claim-meta { font-size: 11.5px; color: var(--muted); margin: 0; }
+    .share-btn:hover { border-color: var(--gold); }
+    .share-btn svg { width: 16px; height: 16px; fill: currentColor; }
   </style>
 </head>
 <body>
-  <main class="app">
-    <div class="topbar">
-      <div class="nav-group">
-        <a class="pill" href="./index.html?v=83">← Start</a>
-      </div>
-      <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
+  <div class="app">
+    <div class="share-container">
+      <button class="share-btn" id="shareCardBtn" type="button" aria-label="Karte teilen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+        </svg>
+        <span>Karte teilen</span>
+      </button>
     </div>
 
-    <section class="card">
-      <div class="hero-head">
-        <svg class="crown-top" viewBox="0 0 64 42" fill="currentColor" aria-hidden="true">
-          <path d="M5 33 12 10l13 12L32 6l7 16 13-12 7 25H5Zm1 3h52v4H6v-4Z"/>
-          <circle cx="12" cy="8" r="2.2"/><circle cx="25" cy="19" r="2.1"/><circle cx="32" cy="4" r="2.5"/><circle cx="39" cy="19" r="2.1"/><circle cx="52" cy="8" r="2.2"/>
-        </svg>
-        <h1 class="title" id="cardHeaderTitle">AZO STEMPELKARTE</h1>
-        <div class="sub-row">
-          <p class="subtitle">Aktuell mit Kasse synchronisiert.</p>
-          <span class="badge" id="bindBadge">Gerätegebunden</span>
-        </div>
-      </div>
-
-      <div class="meta-bar">
-        <span>Nr. <strong id="cardNumberDisplay">----</strong></span>
-        <span>Stempel: <strong id="stampsCount">0 / 10</strong></span>
-        <span>Bereits eingelöst: <strong id="redeemedCount">0</strong></span>
-      </div>
-
-      <div class="stamps-grid" id="stampsGrid"></div>
-
-      <div class="claim-box" id="claimBox">
-        <p class="status" id="claimText">Auf diesem Home-Bildschirm ist noch kein Token gespeichert. Neue Karte anfordern?</p>
-        <p class="claim-meta" id="claimMeta"></p>
-        <button class="btn" id="claimNewBtn" type="button">Neue Karte anfordern</button>
-      </div>
-
-      <div id="ownerControls" class="name-row">
-        <div class="input-wrap">
-          <input class="input" id="holderInput" type="text" maxlength="40" placeholder="Kunde — Name eingeben" />
-          <button class="edit-btn" id="editNameBtn" type="button" aria-label="Name bearbeiten" title="Name bearbeiten">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 20h9"/>
-              <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
-            </svg>
-          </button>
-        </div>
-        <button class="btn" id="saveNameBtn" type="button">Speichern</button>
-      </div>
-
-      <p class="status" id="cardStatus"></p>
-    </section>
-
-    <section class="sync-card">
-      <button class="refresh-btn" id="refreshBtn" type="button">↻ Aktualisieren</button>
-      <span class="live-state" id="liveState"><span class="live-dot"></span>Verbunden</span>
-    </section>
-
-    <section class="offer-card">
-      <span class="offer-kicker">Persönliches Angebot</span>
-      <h2 class="offer-title" id="offerTitle">10 Stempel = Prämie</h2>
-      <p class="offer-text" id="offerText">Schon ab einem Einkaufswert von 5 € veredeln wir deinen Besuch mit einem Stempel.</p>
-    </section>
-  </main>
+    <!-- Dein restlicher Stempelkarten-Inhalt -->
+  </div>
 
   <script>
-    const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
-    const TENANT_SLUG = "pilot-01";
-    const BOUND_KEY = `azo_bound_card_${TENANT_SLUG}`;
-    const TOKEN_KEY = `azo_owner_token_${TENANT_SLUG}`;
-    const LAST_CARD_KEY = "azo_last_card";
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-    const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
-    const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>`;
-    const CROWN_WM = `<svg class="crown-wm" viewBox="0 0 64 42" fill="currentColor" aria-hidden="true"><path d="M5 33 12 10l13 12L32 6l7 16 13-12 7 25H5Z"/></svg>`;
-
-    const themeBtn = document.getElementById("themeBtn");
-    function applyTheme(t) {
-      document.documentElement.setAttribute("data-theme", t);
-      localStorage.setItem("azo_theme", t);
-      themeBtn.innerHTML = t === "dark" ? ICON_SUN : ICON_MOON;
-    }
-    applyTheme(localStorage.getItem("azo_theme") || "dark");
-    themeBtn.addEventListener("click", () =>
-      applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark")
-    );
-
-    let currentCard = null;
-    let inFlightLoad = null;
-    let loadSeq = 0;
-    let savingName = false;
-    let claimingNew = false;
-
-    const normNo = (v) => {
-      const d = String(v || "").replace(/\D/g, "");
-      return d ? d.padStart(4, "0") : "";
-    };
-    function setStatus(msg, type = "") {
-      const el = document.getElementById("cardStatus");
-      el.textContent = msg;
-      el.className = `status ${type}`;
-    }
-    function setConnected(ok, label = "") {
-      const el = document.getElementById("liveState");
-      el.classList.toggle("err", !ok);
-      el.innerHTML = `<span class="live-dot"></span>${ok ? (label || "Verbunden") : (label || "Getrennt")}`;
-    }
-    function updateHeaderTitle(name) {
-      const clean = String(name || "").trim();
-      document.getElementById("cardHeaderTitle").textContent = clean
-        ? `${clean} · STEMPELKARTE`
-        : "AZO STEMPELKARTE";
-    }
-    function isStandaloneMode() {
-      return (
-        window.matchMedia("(display-mode: standalone)").matches ||
-        window.matchMedia("(display-mode: fullscreen)").matches ||
-        window.matchMedia("(display-mode: minimal-ui)").matches ||
-        window.navigator.standalone === true
-      );
-    }
-    function writeBindCookie(cardNo, token) {
-      const maxAge = 60 * 60 * 24 * 365;
-      const secure = window.location.protocol === "https:" ? "; Secure" : "";
-      document.cookie = `azo_card_${TENANT_SLUG}=${encodeURIComponent(cardNo)}; path=/; max-age=${maxAge}; SameSite=Lax${secure}`;
-      document.cookie = `azo_tok_${TENANT_SLUG}=${encodeURIComponent(token)}; path=/; max-age=${maxAge}; SameSite=Lax${secure}`;
-    }
-    function readBindCookie() {
-      const mCard = document.cookie.match(new RegExp(`(?:^|; )azo_card_${TENANT_SLUG}=([^;]+)`));
-      const mTok = document.cookie.match(new RegExp(`(?:^|; )azo_tok_${TENANT_SLUG}=([^;]+)`));
-      return {
-        card: mCard ? normNo(decodeURIComponent(mCard[1])) : "",
-        token: mTok ? decodeURIComponent(mTok[1]).trim() : ""
-      };
-    }
-    function readHashBinding() {
-      const hash = String(window.location.hash || "");
-      const m = hash.match(/azo_bind=([^&]+)/);
-      if (!m) return { card: "", token: "" };
+    document.getElementById("shareCardBtn")?.addEventListener("click", async () => {
       try {
-        const raw = atob(decodeURIComponent(m[1]));
-        const [card, token] = raw.split(":");
-        return { card: normNo(card || ""), token: String(token || "").trim() };
-      } catch (_) {
-        return { card: "", token: "" };
-      }
-    }
-    function syncHashBinding(cardNo, token) {
-      if (!cardNo || !token) return;
-      const encoded = encodeURIComponent(btoa(`${cardNo}:${token}`));
-      if (!window.location.hash.includes(`azo_bind=${encoded}`)) {
-        history.replaceState(null, "", `${window.location.pathname}${window.location.search}#azo_bind=${encoded}`);
-      }
-    }
-    function persistBinding(cardNo, token) {
-      if (!cardNo || !token) return;
-      localStorage.setItem(BOUND_KEY, cardNo);
-      localStorage.setItem(TOKEN_KEY, token);
-      localStorage.setItem(LAST_CARD_KEY, cardNo);
-      writeBindCookie(cardNo, token);
-      syncHashBinding(cardNo, token);
-    }
-    function readBinding() {
-      const hash = readHashBinding();
-      const cookie = readBindCookie();
-      const lsCard = normNo(localStorage.getItem(BOUND_KEY) || "");
-      const lsToken = String(localStorage.getItem(TOKEN_KEY) || "").trim();
-      const card = hash.token ? hash.card : (lsToken ? lsCard : (cookie.card || lsCard));
-      const token = hash.token || lsToken || cookie.token;
-      if (card && token) persistBinding(card, token);
-      return {
-        card,
-        token,
-        lastCard: normNo(localStorage.getItem(LAST_CARD_KEY) || "") || cookie.card || hash.card,
-        hasCookieToken: Boolean(cookie.token),
-        hasLocalToken: Boolean(lsToken) || Boolean(hash.token)
-      };
-    }
-    function isTokenGateError(error) {
-      const text = [error?.message, error?.details, error?.hint, error?.code]
-        .filter(Boolean)
-        .join(" ");
-      return /TOKEN_REQUIRED_NO_AUTO_CLAIM|INVALID_OWNER_TOKEN/i.test(text);
-    }
-    function showClaimGate(text, meta, lastCard = "") {
-      setConnected(true, "Wartet");
-      if (lastCard) document.getElementById("cardNumberDisplay").textContent = lastCard;
-      document.getElementById("claimText").textContent = text;
-      document.getElementById("claimMeta").textContent = meta;
-      document.getElementById("claimBox").classList.add("show");
-      setStatus("Wartet auf Bestätigung – keine neue Karte gezogen.", "");
-    }
-    function withTimeout(promise, ms = 8000) {
-      let timerId;
-      const timeoutPromise = new Promise((_, reject) => {
-        timerId = setTimeout(() => reject(new Error("RPC_TIMEOUT")), ms);
-      });
-      return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timerId));
-    }
-    function renderCard(row) {
-      currentCard = row;
-      updateHeaderTitle(row.holder_name || "");
-      document.getElementById("cardNumberDisplay").textContent = row.card_number || "----";
-      document.getElementById("stampsCount").textContent = `${row.stamps || 0} / 10`;
-      document.getElementById("redeemedCount").textContent = String(row.redeemed_count || 0);
-      document.getElementById("holderInput").value = row.holder_name || "";
-      document.getElementById("bindBadge").textContent = "Gerätegebunden";
-      document.getElementById("claimBox").classList.remove("show");
-
-      const stamps = Math.max(0, Math.min(10, Number(row.stamps || 0)));
-      document.getElementById("stampsGrid").innerHTML = Array.from({ length: 10 }, (_, i) =>
-        `<div class="stamp ${i < stamps ? "done" : ""}">${CROWN_WM}<span class="stamp-label">${i < stamps ? "✓" : i + 1}</span></div>`
-      ).join("");
-    }
-
-    async function loadOffer() {
-      try {
-        const { data } = await withTimeout(
-          sb.rpc("get_public_tenant_settings", { p_tenant_slug: TENANT_SLUG }),
-          6000
-        );
-        const row = Array.isArray(data) ? data[0] : data;
-        if (!row) return;
-        if (row.out_offer_title) document.getElementById("offerTitle").textContent = row.out_offer_title;
-        if (row.out_offer_text) document.getElementById("offerText").textContent = row.out_offer_text;
-      } catch (_) {}
-    }
-
-    async function requestNewCard() {
-      if (claimingNew) return;
-      claimingNew = true;
-      const btn = document.getElementById("claimNewBtn");
-      if (btn) btn.disabled = true;
-      setStatus("Erstelle Karte…");
-
-      try {
-        const { data, error } = await withTimeout(
-          sb.rpc("claim_or_load_card", {
-            p_tenant_slug: TENANT_SLUG,
-            p_card_number: "",
-            p_owner_token: "",
-            p_force_new: true
-          }),
-          8000
-        );
-        if (error) {
-          setConnected(false, "Fehler");
-          setStatus(error.message, "err");
-          return;
-        }
-        const row = Array.isArray(data) ? data[0] : data;
-        if (!row) return;
-        setConnected(true, "Verbunden");
-        if (row.card_number && row.owner_token) {
-          persistBinding(row.card_number, row.owner_token);
-          const cleanUrl = new URL(window.location.href);
-          cleanUrl.searchParams.delete("new");
-          cleanUrl.searchParams.set("v", "83");
-          window.history.replaceState({}, "", cleanUrl.toString());
-          syncHashBinding(row.card_number, row.owner_token);
-        }
-        renderCard(row);
-        setStatus("Neue Karte erstellt.", "ok");
-      } catch (err) {
-        const isTimeout = err && err.message === "RPC_TIMEOUT";
-        setConnected(false, isTimeout ? "Timeout" : "Fehler");
-        setStatus(isTimeout ? "Zeitüberschreitung bei Supabase." : (err?.message || "Fehler"), "err");
-      } finally {
-        claimingNew = false;
-        if (btn) btn.disabled = false;
-      }
-    }
-
-    async function loadCard(isManualRefresh = false) {
-      if (inFlightLoad) return inFlightLoad;
-
-      const seq = ++loadSeq;
-      const refreshBtn = document.getElementById("refreshBtn");
-      if (refreshBtn) refreshBtn.disabled = true;
-
-      inFlightLoad = (async () => {
-        try {
-          const params = new URLSearchParams(window.location.search);
-          const wantsNew = params.get("new") === "1";
-          const standalone = isStandaloneMode();
-          const { card: boundCard, token: ownerToken, lastCard, hasCookieToken, hasLocalToken } = readBinding();
-
-          if (!ownerToken && standalone && !wantsNew) {
-            showClaimGate(
-              lastCard
-                ? `Für Nr. ${lastCard} liegt im App-Container kein Token vor. Automatisches Ziehen einer neuen Nummer ist gesperrt.`
-                : "Auf diesem Home-Bildschirm ist noch kein Token gespeichert. Automatisches Ziehen einer neuen Nummer ist gesperrt.",
-              `Speicher-Check: localStorage=${hasLocalToken ? "OK" : "leer"}, Cookie=${hasCookieToken ? "OK" : "leer"}`,
-              lastCard
-            );
-            return;
-          }
-
-          const { data, error } = await withTimeout(
-            sb.rpc("claim_or_load_card", {
-              p_tenant_slug: TENANT_SLUG,
-              p_card_number: ownerToken ? boundCard : "",
-              p_owner_token: ownerToken,
-              p_force_new: wantsNew && !ownerToken
-            }),
-            8000
-          );
-
-          if (seq !== loadSeq) return;
-
-          if (error) {
-            if (isTokenGateError(error)) {
-              const isInvalid = /INVALID_OWNER_TOKEN/i.test(String(error.message || ""));
-              showClaimGate(
-                isInvalid
-                  ? "Das gespeicherte Token passt nicht mehr zu dieser Karte. Automatisches Neu-Ziehen ist gesperrt."
-                  : "Kein Token vorhanden. Automatisches Ziehen einer neuen Karte ist gesperrt.",
-                `Speicher-Check: localStorage=${hasLocalToken ? "OK" : "leer"}, Cookie=${hasCookieToken ? "OK" : "leer"}`,
-                lastCard
-              );
-              return;
-            }
-            setConnected(false, "Fehler");
-            setStatus(error.message, "err");
-            return;
-          }
-
-          const row = Array.isArray(data) ? data[0] : data;
-          if (!row) return;
-
-          setConnected(true, "Verbunden");
-          if (row.card_number && row.owner_token) {
-            persistBinding(row.card_number, row.owner_token);
-            if (wantsNew) {
-              const cleanUrl = new URL(window.location.href);
-              cleanUrl.searchParams.delete("new");
-              cleanUrl.searchParams.set("v", "83");
-              window.history.replaceState({}, "", cleanUrl.toString());
-              syncHashBinding(row.card_number, row.owner_token);
-            }
-          }
-          renderCard(row);
-          if (isManualRefresh) setStatus("Karte aktualisiert.", "ok");
-        } catch (err) {
-          if (seq !== loadSeq) return;
-          const isTimeout = err && err.message === "RPC_TIMEOUT";
-          setConnected(false, isTimeout ? "Timeout" : "Fehler");
-          setStatus(
-            isTimeout
-              ? "Zeitüberschreitung bei Supabase – bitte kurz warten und erneut tippen."
-              : (err?.message || "Unbekannter Fehler"),
-            "err"
-          );
-        } finally {
-          if (refreshBtn) refreshBtn.disabled = false;
-          inFlightLoad = null;
-        }
-      })();
-
-      return inFlightLoad;
-    }
-
-    document.getElementById("claimNewBtn").addEventListener("click", requestNewCard);
-
-    document.getElementById("editNameBtn").addEventListener("click", () => {
-      const input = document.getElementById("holderInput");
-      input.focus();
-      input.select();
-    });
-
-    document.getElementById("saveNameBtn").addEventListener("click", async () => {
-      if (!currentCard || savingName) return;
-      savingName = true;
-      const btn = document.getElementById("saveNameBtn");
-      if (btn) btn.disabled = true;
-
-      try {
-        const holder = document.getElementById("holderInput").value.trim();
-        const { token } = readBinding();
-        const effectiveToken = currentCard.owner_token || token;
-        if (!effectiveToken) {
-          setStatus("Kein Token vorhanden – bitte Seite kurz neu laden.", "err");
-          return;
-        }
-        const { data, error } = await withTimeout(
-          sb.rpc("update_card_holder_with_token", {
-            p_tenant_slug: TENANT_SLUG,
-            p_card_number: currentCard.card_number,
-            p_owner_token: effectiveToken,
-            p_holder_name: holder
-          }),
-          8000
-        );
-        if (error) { setStatus(error.message, "err"); return; }
-        const row = Array.isArray(data) ? data[0] : data;
-        if (row) {
-          currentCard = { ...currentCard, ...row };
-          persistBinding(currentCard.card_number, effectiveToken);
-          renderCard(currentCard);
-          setStatus("Name gespeichert.", "ok");
+        if (navigator.share) {
+          await navigator.share({
+            title: document.title,
+            text: "Meine AZO Stempelkarte",
+            url: window.location.href
+          });
+        } else if (navigator.clipboard) {
+          await navigator.clipboard.writeText(window.location.href);
+          alert("Link wurde in die Zwischenablage kopiert.");
+        } else {
+          alert("Teilen wird auf diesem Gerät nicht unterstützt.");
         }
       } catch (err) {
-        setStatus(err?.message === "RPC_TIMEOUT" ? "Zeitüberschreitung beim Speichern." : (err?.message || "Fehler"), "err");
-      } finally {
-        savingName = false;
-        if (btn) btn.disabled = false;
+        if (err?.name !== "AbortError") {
+          console.error("Fehler beim Teilen:", err);
+        }
       }
     });
 
-    document.getElementById("refreshBtn").addEventListener("click", async () => {
-      await Promise.all([loadCard(true), loadOffer()]);
-    });
-
-    (async () => {
-      await Promise.all([loadCard(false), loadOffer()]);
-    })();
+    // Dein bestehendes Logik-Skript...
   </script>
 </body>
 </html>
