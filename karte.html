@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AZO STEMPELKARTE" />
   <title>AZO STEMPELKARTE</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -33,8 +34,8 @@
       display: flex; justify-content: center; padding: 20px 14px 52px; -webkit-font-smoothing: antialiased;
     }
     .app { width: 100%; max-width: 470px; display: flex; flex-direction: column; gap: 16px; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .nav-group { display: flex; align-items: center; gap: 8px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .nav-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pill {
       display: inline-flex; align-items: center; justify-content: center;
       padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border);
@@ -93,7 +94,7 @@
       color: #161108; border-color: rgba(255, 243, 201, 0.5);
     }
     .stamp.done .crown-wm { color: #161108; opacity: 0.22; }
-    .name-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: stretch; }
+    .name-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: stretch; margin-top: 14px; }
     .input-wrap {
       position: relative; display: flex; align-items: center;
       border-radius: 16px; border: 1px solid rgba(229, 190, 98, 0.24); background: var(--inset);
@@ -112,6 +113,7 @@
       background: linear-gradient(180deg, #fff3c9 0%, #e5be62 52%, #9d7116 100%);
       color: #161108; font-size: 15px; font-weight: 800; cursor: pointer; white-space: nowrap;
     }
+    .btn:disabled, .refresh-btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .sync-card { padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .refresh-btn {
       display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border-radius: 14px;
@@ -134,15 +136,24 @@
     .status { margin: 0; font-size: 13px; color: var(--muted); min-height: 16px; }
     .status.ok { color: var(--ok); }
     .status.err { color: var(--err); }
+    .claim-box {
+      display: none; flex-direction: column; gap: 10px;
+      padding: 16px; border-radius: 18px;
+      background: var(--inset); border: 1px solid rgba(229, 190, 98, 0.34);
+    }
+    .claim-box.show { display: flex; }
+    .claim-title { margin: 0; font-size: 16px; font-weight: 800; color: var(--gold); }
+    .claim-meta { font-size: 12px; color: var(--muted); margin: 0; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <main class="app">
     <div class="topbar">
       <div class="nav-group">
-        <a class="pill" href="./index.html?v=76">← Start</a>
-        <a class="pill" href="./kasse.html?v=76">Kasse</a>
-        <a class="pill" href="./studio.html?v=76">Studio</a>
+        <a class="pill" href="./index.html?v=84">← Start</a>
+        <a class="pill" href="./kasse.html?v=84">Kasse</a>
+        <a class="pill" href="./studio.html?v=84">Studio</a>
       </div>
       <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
     </div>
@@ -156,29 +167,38 @@
         <h1 class="title" id="cardHeaderTitle">AZO STEMPELKARTE</h1>
         <div class="sub-row">
           <p class="subtitle">Aktuell mit Kasse synchronisiert.</p>
-          <span class="badge" id="bindBadge">Aktiv</span>
+          <span class="badge" id="bindBadge">Gerätegebunden</span>
         </div>
       </div>
 
-      <div class="meta-bar">
-        <span>Nr. <strong id="cardNumberDisplay">----</strong></span>
-        <span>Stempel: <strong id="stampsCount">0 / 10</strong></span>
-        <span>Bereits eingelöst: <strong id="redeemedCount">0</strong></span>
+      <div id="cardView">
+        <div class="meta-bar">
+          <span>Nr. <strong id="cardNumberDisplay">----</strong></span>
+          <span>Stempel: <strong id="stampsCount">0 / 10</strong></span>
+          <span>Bereits eingelöst: <strong id="redeemedCount">0</strong></span>
+        </div>
+
+        <div class="stamps-grid" id="stampsGrid"></div>
+
+        <div id="ownerControls" class="name-row">
+          <div class="input-wrap">
+            <input class="input" id="holderInput" type="text" maxlength="40" placeholder="Kunde — Name eingeben" />
+            <button class="edit-btn" id="editNameBtn" type="button" aria-label="Name bearbeiten" title="Name bearbeiten">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+              </svg>
+            </button>
+          </div>
+          <button class="btn" id="saveNameBtn" type="button">Speichern</button>
+        </div>
       </div>
 
-      <div class="stamps-grid" id="stampsGrid"></div>
-
-      <div id="ownerControls" class="name-row">
-        <div class="input-wrap">
-          <input class="input" id="holderInput" type="text" maxlength="40" placeholder="Kunde — Name eingeben" />
-          <button class="edit-btn" id="editNameBtn" type="button" aria-label="Name bearbeiten" title="Name bearbeiten">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 20h9"/>
-              <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
-            </svg>
-          </button>
-        </div>
-        <button class="btn" id="saveNameBtn" type="button">Speichern</button>
+      <div class="claim-box" id="claimBox">
+        <p class="claim-title">Neue Stempelkarte erstellen</p>
+        <p class="status" id="claimText">Für diese Adresse ist auf diesem Gerät noch keine eigene Karte gespeichert. Du kannst jetzt eine neue Karte anfordern.</p>
+        <p class="claim-meta" id="claimMeta"></p>
+        <button class="btn" id="claimNewBtn" type="button">Neue Karte anfordern</button>
       </div>
 
       <p class="status" id="cardStatus"></p>
@@ -202,6 +222,7 @@
     const TENANT_SLUG = "pilot-01";
     const BOUND_KEY = `azo_bound_card_${TENANT_SLUG}`;
     const TOKEN_KEY = `azo_owner_token_${TENANT_SLUG}`;
+    const LAST_CARD_KEY = "azo_last_card";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
@@ -220,6 +241,11 @@
     );
 
     let currentCard = null;
+    let inFlightLoad = null;
+    let loadSeq = 0;
+    let savingName = false;
+    let claimingNew = false;
+
     const normNo = (v) => {
       const d = String(v || "").replace(/\D/g, "");
       return d ? d.padStart(4, "0") : "";
@@ -240,23 +266,99 @@
         ? `${clean} · STEMPELKARTE`
         : "AZO STEMPELKARTE";
     }
-    // Nummer dauerhaft in die URL schreiben, damit Home-Bildschirm immer exakt diese Karte öffnet
-    function pinCardInUrl(cardNumber) {
-      if (!cardNumber) return;
-      const url = new URL(window.location.href);
-      url.searchParams.delete("new");
-      url.searchParams.set("card", cardNumber);
-      url.searchParams.set("v", "76");
-      window.history.replaceState({}, "", url.toString());
+    function writeBindCookie(cardNo, token) {
+      const maxAge = 60 * 60 * 24 * 365;
+      const secure = window.location.protocol === "https:" ? "; Secure" : "";
+      document.cookie = `azo_card_${TENANT_SLUG}=${encodeURIComponent(cardNo)}; path=/; max-age=${maxAge}; SameSite=Lax${secure}`;
+      document.cookie = `azo_tok_${TENANT_SLUG}=${encodeURIComponent(token)}; path=/; max-age=${maxAge}; SameSite=Lax${secure}`;
+    }
+    function clearBindCookie() {
+      const secure = window.location.protocol === "https:" ? "; Secure" : "";
+      document.cookie = `azo_card_${TENANT_SLUG}=; path=/; max-age=0; SameSite=Lax${secure}`;
+      document.cookie = `azo_tok_${TENANT_SLUG}=; path=/; max-age=0; SameSite=Lax${secure}`;
+    }
+    function readBindCookie() {
+      const mCard = document.cookie.match(new RegExp(`(?:^|; )azo_card_${TENANT_SLUG}=([^;]+)`));
+      const mTok = document.cookie.match(new RegExp(`(?:^|; )azo_tok_${TENANT_SLUG}=([^;]+)`));
+      return {
+        card: mCard ? normNo(decodeURIComponent(mCard[1])) : "",
+        token: mTok ? decodeURIComponent(mTok[1]).trim() : ""
+      };
+    }
+    function stripForeignHash() {
+      if (window.location.hash && window.location.hash.includes("azo_bind=")) {
+        history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+      }
+    }
+    function persistBinding(cardNo, token) {
+      if (!cardNo || !token) return;
+      localStorage.setItem(BOUND_KEY, cardNo);
+      localStorage.setItem(TOKEN_KEY, token);
+      localStorage.setItem(LAST_CARD_KEY, cardNo);
+      writeBindCookie(cardNo, token);
+      stripForeignHash();
+    }
+    function clearDeviceBinding() {
+      currentCard = null;
+      localStorage.removeItem(BOUND_KEY);
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(LAST_CARD_KEY);
+      clearBindCookie();
+      stripForeignHash();
+    }
+    function readDeviceBinding() {
+      const cookie = readBindCookie();
+      const lsCard = normNo(localStorage.getItem(BOUND_KEY) || "");
+      const lsToken = String(localStorage.getItem(TOKEN_KEY) || "").trim();
+      const card = lsToken ? lsCard : cookie.card;
+      const token = lsToken || cookie.token;
+      if (card && token) {
+        if (!lsToken) localStorage.setItem(BOUND_KEY, card);
+        if (!lsToken) localStorage.setItem(TOKEN_KEY, token);
+        localStorage.setItem(LAST_CARD_KEY, card);
+        if (!cookie.token) writeBindCookie(card, token);
+      }
+      return { card, token };
+    }
+    function isTokenGateError(error) {
+      const text = [error?.message, error?.details, error?.hint, error?.code]
+        .filter(Boolean)
+        .join(" ");
+      return /TOKEN_REQUIRED_NO_AUTO_CLAIM|INVALID_OWNER_TOKEN/i.test(text);
+    }
+    function showClaimGate(text, meta = "") {
+      currentCard = null;
+      setConnected(true, "Bereit für neue Karte");
+      updateHeaderTitle("");
+      document.getElementById("bindBadge").textContent = "Neue Karte möglich";
+      document.getElementById("cardView").classList.add("hidden");
+      document.getElementById("cardNumberDisplay").textContent = "----";
+      document.getElementById("stampsCount").textContent = "0 / 10";
+      document.getElementById("redeemedCount").textContent = "0";
+      document.getElementById("stampsGrid").innerHTML = "";
+      document.getElementById("holderInput").value = "";
+      document.getElementById("claimText").textContent = text;
+      document.getElementById("claimMeta").textContent = meta;
+      document.getElementById("claimBox").classList.add("show");
+      setStatus("", "");
+    }
+    function withTimeout(promise, ms = 8000) {
+      let timerId;
+      const timeoutPromise = new Promise((_, reject) => {
+        timerId = setTimeout(() => reject(new Error("RPC_TIMEOUT")), ms);
+      });
+      return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timerId));
     }
     function renderCard(row) {
       currentCard = row;
       updateHeaderTitle(row.holder_name || "");
+      document.getElementById("cardView").classList.remove("hidden");
       document.getElementById("cardNumberDisplay").textContent = row.card_number || "----";
       document.getElementById("stampsCount").textContent = `${row.stamps || 0} / 10`;
       document.getElementById("redeemedCount").textContent = String(row.redeemed_count || 0);
       document.getElementById("holderInput").value = row.holder_name || "";
-      document.getElementById("bindBadge").textContent = row.owner_token ? "Gebunden" : "Aktiv";
+      document.getElementById("bindBadge").textContent = "Gerätegebunden";
+      document.getElementById("claimBox").classList.remove("show");
 
       const stamps = Math.max(0, Math.min(10, Number(row.stamps || 0)));
       document.getElementById("stampsGrid").innerHTML = Array.from({ length: 10 }, (_, i) =>
@@ -265,54 +367,143 @@
     }
 
     async function loadOffer() {
-      const { data } = await sb.rpc("get_public_tenant_settings", { p_tenant_slug: TENANT_SLUG });
-      const row = Array.isArray(data) ? data[0] : data;
-      if (!row) return;
-      if (row.out_offer_title) document.getElementById("offerTitle").textContent = row.out_offer_title;
-      if (row.out_offer_text) document.getElementById("offerText").textContent = row.out_offer_text;
+      try {
+        const { data } = await withTimeout(
+          sb.rpc("get_public_tenant_settings", { p_tenant_slug: TENANT_SLUG }),
+          6000
+        );
+        const row = Array.isArray(data) ? data[0] : data;
+        if (!row) return;
+        if (row.out_offer_title) document.getElementById("offerTitle").textContent = row.out_offer_title;
+        if (row.out_offer_text) document.getElementById("offerText").textContent = row.out_offer_text;
+      } catch (_) {}
+    }
+
+    async function requestNewCard() {
+      if (claimingNew) return;
+      claimingNew = true;
+      const btn = document.getElementById("claimNewBtn");
+      if (btn) btn.disabled = true;
+      setStatus("Erstelle neue Karte…");
+
+      try {
+        const { data, error } = await withTimeout(
+          sb.rpc("claim_or_load_card", {
+            p_tenant_slug: TENANT_SLUG,
+            p_card_number: "",
+            p_owner_token: "",
+            p_force_new: true
+          }),
+          8000
+        );
+        if (error) {
+          showClaimGate("Es konnte aktuell keine Karte erstellt werden. Bitte erneut versuchen.");
+          return;
+        }
+        const row = Array.isArray(data) ? data[0] : data;
+        if (!row) {
+          showClaimGate("Bitte erneut auf „Neue Karte anfordern“ tippen.");
+          return;
+        }
+        setConnected(true, "Verbunden");
+        if (row.card_number && row.owner_token) {
+          persistBinding(row.card_number, row.owner_token);
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete("new");
+          cleanUrl.searchParams.set("v", "84");
+          window.history.replaceState({}, "", cleanUrl.toString());
+        }
+        renderCard(row);
+        setStatus("Neue Karte erstellt.", "ok");
+      } catch (_) {
+        showClaimGate("Zeitüberschreitung – bitte erneut auf „Neue Karte anfordern“ tippen.");
+      } finally {
+        claimingNew = false;
+        if (btn) btn.disabled = false;
+      }
     }
 
     async function loadCard(isManualRefresh = false) {
-      const params = new URLSearchParams(window.location.search);
-      const paramCard = normNo(params.get("card") || "");
-      const forceNew = params.get("new") === "1";
+      if (inFlightLoad) return inFlightLoad;
 
-      // Wenn eine feste Kartennummer in der URL steht (z. B. vom Home-Bildschirm), hat sie Vorrang
-      const storageCard = forceNew ? "" : normNo(localStorage.getItem(BOUND_KEY) || "");
-      const targetCard = paramCard || storageCard;
-      const tokenForTarget = (targetCard && targetCard === normNo(localStorage.getItem(BOUND_KEY) || ""))
-        ? String(localStorage.getItem(TOKEN_KEY) || "").trim()
-        : "";
+      const seq = ++loadSeq;
+      const refreshBtn = document.getElementById("refreshBtn");
+      if (refreshBtn) refreshBtn.disabled = true;
 
-      const { data, error } = await sb.rpc("claim_or_load_card", {
-        p_tenant_slug: TENANT_SLUG,
-        p_card_number: targetCard,
-        p_owner_token: tokenForTarget,
-        p_force_new: forceNew && !paramCard
-      });
+      inFlightLoad = (async () => {
+        try {
+          const hadForeignHash = Boolean(window.location.hash && window.location.hash.includes("azo_bind="));
+          stripForeignHash();
 
-      if (error) {
-        setConnected(false, "Fehler");
-        setStatus(error.message, "err");
-        return;
-      }
-      const row = Array.isArray(data) ? data[0] : data;
-      if (!row) return;
+          const params = new URLSearchParams(window.location.search);
+          const requestedCard = normNo(params.get("card") || "");
+          const { card: boundCard, token: ownerToken } = readDeviceBinding();
 
-      setConnected(true, "Verbunden");
+          if (requestedCard && boundCard && requestedCard !== boundCard) {
+            showClaimGate(
+              "Diese URL gehört nicht zu deiner gespeicherten Karte. Du kannst dir eine eigene neue Karte erstellen.",
+              "Fremde Kartennummer blockiert."
+            );
+            return;
+          }
 
-      if (row.card_number) {
-        pinCardInUrl(row.card_number);
-        localStorage.setItem(BOUND_KEY, row.card_number);
-        localStorage.setItem("azo_last_card", row.card_number);
-        if (row.owner_token) {
-          localStorage.setItem(TOKEN_KEY, row.owner_token);
+          if (!ownerToken || !boundCard) {
+            showClaimGate(
+              hadForeignHash
+                ? "Weitergeleitete Links werden nicht übernommen. Erstelle dir hier deine eigene neue Karte."
+                : "Auf diesem Gerät ist noch keine Karte gespeichert. Erstelle dir jetzt eine neue Karte."
+            );
+            return;
+          }
+
+          const { data, error } = await withTimeout(
+            sb.rpc("claim_or_load_card", {
+              p_tenant_slug: TENANT_SLUG,
+              p_card_number: boundCard,
+              p_owner_token: ownerToken,
+              p_force_new: false
+            }),
+            8000
+          );
+
+          if (seq !== loadSeq) return;
+
+          if (error) {
+            if (isTokenGateError(error)) {
+              clearDeviceBinding();
+              showClaimGate(
+                "Für diese Adresse liegt keine gültige Zuordnung vor. Erstelle dir jetzt eine neue Karte."
+              );
+              return;
+            }
+            showClaimGate("Karte konnte gerade nicht geladen werden. Du kannst trotzdem eine neue Karte anfordern.");
+            return;
+          }
+
+          const row = Array.isArray(data) ? data[0] : data;
+          if (!row || !row.card_number || normNo(row.card_number) !== boundCard) {
+            clearDeviceBinding();
+            showClaimGate("Diese Karte ist diesem Gerät nicht zugeordnet. Erstelle dir jetzt eine neue Karte.");
+            return;
+          }
+
+          setConnected(true, "Verbunden");
+          persistBinding(row.card_number, row.owner_token || ownerToken);
+          renderCard(row);
+          if (isManualRefresh) setStatus("Karte aktualisiert.", "ok");
+        } catch (_) {
+          if (seq !== loadSeq) return;
+          showClaimGate("Verbindung gerade unterbrochen. Du kannst es gleich erneut versuchen oder eine neue Karte anfordern.");
+        } finally {
+          if (refreshBtn) refreshBtn.disabled = false;
+          inFlightLoad = null;
         }
-      }
+      })();
 
-      renderCard(row);
-      if (isManualRefresh) setStatus("Karte aktualisiert.", "ok");
+      return inFlightLoad;
     }
+
+    document.getElementById("claimNewBtn").addEventListener("click", requestNewCard);
 
     document.getElementById("editNameBtn").addEventListener("click", () => {
       const input = document.getElementById("holderInput");
@@ -321,30 +512,49 @@
     });
 
     document.getElementById("saveNameBtn").addEventListener("click", async () => {
-      if (!currentCard) return;
-      const holder = document.getElementById("holderInput").value.trim();
-      const token = currentCard.owner_token || String(localStorage.getItem(TOKEN_KEY) || "").trim();
-      if (!token) {
-        setStatus("Kein Token vorhanden – bitte Seite kurz neu laden.", "err");
-        return;
-      }
-      const { data, error } = await sb.rpc("update_card_holder_with_token", {
-        p_tenant_slug: TENANT_SLUG,
-        p_card_number: currentCard.card_number,
-        p_owner_token: token,
-        p_holder_name: holder
-      });
-      if (error) { setStatus(error.message, "err"); return; }
-      const row = Array.isArray(data) ? data[0] : data;
-      if (row) {
-        currentCard = { ...currentCard, ...row };
-        renderCard(currentCard);
-        setStatus("Name gespeichert.", "ok");
+      if (!currentCard || savingName) return;
+      savingName = true;
+      const btn = document.getElementById("saveNameBtn");
+      if (btn) btn.disabled = true;
+
+      try {
+        const holder = document.getElementById("holderInput").value.trim();
+        const { token } = readDeviceBinding();
+        if (!token) {
+          showClaimGate("Kein gültiges Gerätetoken vorhanden. Bitte eine neue Karte anfordern.");
+          return;
+        }
+        const { data, error } = await withTimeout(
+          sb.rpc("update_card_holder_with_token", {
+            p_tenant_slug: TENANT_SLUG,
+            p_card_number: currentCard.card_number,
+            p_owner_token: token,
+            p_holder_name: holder
+          }),
+          8000
+        );
+        if (error) { setStatus(error.message, "err"); return; }
+        const row = Array.isArray(data) ? data[0] : data;
+        if (row) {
+          currentCard = { ...currentCard, ...row };
+          persistBinding(currentCard.card_number, token);
+          renderCard(currentCard);
+          setStatus("Name gespeichert.", "ok");
+        }
+      } catch (err) {
+        setStatus(err?.message === "RPC_TIMEOUT" ? "Zeitüberschreitung beim Speichern." : (err?.message || "Fehler"), "err");
+      } finally {
+        savingName = false;
+        if (btn) btn.disabled = false;
       }
     });
 
     document.getElementById("refreshBtn").addEventListener("click", async () => {
       await Promise.all([loadCard(true), loadOffer()]);
+    });
+
+    window.addEventListener("hashchange", () => {
+      loadCard(false);
     });
 
     (async () => {
