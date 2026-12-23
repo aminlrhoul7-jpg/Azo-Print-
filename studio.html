@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AZO STEMPELKARTE" />
   <title>AZO STEMPELKARTE</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -137,11 +138,12 @@
     .status.err { color: var(--err); }
     .claim-box {
       display: none; flex-direction: column; gap: 10px;
-      padding: 14px 16px; border-radius: 18px;
+      padding: 16px; border-radius: 18px;
       background: var(--inset); border: 1px solid rgba(229, 190, 98, 0.34);
     }
     .claim-box.show { display: flex; }
     .claim-meta { font-size: 11.5px; color: var(--muted); margin: 0; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -166,31 +168,33 @@
         </div>
       </div>
 
-      <div class="meta-bar">
-        <span>Nr. <strong id="cardNumberDisplay">----</strong></span>
-        <span>Stempel: <strong id="stampsCount">0 / 10</strong></span>
-        <span>Bereits eingelöst: <strong id="redeemedCount">0</strong></span>
-      </div>
+      <div id="cardView">
+        <div class="meta-bar">
+          <span>Nr. <strong id="cardNumberDisplay">----</strong></span>
+          <span>Stempel: <strong id="stampsCount">0 / 10</strong></span>
+          <span>Bereits eingelöst: <strong id="redeemedCount">0</strong></span>
+        </div>
 
-      <div class="stamps-grid" id="stampsGrid"></div>
+        <div class="stamps-grid" id="stampsGrid"></div>
+
+        <div id="ownerControls" class="name-row" style="margin-top:14px">
+          <div class="input-wrap">
+            <input class="input" id="holderInput" type="text" maxlength="40" placeholder="Kunde — Name eingeben" />
+            <button class="edit-btn" id="editNameBtn" type="button" aria-label="Name bearbeiten" title="Name bearbeiten">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+              </svg>
+            </button>
+          </div>
+          <button class="btn" id="saveNameBtn" type="button">Speichern</button>
+        </div>
+      </div>
 
       <div class="claim-box" id="claimBox">
-        <p class="status" id="claimText">Auf diesem Home-Bildschirm ist noch kein Token gespeichert. Neue Karte anfordern?</p>
+        <p class="status" id="claimText">Auf diesem Gerät ist keine eigene Karte gespeichert. Bitte eine neue Karte anfordern.</p>
         <p class="claim-meta" id="claimMeta"></p>
         <button class="btn" id="claimNewBtn" type="button">Neue Karte anfordern</button>
-      </div>
-
-      <div id="ownerControls" class="name-row">
-        <div class="input-wrap">
-          <input class="input" id="holderInput" type="text" maxlength="40" placeholder="Kunde — Name eingeben" />
-          <button class="edit-btn" id="editNameBtn" type="button" aria-label="Name bearbeiten" title="Name bearbeiten">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 20h9"/>
-              <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
-            </svg>
-          </button>
-        </div>
-        <button class="btn" id="saveNameBtn" type="button">Speichern</button>
       </div>
 
       <p class="status" id="cardStatus"></p>
@@ -258,19 +262,16 @@
         ? `${clean} · STEMPELKARTE`
         : "AZO STEMPELKARTE";
     }
-    function isStandaloneMode() {
-      return (
-        window.matchMedia("(display-mode: standalone)").matches ||
-        window.matchMedia("(display-mode: fullscreen)").matches ||
-        window.matchMedia("(display-mode: minimal-ui)").matches ||
-        window.navigator.standalone === true
-      );
-    }
     function writeBindCookie(cardNo, token) {
       const maxAge = 60 * 60 * 24 * 365;
       const secure = window.location.protocol === "https:" ? "; Secure" : "";
       document.cookie = `azo_card_${TENANT_SLUG}=${encodeURIComponent(cardNo)}; path=/; max-age=${maxAge}; SameSite=Lax${secure}`;
       document.cookie = `azo_tok_${TENANT_SLUG}=${encodeURIComponent(token)}; path=/; max-age=${maxAge}; SameSite=Lax${secure}`;
+    }
+    function clearBindCookie() {
+      const secure = window.location.protocol === "https:" ? "; Secure" : "";
+      document.cookie = `azo_card_${TENANT_SLUG}=; path=/; max-age=0; SameSite=Lax${secure}`;
+      document.cookie = `azo_tok_${TENANT_SLUG}=; path=/; max-age=0; SameSite=Lax${secure}`;
     }
     function readBindCookie() {
       const mCard = document.cookie.match(new RegExp(`(?:^|; )azo_card_${TENANT_SLUG}=([^;]+)`));
@@ -280,23 +281,9 @@
         token: mTok ? decodeURIComponent(mTok[1]).trim() : ""
       };
     }
-    function readHashBinding() {
-      const hash = String(window.location.hash || "");
-      const m = hash.match(/azo_bind=([^&]+)/);
-      if (!m) return { card: "", token: "" };
-      try {
-        const raw = atob(decodeURIComponent(m[1]));
-        const [card, token] = raw.split(":");
-        return { card: normNo(card || ""), token: String(token || "").trim() };
-      } catch (_) {
-        return { card: "", token: "" };
-      }
-    }
-    function syncHashBinding(cardNo, token) {
-      if (!cardNo || !token) return;
-      const encoded = encodeURIComponent(btoa(`${cardNo}:${token}`));
-      if (!window.location.hash.includes(`azo_bind=${encoded}`)) {
-        history.replaceState(null, "", `${window.location.pathname}${window.location.search}#azo_bind=${encoded}`);
+    function stripForeignHash() {
+      if (window.location.hash && window.location.hash.includes("azo_bind=")) {
+        history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
       }
     }
     function persistBinding(cardNo, token) {
@@ -305,23 +292,31 @@
       localStorage.setItem(TOKEN_KEY, token);
       localStorage.setItem(LAST_CARD_KEY, cardNo);
       writeBindCookie(cardNo, token);
-      syncHashBinding(cardNo, token);
+      stripForeignHash();
     }
-    function readBinding() {
-      const hash = readHashBinding();
+    function clearDeviceBinding() {
+      currentCard = null;
+      localStorage.removeItem(BOUND_KEY);
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(LAST_CARD_KEY);
+      clearBindCookie();
+      stripForeignHash();
+    }
+    function readDeviceBinding() {
       const cookie = readBindCookie();
       const lsCard = normNo(localStorage.getItem(BOUND_KEY) || "");
       const lsToken = String(localStorage.getItem(TOKEN_KEY) || "").trim();
-      const card = hash.token ? hash.card : (lsToken ? lsCard : (cookie.card || lsCard));
-      const token = hash.token || lsToken || cookie.token;
-      if (card && token) persistBinding(card, token);
-      return {
-        card,
-        token,
-        lastCard: normNo(localStorage.getItem(LAST_CARD_KEY) || "") || cookie.card || hash.card,
-        hasCookieToken: Boolean(cookie.token),
-        hasLocalToken: Boolean(lsToken) || Boolean(hash.token)
-      };
+      const card = lsToken ? lsCard : cookie.card;
+      const token = lsToken || cookie.token;
+      const hasLocalToken = Boolean(lsToken);
+      const hasCookieToken = Boolean(cookie.token);
+      if (card && token) {
+        if (!hasLocalToken) localStorage.setItem(BOUND_KEY, card);
+        if (!hasLocalToken) localStorage.setItem(TOKEN_KEY, token);
+        localStorage.setItem(LAST_CARD_KEY, card);
+        if (!hasCookieToken) writeBindCookie(card, token);
+      }
+      return { card, token, hasLocalToken, hasCookieToken };
     }
     function isTokenGateError(error) {
       const text = [error?.message, error?.details, error?.hint, error?.code]
@@ -329,13 +324,21 @@
         .join(" ");
       return /TOKEN_REQUIRED_NO_AUTO_CLAIM|INVALID_OWNER_TOKEN/i.test(text);
     }
-    function showClaimGate(text, meta, lastCard = "") {
-      setConnected(true, "Wartet");
-      if (lastCard) document.getElementById("cardNumberDisplay").textContent = lastCard;
+    function showClaimGate(text, meta) {
+      currentCard = null;
+      setConnected(true, "Sperre aktiv");
+      updateHeaderTitle("");
+      document.getElementById("bindBadge").textContent = "Neue Karte nötig";
+      document.getElementById("cardView").classList.add("hidden");
+      document.getElementById("cardNumberDisplay").textContent = "----";
+      document.getElementById("stampsCount").textContent = "0 / 10";
+      document.getElementById("redeemedCount").textContent = "0";
+      document.getElementById("stampsGrid").innerHTML = "";
+      document.getElementById("holderInput").value = "";
       document.getElementById("claimText").textContent = text;
       document.getElementById("claimMeta").textContent = meta;
       document.getElementById("claimBox").classList.add("show");
-      setStatus("Wartet auf Bestätigung – keine neue Karte gezogen.", "");
+      setStatus("Weitergeleitete Links übernehmen keine Karte. Bitte neue Karte anfordern.", "");
     }
     function withTimeout(promise, ms = 8000) {
       let timerId;
@@ -347,6 +350,7 @@
     function renderCard(row) {
       currentCard = row;
       updateHeaderTitle(row.holder_name || "");
+      document.getElementById("cardView").classList.remove("hidden");
       document.getElementById("cardNumberDisplay").textContent = row.card_number || "----";
       document.getElementById("stampsCount").textContent = `${row.stamps || 0} / 10`;
       document.getElementById("redeemedCount").textContent = String(row.redeemed_count || 0);
@@ -404,7 +408,6 @@
           cleanUrl.searchParams.delete("new");
           cleanUrl.searchParams.set("v", "83");
           window.history.replaceState({}, "", cleanUrl.toString());
-          syncHashBinding(row.card_number, row.owner_token);
         }
         renderCard(row);
         setStatus("Neue Karte erstellt.", "ok");
@@ -427,18 +430,13 @@
 
       inFlightLoad = (async () => {
         try {
-          const params = new URLSearchParams(window.location.search);
-          const wantsNew = params.get("new") === "1";
-          const standalone = isStandaloneMode();
-          const { card: boundCard, token: ownerToken, lastCard, hasCookieToken, hasLocalToken } = readBinding();
+          stripForeignHash();
+          const { card: boundCard, token: ownerToken, hasLocalToken, hasCookieToken } = readDeviceBinding();
 
-          if (!ownerToken && standalone && !wantsNew) {
+          if (!ownerToken || !boundCard) {
             showClaimGate(
-              lastCard
-                ? `Für Nr. ${lastCard} liegt im App-Container kein Token vor. Automatisches Ziehen einer neuen Nummer ist gesperrt.`
-                : "Auf diesem Home-Bildschirm ist noch kein Token gespeichert. Automatisches Ziehen einer neuen Nummer ist gesperrt.",
-              `Speicher-Check: localStorage=${hasLocalToken ? "OK" : "leer"}, Cookie=${hasCookieToken ? "OK" : "leer"}`,
-              lastCard
+              "Auf diesem Gerät ist noch keine eigene Stempelkarte gespeichert. Neue Karte anfordern?",
+              `Gerätespeicher: localStorage=${hasLocalToken ? "OK" : "leer"}, Cookie=${hasCookieToken ? "OK" : "leer"}`
             );
             return;
           }
@@ -446,9 +444,9 @@
           const { data, error } = await withTimeout(
             sb.rpc("claim_or_load_card", {
               p_tenant_slug: TENANT_SLUG,
-              p_card_number: ownerToken ? boundCard : "",
+              p_card_number: boundCard,
               p_owner_token: ownerToken,
-              p_force_new: wantsNew && !ownerToken
+              p_force_new: false
             }),
             8000
           );
@@ -457,13 +455,10 @@
 
           if (error) {
             if (isTokenGateError(error)) {
-              const isInvalid = /INVALID_OWNER_TOKEN/i.test(String(error.message || ""));
+              clearDeviceBinding();
               showClaimGate(
-                isInvalid
-                  ? "Das gespeicherte Token passt nicht mehr zu dieser Karte. Automatisches Neu-Ziehen ist gesperrt."
-                  : "Kein Token vorhanden. Automatisches Ziehen einer neuen Karte ist gesperrt.",
-                `Speicher-Check: localStorage=${hasLocalToken ? "OK" : "leer"}, Cookie=${hasCookieToken ? "OK" : "leer"}`,
-                lastCard
+                "Das gespeicherte Gerätetoken ist ungültig oder gehört nicht zu diesem Gerät. Bitte eine neue Karte anfordern.",
+                "Fremde Bindung blockiert."
               );
               return;
             }
@@ -473,19 +468,17 @@
           }
 
           const row = Array.isArray(data) ? data[0] : data;
-          if (!row) return;
+          if (!row || !row.card_number || normNo(row.card_number) !== boundCard) {
+            clearDeviceBinding();
+            showClaimGate(
+              "Die Karte konnte diesem Gerät nicht eindeutig zugeordnet werden. Bitte eine neue Karte anfordern.",
+              "Gerätebindung zurückgesetzt."
+            );
+            return;
+          }
 
           setConnected(true, "Verbunden");
-          if (row.card_number && row.owner_token) {
-            persistBinding(row.card_number, row.owner_token);
-            if (wantsNew) {
-              const cleanUrl = new URL(window.location.href);
-              cleanUrl.searchParams.delete("new");
-              cleanUrl.searchParams.set("v", "83");
-              window.history.replaceState({}, "", cleanUrl.toString());
-              syncHashBinding(row.card_number, row.owner_token);
-            }
-          }
+          persistBinding(row.card_number, row.owner_token || ownerToken);
           renderCard(row);
           if (isManualRefresh) setStatus("Karte aktualisiert.", "ok");
         } catch (err) {
@@ -523,10 +516,13 @@
 
       try {
         const holder = document.getElementById("holderInput").value.trim();
-        const { token } = readBinding();
-        const effectiveToken = currentCard.owner_token || token;
+        const { token } = readDeviceBinding();
+        const effectiveToken = token;
         if (!effectiveToken) {
-          setStatus("Kein Token vorhanden – bitte Seite kurz neu laden.", "err");
+          showClaimGate(
+            "Kein gültiges Gerätetoken vorhanden. Bitte eine neue Karte anfordern.",
+            "Speichern blockiert."
+          );
           return;
         }
         const { data, error } = await withTimeout(
