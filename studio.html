@@ -3,16 +3,18 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>AZO STUDIO</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>AZO STEMPELKARTE</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #070604; --surface: #12141c; --surface-2: #191d28; --inset: rgba(8, 10, 15, 0.76);
+      --bg: #070604; --surface: #131210; --surface-2: #22201b; --inset: rgba(11, 10, 8, 0.78);
       --text: #f7f3e8; --muted: #b8b09f; --gold: #e5be62; --gold-deep: #855e12;
-      --gold-glow: rgba(229, 190, 98, 0.16); --border: rgba(229, 190, 98, 0.34);
+      --gold-glow: rgba(229, 190, 98, 0.16); --border: rgba(229, 190, 98, 0.30);
       --pill-bg: rgba(18, 17, 15, 0.92); --ok: #34d399; --err: #f87171;
       --shadow: 0 24px 60px rgba(0, 0, 0, 0.68);
     }
@@ -28,223 +30,197 @@
     body {
       background: radial-gradient(ellipse 85% 32% at 50% 0%, var(--gold-glow), transparent 65%), var(--bg);
       color: var(--text); font-family: "Inter", system-ui, -apple-system, sans-serif;
-      display: flex; justify-content: center; padding: 18px 14px 52px; -webkit-font-smoothing: antialiased;
+      display: flex; justify-content: center; padding: 20px 14px 52px; -webkit-font-smoothing: antialiased;
     }
     .app { width: 100%; max-width: 470px; display: flex; flex-direction: column; gap: 16px; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: nowrap; }
-    .topbar-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .nav-group { display: flex; align-items: center; gap: 8px; }
     .pill {
-      display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--pill-bg); color: var(--text); font-size: 13.5px; font-weight: 700; text-decoration: none; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--pill-bg); color: var(--text); font-size: 13.5px; font-weight: 700; text-decoration: none; cursor: pointer;
     }
-    .icon-btn {
-      width: 42px; height: 42px; min-width: 42px; min-height: 42px; padding: 0;
-      flex: 0 0 42px; line-height: 1;
-    }
-    .icon-btn svg { width: 19px; height: 19px; display: block; flex: 0 0 auto; }
-    .panel {
+    .icon-btn { width: 42px; height: 42px; padding: 0; }
+    .icon-btn svg { width: 19px; height: 19px; }
+    .card, .sync-card, .offer-card {
       position: relative; background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
-      border: 1px solid var(--border); border-radius: 30px; padding: 22px 18px;
-      display: flex; flex-direction: column; gap: 13px; box-shadow: var(--shadow);
+      border: 1px solid var(--border); border-radius: 30px; box-shadow: var(--shadow);
     }
-    .panel::before {
+    .card::before, .sync-card::before, .offer-card::before {
       content: ""; position: absolute; inset: 6px; border-radius: 24px;
       border: 1px solid rgba(229, 190, 98, 0.14); pointer-events: none;
     }
-    .panel > * { position: relative; }
-    .head-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-    .brand {
-      margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 30px; font-weight: 700;
-      text-transform: uppercase; background: linear-gradient(180deg, #fff5cf 0%, var(--gold) 58%, var(--gold-deep) 100%);
+    .card > *, .sync-card > *, .offer-card > * { position: relative; }
+    .card { padding: 26px 20px 22px; display: flex; flex-direction: column; gap: 14px; }
+    .hero-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+    .crown-top { width: 66px; height: 42px; color: var(--gold); filter: drop-shadow(0 4px 14px rgba(229, 190, 98, 0.25)); }
+    .title {
+      margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 29px; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      background: linear-gradient(180deg, #fff5cf 0%, var(--gold) 58%, var(--gold-deep) 100%);
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    .h2 { margin: 0; font-size: 18px; font-weight: 700; }
-    .row { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
-    .input, .textarea {
-      width: 100%; min-width: 0; padding: 14px 16px; border-radius: 16px;
-      border: 1px solid rgba(229, 190, 98, 0.24); background: var(--inset); color: var(--text); font-size: 15px; outline: none;
+    html[data-theme="light"] .title {
+      background: linear-gradient(180deg, #b8871d 0%, #6d4b09 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    .textarea { min-height: 76px; resize: vertical; font-family: inherit; }
+    .sub-row { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .subtitle { margin: 0; font-size: 13.5px; color: var(--muted); }
+    .badge {
+      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      border: 1px solid var(--border); background: var(--inset); color: var(--ok); white-space: nowrap;
+    }
+    .meta-bar {
+      padding: 13px 16px; border-radius: 18px; background: var(--inset);
+      border: 1px solid rgba(229, 190, 98, 0.24);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      font-size: 13.5px; font-weight: 700; color: var(--text);
+    }
+    .meta-bar strong { color: var(--gold); font-weight: 800; }
+    .stamps-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    .stamp {
+      position: relative; overflow: hidden; aspect-ratio: 1 / 1; border-radius: 18px;
+      border: 1px solid rgba(229, 190, 98, 0.28); background: var(--inset);
+      color: var(--muted); font-weight: 800; font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .stamp .crown-wm {
+      position: absolute; width: 64%; height: 42%; color: var(--gold); opacity: 0.14; pointer-events: none;
+    }
+    .stamp .stamp-label { position: relative; z-index: 1; }
+    .stamp.done {
+      background: linear-gradient(180deg, #fff3c9 0%, #e5be62 55%, #9d7116 100%);
+      color: #161108; border-color: rgba(255, 243, 201, 0.5);
+    }
+    .stamp.done .crown-wm { color: #161108; opacity: 0.22; }
+    .name-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: stretch; }
+    .input-wrap {
+      position: relative; display: flex; align-items: center;
+      border-radius: 16px; border: 1px solid rgba(229, 190, 98, 0.24); background: var(--inset);
+    }
+    .input {
+      width: 100%; padding: 14px 44px 14px 15px; border: 0; background: transparent;
+      color: var(--text); font-size: 15px; outline: none;
+    }
+    .edit-btn {
+      position: absolute; right: 6px; width: 34px; height: 34px; border: 0; border-radius: 10px;
+      background: transparent; color: var(--gold); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .edit-btn svg { width: 17px; height: 17px; }
     .btn {
-      width: 100%; padding: 15px 18px; border-radius: 16px; border: 1px solid rgba(255, 243, 201, 0.35);
+      padding: 15px 20px; border-radius: 16px; border: 1px solid rgba(255, 243, 201, 0.35);
       background: linear-gradient(180deg, #fff3c9 0%, #e5be62 52%, #9d7116 100%);
-      color: #161108; font-size: 15.5px; font-weight: 800; cursor: pointer;
+      color: #161108; font-size: 15px; font-weight: 800; cursor: pointer; white-space: nowrap;
     }
-    .btn.ghost { background: var(--inset); color: var(--text); border: 1px solid rgba(229, 190, 98, 0.28); font-weight: 700; width: auto; padding: 0 18px; white-space: nowrap; }
-    .check-row { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
-    .logs-wrap { overflow-x: auto; max-height: 280px; border-radius: 14px; border: 1px solid rgba(229, 190, 98, 0.18); background: var(--inset); }
-    .logs-table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
-    .logs-table th, .logs-table td { padding: 9px 10px; border-bottom: 1px solid rgba(229, 190, 98, 0.14); vertical-align: top; }
-    .logs-table th { position: sticky; top: 0; background: var(--surface-2); color: var(--gold); font-weight: 700; white-space: nowrap; }
-    .logs-table tr:last-child td { border-bottom: none; }
-    .status { margin: 0; font-size: 13.5px; color: var(--muted); min-height: 18px; }
+    .btn:disabled, .refresh-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .sync-card { padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .refresh-btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border-radius: 14px;
+      border: 1px solid rgba(229, 190, 98, 0.32); background: var(--inset); color: var(--text);
+      font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .live-state {
+      display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 700; color: var(--ok);
+    }
+    .live-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+    .live-state.err { color: var(--err); }
+    .live-state.err .live-dot { background: var(--err); box-shadow: 0 0 10px var(--err); }
+    .offer-card {
+      padding: 20px 22px; display: flex; flex-direction: column; gap: 8px;
+      border-left: 4px solid var(--gold);
+    }
+    .offer-kicker { font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+    .offer-title { margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 27px; font-weight: 700; color: var(--text); }
+    .offer-text { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.5; }
+    .status { margin: 0; font-size: 13px; color: var(--muted); min-height: 16px; }
     .status.ok { color: var(--ok); }
     .status.err { color: var(--err); }
-    .hidden { display: none !important; }
-
-    .palette-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-    .swatch-btn {
-      display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 10px 12px; border-radius: 14px;
-      border: 1px solid rgba(229, 190, 98, 0.25); background: var(--inset); color: var(--text);
-      font-size: 13px; font-weight: 700; cursor: pointer; text-align: left; touch-action: manipulation;
+    .claim-box {
+      display: none; flex-direction: column; gap: 10px;
+      padding: 14px 16px; border-radius: 18px;
+      background: var(--inset); border: 1px solid rgba(229, 190, 98, 0.34);
     }
-    .swatch-btn.active {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 1.5px var(--gold), 0 0 0 4px rgba(229, 190, 98, 0.18);
-    }
-    .swatch-dot { width: 16px; height: 16px; border-radius: 999px; flex: 0 0 auto; border: 1px solid rgba(255,255,255,0.35); }
-    .flyer-preview-wrap {
-      border-radius: 18px; border: 1px solid rgba(229, 190, 98, 0.24);
-      background: var(--inset); padding: 12px; display: flex; justify-content: center;
-    }
-    #flyerCanvas {
-      width: 100%; max-width: 340px; aspect-ratio: 148 / 210; border-radius: 12px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-    }
-
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
-      display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 50;
-    }
-    .modal-card {
-      width: 100%; max-width: 390px; background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
-      border: 1px solid var(--border); border-radius: 26px; padding: 22px 20px;
-      display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow);
-    }
-    .modal-title { margin: 0; font-size: 19px; font-weight: 800; }
-    .modal-text { margin: 0; font-size: 14.5px; color: var(--muted); line-height: 1.45; }
-    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .claim-box.show { display: flex; }
+    .claim-meta { font-size: 11.5px; color: var(--muted); margin: 0; }
   </style>
 </head>
 <body>
   <main class="app">
     <div class="topbar">
-      <div class="topbar-left">
-        <a class="pill" href="./index.html?v=73">← Start</a>
-        <a class="pill" href="./kasse.html?v=73">Kasse</a>
+      <div class="nav-group">
+        <a class="pill" href="./index.html?v=83">← Start</a>
       </div>
       <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
     </div>
 
-    <section class="panel" id="loginPanel">
-      <div class="head-row">
-        <h1 class="brand">AZO STUDIO</h1>
-        <span style="color:var(--muted)">Login</span>
+    <section class="card">
+      <div class="hero-head">
+        <svg class="crown-top" viewBox="0 0 64 42" fill="currentColor" aria-hidden="true">
+          <path d="M5 33 12 10l13 12L32 6l7 16 13-12 7 25H5Zm1 3h52v4H6v-4Z"/>
+          <circle cx="12" cy="8" r="2.2"/><circle cx="25" cy="19" r="2.1"/><circle cx="32" cy="4" r="2.5"/><circle cx="39" cy="19" r="2.1"/><circle cx="52" cy="8" r="2.2"/>
+        </svg>
+        <h1 class="title" id="cardHeaderTitle">AZO STEMPELKARTE</h1>
+        <div class="sub-row">
+          <p class="subtitle">Aktuell mit Kasse synchronisiert.</p>
+          <span class="badge" id="bindBadge">Gerätegebunden</span>
+        </div>
       </div>
-      <form style="display:flex;flex-direction:column;gap:12px" id="loginForm">
-        <input class="input" id="emailInput" type="email" autocomplete="email" required placeholder="E-Mail (Studio)" />
-        <input class="input" id="passwordInput" type="password" autocomplete="current-password" required placeholder="Passwort" />
-        <button class="btn" type="submit">Einloggen</button>
-      </form>
-      <p class="status" id="loginStatus"></p>
+
+      <div class="meta-bar">
+        <span>Nr. <strong id="cardNumberDisplay">----</strong></span>
+        <span>Stempel: <strong id="stampsCount">0 / 10</strong></span>
+        <span>Bereits eingelöst: <strong id="redeemedCount">0</strong></span>
+      </div>
+
+      <div class="stamps-grid" id="stampsGrid"></div>
+
+      <div class="claim-box" id="claimBox">
+        <p class="status" id="claimText">Auf diesem Home-Bildschirm ist noch kein Token gespeichert. Neue Karte anfordern?</p>
+        <p class="claim-meta" id="claimMeta"></p>
+        <button class="btn" id="claimNewBtn" type="button">Neue Karte anfordern</button>
+      </div>
+
+      <div id="ownerControls" class="name-row">
+        <div class="input-wrap">
+          <input class="input" id="holderInput" type="text" maxlength="40" placeholder="Kunde — Name eingeben" />
+          <button class="edit-btn" id="editNameBtn" type="button" aria-label="Name bearbeiten" title="Name bearbeiten">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"/>
+              <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+            </svg>
+          </button>
+        </div>
+        <button class="btn" id="saveNameBtn" type="button">Speichern</button>
+      </div>
+
+      <p class="status" id="cardStatus"></p>
     </section>
 
-    <div class="hidden" id="studioWorkspace" style="display:flex;flex-direction:column;gap:16px">
-      <section class="panel">
-        <div class="head-row">
-          <h1 class="brand">AZO STUDIO</h1>
-          <button class="pill" id="logoutBtn" type="button">Logout</button>
-        </div>
-        <input class="input" id="offerTitleInput" type="text" placeholder="10 Stempel = Prämie" />
-        <textarea class="textarea" id="offerTextInput" placeholder="Angebotstext..."></textarea>
-        <div class="row">
-          <input class="input" id="sloganInput" type="text" placeholder="DeinLaden-Slogan" />
-          <button class="btn ghost" id="sendSloganBtn" type="button">Senden</button>
-        </div>
-        <div class="row">
-          <input class="input" id="broadcastInput" type="text" placeholder="VIP-Stempelkarte mit automatischer Nummernvergabe und Kassen-Synchronisation." />
-          <button class="btn ghost" id="sendBroadcastBtn" type="button">Senden</button>
-        </div>
-        <label class="check-row">
-          <input id="broadcastActiveInput" type="checkbox" checked />
-          <span>24/7 KundenAnzeige auf Startseite aktiv</span>
-        </label>
-        <button class="btn" id="saveSettingsBtn" type="button">Studio-Einstellungen speichern</button>
-        <p class="status" id="settingsStatus"></p>
-      </section>
+    <section class="sync-card">
+      <button class="refresh-btn" id="refreshBtn" type="button">↻ Aktualisieren</button>
+      <span class="live-state" id="liveState"><span class="live-dot"></span>Verbunden</span>
+    </section>
 
-      <section class="panel">
-        <h2 class="h2">A5-Flyer-Generator (6 Farbwelten)</h2>
-        <div class="palette-grid" id="flyerPalette" role="group" aria-label="Farbwelten"></div>
-        <input class="input" id="flyerBrandInput" type="text" placeholder="AZO STEMPELKARTE" value="AZO STEMPELKARTE" />
-        <input class="input" id="flyerUrlInput" type="url" placeholder="https://azo-system.github.io/Azo-Print-/karte.html?new=1&v=73" value="https://azo-system.github.io/Azo-Print-/karte.html?new=1&v=73" />
-        <div class="flyer-preview-wrap">
-          <canvas id="flyerCanvas" width="1240" height="1754"></canvas>
-        </div>
-        <button class="btn" id="downloadFlyerBtn" type="button">⬇ A5-Flyer als PNG herunterladen</button>
-        <p class="status" id="flyerStatus"></p>
-      </section>
-
-      <section class="panel">
-        <h2 class="h2">Audit-PIN & Protokoll</h2>
-        <div class="row">
-          <input class="input" id="curPinInput" type="password" inputmode="numeric" pattern="\d{6}" maxlength="6" placeholder="Aktueller PIN (6 Ziffern)" />
-          <input class="input" id="newPinInput" type="password" inputmode="numeric" pattern="\d{6}" maxlength="6" placeholder="Neuer 6-stelliger PIN" />
-          <button class="pill" id="savePinBtn" type="button">PIN setzen</button>
-        </div>
-        <div class="row">
-          <input class="input" id="auditPinInput" type="password" inputmode="numeric" pattern="\d{6}" maxlength="6" placeholder="PIN für Protokoll (6 Ziffern)" />
-          <button class="pill" id="loadLogsBtn" type="button">Laden</button>
-          <button class="pill" id="delLogsBtn" type="button">Löschen</button>
-        </div>
-        <div class="row">
-          <button class="pill" id="downloadLogsBtn" type="button">⬇ CSV herunterladen</button>
-          <button class="pill" id="shareLogsBtn" type="button">⤴ Teilen</button>
-        </div>
-        <div class="logs-wrap">
-          <table class="logs-table" aria-label="Audit-Protokoll">
-            <thead>
-              <tr>
-                <th>Karte</th>
-                <th>Aktion</th>
-                <th>Bereich</th>
-                <th>Wer</th>
-                <th>Zeit</th>
-              </tr>
-            </thead>
-            <tbody id="logsBody">
-              <tr><td colspan="5" style="color:var(--muted)">Nach Login laden.</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="status" id="auditStatus"></p>
-      </section>
-    </div>
+    <section class="offer-card">
+      <span class="offer-kicker">Persönliches Angebot</span>
+      <h2 class="offer-title" id="offerTitle">10 Stempel = Prämie</h2>
+      <p class="offer-text" id="offerText">Schon ab einem Einkaufswert von 5 € veredeln wir deinen Besuch mit einem Stempel.</p>
+    </section>
   </main>
-
-  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
-    <div class="modal-card">
-      <h3 class="modal-title" id="confirmTitle">Bestätigung</h3>
-      <p class="modal-text" id="confirmText">Möchtest du fortfahren?</p>
-      <div class="modal-actions">
-        <button class="btn ghost" style="width:100%" id="confirmNoBtn" type="button">Nein</button>
-        <button class="btn" id="confirmYesBtn" type="button">Ja</button>
-      </div>
-    </div>
-  </div>
 
   <script>
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
     const TENANT_SLUG = "pilot-01";
-    const DEFAULT_SLOGAN = "DeinLaden-Slogan";
-    const DEFAULT_BROADCAST = "VIP-Stempelkarte mit automatischer Nummernvergabe und Kassen-Synchronisation.";
-    const LAST_DELETE_KEY = `azo_last_audit_delete_${TENANT_SLUG}`;
+    const BOUND_KEY = `azo_bound_card_${TENANT_SLUG}`;
+    const TOKEN_KEY = `azo_owner_token_${TENANT_SLUG}`;
+    const LAST_CARD_KEY = "azo_last_card";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-    const FLYER_THEMES = [
-      { id: "obsidian", name: "Obsidian", bgTop: "#1a1712", bgBot: "#080705", accent: "#e5be62", text: "#f7f3e8", muted: "#cbbd9a", qrBg: "#fffdf8", qrFg: "#0b0906" },
-      { id: "ivory", name: "Ivory", bgTop: "#fffdf8", bgBot: "#eadec7", accent: "#8c6112", text: "#1a140c", muted: "#5c4d37", qrBg: "#ffffff", qrFg: "#1a140c" },
-      { id: "emerald", name: "Emerald", bgTop: "#0e3b2e", bgBot: "#061b15", accent: "#7ee3b8", text: "#f1fbf6", muted: "#b7dfd0", qrBg: "#f5fbf8", qrFg: "#072219" },
-      { id: "sapphire", name: "Sapphire", bgTop: "#122b52", bgBot: "#071124", accent: "#8ec5ff", text: "#f2f7ff", muted: "#b7cee9", qrBg: "#f6f9ff", qrFg: "#091833" },
-      { id: "royal", name: "Royal", bgTop: "#2c174d", bgBot: "#120824", accent: "#d8b4fe", text: "#faf5ff", muted: "#d4c3eb", qrBg: "#fcfaff", qrFg: "#1b0b38" },
-      { id: "burgundy", name: "Burgundy", bgTop: "#4a1222", bgBot: "#1e050d", accent: "#f3b3c4", text: "#fff5f7", muted: "#e2bcc6", qrBg: "#fff9fa", qrFg: "#290711" }
-    ];
-    let selectedFlyerTheme = FLYER_THEMES[0];
-    let isLoggedIn = false;
 
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
     const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>`;
+    const CROWN_WM = `<svg class="crown-wm" viewBox="0 0 64 42" fill="currentColor" aria-hidden="true"><path d="M5 33 12 10l13 12L32 6l7 16 13-12 7 25H5Z"/></svg>`;
+
     const themeBtn = document.getElementById("themeBtn");
     function applyTheme(t) {
       document.documentElement.setAttribute("data-theme", t);
@@ -256,550 +232,335 @@
       applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark")
     );
 
-    const normalizePin6 = (v) => String(v || "").replace(/\D/g, "").slice(0, 6);
-    const isValidPin6 = (v) => /^\d{6}$/.test(String(v || ""));
-    ["curPinInput", "newPinInput", "auditPinInput"].forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.addEventListener("input", () => {
-        const cleaned = normalizePin6(el.value);
-        if (el.value !== cleaned) el.value = cleaned;
-      });
-    });
+    let currentCard = null;
+    let inFlightLoad = null;
+    let loadSeq = 0;
+    let savingName = false;
+    let claimingNew = false;
 
-    function loadScriptWithFallback(urls) {
-      return new Promise((resolve) => {
-        if (window.QRCode && typeof window.QRCode.toCanvas === "function") return resolve(true);
-        let idx = 0;
-        const tryNext = () => {
-          if (idx >= urls.length) return resolve(false);
-          const s = document.createElement("script");
-          s.src = urls[idx++];
-          s.async = true;
-          s.onload = () => resolve(Boolean(window.QRCode && typeof window.QRCode.toCanvas === "function"));
-          s.onerror = tryNext;
-          document.head.appendChild(s);
-        };
-        tryNext();
-      });
+    const normNo = (v) => {
+      const d = String(v || "").replace(/\D/g, "");
+      return d ? d.padStart(4, "0") : "";
+    };
+    function setStatus(msg, type = "") {
+      const el = document.getElementById("cardStatus");
+      el.textContent = msg;
+      el.className = `status ${type}`;
     }
-
-    function drawCrownCanvas(ctx, cx, cy, w, h, color) {
-      ctx.save();
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.moveTo(cx - w / 2, cy + h * 0.35);
-      ctx.lineTo(cx - w * 0.38, cy - h * 0.42);
-      ctx.lineTo(cx - w * 0.14, cy + h * 0.04);
-      ctx.lineTo(cx, cy - h * 0.52);
-      ctx.lineTo(cx + w * 0.14, cy + h * 0.04);
-      ctx.lineTo(cx + w * 0.38, cy - h * 0.42);
-      ctx.lineTo(cx + w / 2, cy + h * 0.35);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillRect(cx - w * 0.48, cy + h * 0.42, w * 0.96, h * 0.12);
-      ctx.restore();
+    function setConnected(ok, label = "") {
+      const el = document.getElementById("liveState");
+      el.classList.toggle("err", !ok);
+      el.innerHTML = `<span class="live-dot"></span>${ok ? (label || "Verbunden") : (label || "Getrennt")}`;
     }
-
-    function loadQrImage(url, size) {
-      return new Promise((resolve) => {
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        const timer = setTimeout(() => resolve(null), 3500);
-        img.onload = () => { clearTimeout(timer); resolve(img); };
-        img.onerror = () => { clearTimeout(timer); resolve(null); };
-        img.src = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=8&data=${encodeURIComponent(url)}`;
-      });
+    function updateHeaderTitle(name) {
+      const clean = String(name || "").trim();
+      document.getElementById("cardHeaderTitle").textContent = clean
+        ? `${clean} · STEMPELKARTE`
+        : "AZO STEMPELKARTE";
     }
-
-    async function buildRealQrCanvas(text, size, bg, fg) {
-      const qrCanvas = document.createElement("canvas");
-      qrCanvas.width = size;
-      qrCanvas.height = size;
-      const ctx = qrCanvas.getContext("2d");
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, size, size);
-
-      const okLib = await loadScriptWithFallback([
-        "https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js",
-        "https://unpkg.com/qrcode@1.5.4/build/qrcode.min.js",
-        "https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.1/qrcode.min.js"
-      ]);
-      if (okLib && window.QRCode && typeof window.QRCode.toCanvas === "function") {
-        await window.QRCode.toCanvas(qrCanvas, text, {
-          width: size,
-          margin: 2,
-          color: { dark: fg, light: bg }
-        });
-        return qrCanvas;
-      }
-
-      const img = await loadQrImage(text, size);
-      if (img) {
-        ctx.drawImage(img, 0, 0, size, size);
-        return qrCanvas;
-      }
-
-      const cells = 25;
-      const cell = size / cells;
-      let hash = 2166136261;
-      for (let i = 0; i < text.length; i++) {
-        hash ^= text.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-      const isFinder = (r, c) =>
-        (r < 7 && c < 7) || (r < 7 && c >= cells - 7) || (r >= cells - 7 && c < 7);
-      const drawFinder = (r0, c0) => {
-        ctx.fillStyle = fg;
-        ctx.fillRect(c0 * cell, r0 * cell, 7 * cell, 7 * cell);
-        ctx.fillStyle = bg;
-        ctx.fillRect((c0 + 1) * cell, (r0 + 1) * cell, 5 * cell, 5 * cell);
-        ctx.fillStyle = fg;
-        ctx.fillRect((c0 + 2) * cell, (r0 + 2) * cell, 3 * cell, 3 * cell);
-      };
-      drawFinder(0, 0);
-      drawFinder(0, cells - 7);
-      drawFinder(cells - 7, 0);
-      ctx.fillStyle = fg;
-      for (let r = 0; r < cells; r++) {
-        for (let c = 0; c < cells; c++) {
-          if (isFinder(r, c)) continue;
-          hash = (hash ^ (r * 31 + c * 17)) >>> 0;
-          hash = Math.imul(hash, 1664525) + 1013904223;
-          if ((hash >>> 30) === 0) {
-            ctx.fillRect(c * cell, r * cell, cell - 0.5, cell - 0.5);
-          }
-        }
-      }
-      return qrCanvas;
-    }
-
-    let renderToken = 0;
-    async function renderFlyerCanvas() {
-      const token = ++renderToken;
-      const canvas = document.getElementById("flyerCanvas");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      const w = canvas.width, h = canvas.height;
-      const t = selectedFlyerTheme;
-      const offer = (document.getElementById("offerTitleInput")?.value || "10 Stempel = Prämie").trim() || "10 Stempel = Prämie";
-      const slogan = (document.getElementById("sloganInput")?.value || DEFAULT_SLOGAN).trim() || DEFAULT_SLOGAN;
-      const brand = (document.getElementById("flyerBrandInput")?.value || "AZO STEMPELKARTE").trim() || "AZO STEMPELKARTE";
-      const url = (document.getElementById("flyerUrlInput")?.value || "https://azo-system.github.io/Azo-Print-/karte.html?new=1&v=73").trim();
-
-      const grad = ctx.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, t.bgTop);
-      grad.addColorStop(1, t.bgBot);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
-
-      ctx.strokeStyle = t.accent;
-      ctx.lineWidth = 6;
-      ctx.strokeRect(42, 42, w - 84, h - 84);
-      ctx.lineWidth = 2;
-      ctx.strokeRect(58, 58, w - 116, h - 116);
-
-      drawCrownCanvas(ctx, w / 2, 205, 205, 135, t.accent);
-
-      ctx.textAlign = "center";
-
-      ctx.fillStyle = t.text;
-      ctx.font = "700 76px 'Cormorant Garamond', Georgia, serif";
-      ctx.fillText(brand.toUpperCase(), w / 2, 365);
-
-      ctx.fillStyle = t.accent;
-      ctx.font = "800 54px Inter, sans-serif";
-      ctx.fillText(offer, w / 2, 470);
-
-      const qrSize = 580;
-      const qrCanvas = await buildRealQrCanvas(url, qrSize, t.qrBg, t.qrFg);
-      if (token !== renderToken) return;
-      ctx.drawImage(qrCanvas, (w - qrSize) / 2, 565, qrSize, qrSize);
-
-      ctx.fillStyle = t.text;
-      ctx.font = "700 42px Inter, sans-serif";
-      ctx.fillText("EINFACH EINSCANNEN", w / 2, 1225);
-
-      ctx.fillStyle = t.muted;
-      ctx.font = "600 32px Inter, sans-serif";
-      ctx.fillText("iPhone & Samsung · Keine App nötig", w / 2, 1290);
-
-      ctx.fillStyle = t.text;
-      ctx.font = "700 42px Inter, sans-serif";
-      ctx.fillText(slogan, w / 2, 1475);
-    }
-
-    function initFlyerPalette() {
-      const wrap = document.getElementById("flyerPalette");
-      if (!wrap) return;
-      wrap.innerHTML = FLYER_THEMES.map((th, idx) => `
-        <button class="swatch-btn ${idx === 0 ? "active" : ""}" type="button" data-id="${th.id}" aria-pressed="${idx === 0}">
-          <span class="swatch-dot" style="background:linear-gradient(135deg,${th.bgTop},${th.accent})"></span>
-          <span>${th.name}</span>
-        </button>
-      `).join("");
-      wrap.querySelectorAll(".swatch-btn").forEach((btn) =>
-        btn.addEventListener("click", () => {
-          const found = FLYER_THEMES.find((x) => x.id === btn.dataset.id);
-          if (!found) return;
-          selectedFlyerTheme = found;
-          wrap.querySelectorAll(".swatch-btn").forEach((b) => {
-            const isActive = b === btn;
-            b.classList.toggle("active", isActive);
-            b.setAttribute("aria-pressed", String(isActive));
-          });
-          renderFlyerCanvas();
-        })
+    function isStandaloneMode() {
+      return (
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.matchMedia("(display-mode: fullscreen)").matches ||
+        window.matchMedia("(display-mode: minimal-ui)").matches ||
+        window.navigator.standalone === true
       );
-      ["offerTitleInput", "sloganInput", "flyerBrandInput", "flyerUrlInput"].forEach((id) =>
-        document.getElementById(id)?.addEventListener("input", renderFlyerCanvas)
-      );
-      renderFlyerCanvas();
     }
-
-    let currentActor = "Studio";
-    let loadedLogs = [];
-
-    function escapeHtml(value) {
-      return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    function writeBindCookie(cardNo, token) {
+      const maxAge = 60 * 60 * 24 * 365;
+      const secure = window.location.protocol === "https:" ? "; Secure" : "";
+      document.cookie = `azo_card_${TENANT_SLUG}=${encodeURIComponent(cardNo)}; path=/; max-age=${maxAge}; SameSite=Lax${secure}`;
+      document.cookie = `azo_tok_${TENANT_SLUG}=${encodeURIComponent(token)}; path=/; max-age=${maxAge}; SameSite=Lax${secure}`;
     }
-    function csvCell(value) {
-      const s = String(value ?? "").replace(/"/g, '""');
-      return `"${s}"`;
-    }
-    function formatDateTimeSec(input = new Date()) {
-      const d = input instanceof Date ? input : new Date(input);
-      if (Number.isNaN(d.getTime())) return String(input || "");
-      const pad = (n) => String(n).padStart(2, "0");
-      return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-    }
-    function parseLogEntry(r) {
-      const rawSource = String(r.source || "System");
-      const rawDetails = String(r.details || "");
-      const werMatch = rawDetails.match(/\[Wer:\s*([^\]]+)\]/i);
-      const bereichMatch = rawDetails.match(/\[Bereich:\s*([^\]]+)\]/i);
-      const zeitMatch = rawDetails.match(/\[Zeit:\s*([^\]]+)\]/i);
-      const sourceParts = rawSource.split("·").map((s) => s.trim());
-      const area = bereichMatch ? bereichMatch[1].trim() : (sourceParts[0] || "System");
-      const actor = werMatch ? werMatch[1].trim() : (sourceParts[1] || currentActor || "Unbekannt");
-      const timeText = zeitMatch ? zeitMatch[1].trim() : formatDateTimeSec(r.created_at || Date.now());
-      const cleanDetails = rawDetails
-        .replace(/\[Wer:\s*[^\]]+\]/gi, "")
-        .replace(/\[Bereich:\s*[^\]]+\]/gi, "")
-        .replace(/\[Zeit:\s*[^\]]+\]/gi, "")
-        .trim();
-      const timestampMs = r.created_at ? new Date(r.created_at).getTime() : Date.now();
+    function readBindCookie() {
+      const mCard = document.cookie.match(new RegExp(`(?:^|; )azo_card_${TENANT_SLUG}=([^;]+)`));
+      const mTok = document.cookie.match(new RegExp(`(?:^|; )azo_tok_${TENANT_SLUG}=([^;]+)`));
       return {
-        cardNumber: r.card_number || "0000",
-        action: r.action || "Aktion",
-        area,
-        actor,
-        timeText,
-        details: cleanDetails,
-        timestampMs,
-        isDelete: /gelöscht/i.test(String(r.action || "")) && String(r.card_number || "") === "PROTOKOLL"
+        card: mCard ? normNo(decodeURIComponent(mCard[1])) : "",
+        token: mTok ? decodeURIComponent(mTok[1]).trim() : ""
       };
     }
-    function loadLastDeleteMarker() {
-      if (!isLoggedIn) return null;
+    function readHashBinding() {
+      const hash = String(window.location.hash || "");
+      const m = hash.match(/azo_bind=([^&]+)/);
+      if (!m) return { card: "", token: "" };
       try {
-        const raw = localStorage.getItem(LAST_DELETE_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        return parsed && typeof parsed === "object" ? parsed : null;
-      } catch {
-        return null;
+        const raw = atob(decodeURIComponent(m[1]));
+        const [card, token] = raw.split(":");
+        return { card: normNo(card || ""), token: String(token || "").trim() };
+      } catch (_) {
+        return { card: "", token: "" };
       }
     }
-    function saveLastDeleteMarker(actor, count) {
-      const now = new Date();
-      const marker = {
-        cardNumber: "PROTOKOLL",
-        action: `Protokoll gelöscht (${count} Einträge)`,
-        area: "Studio",
-        actor: actor || currentActor || "Studio",
-        timeText: formatDateTimeSec(now),
-        details: "Einträge wurden gelöscht",
-        timestampMs: now.getTime(),
-        isDelete: true
+    function syncHashBinding(cardNo, token) {
+      if (!cardNo || !token) return;
+      const encoded = encodeURIComponent(btoa(`${cardNo}:${token}`));
+      if (!window.location.hash.includes(`azo_bind=${encoded}`)) {
+        history.replaceState(null, "", `${window.location.pathname}${window.location.search}#azo_bind=${encoded}`);
+      }
+    }
+    function persistBinding(cardNo, token) {
+      if (!cardNo || !token) return;
+      localStorage.setItem(BOUND_KEY, cardNo);
+      localStorage.setItem(TOKEN_KEY, token);
+      localStorage.setItem(LAST_CARD_KEY, cardNo);
+      writeBindCookie(cardNo, token);
+      syncHashBinding(cardNo, token);
+    }
+    function readBinding() {
+      const hash = readHashBinding();
+      const cookie = readBindCookie();
+      const lsCard = normNo(localStorage.getItem(BOUND_KEY) || "");
+      const lsToken = String(localStorage.getItem(TOKEN_KEY) || "").trim();
+      const card = hash.token ? hash.card : (lsToken ? lsCard : (cookie.card || lsCard));
+      const token = hash.token || lsToken || cookie.token;
+      if (card && token) persistBinding(card, token);
+      return {
+        card,
+        token,
+        lastCard: normNo(localStorage.getItem(LAST_CARD_KEY) || "") || cookie.card || hash.card,
+        hasCookieToken: Boolean(cookie.token),
+        hasLocalToken: Boolean(lsToken) || Boolean(hash.token)
       };
-      localStorage.setItem(LAST_DELETE_KEY, JSON.stringify(marker));
-      return marker;
     }
-    function clearLastDeleteMarker() {
-      localStorage.removeItem(LAST_DELETE_KEY);
+    function isTokenGateError(error) {
+      const text = [error?.message, error?.details, error?.hint, error?.code]
+        .filter(Boolean)
+        .join(" ");
+      return /TOKEN_REQUIRED_NO_AUTO_CLAIM|INVALID_OWNER_TOKEN/i.test(text);
     }
-    async function writeStudioAudit(cardNo, action, delta, details = "", isDeleteAction = false) {
-      if (!isDeleteAction) clearLastDeleteMarker();
-      const stamp = formatDateTimeSec(new Date());
-      const fullDetails = `[Wer: ${currentActor}] [Bereich: Studio] [Zeit: ${stamp}] ${details}`.trim();
-      await sb.rpc("log_audit_entry", {
-        p_tenant_slug: TENANT_SLUG,
-        p_card_number: cardNo,
-        p_action: action,
-        p_delta: delta,
-        p_source: `Studio · ${currentActor}`,
-        p_details: fullDetails
+    function showClaimGate(text, meta, lastCard = "") {
+      setConnected(true, "Wartet");
+      if (lastCard) document.getElementById("cardNumberDisplay").textContent = lastCard;
+      document.getElementById("claimText").textContent = text;
+      document.getElementById("claimMeta").textContent = meta;
+      document.getElementById("claimBox").classList.add("show");
+      setStatus("Wartet auf Bestätigung – keine neue Karte gezogen.", "");
+    }
+    function withTimeout(promise, ms = 8000) {
+      let timerId;
+      const timeoutPromise = new Promise((_, reject) => {
+        timerId = setTimeout(() => reject(new Error("RPC_TIMEOUT")), ms);
       });
+      return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timerId));
     }
-    function renderAuditLogs(rows) {
-      const tbody = document.getElementById("logsBody");
-      if (!isLoggedIn) {
-        loadedLogs = [];
-        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted)">Nach Login laden.</td></tr>`;
-        return;
-      }
-      const parsed = (rows || []).map(parseLogEntry);
-      const hasServerDelete = parsed.some((e) => e.isDelete);
-      const lastDelete = hasServerDelete ? null : loadLastDeleteMarker();
-      const merged = lastDelete ? [lastDelete, ...parsed] : parsed;
-      merged.sort((a, b) => (b.timestampMs || 0) - (a.timestampMs || 0));
-      loadedLogs = merged;
-      if (!merged.length) {
-        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted)">Keine Einträge.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = merged.map((entry) => `
-        <tr>
-          <td>#${escapeHtml(entry.cardNumber)}</td>
-          <td>${escapeHtml(entry.action)}${entry.details ? `<br><span style="color:var(--muted);font-size:11.5px">${escapeHtml(entry.details)}</span>` : ""}</td>
-          <td>${escapeHtml(entry.area)}</td>
-          <td>${escapeHtml(entry.actor)}</td>
-          <td style="white-space:nowrap">${escapeHtml(entry.timeText)}</td>
-        </tr>
-      `).join("");
-    }
-    function buildExportCsv() {
-      if (!loadedLogs.length) return "";
-      const header = ["Karte", "Aktion", "Details", "Bereich", "Wer", "Zeit"].map(csvCell).join(";");
-      const lines = loadedLogs.map((e) =>
-        [e.cardNumber, e.action, e.details || "", e.area, e.actor, e.timeText].map(csvCell).join(";")
-      );
-      return "\uFEFF" + [header, ...lines].join("\r\n");
-    }
-    function buildExportText() {
-      if (!loadedLogs.length) return "";
-      return loadedLogs.map((e) =>
-        `${e.timeText} | ${e.area} | ${e.actor} | #${e.cardNumber} | ${e.action}`
-      ).join("\n");
+    function renderCard(row) {
+      currentCard = row;
+      updateHeaderTitle(row.holder_name || "");
+      document.getElementById("cardNumberDisplay").textContent = row.card_number || "----";
+      document.getElementById("stampsCount").textContent = `${row.stamps || 0} / 10`;
+      document.getElementById("redeemedCount").textContent = String(row.redeemed_count || 0);
+      document.getElementById("holderInput").value = row.holder_name || "";
+      document.getElementById("bindBadge").textContent = "Gerätegebunden";
+      document.getElementById("claimBox").classList.remove("show");
+
+      const stamps = Math.max(0, Math.min(10, Number(row.stamps || 0)));
+      document.getElementById("stampsGrid").innerHTML = Array.from({ length: 10 }, (_, i) =>
+        `<div class="stamp ${i < stamps ? "done" : ""}">${CROWN_WM}<span class="stamp-label">${i < stamps ? "✓" : i + 1}</span></div>`
+      ).join("");
     }
 
-    function askConfirm(title, text) {
-      return new Promise((resolve) => {
-        const modal = document.getElementById("confirmModal");
-        const yesBtn = document.getElementById("confirmYesBtn");
-        const noBtn = document.getElementById("confirmNoBtn");
-        document.getElementById("confirmTitle").textContent = title;
-        document.getElementById("confirmText").textContent = text;
-        modal.classList.remove("hidden");
-        const cleanup = (ans) => {
-          modal.classList.add("hidden");
-          yesBtn.removeEventListener("click", onYes);
-          noBtn.removeEventListener("click", onNo);
-          resolve(ans);
-        };
-        const onYes = () => cleanup(true);
-        const onNo = () => cleanup(false);
-        yesBtn.addEventListener("click", onYes);
-        noBtn.addEventListener("click", onNo);
-      });
-    }
-
-    function setMsg(id, msg, type = "") { const el = document.getElementById(id); el.textContent = msg; el.className = `status ${type}`; }
-
-    function getNormalizedValues() {
-      const offerTitle = document.getElementById("offerTitleInput").value.trim() || "10 Stempel = Prämie";
-      const offerText = document.getElementById("offerTextInput").value.trim();
-      const rawSlogan = document.getElementById("sloganInput").value.trim();
-      const rawBroadcast = document.getElementById("broadcastInput").value.trim();
-      const slogan = (!rawSlogan || rawSlogan === DEFAULT_SLOGAN) ? DEFAULT_SLOGAN : rawSlogan;
-      const broadcast = (!rawBroadcast || rawBroadcast === DEFAULT_BROADCAST) ? DEFAULT_BROADCAST : rawBroadcast;
-      const broadcastActive = document.getElementById("broadcastActiveInput").checked;
-      return { offerTitle, offerText, slogan, broadcast, broadcastActive };
-    }
-
-    async function persistSettings(label) {
-      const v = getNormalizedValues();
-      const { error } = await sb.rpc("update_studio_settings", {
-        p_tenant_slug: TENANT_SLUG,
-        p_offer_title: v.offerTitle,
-        p_offer_text: v.offerText,
-        p_slogan: v.slogan,
-        p_broadcast_text: v.broadcast,
-        p_broadcast_active: v.broadcastActive
-      });
-      if (error) { setMsg("settingsStatus", error.message, "err"); return; }
-      await writeStudioAudit("STUDIO", `${label} gespeichert`, 0, v.slogan, false);
-      document.getElementById("sloganInput").value = v.slogan;
-      document.getElementById("broadcastInput").value = v.broadcast;
-      renderFlyerCanvas();
-      setMsg("settingsStatus", `${label} gesendet & gespeichert.`, "ok");
-    }
-
-    async function loadSettings() {
-      const { data } = await sb.rpc("get_public_tenant_settings", { p_tenant_slug: TENANT_SLUG });
-      const row = Array.isArray(data) ? data[0] : data;
-      if (!row) return;
-      document.getElementById("offerTitleInput").value = row.out_offer_title || "10 Stempel = Prämie";
-      document.getElementById("offerTextInput").value = row.out_offer_text || "";
-      document.getElementById("sloganInput").value = row.out_slogan || DEFAULT_SLOGAN;
-      document.getElementById("broadcastInput").value = row.out_broadcast_text || DEFAULT_BROADCAST;
-      document.getElementById("broadcastActiveInput").checked = row.out_broadcast_active !== false;
-      renderFlyerCanvas();
-    }
-
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = document.getElementById("emailInput").value.trim();
-      const { error } = await sb.auth.signInWithPassword({
-        email,
-        password: document.getElementById("passwordInput").value
-      });
-      if (error) { setMsg("loginStatus", error.message, "err"); return; }
-      currentActor = email || "Studio";
-      await syncAuth();
-    });
-    document.getElementById("logoutBtn").addEventListener("click", async () => { await sb.auth.signOut(); currentActor = "Studio"; await syncAuth(); });
-
-    document.getElementById("sendSloganBtn").addEventListener("click", async () => {
-      const v = getNormalizedValues();
-      const ok = await askConfirm("Slogan senden?", `Slogan „${v.slogan}“ jetzt senden und speichern?`);
-      if (!ok) return;
-      await persistSettings("Slogan");
-    });
-
-    document.getElementById("sendBroadcastBtn").addEventListener("click", async () => {
-      const v = getNormalizedValues();
-      const ok = await askConfirm("Ticker senden?", `Ticker-Text „${v.broadcast}“ jetzt senden und speichern?`);
-      if (!ok) return;
-      await persistSettings("Ticker");
-    });
-
-    document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
-      const ok = await askConfirm("Einstellungen speichern?", "Alle Studio-Einstellungen jetzt speichern?");
-      if (!ok) return;
-      await persistSettings("Studio-Einstellungen");
-    });
-
-    document.getElementById("downloadFlyerBtn").addEventListener("click", async () => {
-      await renderFlyerCanvas();
-      const canvas = document.getElementById("flyerCanvas");
-      const a = document.createElement("a");
-      a.href = canvas.toDataURL("image/png");
-      a.download = `AZO-A5-Flyer-${selectedFlyerTheme.id}.png`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setMsg("flyerStatus", `PNG (${selectedFlyerTheme.name}) heruntergeladen.`, "ok");
-    });
-
-    document.getElementById("savePinBtn").addEventListener("click", async () => {
-      const curPin = normalizePin6(document.getElementById("curPinInput").value);
-      const newPin = normalizePin6(document.getElementById("newPinInput").value);
-      if (curPin && !isValidPin6(curPin)) {
-        setMsg("auditStatus", "Aktueller PIN muss genau 6 Ziffern haben.", "err");
-        return;
-      }
-      if (!isValidPin6(newPin)) {
-        setMsg("auditStatus", "PIN muss genau 6 Ziffern haben.", "err");
-        return;
-      }
-      const { error } = await sb.rpc("set_or_change_audit_pin", {
-        p_tenant_slug: TENANT_SLUG,
-        p_current_pin: curPin,
-        p_new_pin: newPin
-      });
-      if (error) { setMsg("auditStatus", error.message, "err"); return; }
-      await writeStudioAudit("PIN", "Audit-PIN geändert", 0, "PIN aktualisiert", false);
-      document.getElementById("curPinInput").value = "";
-      document.getElementById("newPinInput").value = "";
-      setMsg("auditStatus", "Audit-PIN gespeichert.", "ok");
-    });
-
-    document.getElementById("loadLogsBtn").addEventListener("click", async () => {
-      if (!isLoggedIn) { setMsg("auditStatus", "Bitte zuerst einloggen.", "err"); return; }
-      const pin = normalizePin6(document.getElementById("auditPinInput").value);
-      if (!isValidPin6(pin)) {
-        setMsg("auditStatus", "PIN muss genau 6 Ziffern haben.", "err");
-        return;
-      }
-      const { data, error } = await sb.rpc("get_audit_logs_with_pin", { p_tenant_slug: TENANT_SLUG, p_pin: pin });
-      if (error) { setMsg("auditStatus", error.message, "err"); return; }
-      renderAuditLogs(data || []);
-      setMsg("auditStatus", `${loadedLogs.length} Einträge geladen.`, "ok");
-    });
-
-    document.getElementById("delLogsBtn").addEventListener("click", async () => {
-      if (!isLoggedIn) { setMsg("auditStatus", "Bitte zuerst einloggen.", "err"); return; }
-      const pin = normalizePin6(document.getElementById("auditPinInput").value);
-      if (!isValidPin6(pin)) {
-        setMsg("auditStatus", "PIN muss genau 6 Ziffern haben.", "err");
-        return;
-      }
-      const ok = await askConfirm("Protokoll löschen?", "Alle Audit-Logs wirklich löschen?");
-      if (!ok) return;
-      const { data, error } = await sb.rpc("delete_audit_logs_with_pin", { p_tenant_slug: TENANT_SLUG, p_pin: pin });
-      if (error) { setMsg("auditStatus", error.message, "err"); return; }
-      const count = Array.isArray(data) ? data[0]?.deleted_count ?? 0 : 0;
-      saveLastDeleteMarker(currentActor, count);
-      await writeStudioAudit("PROTOKOLL", `Protokoll gelöscht (${count} Einträge)`, 0, "Einträge wurden gelöscht", true);
-      renderAuditLogs([]);
-      setMsg("auditStatus", `${count} Logs gelöscht.`, "ok");
-    });
-
-    document.getElementById("downloadLogsBtn").addEventListener("click", () => {
-      const csv = buildExportCsv();
-      if (!csv) { setMsg("auditStatus", "Keine Logs zum Herunterladen geladen.", "err"); return; }
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `azo-audit-protokoll-${Date.now()}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      setMsg("auditStatus", "CSV-Protokoll heruntergeladen.", "ok");
-    });
-
-    document.getElementById("shareLogsBtn").addEventListener("click", async () => {
-      const text = buildExportText();
-      if (!text) { setMsg("auditStatus", "Keine Logs zum Teilen geladen.", "err"); return; }
+    async function loadOffer() {
       try {
-        if (navigator.share) {
-          await navigator.share({ title: "AZO Audit-Protokoll", text });
-          setMsg("auditStatus", "Audit-Protokoll geteilt.", "ok");
-        } else if (navigator.clipboard) {
-          await navigator.clipboard.writeText(text);
-          setMsg("auditStatus", "Audit-Protokoll in die Zwischenablage kopiert.", "ok");
-        } else {
-          setMsg("auditStatus", "Teilen wird auf diesem Gerät nicht unterstützt.", "err");
+        const { data } = await withTimeout(
+          sb.rpc("get_public_tenant_settings", { p_tenant_slug: TENANT_SLUG }),
+          6000
+        );
+        const row = Array.isArray(data) ? data[0] : data;
+        if (!row) return;
+        if (row.out_offer_title) document.getElementById("offerTitle").textContent = row.out_offer_title;
+        if (row.out_offer_text) document.getElementById("offerText").textContent = row.out_offer_text;
+      } catch (_) {}
+    }
+
+    async function requestNewCard() {
+      if (claimingNew) return;
+      claimingNew = true;
+      const btn = document.getElementById("claimNewBtn");
+      if (btn) btn.disabled = true;
+      setStatus("Erstelle Karte…");
+
+      try {
+        const { data, error } = await withTimeout(
+          sb.rpc("claim_or_load_card", {
+            p_tenant_slug: TENANT_SLUG,
+            p_card_number: "",
+            p_owner_token: "",
+            p_force_new: true
+          }),
+          8000
+        );
+        if (error) {
+          setConnected(false, "Fehler");
+          setStatus(error.message, "err");
+          return;
+        }
+        const row = Array.isArray(data) ? data[0] : data;
+        if (!row) return;
+        setConnected(true, "Verbunden");
+        if (row.card_number && row.owner_token) {
+          persistBinding(row.card_number, row.owner_token);
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete("new");
+          cleanUrl.searchParams.set("v", "83");
+          window.history.replaceState({}, "", cleanUrl.toString());
+          syncHashBinding(row.card_number, row.owner_token);
+        }
+        renderCard(row);
+        setStatus("Neue Karte erstellt.", "ok");
+      } catch (err) {
+        const isTimeout = err && err.message === "RPC_TIMEOUT";
+        setConnected(false, isTimeout ? "Timeout" : "Fehler");
+        setStatus(isTimeout ? "Zeitüberschreitung bei Supabase." : (err?.message || "Fehler"), "err");
+      } finally {
+        claimingNew = false;
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function loadCard(isManualRefresh = false) {
+      if (inFlightLoad) return inFlightLoad;
+
+      const seq = ++loadSeq;
+      const refreshBtn = document.getElementById("refreshBtn");
+      if (refreshBtn) refreshBtn.disabled = true;
+
+      inFlightLoad = (async () => {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const wantsNew = params.get("new") === "1";
+          const standalone = isStandaloneMode();
+          const { card: boundCard, token: ownerToken, lastCard, hasCookieToken, hasLocalToken } = readBinding();
+
+          if (!ownerToken && standalone && !wantsNew) {
+            showClaimGate(
+              lastCard
+                ? `Für Nr. ${lastCard} liegt im App-Container kein Token vor. Automatisches Ziehen einer neuen Nummer ist gesperrt.`
+                : "Auf diesem Home-Bildschirm ist noch kein Token gespeichert. Automatisches Ziehen einer neuen Nummer ist gesperrt.",
+              `Speicher-Check: localStorage=${hasLocalToken ? "OK" : "leer"}, Cookie=${hasCookieToken ? "OK" : "leer"}`,
+              lastCard
+            );
+            return;
+          }
+
+          const { data, error } = await withTimeout(
+            sb.rpc("claim_or_load_card", {
+              p_tenant_slug: TENANT_SLUG,
+              p_card_number: ownerToken ? boundCard : "",
+              p_owner_token: ownerToken,
+              p_force_new: wantsNew && !ownerToken
+            }),
+            8000
+          );
+
+          if (seq !== loadSeq) return;
+
+          if (error) {
+            if (isTokenGateError(error)) {
+              const isInvalid = /INVALID_OWNER_TOKEN/i.test(String(error.message || ""));
+              showClaimGate(
+                isInvalid
+                  ? "Das gespeicherte Token passt nicht mehr zu dieser Karte. Automatisches Neu-Ziehen ist gesperrt."
+                  : "Kein Token vorhanden. Automatisches Ziehen einer neuen Karte ist gesperrt.",
+                `Speicher-Check: localStorage=${hasLocalToken ? "OK" : "leer"}, Cookie=${hasCookieToken ? "OK" : "leer"}`,
+                lastCard
+              );
+              return;
+            }
+            setConnected(false, "Fehler");
+            setStatus(error.message, "err");
+            return;
+          }
+
+          const row = Array.isArray(data) ? data[0] : data;
+          if (!row) return;
+
+          setConnected(true, "Verbunden");
+          if (row.card_number && row.owner_token) {
+            persistBinding(row.card_number, row.owner_token);
+            if (wantsNew) {
+              const cleanUrl = new URL(window.location.href);
+              cleanUrl.searchParams.delete("new");
+              cleanUrl.searchParams.set("v", "83");
+              window.history.replaceState({}, "", cleanUrl.toString());
+              syncHashBinding(row.card_number, row.owner_token);
+            }
+          }
+          renderCard(row);
+          if (isManualRefresh) setStatus("Karte aktualisiert.", "ok");
+        } catch (err) {
+          if (seq !== loadSeq) return;
+          const isTimeout = err && err.message === "RPC_TIMEOUT";
+          setConnected(false, isTimeout ? "Timeout" : "Fehler");
+          setStatus(
+            isTimeout
+              ? "Zeitüberschreitung bei Supabase – bitte kurz warten und erneut tippen."
+              : (err?.message || "Unbekannter Fehler"),
+            "err"
+          );
+        } finally {
+          if (refreshBtn) refreshBtn.disabled = false;
+          inFlightLoad = null;
+        }
+      })();
+
+      return inFlightLoad;
+    }
+
+    document.getElementById("claimNewBtn").addEventListener("click", requestNewCard);
+
+    document.getElementById("editNameBtn").addEventListener("click", () => {
+      const input = document.getElementById("holderInput");
+      input.focus();
+      input.select();
+    });
+
+    document.getElementById("saveNameBtn").addEventListener("click", async () => {
+      if (!currentCard || savingName) return;
+      savingName = true;
+      const btn = document.getElementById("saveNameBtn");
+      if (btn) btn.disabled = true;
+
+      try {
+        const holder = document.getElementById("holderInput").value.trim();
+        const { token } = readBinding();
+        const effectiveToken = currentCard.owner_token || token;
+        if (!effectiveToken) {
+          setStatus("Kein Token vorhanden – bitte Seite kurz neu laden.", "err");
+          return;
+        }
+        const { data, error } = await withTimeout(
+          sb.rpc("update_card_holder_with_token", {
+            p_tenant_slug: TENANT_SLUG,
+            p_card_number: currentCard.card_number,
+            p_owner_token: effectiveToken,
+            p_holder_name: holder
+          }),
+          8000
+        );
+        if (error) { setStatus(error.message, "err"); return; }
+        const row = Array.isArray(data) ? data[0] : data;
+        if (row) {
+          currentCard = { ...currentCard, ...row };
+          persistBinding(currentCard.card_number, effectiveToken);
+          renderCard(currentCard);
+          setStatus("Name gespeichert.", "ok");
         }
       } catch (err) {
-        if (err?.name !== "AbortError") setMsg("auditStatus", "Teilen abgebrochen oder fehlgeschlagen.", "err");
+        setStatus(err?.message === "RPC_TIMEOUT" ? "Zeitüberschreitung beim Speichern." : (err?.message || "Fehler"), "err");
+      } finally {
+        savingName = false;
+        if (btn) btn.disabled = false;
       }
     });
 
-    async function syncAuth() {
-      const { data: { session } } = await sb.auth.getSession();
-      isLoggedIn = Boolean(session);
-      currentActor = session?.user?.email || "Studio";
-      document.getElementById("loginPanel").classList.toggle("hidden", isLoggedIn);
-      document.getElementById("studioWorkspace").classList.toggle("hidden", !isLoggedIn);
-      if (isLoggedIn) {
-        initFlyerPalette();
-        await loadSettings();
-        renderAuditLogs([]);
-      } else {
-        loadedLogs = [];
-        document.getElementById("logsBody").innerHTML = `<tr><td colspan="5" style="color:var(--muted)">Nach Login laden.</td></tr>`;
-      }
-    }
-    syncAuth();
+    document.getElementById("refreshBtn").addEventListener("click", async () => {
+      await Promise.all([loadCard(true), loadOffer()]);
+    });
+
+    (async () => {
+      await Promise.all([loadCard(false), loadOffer()]);
+    })();
   </script>
 </body>
 </html>
