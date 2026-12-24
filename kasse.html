@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-theme="dark">
+<html lang="de" data-theme="dark" data-color="obsidian">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
@@ -29,6 +29,10 @@
       --redeem-ready-bg: linear-gradient(180deg, #34d399 0%, #059669 60%, #065f46 100%); --redeem-ready-border: rgba(16, 185, 129, 0.65); --redeem-ready-text: #ffffff;
       --shadow: 0 18px 42px rgba(24, 18, 8, 0.12);
     }
+    html[data-color="emerald"] { --gold: #5eead4; --gold-deep: #0f766e; --gold-glow: rgba(45, 212, 191, 0.16); --border: rgba(94, 234, 212, 0.34); }
+    html[data-color="sapphire"] { --gold: #7dd3fc; --gold-deep: #1d4ed8; --gold-glow: rgba(125, 211, 252, 0.16); --border: rgba(125, 211, 252, 0.34); }
+    html[data-color="royal"] { --gold: #d8b4fe; --gold-deep: #6d28d9; --gold-glow: rgba(216, 180, 254, 0.16); --border: rgba(216, 180, 254, 0.34); }
+    html[data-color="burgundy"] { --gold: #fda4af; --gold-deep: #9f1239; --gold-glow: rgba(253, 164, 175, 0.16); --border: rgba(253, 164, 175, 0.34); }
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; min-height: 100dvh; overflow-x: clip; }
     body {
@@ -47,20 +51,19 @@
     .icon-btn { width: 42px; height: 42px; padding: 0; }
     .icon-btn svg { width: 19px; height: 19px; }
     .pill.active { border-color: var(--gold); background: linear-gradient(180deg, rgba(229,190,98,0.22), rgba(133,94,18,0.16)); }
-
     .color-menu {
-      position: absolute; top: 50px; right: 0; min-width: 184px; padding: 8px;
+      position: absolute; top: 50px; right: 0; width: 210px; padding: 8px;
       border-radius: 18px; border: 1px solid var(--border); background: var(--surface);
       box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 4px; z-index: 40;
     }
+    .color-menu-sep { height: 1px; background: var(--border); margin: 4px 0; opacity: 0.5; }
     .color-menu-item {
       width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 12px; border-radius: 12px; border: 0; background: transparent;
-      color: var(--text); font-size: 13.5px; font-weight: 700; cursor: pointer; text-align: left;
+      padding: 9px 12px; border-radius: 12px; border: 0; background: transparent;
+      color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; text-align: left;
     }
     .color-menu-item:hover, .color-menu-item.active { background: var(--inset); color: var(--gold); }
     .color-dot { width: 12px; height: 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.35); }
-
     .panel {
       position: relative; background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
       border: 1px solid var(--border); border-radius: 30px; padding: 22px 18px;
@@ -86,21 +89,14 @@
     }
     .btn {
       padding: 15px 14px; border-radius: 16px; border: 1px solid rgba(255, 243, 201, 0.35);
-      background: linear-gradient(180deg, #fff3c9 0%, #e5be62 52%, #9d7116 100%);
+      background: linear-gradient(180deg, #fff3c9 0%, var(--gold) 52%, var(--gold-deep) 100%);
       color: #161108; font-size: 15px; font-weight: 800; cursor: pointer; text-align: center;
     }
     .btn.ghost { background: var(--inset); color: var(--text); border: 1px solid rgba(229, 190, 98, 0.24); font-weight: 600; }
     .btn.compact { padding: 0 18px; white-space: nowrap; }
     .btn.danger { width: 100%; background: var(--danger-bg); color: var(--err); border: 1px solid var(--danger-border); font-weight: 700; }
-    .btn.redeem-locked {
-      background: var(--redeem-locked-bg); color: var(--redeem-locked-text);
-      border: 1px solid var(--redeem-locked-border); font-weight: 700; opacity: 0.92; cursor: not-allowed;
-    }
-    .btn.redeem-ready {
-      background: var(--redeem-ready-bg); color: var(--redeem-ready-text);
-      border: 1px solid var(--redeem-ready-border); font-weight: 800; cursor: pointer;
-      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
-    }
+    .btn.redeem-locked { background: var(--redeem-locked-bg); color: var(--redeem-locked-text); border: 1px solid var(--redeem-locked-border); font-weight: 700; opacity: 0.92; cursor: not-allowed; }
+    .btn.redeem-ready { background: var(--redeem-ready-bg); color: var(--redeem-ready-text); border: 1px solid var(--redeem-ready-border); font-weight: 800; cursor: pointer; box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28); }
     .card-list { display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; padding-right: 4px; }
     .card-item {
       width: 100%; text-align: left; padding: 14px 16px; border-radius: 18px;
@@ -116,16 +112,13 @@
     .status.ok { color: var(--ok); }
     .status.err { color: var(--err); }
     .hidden { display: none !important; }
-
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
-      display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 50;
-    }
-    .modal-card {
-      width: 100%; max-width: 390px; background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
-      border: 1px solid var(--border); border-radius: 26px; padding: 22px 20px;
-      display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow);
-    }
+    .logs-wrap { overflow-x: auto; max-height: 250px; border-radius: 14px; border: 1px solid rgba(229, 190, 98, 0.18); background: var(--inset); }
+    .logs-table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
+    .logs-table th, .logs-table td { padding: 9px 10px; border-bottom: 1px solid rgba(229, 190, 98, 0.14); vertical-align: top; }
+    .logs-table th { position: sticky; top: 0; background: var(--surface-2); color: var(--gold); font-weight: 700; white-space: nowrap; }
+    .logs-table tr:last-child td { border-bottom: none; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 50; }
+    .modal-card { width: 100%; max-width: 390px; background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%); border: 1px solid var(--border); border-radius: 26px; padding: 22px 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow); }
     .modal-title { margin: 0; font-size: 19px; font-weight: 800; }
     .modal-text { margin: 0; font-size: 14.5px; color: var(--muted); line-height: 1.45; }
     .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -139,33 +132,22 @@
         <a class="pill" href="./studio.html?v=86">Studio</a>
       </div>
       <div class="topbar-right">
-        <button
-          class="pill icon-btn"
-          id="themeBtn"
-          type="button"
-          aria-label="Hell / Dunkel & Farbmenü"
-          aria-expanded="false"
-          aria-controls="colorMenu"
-          title="Hell / Dunkel"
-        ></button>
-        <div class="color-menu hidden" id="colorMenu" data-color-menu role="menu" aria-label="Farbauswahl">
-          <button class="color-menu-item" type="button" role="menuitem" data-theme-choice="dark">
-            <span>Dunkel (Gold)</span>
-            <span class="color-dot" style="background:#e5be62"></span>
-          </button>
-          <button class="color-menu-item" type="button" role="menuitem" data-theme-choice="light">
-            <span>Hell (Elfenbein)</span>
-            <span class="color-dot" style="background:#9a7016"></span>
-          </button>
+        <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Farb- & Theme-Menü" aria-expanded="false" aria-controls="colorMenu" title="Farb- & Theme-Menü"></button>
+        <div class="color-menu hidden" id="colorMenu" data-color-menu role="menu">
+          <button class="color-menu-item" type="button" data-theme-choice="dark"><span>Dunkel</span><span class="color-dot" style="background:#171511"></span></button>
+          <button class="color-menu-item" type="button" data-theme-choice="light"><span>Hell / Ivory</span><span class="color-dot" style="background:#f5efe2"></span></button>
+          <div class="color-menu-sep"></div>
+          <button class="color-menu-item" type="button" data-color-choice="obsidian"><span>Obsidian Gold</span><span class="color-dot" style="background:#e5be62"></span></button>
+          <button class="color-menu-item" type="button" data-color-choice="emerald"><span>Emerald</span><span class="color-dot" style="background:#5eead4"></span></button>
+          <button class="color-menu-item" type="button" data-color-choice="sapphire"><span>Sapphire</span><span class="color-dot" style="background:#7dd3fc"></span></button>
+          <button class="color-menu-item" type="button" data-color-choice="royal"><span>Royal</span><span class="color-dot" style="background:#d8b4fe"></span></button>
+          <button class="color-menu-item" type="button" data-color-choice="burgundy"><span>Burgundy</span><span class="color-dot" style="background:#fda4af"></span></button>
         </div>
       </div>
     </div>
 
     <section class="panel" id="loginPanel">
-      <div class="head-row">
-        <h1 class="brand">AZO KASSE</h1>
-        <span class="hint">Login</span>
-      </div>
+      <div class="head-row"><h1 class="brand">AZO KASSE</h1><span class="hint">Login</span></div>
       <form style="display:flex;flex-direction:column;gap:12px" id="loginForm">
         <input class="input" id="emailInput" type="email" autocomplete="email" required placeholder="E-Mail (Kasse)" />
         <input class="input" id="passwordInput" type="password" autocomplete="current-password" required placeholder="Passwort" />
@@ -176,10 +158,7 @@
 
     <div class="hidden" id="posWorkspace" style="display:flex;flex-direction:column;gap:16px">
       <section class="panel" id="bookingPanel">
-        <div class="head-row">
-          <h2 class="h2">Buchung</h2>
-          <button class="pill" id="logoutBtn" type="button">Logout</button>
-        </div>
+        <div class="head-row"><h2 class="h2">Buchung</h2><button class="pill" id="logoutBtn" type="button">Logout</button></div>
         <form class="row" id="takeoverForm">
           <input class="input" id="cardNumberInput" type="text" inputmode="numeric" maxlength="6" placeholder="Kartennummer (z. B. 0001)" />
           <button class="btn ghost compact" type="submit">Übernehmen</button>
@@ -195,18 +174,31 @@
       </section>
 
       <section class="panel" id="overviewPanel">
-        <div class="head-row">
-          <h2 class="h2" id="overviewTitle">Kartenübersicht (0)</h2>
-          <button class="pill" id="reloadBtn" type="button">↻ Laden</button>
-        </div>
+        <div class="head-row"><h2 class="h2" id="overviewTitle">Kartenübersicht (0)</h2><button class="pill" id="reloadBtn" type="button">↻ Laden</button></div>
         <div class="row">
           <button class="pill active" id="filterAllBtn" type="button">Alle Kunden</button>
           <button class="pill" id="filter14Btn" type="button">+14 Tage inaktiv</button>
         </div>
-        <div class="row">
-          <input class="input" id="searchInput" type="search" placeholder="Nr. oder Name suchen..." />
-        </div>
+        <div class="row"><input class="input" id="searchInput" type="search" placeholder="Nr. oder Name suchen..." /></div>
         <div class="card-list" id="cardList"></div>
+      </section>
+
+      <section class="panel" id="auditPanel">
+        <div class="head-row"><h2 class="h2">Audit-Protokoll</h2><button class="pill" id="toggleAuditBtn" type="button">Einblenden</button></div>
+        <div class="hidden" id="auditBody" style="display:flex;flex-direction:column;gap:10px">
+          <div class="row">
+            <input class="input" id="auditPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="PIN für Protokoll" />
+            <button class="pill" id="loadLogsBtn" type="button">Laden</button>
+            <button class="pill" id="downloadLogsBtn" type="button">⬇ CSV</button>
+          </div>
+          <div class="logs-wrap">
+            <table class="logs-table" aria-label="Kassen-Audit-Protokoll">
+              <thead><tr><th>Karte</th><th>Aktion</th><th>Wer</th><th>Zeit</th></tr></thead>
+              <tbody id="logsBody"><tr><td colspan="4" style="color:var(--muted)">PIN eingeben und laden.</td></tr></tbody>
+            </table>
+          </div>
+          <p class="status" id="auditStatus"></p>
+        </div>
       </section>
     </div>
   </main>
@@ -234,55 +226,36 @@
     const themeBtn = document.getElementById("themeBtn");
     const colorMenu = document.getElementById("colorMenu");
 
-    function closeColorMenu() {
-      if (!colorMenu) return;
-      colorMenu.classList.add("hidden");
-      colorMenu.classList.remove("open", "show");
-      themeBtn?.setAttribute("aria-expanded", "false");
-    }
-
-    function toggleColorMenu() {
-      if (!colorMenu) return;
-      const willOpen = colorMenu.classList.contains("hidden");
-      colorMenu.classList.toggle("hidden", !willOpen);
-      colorMenu.classList.toggle("open", willOpen);
-      themeBtn?.setAttribute("aria-expanded", String(willOpen));
-    }
-
-    function applyTheme(t) {
-      const theme = t === "light" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", theme);
-      localStorage.setItem("azo_theme", theme);
-      themeBtn.innerHTML = theme === "dark" ? ICON_SUN : ICON_MOON;
-      document.querySelectorAll("[data-theme-choice]").forEach((item) => {
-        item.classList.toggle("active", item.dataset.themeChoice === theme);
-      });
+    function closeColorMenu() { colorMenu.classList.add("hidden"); themeBtn.setAttribute("aria-expanded", "false"); }
+    function applyAppearance(theme, color) {
+      const t = theme === "light" ? "light" : "dark";
+      const c = ["obsidian", "emerald", "sapphire", "royal", "burgundy"].includes(color) ? color : "obsidian";
+      document.documentElement.setAttribute("data-theme", t);
+      document.documentElement.setAttribute("data-color", c);
+      localStorage.setItem("azo_theme", t);
+      localStorage.setItem("azo_color", c);
+      themeBtn.innerHTML = t === "dark" ? ICON_SUN : ICON_MOON;
+      document.querySelectorAll("[data-theme-choice]").forEach((b) => b.classList.toggle("active", b.dataset.themeChoice === t));
+      document.querySelectorAll("[data-color-choice]").forEach((b) => b.classList.toggle("active", b.dataset.colorChoice === c));
       closeColorMenu();
     }
-
-    applyTheme(localStorage.getItem("azo_theme") || "dark");
+    closeColorMenu();
+    applyAppearance(localStorage.getItem("azo_theme") || "dark", localStorage.getItem("azo_color") || "obsidian");
 
     themeBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      toggleColorMenu();
+      const open = colorMenu.classList.contains("hidden");
+      colorMenu.classList.toggle("hidden", !open);
+      themeBtn.setAttribute("aria-expanded", String(open));
     });
-
-    document.querySelectorAll("[data-theme-choice]").forEach((item) => {
-      item.addEventListener("click", (e) => {
-        e.stopPropagation();
-        applyTheme(item.dataset.themeChoice);
-      });
-    });
-
-    document.addEventListener("click", (e) => {
-      if (!e.target.closest(".topbar-right")) {
-        closeColorMenu();
-      }
-    });
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeColorMenu();
-    });
+    document.querySelectorAll("[data-theme-choice]").forEach((b) =>
+      b.addEventListener("click", (e) => { e.stopPropagation(); applyAppearance(b.dataset.themeChoice, localStorage.getItem("azo_color") || "obsidian"); })
+    );
+    document.querySelectorAll("[data-color-choice]").forEach((b) =>
+      b.addEventListener("click", (e) => { e.stopPropagation(); applyAppearance(localStorage.getItem("azo_theme") || "dark", b.dataset.colorChoice); })
+    );
+    document.addEventListener("click", (e) => { if (!e.target.closest(".topbar-right")) closeColorMenu(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeColorMenu(); });
 
     function askConfirm(title, text) {
       return new Promise((resolve) => {
@@ -292,35 +265,26 @@
         document.getElementById("confirmTitle").textContent = title;
         document.getElementById("confirmText").textContent = text;
         modal.classList.remove("hidden");
-        const cleanup = (ans) => {
-          modal.classList.add("hidden");
-          yesBtn.removeEventListener("click", onYes);
-          noBtn.removeEventListener("click", onNo);
-          resolve(ans);
-        };
-        const onYes = () => cleanup(true);
-        const onNo = () => cleanup(false);
-        yesBtn.addEventListener("click", onYes);
-        noBtn.addEventListener("click", onNo);
+        const cleanup = (ans) => { modal.classList.add("hidden"); yesBtn.removeEventListener("click", onYes); noBtn.removeEventListener("click", onNo); resolve(ans); };
+        const onYes = () => cleanup(true); const onNo = () => cleanup(false);
+        yesBtn.addEventListener("click", onYes); noBtn.addEventListener("click", onNo);
       });
     }
 
-    let tenantId = null, allCards = [], activeCard = null, only14Days = false, currentActor = "Kasse";
+    let tenantId = null, allCards = [], activeCard = null, only14Days = false, currentActor = "Kasse", loadedLogs = [];
     const normNo = (v) => { const d = String(v || "").replace(/\D/g, ""); return d ? d.padStart(4, "0") : ""; };
-    const displayHolder = (v) => {
-      const s = String(v || "").trim();
-      return (!s || s.toLowerCase() === "vip-gast") ? "Kunde" : s;
-    };
+    const displayHolder = (v) => { const s = String(v || "").trim(); return (!s || s.toLowerCase() === "vip-gast") ? "Kunde" : s; };
     function formatStampTimestamp(date = new Date()) {
       const pad = (n) => String(n).padStart(2, "0");
       return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
     }
+    const escapeHtml = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const csvCell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     function syncRedeemButton() {
       const btn = document.getElementById("redeemBtn");
       const stamps = Number(activeCard?.stamps || 0);
       const ready = Boolean(activeCard) && stamps >= 10;
-      btn.classList.toggle("redeem-ready", ready);
-      btn.classList.toggle("redeem-locked", !ready);
+      btn.classList.toggle("redeem-ready", ready); btn.classList.toggle("redeem-locked", !ready);
       btn.setAttribute("aria-disabled", String(!ready));
       btn.title = ready ? "Prämie jetzt einlösen (10/10 erreicht)" : `Erst bei 10/10 Stempeln freigeschaltet (aktuell ${stamps}/10)`;
     }
@@ -328,26 +292,15 @@
     async function ensureTenant() {
       if (tenantId) return tenantId;
       const { data, error } = await sb.from("tenants").select("id").eq("slug", TENANT_SLUG).single();
-      if (error) throw error;
-      tenantId = data.id;
-      return tenantId;
+      if (error) throw error; tenantId = data.id; return tenantId;
     }
-    function isOlderThan14Days(c) {
-      const ts = c.last_stamp_at || c.created_at;
-      return ts ? (Date.now() - new Date(ts).getTime()) >= 14 * 86400000 : false;
-    }
-    function syncFilterButtons() {
-      document.getElementById("filterAllBtn").classList.toggle("active", !only14Days);
-      document.getElementById("filter14Btn").classList.toggle("active", only14Days);
-    }
+    function isOlderThan14Days(c) { const ts = c.last_stamp_at || c.created_at; return ts ? (Date.now() - new Date(ts).getTime()) >= 14 * 86400000 : false; }
+    function syncFilterButtons() { document.getElementById("filterAllBtn").classList.toggle("active", !only14Days); document.getElementById("filter14Btn").classList.toggle("active", only14Days); }
     function selectCard(card, syncInput = true) {
       activeCard = card || null;
       if (syncInput && card) document.getElementById("cardNumberInput").value = card.card_number;
-      document.getElementById("bookingHint").textContent = card
-        ? `Gewählt: #${card.card_number} · ${displayHolder(card.holder_name)} (${card.stamps}/10 · ${card.redeemed_count || 0}× eingelöst)`
-        : "Karte antippen oder Nummer eingeben.";
-      syncRedeemButton();
-      renderList();
+      document.getElementById("bookingHint").textContent = card ? `Gewählt: #${card.card_number} · ${displayHolder(card.holder_name)} (${card.stamps}/10 · ${card.redeemed_count || 0}× eingelöst)` : "Karte antippen oder Nummer eingeben.";
+      syncRedeemButton(); renderList();
     }
     function renderList() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
@@ -360,80 +313,67 @@
       const list = document.getElementById("cardList");
       if (!filtered.length) { list.innerHTML = `<p class="hint">Keine Karten gefunden.</p>`; return; }
       list.innerHTML = filtered.map((c) => {
-        const active = activeCard && activeCard.id === c.id;
-        const inactive = isOlderThan14Days(c);
+        const active = activeCard && activeCard.id === c.id; const inactive = isOlderThan14Days(c);
         return `<button class="card-item ${active ? "active" : ""}" type="button" data-id="${c.id}">
           <div><strong>#${c.card_number}</strong> · ${displayHolder(c.holder_name)}
           <div class="card-meta">Stempel: ${c.stamps}/10 · Eingelöst: ${c.redeemed_count || 0}</div></div>
           <span class="${inactive ? "badge-warn" : "badge-ok"}">${inactive ? "+14 Tage" : "Aktiv"}</span></button>`;
       }).join("");
-      list.querySelectorAll(".card-item").forEach((btn) =>
-        btn.addEventListener("click", () => { const f = allCards.find((x) => x.id === btn.dataset.id); if (f) selectCard(f, true); })
-      );
+      list.querySelectorAll(".card-item").forEach((btn) => btn.addEventListener("click", () => { const f = allCards.find((x) => x.id === btn.dataset.id); if (f) selectCard(f, true); }));
     }
     async function loadCards(preferredNo = "") {
       const tid = await ensureTenant();
-      const { data, error } = await sb.from("cards").select("id, tenant_id, card_number, holder_name, stamps, redeemed_count, last_stamp_at, created_at")
-        .eq("tenant_id", tid).order("card_number", { ascending: true });
+      const { data, error } = await sb.from("cards").select("id, tenant_id, card_number, holder_name, stamps, redeemed_count, last_stamp_at, created_at").eq("tenant_id", tid).order("card_number", { ascending: true });
       if (error) { setMsg("posStatus", error.message, "err"); return; }
       allCards = data || [];
       const targetNo = normNo(preferredNo || activeCard?.card_number || "");
       const match = allCards.find((c) => normNo(c.card_number) === targetNo) || allCards[0] || null;
-      selectCard(match, Boolean(match));
-      setMsg("posStatus", "Übersicht aktualisiert.", "ok");
+      selectCard(match, Boolean(match)); setMsg("posStatus", "Übersicht aktualisiert.", "ok");
     }
     async function writeAudit(cardNo, action, delta, details = "") {
       localStorage.removeItem(LAST_DELETE_KEY);
       const stamp = formatStampTimestamp();
       const fullDetails = `[Wer: ${currentActor}] [Bereich: Kasse] [Zeit: ${stamp}] ${details}`.trim();
       try {
-        const { error } = await sb.rpc("log_audit_entry", {
-          p_tenant_slug: TENANT_SLUG,
-          p_card_number: cardNo,
-          p_action: action,
-          p_delta: delta,
-          p_source: `Kasse · ${currentActor}`,
-          p_details: fullDetails
-        });
+        const { error } = await sb.rpc("log_audit_entry", { p_tenant_slug: TENANT_SLUG, p_card_number: cardNo, p_action: action, p_delta: delta, p_source: `Kasse · ${currentActor}`, p_details: fullDetails });
         if (error) console.warn("Audit-RPC fehlgeschlagen:", error.message);
-      } catch (err) {
-        console.warn("Audit-RPC Fehler:", err);
-      }
+      } catch (err) { console.warn("Audit-RPC Fehler:", err); }
+    }
+    function renderAuditLogs(rows) {
+      const tbody = document.getElementById("logsBody");
+      loadedLogs = (rows || []).map((r) => {
+        const rawDetails = String(r.details || "");
+        const werMatch = rawDetails.match(/\[Wer:\s*([^\]]+)\]/i);
+        const zeitMatch = rawDetails.match(/\[Zeit:\s*([^\]]+)\]/i);
+        return { cardNumber: r.card_number || "0000", action: r.action || "Aktion", actor: werMatch ? werMatch[1].trim() : (r.source || "Kasse"), timeText: zeitMatch ? zeitMatch[1].trim() : formatStampTimestamp(r.created_at ? new Date(r.created_at) : new Date()) };
+      });
+      if (!loadedLogs.length) { tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted)">Keine Einträge.</td></tr>`; return; }
+      tbody.innerHTML = loadedLogs.map((e) => `<tr><td>#${escapeHtml(e.cardNumber)}</td><td>${escapeHtml(e.action)}</td><td>${escapeHtml(e.actor)}</td><td style="white-space:nowrap">${escapeHtml(e.timeText)}</td></tr>`).join("");
     }
     async function mutateStamps(mode) {
       if (!activeCard) { setMsg("posStatus", "Bitte zuerst eine Karte wählen.", "err"); return; }
       const currentStamps = Number(activeCard.stamps || 0);
       if (mode === "redeem") {
-        if (currentStamps < 10) {
-          setMsg("posStatus", `Prämie gesperrt: Karte #${activeCard.card_number} hat erst ${currentStamps}/10 Stempel.`, "err");
-          return;
-        }
-        const ok = await askConfirm("Prämie einlösen?", `Karte #${activeCard.card_number} (${displayHolder(activeCard.holder_name)}) hat 10/10 Stempel. Jetzt einlösen und auf 0 zurücksetzen?`);
-        if (!ok) return;
+        if (currentStamps < 10) { setMsg("posStatus", `Prämie gesperrt: Karte #${activeCard.card_number} hat erst ${currentStamps}/10 Stempel.`, "err"); return; }
+        if (!(await askConfirm("Prämie einlösen?", `Karte #${activeCard.card_number} (${displayHolder(activeCard.holder_name)}) hat 10/10 Stempel. Jetzt einlösen und auf 0 zurücksetzen?`))) return;
       }
       let nextStamps = currentStamps, nextRedeemed = Number(activeCard.redeemed_count || 0), action = "", delta = 0;
       if (mode === "add") { nextStamps = Math.min(10, nextStamps + 1); action = "+1 Stempel"; delta = 1; }
       else if (mode === "sub") { nextStamps = Math.max(0, nextStamps - 1); action = "-1 Stempel"; delta = -1; }
       else { delta = -nextStamps; nextStamps = 0; nextRedeemed += 1; action = "Prämie eingelöst"; }
-      const { data, error } = await sb.from("cards").update({ stamps: nextStamps, redeemed_count: nextRedeemed, last_stamp_at: new Date().toISOString() })
-        .eq("id", activeCard.id).select("id, tenant_id, card_number, holder_name, stamps, redeemed_count, last_stamp_at, created_at").single();
+      const { data, error } = await sb.from("cards").update({ stamps: nextStamps, redeemed_count: nextRedeemed, last_stamp_at: new Date().toISOString() }).eq("id", activeCard.id).select("id, tenant_id, card_number, holder_name, stamps, redeemed_count, last_stamp_at, created_at").single();
       if (error) { setMsg("posStatus", error.message, "err"); return; }
       await writeAudit(data.card_number, action, delta, `${displayHolder(data.holder_name)} · ${data.stamps}/10`);
       await loadCards(data.card_number);
-      setMsg("posStatus", mode === "redeem"
-        ? `Prämie eingelöst gespeichert. Nummer #${data.card_number} bleibt erhalten · Gesamt eingelöst: ${data.redeemed_count || 0}`
-        : `${action} gespeichert.`, "ok");
+      setMsg("posStatus", mode === "redeem" ? `Prämie eingelöst gespeichert. Nummer #${data.card_number} bleibt erhalten · Gesamt eingelöst: ${data.redeemed_count || 0}` : `${action} gespeichert.`, "ok");
     }
+
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = document.getElementById("emailInput").value.trim();
-      const { error } = await sb.auth.signInWithPassword({
-        email,
-        password: document.getElementById("passwordInput").value
-      });
+      const { error } = await sb.auth.signInWithPassword({ email, password: document.getElementById("passwordInput").value });
       if (error) { setMsg("loginStatus", error.message, "err"); return; }
-      currentActor = email || "Kasse";
-      await syncAuth();
+      currentActor = email || "Kasse"; await syncAuth();
     });
     document.getElementById("logoutBtn").addEventListener("click", async () => { await sb.auth.signOut(); activeCard = null; currentActor = "Kasse"; await syncAuth(); });
     document.getElementById("takeoverForm").addEventListener("submit", async (e) => {
@@ -445,28 +385,41 @@
         const { error } = await sb.from("cards").insert({ tenant_id: tid, card_number: no, holder_name: "", stamps: 0, redeemed_count: 0, last_stamp_at: new Date().toISOString() });
         if (error) { setMsg("posStatus", error.message, "err"); return; }
       }
-      await loadCards(no);
-      setMsg("posStatus", `Karte #${no} übernommen.`, "ok");
+      await loadCards(no); setMsg("posStatus", `Karte #${no} übernommen.`, "ok");
     });
     document.getElementById("addStampBtn").addEventListener("click", () => mutateStamps("add"));
     document.getElementById("subStampBtn").addEventListener("click", () => mutateStamps("sub"));
     document.getElementById("redeemBtn").addEventListener("click", () => mutateStamps("redeem"));
     document.getElementById("deleteCardBtn").addEventListener("click", async () => {
       if (!activeCard) return;
-      const ok = await askConfirm("Karte löschen?", `Karte #${activeCard.card_number} dauerhaft löschen? Die Nummer wird danach für den nächsten Kunden mit 0/10 neu vergeben.`);
-      if (!ok) return;
+      if (!(await askConfirm("Karte löschen?", `Karte #${activeCard.card_number} dauerhaft löschen? Die Nummer wird danach für den nächsten Kunden mit 0/10 neu vergeben.`))) return;
       const no = activeCard.card_number;
       const { error } = await sb.from("cards").delete().eq("id", activeCard.id);
       if (error) { setMsg("posStatus", error.message, "err"); return; }
       await writeAudit(no, "Karte gelöscht", 0, "Nummer für Neuvergabe freigegeben");
-      activeCard = null;
-      await loadCards("");
-      setMsg("posStatus", `Karte #${no} gelöscht und Nummer freigegeben.`, "ok");
+      activeCard = null; await loadCards(""); setMsg("posStatus", `Karte #${no} gelöscht und Nummer freigegeben.`, "ok");
     });
     document.getElementById("reloadBtn").addEventListener("click", () => loadCards());
     document.getElementById("searchInput").addEventListener("input", renderList);
     document.getElementById("filterAllBtn").addEventListener("click", () => { only14Days = false; syncFilterButtons(); renderList(); });
     document.getElementById("filter14Btn").addEventListener("click", () => { only14Days = true; syncFilterButtons(); renderList(); });
+    document.getElementById("toggleAuditBtn").addEventListener("click", () => {
+      const body = document.getElementById("auditBody"); const btn = document.getElementById("toggleAuditBtn");
+      const open = body.classList.contains("hidden"); body.classList.toggle("hidden", !open); btn.textContent = open ? "Ausblenden" : "Einblenden";
+    });
+    document.getElementById("loadLogsBtn").addEventListener("click", async () => {
+      const { data, error } = await sb.rpc("get_audit_logs_with_pin", { p_tenant_slug: TENANT_SLUG, p_pin: document.getElementById("auditPinInput").value.trim() });
+      if (error) { setMsg("auditStatus", error.message, "err"); return; }
+      renderAuditLogs(data || []); setMsg("auditStatus", `${loadedLogs.length} Einträge geladen.`, "ok");
+    });
+    document.getElementById("downloadLogsBtn").addEventListener("click", () => {
+      if (!loadedLogs.length) { setMsg("auditStatus", "Keine Logs zum Exportieren geladen.", "err"); return; }
+      const header = ["Karte", "Aktion", "Wer", "Zeit"].map(csvCell).join(";");
+      const lines = loadedLogs.map((e) => [e.cardNumber, e.action, e.actor, e.timeText].map(csvCell).join(";"));
+      const blob = new Blob(["\uFEFF" + [header, ...lines].join("\r\n")], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `azo-kasse-audit-${Date.now()}.csv`;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); setMsg("auditStatus", "CSV heruntergeladen.", "ok");
+    });
     async function syncAuth() {
       const { data: { session } } = await sb.auth.getSession();
       const loggedIn = Boolean(session);
