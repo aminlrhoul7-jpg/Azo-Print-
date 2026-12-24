@@ -51,6 +51,11 @@
     .log-item{border-radius:14px;border:1px solid var(--border);background:var(--inset);padding:10px 12px;font-size:13px}
     .status{margin:0;font-size:13.5px;color:var(--muted);min-height:18px}.status.ok{color:var(--ok)}.status.err{color:var(--err)}
     .sep{height:1px;background:var(--border);opacity:.45}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px;z-index:100}
+    .modal-card{width:100%;max-width:380px;background:linear-gradient(165deg,var(--surface-2),var(--surface));border:1px solid var(--border);border-radius:26px;padding:22px 20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:16px;text-align:center}
+    .modal-title{margin:0;font-size:18px;font-weight:800;color:var(--gold)}
+    .modal-text{margin:0;font-size:15px;line-height:1.45;color:var(--text)}
+    .modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   </style>
 </head>
 <body>
@@ -158,6 +163,17 @@
     </section>
   </main>
 
+  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <h3 class="modal-title" id="confirmTitle">Bestätigung</h3>
+      <p class="modal-text" id="confirmMessage">Möchtest du diese Aktion ausführen?</p>
+      <div class="modal-actions">
+        <button class="btn-ghost" id="confirmNoBtn" type="button">Nein</button>
+        <button class="btn" id="confirmYesBtn" type="button">Ja</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
@@ -190,11 +206,32 @@
     document.querySelectorAll("[data-theme-choice]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();applyAppearance(b.dataset.themeChoice,localStorage.getItem("azo_color")||"obsidian");}));
     document.querySelectorAll("[data-color-choice]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const c=b.dataset.colorChoice;applyAppearance(c==="ivory"?"light":(localStorage.getItem("azo_theme")||"dark"),c);}));
     document.addEventListener("click",e=>{if(!e.target.closest(".topbar-right"))closeMenu();});
-    document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu();});
-    function askYesNo(msg){
-      const ans = window.prompt(`${msg}\n\nMit "Ja" bestätigen oder "Nein" abbrechen:`);
-      return ans !== null && ans.trim().toLowerCase() === "ja";
+
+    let confirmResolver = null;
+    const confirmModal = document.getElementById("confirmModal");
+    const confirmYesBtn = document.getElementById("confirmYesBtn");
+    const confirmNoBtn = document.getElementById("confirmNoBtn");
+    function askYesNo(message, title = "Bestätigung"){
+      if (confirmResolver) confirmResolver(false);
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = message;
+      confirmModal.classList.remove("hidden");
+      return new Promise(resolve => { confirmResolver = resolve; });
     }
+    function closeConfirm(answer){
+      confirmModal.classList.add("hidden");
+      const r = confirmResolver; confirmResolver = null;
+      if (r) r(answer);
+    }
+    confirmYesBtn.addEventListener("click", () => closeConfirm(true));
+    confirmNoBtn.addEventListener("click", () => closeConfirm(false));
+    confirmModal.addEventListener("click", e => { if (e.target === confirmModal) closeConfirm(false); });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        if (!confirmModal.classList.contains("hidden")) { closeConfirm(false); return; }
+        closeMenu();
+      }
+    });
 
     function syncFlyerPreview(){
       const ft = FLYER_THEMES[flyerColor] || FLYER_THEMES.obsidian;
@@ -299,12 +336,15 @@
     });
 
     document.getElementById("setPinBtn").addEventListener("click",async()=>{
-      if(!askYesNo("Audit-PIN wirklich ändern/setzen?")) return;
+      const ok = await askYesNo("Audit-PIN wirklich ändern/setzen?", "PIN ändern");
+      if(!ok) return;
       const {error}=await sb.rpc("set_or_change_audit_pin",{p_tenant_slug:TENANT_SLUG,p_current_pin:document.getElementById("currentPinInput").value.trim(),p_new_pin:document.getElementById("newPinInput").value.trim()});
       if(error){setAuditStatus(error.message,"err");return;}
       document.getElementById("currentPinInput").value="";document.getElementById("newPinInput").value="";setAuditStatus("PIN gespeichert.","ok");
     });
     document.getElementById("loadLogsBtn").addEventListener("click",async()=>{
+      const ok = await askYesNo("Audit-Protokoll jetzt laden?", "Audit laden");
+      if(!ok) return;
       const {data,error}=await sb.rpc("get_audit_logs_with_pin",{p_tenant_slug:TENANT_SLUG,p_pin:document.getElementById("auditPinInput").value.trim()});
       if(error){setAuditStatus(error.message,"err");return;}
       const box=document.getElementById("logsBox");box.innerHTML="";
@@ -312,7 +352,8 @@
       setAuditStatus(`${(data||[]).length} Einträge geladen.`,"ok");
     });
     document.getElementById("deleteLogsBtn").addEventListener("click",async()=>{
-      if(!askYesNo("Audit-Protokoll wirklich komplett leeren?")) return;
+      const ok = await askYesNo("Audit-Protokoll wirklich komplett leeren?", "Protokoll leeren");
+      if(!ok) return;
       const {data,error}=await sb.rpc("delete_audit_logs_with_pin",{p_tenant_slug:TENANT_SLUG,p_pin:document.getElementById("auditPinInput").value.trim()});
       if(error){setAuditStatus(error.message,"err");return;}
       document.getElementById("logsBox").innerHTML="";
