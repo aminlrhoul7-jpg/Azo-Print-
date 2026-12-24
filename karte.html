@@ -92,7 +92,7 @@
     }
     .card { padding: 26px 20px 22px; display: flex; flex-direction: column; gap: 14px; }
     .hero-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
-    .crown-top { width: 70px; height: 46px; color: var(--gold); }
+    .crown-top { width: 72px; height: 48px; color: var(--gold); }
     .title {
       margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 29px; font-weight: 700;
       letter-spacing: 0.06em; text-transform: uppercase;
@@ -111,6 +111,8 @@
     .name-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 10px; }
     .input { width: 100%; padding: 14px 15px; border-radius: 16px; border: 1px solid var(--border); background: var(--inset); color: var(--text); font-size: 15px; outline: none; }
     .btn { padding: 15px 20px; border-radius: 16px; border: 1px solid rgba(255, 243, 201, 0.35); background: linear-gradient(180deg, var(--title-grad-top) 0%, var(--gold) 52%, var(--gold-deep) 100%); color: #161108; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .claim-box { display: none; flex-direction: column; gap: 10px; padding: 16px; border-radius: 18px; background: var(--inset); border: 1px solid var(--border); }
+    .claim-box.show { display: flex; }
     .sync-card { padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .refresh-btn { padding: 11px 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--inset); color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer; }
     .live-state { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 700; color: var(--ok); }
@@ -125,6 +127,8 @@
     .offer-title { margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 27px; font-weight: 700; }
     .offer-text { margin: 0; font-size: 14px; color: var(--muted); }
     .status { margin: 0; font-size: 13px; color: var(--muted); min-height: 16px; }
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--err); }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -152,15 +156,23 @@
           <span class="badge">Gerätegebunden</span>
         </div>
       </div>
-      <div class="meta-bar">
-        <span>Nr. <strong id="cardNumberDisplay">----</strong></span>
-        <span>Stempel: <strong id="stampsCount">0 / 10</strong></span>
-        <span>Bereits eingelöst: <strong id="redeemedCount">0</strong></span>
+
+      <div id="cardView">
+        <div class="meta-bar">
+          <span>Nr. <strong id="cardNumberDisplay">----</strong></span>
+          <span>Stempel: <strong id="stampsCount">0 / 10</strong></span>
+          <span>Bereits eingelöst: <strong id="redeemedCount">0</strong></span>
+        </div>
+        <div class="stamps-grid" id="stampsGrid"></div>
+        <div class="name-row">
+          <input class="input" id="holderInput" type="text" maxlength="40" placeholder="Kunde — Name eingeben" />
+          <button class="btn" id="saveNameBtn" type="button">Speichern</button>
+        </div>
       </div>
-      <div class="stamps-grid" id="stampsGrid"></div>
-      <div class="name-row">
-        <input class="input" id="holderInput" type="text" maxlength="40" placeholder="Kunde — Name eingeben" />
-        <button class="btn" id="saveNameBtn" type="button">Speichern</button>
+
+      <div class="claim-box" id="claimBox">
+        <p class="status" id="claimText">Auf diesem Gerät ist keine eigene Karte gespeichert. Bitte eine neue Karte anfordern.</p>
+        <button class="btn" id="claimNewBtn" type="button">Neue Karte anfordern</button>
       </div>
       <p class="status" id="cardStatus"></p>
     </section>
@@ -190,6 +202,8 @@
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
     const TENANT_SLUG = "pilot-01";
+    const BOUND_KEY = `azo_bound_card_${TENANT_SLUG}`;
+    const TOKEN_KEY = `azo_owner_token_${TENANT_SLUG}`;
     const PALETTE_KEY = `azo_palette_${TENANT_SLUG}`;
     const THEME_KEY = "azo_theme";
     const PALETTES = [
@@ -239,17 +253,102 @@
         const pal = localStorage.getItem(PALETTE_KEY) || "obsidian";
         applyThemeAndPalette(localStorage.getItem(THEME_KEY) || (pal === "ivory" ? "light" : "dark"), pal);
       }
+      if (e.key === BOUND_KEY) loadCard();
     });
     const initPal = localStorage.getItem(PALETTE_KEY) || "obsidian";
     applyThemeAndPalette(localStorage.getItem(THEME_KEY) || (initPal === "ivory" ? "light" : "dark"), initPal);
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    function renderStamps(stamps = 0) {
-      const n = Math.max(0, Math.min(10, Number(stamps || 0)));
+    const normNo = (v) => { const d = String(v || "").replace(/\D/g, ""); return d ? d.padStart(4, "0") : ""; };
+    let currentCard = null;
+    let realtimeChannel = null;
+
+    function setStatus(msg, type = "") {
+      const el = document.getElementById("cardStatus");
+      el.textContent = msg;
+      el.className = `status ${type}`;
+    }
+    function renderCard(row) {
+      currentCard = row;
+      document.getElementById("cardView").classList.remove("hidden");
+      document.getElementById("claimBox").classList.remove("show");
+      document.getElementById("cardNumberDisplay").textContent = row.card_number || "----";
+      document.getElementById("stampsCount").textContent = `${row.stamps || 0} / 10`;
+      document.getElementById("redeemedCount").textContent = String(row.redeemed_count || 0);
+      if (document.activeElement !== document.getElementById("holderInput")) {
+        document.getElementById("holderInput").value = row.holder_name || "";
+      }
+      document.getElementById("cardHeaderTitle").textContent = row.holder_name ? `${row.holder_name} · STEMPELKARTE` : "AZO STEMPELKARTE";
+      const n = Math.max(0, Math.min(10, Number(row.stamps || 0)));
       document.getElementById("stampsGrid").innerHTML = Array.from({ length: 10 }, (_, i) =>
         `<div class="stamp ${i < n ? "done" : ""}"><div class="crown-wm">${CROWN_SVG}</div><span>${i < n ? "✓" : i + 1}</span></div>`
       ).join("");
     }
+    function showClaimGate(msg) {
+      currentCard = null;
+      document.getElementById("cardView").classList.add("hidden");
+      document.getElementById("claimText").textContent = msg;
+      document.getElementById("claimBox").classList.add("show");
+    }
+
+    async function subscribeRealtime(cardNo) {
+      if (realtimeChannel) {
+        await sb.removeChannel(realtimeChannel);
+        realtimeChannel = null;
+      }
+      realtimeChannel = sb
+        .channel(`azo-live-${TENANT_SLUG}-${cardNo || "none"}`)
+        .on("postgres_changes", { event: "*", schema: "public", table: "cards" }, (payload) => {
+          const row = payload.new || payload.old;
+          if (row && normNo(row.card_number) === normNo(localStorage.getItem(BOUND_KEY))) {
+            loadCard();
+          }
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "tenants" }, () => {
+          loadOffer();
+        })
+        .subscribe();
+    }
+
+    async function requestNewCard() {
+      setStatus("Erstelle Karte…");
+      try {
+        const { data, error } = await sb.rpc("claim_or_load_card", {
+          p_tenant_slug: TENANT_SLUG, p_card_number: "", p_owner_token: "", p_force_new: true
+        });
+        if (error) throw error;
+        const row = Array.isArray(data) ? data[0] : data;
+        if (!row?.card_number) throw new Error("Keine Kartennummer erhalten");
+        localStorage.setItem(BOUND_KEY, row.card_number);
+        localStorage.setItem(TOKEN_KEY, row.owner_token);
+        renderCard(row);
+        await subscribeRealtime(row.card_number);
+        setStatus(`Neue Karte #${row.card_number} erstellt.`, "ok");
+      } catch (err) {
+        setStatus(err?.message || "Karte konnte nicht erstellt werden.", "err");
+      }
+    }
+
+    async function loadCard() {
+      const bound = normNo(localStorage.getItem(BOUND_KEY));
+      const token = (localStorage.getItem(TOKEN_KEY) || "").trim();
+      if (!bound || !token) { showClaimGate("Auf diesem Gerät ist noch keine eigene Karte gespeichert."); return; }
+      try {
+        const { data, error } = await sb.rpc("claim_or_load_card", {
+          p_tenant_slug: TENANT_SLUG, p_card_number: bound, p_owner_token: token, p_force_new: false
+        });
+        if (error) throw error;
+        const row = Array.isArray(data) ? data[0] : data;
+        if (!row?.card_number) { showClaimGate("Karte nicht gefunden. Bitte neue Karte anfordern."); return; }
+        localStorage.setItem(BOUND_KEY, row.card_number);
+        localStorage.setItem(TOKEN_KEY, row.owner_token);
+        renderCard(row);
+        await subscribeRealtime(row.card_number);
+      } catch (err) {
+        setStatus(err?.message || "Synchronisation fehlgeschlagen.", "err");
+      }
+    }
+
     async function loadOffer() {
       try {
         const { data } = await sb.rpc("get_public_tenant_settings", { p_tenant_slug: TENANT_SLUG });
@@ -260,28 +359,32 @@
         const msg = (row.out_broadcast_text || "").trim() || "VIP-Stempelkarte mit automatischer Nummernvergabe und Kassen-Synchronisation.";
         document.getElementById("broadcastTrack").textContent = `${msg}   •   ${msg}`;
         const slogan = String(row.out_slogan || "").trim();
-        const label = (slogan && slogan !== "DeinLaden-Slogan") ? slogan : "24/7 KundenAnzeige aktiv";
-        document.getElementById("liveState").innerHTML = `<span class="live-dot"></span>${label}`;
+        document.getElementById("liveState").innerHTML = `<span class="live-dot"></span>${(slogan && slogan !== "DeinLaden-Slogan") ? slogan : "24/7 KundenAnzeige aktiv"}`;
         document.getElementById("broadcastCard").classList.toggle("hidden", row.out_broadcast_active === false);
       } catch (_) {}
     }
-    async function loadCard() {
-      const bound = (localStorage.getItem(`azo_bound_card_${TENANT_SLUG}`) || "").trim();
-      const token = (localStorage.getItem(`azo_owner_token_${TENANT_SLUG}`) || "").trim();
-      renderStamps(0);
-      if (!bound || !token) return;
-      const { data } = await sb.rpc("claim_or_load_card", { p_tenant_slug: TENANT_SLUG, p_card_number: bound, p_owner_token: token, p_force_new: false });
-      const row = Array.isArray(data) ? data[0] : data;
-      if (!row) return;
-      document.getElementById("cardNumberDisplay").textContent = row.card_number || "----";
-      document.getElementById("stampsCount").textContent = `${row.stamps || 0} / 10`;
-      document.getElementById("redeemedCount").textContent = String(row.redeemed_count || 0);
-      document.getElementById("holderInput").value = row.holder_name || "";
-      if (row.holder_name) document.getElementById("cardHeaderTitle").textContent = `${row.holder_name} · STEMPELKARTE`;
-      renderStamps(row.stamps || 0);
-    }
+
+    document.getElementById("claimNewBtn").addEventListener("click", requestNewCard);
+    document.getElementById("saveNameBtn").addEventListener("click", async () => {
+      if (!currentCard) return;
+      const holder = document.getElementById("holderInput").value.trim();
+      const token = (localStorage.getItem(TOKEN_KEY) || "").trim();
+      try {
+        const { data, error } = await sb.rpc("update_card_holder_with_token", {
+          p_tenant_slug: TENANT_SLUG, p_card_number: currentCard.card_number, p_owner_token: token, p_holder_name: holder
+        });
+        if (error) throw error;
+        const row = Array.isArray(data) ? data[0] : data;
+        currentCard.holder_name = row?.holder_name ?? holder;
+        renderCard(currentCard);
+        setStatus("Name gespeichert.", "ok");
+      } catch (err) {
+        setStatus(err?.message || "Name konnte nicht gespeichert werden.", "err");
+      }
+    });
     document.getElementById("refreshBtn").addEventListener("click", () => Promise.all([loadCard(), loadOffer()]));
     Promise.all([loadCard(), loadOffer()]);
+    setInterval(() => { if (document.visibilityState === "visible") loadCard(); }, 15000);
   </script>
 </body>
 </html>
