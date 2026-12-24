@@ -99,7 +99,7 @@
       </div>
       <div class="sync-row"><span>Aktuell mit Kasse synchronisiert.</span><span class="badge-ok" id="bindBadge">Dein Laden</span></div>
       <div class="fallback-box hidden" id="fallbackBox">
-        <p class="status err" id="fallbackMsg">Diese Karte kann in diesem Tab nicht geöffnet werden. Bitte erstelle eine neue Karte.</p>
+        <p class="status err" id="fallbackMsg">Bitte erstelle eine neue Karte.</p>
         <button class="btn" id="requestNewBtn" type="button">Neue Karte erstellen</button>
       </div>
       <div id="cardContent">
@@ -212,35 +212,55 @@
         }
       }catch(_){}
 
+      // 1) Gleicher Link im neuen/privaten Tab mit Nummer -> blockieren & neue Karte anbieten
       if(!forceNew && reqNum && (!saved || saved.card_number !== reqNum || !saved.owner_token)){
-        showFallback("Diese Karte kann in einem neuen privaten Tab nicht geöffnet werden. Bitte erstelle eine neue Karte.");
+        showFallback(`Karte #${reqNum} existiert bereits und kann in diesem Tab nicht geöffnet werden. Du musst eine neue Karte erstellen.`);
         return;
       }
 
+      // 2) Ohne Nummer und ohne gespeicherte Karte -> direkt neue Karte erstellen lassen
+      if(!forceNew && !reqNum && !saved?.owner_token){
+        showFallback("Keine Karte hinterlegt. Bitte erstelle eine neue Karte – du bekommst direkt die nächste Nummer.");
+        return;
+      }
+
+      // 3) Eigene gespeicherte Karte (z. B. #0001 vom Home-Bildschirm) -> IMMER bei dieser Nummer bleiben
       const token = forceNew ? "" : (saved?.owner_token || "");
       const numArg = forceNew ? "" : (reqNum || saved?.card_number || "");
-      if(!forceNew && !token){
-        showFallback("Keine gespeicherte Karte auf diesem Gerät gefunden. Bitte erstelle eine neue Karte.");
-        return;
-      }
 
       try{
-        const {data,error}=await sb.rpc("claim_or_load_card",{p_tenant_slug:TENANT_SLUG,p_card_number:numArg,p_owner_token:token,p_force_new:forceNew});
+        const {data,error}=await sb.rpc("claim_or_load_card",{
+          p_tenant_slug:TENANT_SLUG,
+          p_card_number:numArg,
+          p_owner_token:token,
+          p_force_new:forceNew
+        });
         if(error){
-          showFallback(reqNum ? "Diese Karte kann hier nicht geöffnet werden. Bitte erstelle eine neue Karte." : (error.message || "Karte konnte nicht geladen werden."));
+          showFallback(reqNum ? `Karte #${reqNum} existiert bereits und kann hier nicht geöffnet werden. Bitte erstelle eine neue Karte.` : (error.message || "Karte konnte nicht geladen werden."));
           return;
         }
         const r=Array.isArray(data)?data[0]:data;
         if(!r){showFallback("Keine Kartendaten erhalten.");return;}
-        renderCard({card_number:r.out_card_number,holder_name:r.out_holder_name,stamps:r.out_stamps,redeemed_count:r.out_redeemed_count,owner_token:r.out_owner_token});
-        setStatus(forceNew ? "Neue Karte erstellt & dauerhaft gespeichert." : "Synchronisiert.","ok");
+        renderCard({
+          card_number:r.out_card_number,
+          holder_name:r.out_holder_name,
+          stamps:r.out_stamps,
+          redeemed_count:r.out_redeemed_count,
+          owner_token:r.out_owner_token
+        });
+        setStatus(forceNew ? `Neue Karte #${r.out_card_number} erstellt & dauerhaft gespeichert.` : "Synchronisiert.","ok");
       }catch(err){showFallback(err?.message || "Verbindungsfehler.");}
     }
     document.getElementById("requestNewBtn").addEventListener("click",()=>loadCard(true));
     document.getElementById("saveHolderBtn").addEventListener("click",async()=>{
       if(!currentCard?.owner_token){setStatus("Keine gültige Karte geladen.","err");return;}
       const name=document.getElementById("holderInput").value.trim();
-      const {data,error}=await sb.rpc("update_card_holder_with_token",{p_tenant_slug:TENANT_SLUG,p_card_number:currentCard.card_number,p_owner_token:currentCard.owner_token,p_holder_name:name});
+      const {data,error}=await sb.rpc("update_card_holder_with_token",{
+        p_tenant_slug:TENANT_SLUG,
+        p_card_number:currentCard.card_number,
+        p_owner_token:currentCard.owner_token,
+        p_holder_name:name
+      });
       if(error){setStatus(error.message,"err");return;}
       const r=Array.isArray(data)?data[0]:data;
       const savedName = r?.out_holder_name ?? name;
