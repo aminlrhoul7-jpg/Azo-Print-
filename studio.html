@@ -157,6 +157,10 @@
           <input id="broadcastActiveInput" type="checkbox" checked />
           <span>24/7 KundenAnzeige auf Startseite aktiv</span>
         </label>
+        <label class="check-row">
+          <input id="cardLiveActiveInput" type="checkbox" checked />
+          <span>24/7 KundenAnzeige auf Karten aktiv</span>
+        </label>
         <button class="btn" id="saveSettingsBtn" type="button">Studio-Einstellungen speichern</button>
         <p class="status" id="settingsStatus"></p>
       </section>
@@ -225,6 +229,7 @@
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
     const TENANT_SLUG = "pilot-01";
+    const CARD_LIVE_KEY = `azo_card_live_active_${TENANT_SLUG}`;
     const DEFAULT_SLOGAN = "DeinLaden-Slogan";
     const DEFAULT_BROADCAST = "VIP-Stempelkarte mit automatischer Nummernvergabe und Kassen-Synchronisation.";
     const LAST_DELETE_KEY = `azo_last_audit_delete_${TENANT_SLUG}`;
@@ -602,7 +607,8 @@
       const slogan = (!rawSlogan || rawSlogan === DEFAULT_SLOGAN) ? DEFAULT_SLOGAN : rawSlogan;
       const broadcast = (!rawBroadcast || rawBroadcast === DEFAULT_BROADCAST) ? DEFAULT_BROADCAST : rawBroadcast;
       const broadcastActive = document.getElementById("broadcastActiveInput").checked;
-      return { offerTitle, offerText, slogan, broadcast, broadcastActive };
+      const cardLiveActive = document.getElementById("cardLiveActiveInput").checked;
+      return { offerTitle, offerText, slogan, broadcast, broadcastActive, cardLiveActive };
     }
 
     async function persistSettings(label) {
@@ -616,7 +622,8 @@
         p_broadcast_active: v.broadcastActive
       });
       if (error) { setMsg("settingsStatus", error.message, "err"); return; }
-      await writeStudioAudit("STUDIO", `${label} gespeichert`, 0, v.slogan, false);
+      localStorage.setItem(CARD_LIVE_KEY, v.cardLiveActive ? "1" : "0");
+      await writeStudioAudit("STUDIO", `${label} gespeichert`, 0, `${v.slogan} · Karten-Live: ${v.cardLiveActive ? "AN" : "AUS"}`, false);
       document.getElementById("sloganInput").value = v.slogan;
       document.getElementById("broadcastInput").value = v.broadcast;
       renderFlyerCanvas();
@@ -626,7 +633,9 @@
     async function loadSettings() {
       const { data } = await sb.rpc("get_public_tenant_settings", { p_tenant_slug: TENANT_SLUG });
       const row = Array.isArray(data) ? data[0] : data;
-      if (!row) return;
+      const savedCardLive = localStorage.getItem(CARD_LIVE_KEY);
+      document.getElementById("cardLiveActiveInput").checked = savedCardLive === null ? true : savedCardLive === "1";
+      if (!row) { renderFlyerCanvas(); return; }
       document.getElementById("offerTitleInput").value = row.out_offer_title || "10 Stempel = Prämie";
       document.getElementById("offerTextInput").value = row.out_offer_text || "";
       document.getElementById("sloganInput").value = row.out_slogan || DEFAULT_SLOGAN;
