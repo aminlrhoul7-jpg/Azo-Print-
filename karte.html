@@ -70,6 +70,9 @@
     .crown-sm { width: 42px; height: 28px; flex: 0 0 auto; }
     .brand { margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 27px; font-weight: 700; text-transform: uppercase; background: linear-gradient(180deg, var(--text) 0%, var(--gold) 65%, var(--gold-deep) 125%); -webkit-background-clip: text; background-clip: text; color: transparent; }
     .num { font-size: 21px; font-weight: 800; color: var(--gold); }
+    .offer-box { border-radius: 18px; border: 1px solid var(--border); background: var(--inset); padding: 12px 14px; text-align: center; display: flex; flex-direction: column; gap: 4px; }
+    .offer-title { margin: 0; font-size: 16px; font-weight: 800; color: var(--gold); }
+    .offer-text { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
     .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
     .slot { aspect-ratio: 1; border-radius: 18px; border: 1px solid var(--border); background: var(--inset); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; color: var(--muted); }
     .slot.stamped { background: linear-gradient(180deg, #fff5cf 0%, var(--gold) 56%, var(--gold-deep) 120%); color: #161108; border-color: rgba(255,248,224,0.65); box-shadow: 0 8px 18px rgba(0,0,0,0.32); }
@@ -125,6 +128,10 @@
         </div>
         <span class="num" id="cardNum">#----</span>
       </div>
+      <div class="offer-box">
+        <p class="offer-title" id="offerTitle">10 Stempel = Prämie</p>
+        <p class="offer-text" id="offerText">Schon ab einem Einkaufswert von 5 € veredeln wir deinen Besuch mit einem Stempel.</p>
+      </div>
       <div class="grid" id="grid"></div>
       <div class="meta"><span id="stampCount">0 / 10 Stempel</span><span id="redeemedCount">0× eingelöst</span></div>
       <div class="row"><input class="input" id="holderInput" type="text" maxlength="40" placeholder="Dein Name (optional)" /><button class="btn" id="saveHolderBtn" type="button">Speichern</button></div>
@@ -141,6 +148,8 @@
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
     const TENANT_SLUG = "pilot-01";
+    const DEFAULT_OFFER_TITLE = "10 Stempel = Prämie";
+    const DEFAULT_OFFER_TEXT = "Schon ab einem Einkaufswert von 5 € veredeln wir deinen Besuch mit einem Stempel.";
     const DEFAULT_BROADCAST = "instagram:azo_stempelkarte • instagram:azo_stempell";
     const CARD_BROADCAST_KEY = `azo_card_broadcast_active_${TENANT_SLUG}`;
     const STORAGE_KEY = `azo_card_${TENANT_SLUG}`;
@@ -205,8 +214,10 @@
       try {
         const { data: settingsData } = await sb.rpc("get_public_tenant_settings", { p_tenant_slug: TENANT_SLUG });
         const sRow = Array.isArray(settingsData) ? settingsData[0] : settingsData;
-        if (sRow?.out_broadcast_text) {
-          const t = sRow.out_broadcast_text.trim() || DEFAULT_BROADCAST;
+        if (sRow) {
+          document.getElementById("offerTitle").textContent = (sRow.out_offer_title || "").trim() || DEFAULT_OFFER_TITLE;
+          document.getElementById("offerText").textContent = (sRow.out_offer_text || "").trim() || DEFAULT_OFFER_TEXT;
+          const t = (sRow.out_broadcast_text || "").trim() || DEFAULT_BROADCAST;
           document.getElementById("cardTickerA").textContent = t;
           document.getElementById("cardTickerB").textContent = t;
         }
@@ -225,7 +236,13 @@
         if (error) { setStatus(error.message, "err"); return; }
         const row = Array.isArray(data) ? data[0] : data;
         if (!row) { setStatus("Karte konnte nicht geladen werden.", "err"); return; }
-        renderCard(row);
+        renderCard({
+          card_number: row.out_card_number,
+          holder_name: row.out_holder_name,
+          stamps: row.out_stamps,
+          redeemed_count: row.out_redeemed_count,
+          owner_token: row.out_owner_token
+        });
         setStatus(forceNew || !ownerToken ? "Neue Stempelkarte erstellt." : "Karte geladen.", "ok");
       } catch (err) {
         setStatus(err?.message || "Verbindungsfehler.", "err");
@@ -243,7 +260,7 @@
       });
       if (error) { setStatus(error.message, "err"); return; }
       const row = Array.isArray(data) ? data[0] : data;
-      renderCard({ ...currentCard, holder_name: row?.holder_name ?? holderName });
+      renderCard({ ...currentCard, holder_name: row?.out_holder_name ?? holderName });
       setStatus("Name gespeichert.", "ok");
     });
   </script>
