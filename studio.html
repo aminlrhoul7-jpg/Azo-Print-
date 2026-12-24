@@ -44,6 +44,9 @@
     .btn-ghost{padding:11px 16px;border-radius:15px;border:1px solid var(--border);background:var(--inset);color:var(--text);font-size:14px;font-weight:700;cursor:pointer}
     .btn-ghost.active{border-color:var(--gold);color:var(--gold)}
     .btn-danger{padding:11px 15px;border-radius:15px;border:1px solid rgba(248,113,113,.45);background:rgba(127,29,29,.35);color:#fecaca;font-size:14px;font-weight:700;cursor:pointer}
+    .palette-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .flyer-preview{border-radius:20px;border:2px solid var(--gold);background:#0c0b09;padding:24px 18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+    .flyer-preview img{width:190px;height:190px;border-radius:12px;background:#fff;padding:8px}
     .logs{display:flex;flex-direction:column;gap:8px;max-height:240px;overflow:auto}
     .log-item{border-radius:14px;border:1px solid var(--border);background:var(--inset);padding:10px 12px;font-size:13px}
     .status{margin:0;font-size:13.5px;color:var(--muted);min-height:18px}.status.ok{color:var(--ok)}.status.err{color:var(--err)}
@@ -54,9 +57,8 @@
   <main class="app">
     <div class="topbar">
       <div class="topbar-left">
-        <a class="pill" href="./index.html?v=86">← Start</a>
-        <a class="pill" href="./kasse.html?v=86">Kasse</a>
-        <button class="pill hidden" id="logoutBtn" type="button">Logout</button>
+        <a class="pill" href="./index.html?v=87">← Start</a>
+        <a class="pill" href="./kasse.html?v=87">Kasse</a>
       </div>
       <div class="topbar-right">
         <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Farb- & Theme-Menü" aria-expanded="false"></button>
@@ -77,7 +79,10 @@
     </div>
 
     <section class="panel" id="loginPanel">
-      <h1>AZO STUDIO</h1>
+      <div class="head" style="justify-content:center;gap:10px">
+        <svg width="42" height="28" viewBox="0 0 72 48" fill="none" aria-hidden="true"><path d="M9 34 6 14l11 9 8-15 11 13 11-13 8 15 11-9-3 20H9Z" fill="#e5be62"/><rect x="10" y="36" width="52" height="4.5" rx="2.2" fill="#e5be62"/></svg>
+        <h1>AZO STUDIO</h1>
+      </div>
       <input class="input" id="emailInput" type="email" autocomplete="email" placeholder="Admin-E-Mail" />
       <input class="input" id="passwordInput" type="password" autocomplete="current-password" placeholder="Passwort" />
       <button class="btn" id="loginBtn" type="button">Einloggen</button>
@@ -85,9 +90,16 @@
     </section>
 
     <section class="panel hidden" id="studioPanel">
-      <div class="head"><h1>AZO STUDIO</h1><button class="pill" id="panelLogoutBtn" type="button">Logout</button></div>
-      <input class="input" id="offerTitleInput" type="text" maxlength="80" placeholder="10 Stempel sammeln" />
-      <textarea class="textarea" id="offerTextInput" maxlength="240" placeholder="Schon ab einem Einkaufswert von 7 € veredeln wir deinen Besuch mit einem Stempel."></textarea>
+      <div class="head">
+        <div class="row" style="gap:8px">
+          <svg width="40" height="26" viewBox="0 0 72 48" fill="none" aria-hidden="true"><path d="M9 34 6 14l11 9 8-15 11 13 11-13 8 15 11-9-3 20H9Z" fill="#e5be62"/><rect x="10" y="36" width="52" height="4.5" rx="2.2" fill="#e5be62"/></svg>
+          <h1>AZO STUDIO</h1>
+        </div>
+        <button class="pill" id="panelLogoutBtn" type="button">Logout</button>
+      </div>
+
+      <input class="input" id="offerTitleInput" type="text" maxlength="80" placeholder="10 Stempel = Prämie" />
+      <textarea class="textarea" id="offerTextInput" maxlength="240" placeholder="Schon ab einem Einkaufswert von 5 € veredeln wir deinen Besuch mit einem Stempel."></textarea>
       <input class="input" id="sloganInput" type="text" maxlength="80" placeholder="Dein Laden" />
       <div class="row"><button class="btn-ghost" id="sendSloganBtn" type="button">Senden</button></div>
       <input class="input" id="broadcastInput" type="text" maxlength="160" placeholder="instagram:azo_stempelkarte • instagram:azo_stempell" />
@@ -99,18 +111,32 @@
 
       <div class="sep"></div>
       <h2>A5-Flyer-Generator (6 Farbwelten)</h2>
-      <div class="row" id="flyerPalette">
+      <div class="palette-grid" id="flyerPalette">
         <button class="btn-ghost active" type="button" data-flyer-color="obsidian">Obsidian</button>
         <button class="btn-ghost" type="button" data-flyer-color="ivory">Ivory</button>
         <button class="btn-ghost" type="button" data-flyer-color="emerald">Emerald</button>
         <button class="btn-ghost" type="button" data-flyer-color="sapphire">Sapphire</button>
         <button class="btn-ghost" type="button" data-flyer-color="royal">Royal</button>
         <button class="btn-ghost" type="button" data-flyer-color="burgundy">Burgundy</button>
+      </div>
+      <input class="input" id="flyerTitleInput" type="text" value="AZO STEMPELKARTE" />
+      <input class="input" id="flyerUrlInput" type="text" value="https://azo-system.github.io/Azo-Print-/karte.html?new=1&v=87" />
+      <div class="flyer-preview" id="flyerPreview">
+        <svg width="56" height="36" viewBox="0 0 72 48" fill="none" aria-hidden="true"><path d="M9 34 6 14l11 9 8-15 11 13 11-13 8 15 11-9-3 20H9Z" fill="#e5be62"/><rect x="10" y="36" width="52" height="4.5" rx="2.2" fill="#e5be62"/></svg>
+        <strong id="fpBrand" style="font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;letter-spacing:.08em">AZO STEMPELKARTE</strong>
+        <span id="fpOffer" style="font-weight:800;color:#e5be62">10 Stempel = Prämie</span>
+        <img id="fpQr" alt="QR Code" src="https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=https%3A%2F%2Fazo-system.github.io%2FAzo-Print-%2Fkarte.html%3Fnew%3D1%26v%3D87" />
+        <strong style="letter-spacing:.08em;font-size:13px">EINFACH EINSCANNEN</strong>
+        <small style="color:#c8bfa9">iPhone &amp; Samsung · Keine App nötig</small>
+        <span id="fpSlogan" style="margin-top:6px;font-weight:700">Dein Laden</span>
+      </div>
+      <div class="row">
+        <button class="btn" id="downloadPngBtn" type="button">⬇ A5-Flyer als PNG herunterladen</button>
         <button class="btn-ghost" id="openFlyerBtn" type="button">A5 drucken</button>
       </div>
 
       <div class="sep"></div>
-      <h2>Audit-PIN & Protokoll</h2>
+      <h2>Audit-PIN &amp; Protokoll</h2>
       <div class="row">
         <input class="input" id="currentPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Aktueller PIN (optional)" />
         <input class="input" id="newPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Neuer 6-stellig. PIN" />
@@ -119,7 +145,7 @@
       <div class="row">
         <input class="input" id="auditPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="PIN zum Laden/Löschen" />
         <button class="btn-ghost" id="loadLogsBtn" type="button">Protokoll laden</button>
-        <button class="btn-danger" id="deleteLogsBtn" type="button">Leeren</button>
+        <button class="btn-danger" id="deleteLogsBtn" type="button" style="width:auto">Leeren</button>
       </div>
       <p class="status" id="auditStatus"></p>
       <div class="logs" id="logsBox"></div>
@@ -129,7 +155,15 @@
   <script>
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
-    const TENANT_SLUG = "pilot-01", BASE_URL = "https://azo-system.github.io/Azo-Print-/", COLORS = ["obsidian","ivory","emerald","sapphire","royal","burgundy"];
+    const TENANT_SLUG = "pilot-01", COLORS = ["obsidian","ivory","emerald","sapphire","royal","burgundy"];
+    const FLYER_THEMES = {
+      obsidian:{bg:"#0c0b09",gold:"#e5be62",text:"#f7f3e8"},
+      ivory:{bg:"#fbf6ea",gold:"#8c6112",text:"#1b150d"},
+      emerald:{bg:"#082119",gold:"#7ee3b8",text:"#effcf6"},
+      sapphire:{bg:"#091730",gold:"#8ec5ff",text:"#f0f6ff"},
+      royal:{bg:"#160c2b",gold:"#d8b4fe",text:"#faf5ff"},
+      burgundy:{bg:"#260812",gold:"#f3b3c4",text:"#fff4f7"}
+    };
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg><span class="theme-ring"></span>`;
     const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg><span class="theme-ring"></span>`;
@@ -151,7 +185,23 @@
     document.querySelectorAll("[data-color-choice]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const c=b.dataset.colorChoice;applyAppearance(c==="ivory"?"light":(localStorage.getItem("azo_theme")||"dark"),c);}));
     document.addEventListener("click",e=>{if(!e.target.closest(".topbar-right"))closeMenu();});
     document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu();});
-    document.querySelectorAll("[data-flyer-color]").forEach(b=>b.addEventListener("click",()=>{flyerColor=b.dataset.flyerColor;document.querySelectorAll("[data-flyer-color]").forEach(x=>x.classList.toggle("active",x===b));}));
+
+    function syncFlyerPreview(){
+      const ft = FLYER_THEMES[flyerColor] || FLYER_THEMES.obsidian;
+      const box = document.getElementById("flyerPreview");
+      const title = document.getElementById("flyerTitleInput").value.trim() || "AZO STEMPELKARTE";
+      const url = document.getElementById("flyerUrlInput").value.trim() || "https://azo-system.github.io/Azo-Print-/karte.html?new=1&v=87";
+      const offer = document.getElementById("offerTitleInput").value.trim() || "10 Stempel = Prämie";
+      const slogan = document.getElementById("sloganInput").value.trim() || "Dein Laden";
+      box.style.background = ft.bg; box.style.borderColor = ft.gold; box.style.color = ft.text;
+      document.getElementById("fpBrand").textContent = title;
+      document.getElementById("fpOffer").textContent = offer;
+      document.getElementById("fpOffer").style.color = ft.gold;
+      document.getElementById("fpSlogan").textContent = slogan;
+      document.getElementById("fpQr").src = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(url)}`;
+    }
+    document.querySelectorAll("[data-flyer-color]").forEach(b=>b.addEventListener("click",()=>{flyerColor=b.dataset.flyerColor;document.querySelectorAll("[data-flyer-color]").forEach(x=>x.classList.toggle("active",x===b));syncFlyerPreview();}));
+    ["flyerTitleInput","flyerUrlInput","offerTitleInput","sloganInput"].forEach(id=>document.getElementById(id).addEventListener("input",syncFlyerPreview));
 
     function setLoginStatus(m,t=""){const e=document.getElementById("loginStatus");e.textContent=m;e.className=`status ${t}`;}
     function setSettingsStatus(m,t=""){const e=document.getElementById("settingsStatus");e.textContent=m;e.className=`status ${t}`;}
@@ -162,7 +212,7 @@
       const cardActive=document.getElementById("cardBroadcastActiveInput").checked;
       const {error}=await sb.rpc("update_studio_settings",{
         p_tenant_slug:TENANT_SLUG,
-        p_offer_title:document.getElementById("offerTitleInput").value.trim()||"10 Stempel sammeln",
+        p_offer_title:document.getElementById("offerTitleInput").value.trim()||"10 Stempel = Prämie",
         p_offer_text:document.getElementById("offerTextInput").value.trim(),
         p_slogan:slogan,
         p_broadcast_text:document.getElementById("broadcastInput").value.trim()||"instagram:azo_stempelkarte • instagram:azo_stempell",
@@ -171,6 +221,7 @@
       if(error){setSettingsStatus(error.message,"err");return;}
       localStorage.setItem(`azo_slogan_${TENANT_SLUG}`,slogan);
       localStorage.setItem(`azo_card_broadcast_active_${TENANT_SLUG}`,String(cardActive));
+      syncFlyerPreview();
       setSettingsStatus(label,"ok");
     }
 
@@ -178,25 +229,25 @@
       const {data}=await sb.rpc("get_public_tenant_settings",{p_tenant_slug:TENANT_SLUG});
       const r=Array.isArray(data)?data[0]:data;
       if(!r)return;
-      document.getElementById("offerTitleInput").value=r.out_offer_title||"10 Stempel sammeln";
+      document.getElementById("offerTitleInput").value=r.out_offer_title||"10 Stempel = Prämie";
       document.getElementById("offerTextInput").value=r.out_offer_text||"";
       document.getElementById("sloganInput").value=r.out_slogan||"Dein Laden";
       document.getElementById("broadcastInput").value=r.out_broadcast_text||"";
       document.getElementById("broadcastActiveInput").checked=r.out_broadcast_active!==false;
       const savedCardActive=localStorage.getItem(`azo_card_broadcast_active_${TENANT_SLUG}`);
       document.getElementById("cardBroadcastActiveInput").checked=savedCardActive===null?true:savedCardActive==="true";
+      syncFlyerPreview();
     }
 
     async function checkSession(){
       const {data:{session}}=await sb.auth.getSession();
-      if(!session?.user){document.getElementById("loginPanel").classList.remove("hidden");document.getElementById("studioPanel").classList.add("hidden");document.getElementById("logoutBtn").classList.add("hidden");return;}
+      if(!session?.user){document.getElementById("loginPanel").classList.remove("hidden");document.getElementById("studioPanel").classList.add("hidden");return;}
       const {data:ok,error}=await sb.rpc("verify_tenant_staff_access",{p_tenant_slug:TENANT_SLUG});
-      if(error||!ok){setLoginStatus("Kein Studio-Zugriff für diesen Account.","err");document.getElementById("logoutBtn").classList.remove("hidden");return;}
-      document.getElementById("loginPanel").classList.add("hidden");document.getElementById("studioPanel").classList.remove("hidden");document.getElementById("logoutBtn").classList.remove("hidden");setLoginStatus("");
+      if(error||!ok){setLoginStatus("Kein Studio-Zugriff für diesen Account.","err");return;}
+      document.getElementById("loginPanel").classList.add("hidden");document.getElementById("studioPanel").classList.remove("hidden");setLoginStatus("");
       await loadSettings();
     }
 
-    async function logout(){await sb.auth.signOut();await checkSession();}
     document.getElementById("loginBtn").addEventListener("click",async()=>{
       const email=document.getElementById("emailInput").value.trim(),password=document.getElementById("passwordInput").value;
       if(!email||!password){setLoginStatus("Bitte E-Mail und Passwort eingeben.","err");return;}
@@ -204,20 +255,48 @@
       if(error){setLoginStatus(error.message,"err");return;}
       await checkSession();
     });
-    document.getElementById("logoutBtn").addEventListener("click",logout);
-    document.getElementById("panelLogoutBtn").addEventListener("click",logout);
+    document.getElementById("panelLogoutBtn").addEventListener("click",async()=>{await sb.auth.signOut();await checkSession();});
     document.getElementById("sendSloganBtn").addEventListener("click",()=>saveSettings("Slogan gesendet."));
     document.getElementById("sendBroadcastBtn").addEventListener("click",()=>saveSettings("Laufband gesendet."));
     document.getElementById("saveSettingsBtn").addEventListener("click",()=>saveSettings("Studio-Einstellungen gespeichert."));
+
+    document.getElementById("downloadPngBtn").addEventListener("click",()=>{
+      const ft = FLYER_THEMES[flyerColor] || FLYER_THEMES.obsidian;
+      const canvas = document.createElement("canvas");
+      canvas.width = 1050; canvas.height = 1485;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = ft.bg; ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.strokeStyle = ft.gold; ctx.lineWidth = 6; ctx.strokeRect(48,48,canvas.width-96,canvas.height-96);
+      ctx.fillStyle = ft.gold; ctx.textAlign = "center";
+      ctx.font = "700 54px 'Cormorant Garamond', Georgia, serif";
+      ctx.fillText(document.getElementById("flyerTitleInput").value.trim() || "AZO STEMPELKARTE", canvas.width/2, 240);
+      ctx.font = "700 34px Inter, sans-serif";
+      ctx.fillText(document.getElementById("offerTitleInput").value.trim() || "10 Stempel = Prämie", canvas.width/2, 320);
+      const qrImg = document.getElementById("fpQr");
+      const finish = (img)=>{
+        if(img){ ctx.fillStyle="#fff"; ctx.fillRect(325,390,400,400); ctx.drawImage(img,345,410,360,360); }
+        ctx.fillStyle = ft.text; ctx.font = "800 32px Inter, sans-serif";
+        ctx.fillText("EINFACH EINSCANNEN", canvas.width/2, 880);
+        ctx.font = "600 28px Inter, sans-serif";
+        ctx.fillText(document.getElementById("sloganInput").value.trim() || "Dein Laden", canvas.width/2, 1180);
+        const a = document.createElement("a");
+        a.download = `azo-flyer-a5-${flyerColor}.png`;
+        a.href = canvas.toDataURL("image/png");
+        a.click();
+      };
+      const tmp = new Image(); tmp.crossOrigin = "anonymous";
+      tmp.onload = ()=>finish(tmp); tmp.onerror = ()=>finish(qrImg); tmp.src = qrImg.src;
+    });
+
     document.getElementById("openFlyerBtn").addEventListener("click",()=>{
-      const qrUrl=`${BASE_URL}karte.html?new=1&v=86`;
-      const title=document.getElementById("offerTitleInput").value.trim()||"10 Stempel sammeln";
+      const qrUrl=document.getElementById("flyerUrlInput").value.trim()||"https://azo-system.github.io/Azo-Print-/karte.html?new=1&v=87";
+      const title=document.getElementById("offerTitleInput").value.trim()||"10 Stempel = Prämie";
       const slogan=document.getElementById("sloganInput").value.trim()||"Dein Laden";
-      const w=window.open("","_blank");
-      if(!w)return;
-      w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>A5 Flyer (${flyerColor})</title><style>@page{size:A5 portrait;margin:12mm}body{font-family:Inter,sans-serif;text-align:center;padding:20px}img{width:220px;height:220px;margin:16px auto;display:block}</style></head><body><h1>AZO STEMPELKARTE</h1><h2>${title}</h2><p>${slogan} · ${flyerColor}</p><img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(qrUrl)}" alt="QR"><script>window.onload=()=>window.print()</scr`+`ipt></body></html>`);
+      const w=window.open("","_blank"); if(!w)return;
+      w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>A5 Flyer</title><style>@page{size:A5 portrait;margin:12mm}body{font-family:Inter,sans-serif;text-align:center;padding:20px}img{width:220px;height:220px;margin:16px auto;display:block}</style></head><body><h1>AZO STEMPELKARTE</h1><h2>${title}</h2><p>${slogan}</p><img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(qrUrl)}" alt="QR"><script>window.onload=()=>window.print()</scr`+`ipt></body></html>`);
       w.document.close();
     });
+
     document.getElementById("setPinBtn").addEventListener("click",async()=>{
       const {error}=await sb.rpc("set_or_change_audit_pin",{p_tenant_slug:TENANT_SLUG,p_current_pin:document.getElementById("currentPinInput").value.trim(),p_new_pin:document.getElementById("newPinInput").value.trim()});
       if(error){setAuditStatus(error.message,"err");return;}
