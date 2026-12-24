@@ -38,7 +38,9 @@
       display: flex; justify-content: center; padding: 18px 14px 52px; -webkit-font-smoothing: antialiased;
     }
     .app { width: 100%; max-width: 470px; display: flex; flex-direction: column; gap: 15px; }
-    .topbar { display: flex; justify-content: flex-end; align-items: center; gap: 8px; position: relative; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; position: relative; }
+    .topbar-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; position: relative; }
     .pill {
       display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border-radius: 999px;
       border: 1px solid var(--border); background: linear-gradient(180deg, rgba(255,255,255,0.08), transparent), var(--pill-bg);
@@ -92,30 +94,32 @@
       border: 1px solid var(--border); border-radius: 22px; padding: 13px 16px;
       display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow);
     }
-    .slogan-mark { font-size: 12px; font-weight: 800; color: var(--gold); letter-spacing: 0.06em; text-transform: uppercase; flex-shrink: 0; }
-    .slogan-marquee { overflow: hidden; flex: 1; min-width: 0; }
-    .slogan-track { display: inline-flex; white-space: nowrap; will-change: transform; animation: marqueeScroll 14s linear infinite; }
-    .slogan-item { font-size: 13.5px; font-weight: 700; color: var(--text); padding-right: 36px; }
+    .slogan-mark { font-size: 14px; font-weight: 800; color: var(--gold); letter-spacing: 0.06em; flex-shrink: 0; }
+    .slogan-text { font-size: 13.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
   </style>
 </head>
 <body>
   <main class="app">
     <div class="topbar">
-      <a class="pill" href="./kasse.html?v=86">Kasse</a>
-      <a class="pill" href="./studio.html?v=86">Studio</a>
-      <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Farb- & Theme-Menü" aria-expanded="false" aria-controls="colorMenu" title="Farb- & Theme-Menü"></button>
-      <div class="color-menu hidden" id="colorMenu" data-color-menu role="menu">
-        <div class="color-menu-title">Modus</div>
-        <button class="color-menu-item" type="button" data-theme-choice="dark"><span>Dunkel</span><span class="color-dot" style="background:#171511"></span></button>
-        <button class="color-menu-item" type="button" data-theme-choice="light"><span>Hell / Ivory</span><span class="color-dot" style="background:#f5efe2"></span></button>
-        <div class="color-menu-sep"></div>
-        <div class="color-menu-title">Farbwelt (6 Welten)</div>
-        <button class="color-menu-item" type="button" data-color-choice="obsidian"><span>Obsidian</span><span class="color-dot" style="background:#e5be62"></span></button>
-        <button class="color-menu-item" type="button" data-color-choice="ivory"><span>Ivory</span><span class="color-dot" style="background:#efe3cb"></span></button>
-        <button class="color-menu-item" type="button" data-color-choice="emerald"><span>Emerald</span><span class="color-dot" style="background:#7ee3b8"></span></button>
-        <button class="color-menu-item" type="button" data-color-choice="sapphire"><span>Sapphire</span><span class="color-dot" style="background:#8ec5ff"></span></button>
-        <button class="color-menu-item" type="button" data-color-choice="royal"><span>Royal</span><span class="color-dot" style="background:#d8b4fe"></span></button>
-        <button class="color-menu-item" type="button" data-color-choice="burgundy"><span>Burgundy</span><span class="color-dot" style="background:#f3b3c4"></span></button>
+      <div class="topbar-left">
+        <a class="pill" href="./kasse.html?v=86">Kasse</a>
+        <a class="pill" href="./studio.html?v=86">Studio</a>
+      </div>
+      <div class="topbar-right">
+        <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Farb- & Theme-Menü" aria-expanded="false" aria-controls="colorMenu" title="Farb- & Theme-Menü"></button>
+        <div class="color-menu hidden" id="colorMenu" data-color-menu role="menu">
+          <div class="color-menu-title">Modus</div>
+          <button class="color-menu-item" type="button" data-theme-choice="dark"><span>Dunkel</span><span class="color-dot" style="background:#171511"></span></button>
+          <button class="color-menu-item" type="button" data-theme-choice="light"><span>Hell / Ivory</span><span class="color-dot" style="background:#f5efe2"></span></button>
+          <div class="color-menu-sep"></div>
+          <div class="color-menu-title">Farbwelt (6 Welten)</div>
+          <button class="color-menu-item" type="button" data-color-choice="obsidian"><span>Obsidian</span><span class="color-dot" style="background:#e5be62"></span></button>
+          <button class="color-menu-item" type="button" data-color-choice="ivory"><span>Ivory</span><span class="color-dot" style="background:#efe3cb"></span></button>
+          <button class="color-menu-item" type="button" data-color-choice="emerald"><span>Emerald</span><span class="color-dot" style="background:#7ee3b8"></span></button>
+          <button class="color-menu-item" type="button" data-color-choice="sapphire"><span>Sapphire</span><span class="color-dot" style="background:#8ec5ff"></span></button>
+          <button class="color-menu-item" type="button" data-color-choice="royal"><span>Royal</span><span class="color-dot" style="background:#d8b4fe"></span></button>
+          <button class="color-menu-item" type="button" data-color-choice="burgundy"><span>Burgundy</span><span class="color-dot" style="background:#f3b3c4"></span></button>
+        </div>
       </div>
     </div>
 
@@ -137,8 +141,8 @@
     </section>
 
     <section class="slogan-bar" aria-label="Laden-Slogan">
-      <span class="slogan-mark">➤</span>
-      <div class="slogan-marquee"><div class="slogan-track"><span class="slogan-item" id="sloganTextA">DeinLaden-Slogan</span><span class="slogan-item" id="sloganTextB" aria-hidden="true">DeinLaden-Slogan</span></div></div>
+      <span class="slogan-mark" aria-hidden="true">➤</span>
+      <span class="slogan-text" id="sloganText">DeinLaden-Slogan</span>
     </section>
   </main>
 
@@ -148,6 +152,7 @@
     const TENANT_SLUG = "pilot-01";
     const DEFAULT_SLOGAN = "DeinLaden-Slogan";
     const DEFAULT_BROADCAST = "instagram:azo_stempelkarte • instagram:azo_stempell";
+    const SLOGAN_CACHE_KEY = `azo_slogan_${TENANT_SLUG}`;
     const COLORS = ["obsidian", "ivory", "emerald", "sapphire", "royal", "burgundy"];
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -168,13 +173,23 @@
       document.querySelectorAll("[data-color-choice]").forEach((b) => b.classList.toggle("active", b.dataset.colorChoice === c));
       closeColorMenu();
     }
+    function applySlogan(value) {
+      const clean = String(value || "").trim();
+      document.getElementById("sloganText").textContent = clean || DEFAULT_SLOGAN;
+    }
+
     closeColorMenu();
     applyAppearance(localStorage.getItem("azo_theme") || "dark", localStorage.getItem("azo_color") || "obsidian", false);
-    window.addEventListener("storage", (e) => { if (e.key === "azo_theme" || e.key === "azo_color") applyAppearance(localStorage.getItem("azo_theme") || "dark", localStorage.getItem("azo_color") || "obsidian", false); });
+    applySlogan(localStorage.getItem(SLOGAN_CACHE_KEY) || DEFAULT_SLOGAN);
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === "azo_theme" || e.key === "azo_color") applyAppearance(localStorage.getItem("azo_theme") || "dark", localStorage.getItem("azo_color") || "obsidian", false);
+      if (e.key === SLOGAN_CACHE_KEY) applySlogan(e.newValue);
+    });
     themeBtn.addEventListener("click", (e) => { e.stopPropagation(); const open = colorMenu.classList.contains("hidden"); colorMenu.classList.toggle("hidden", !open); themeBtn.setAttribute("aria-expanded", String(open)); });
     document.querySelectorAll("[data-theme-choice]").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); applyAppearance(b.dataset.themeChoice, localStorage.getItem("azo_color") || "obsidian"); }));
     document.querySelectorAll("[data-color-choice]").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); const c = b.dataset.colorChoice; applyAppearance(c === "ivory" ? "light" : (localStorage.getItem("azo_theme") || "dark"), c); }));
-    document.addEventListener("click", (e) => { if (!e.target.closest(".topbar")) closeColorMenu(); });
+    document.addEventListener("click", (e) => { if (!e.target.closest(".topbar-right")) closeColorMenu(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeColorMenu(); });
 
     const savedCard = JSON.parse(localStorage.getItem(`azo_card_${TENANT_SLUG}`) || "null");
@@ -190,14 +205,12 @@
         if (!row) return;
         if (row.out_offer_title) document.getElementById("offerTitle").textContent = row.out_offer_title;
         if (row.out_offer_text) document.getElementById("offerText").textContent = row.out_offer_text;
-        const slogan = (row.out_slogan || "").trim();
-        const finalSlogan = (!slogan || slogan === DEFAULT_SLOGAN) ? DEFAULT_SLOGAN : slogan;
-        document.getElementById("sloganTextA").textContent = finalSlogan;
-        document.getElementById("sloganTextB").textContent = finalSlogan;
-        const ticker = (row.out_broadcast_text || "").trim();
-        const finalTicker = (!ticker || ticker === DEFAULT_BROADCAST) ? DEFAULT_BROADCAST : ticker;
-        document.getElementById("tickerTextA").textContent = finalTicker;
-        document.getElementById("tickerTextB").textContent = finalTicker;
+        const slogan = (row.out_slogan || "").trim() || DEFAULT_SLOGAN;
+        localStorage.setItem(SLOGAN_CACHE_KEY, slogan);
+        applySlogan(slogan);
+        const ticker = (row.out_broadcast_text || "").trim() || DEFAULT_BROADCAST;
+        document.getElementById("tickerTextA").textContent = ticker;
+        document.getElementById("tickerTextB").textContent = ticker;
         document.getElementById("tickerBox").classList.toggle("hidden", row.out_broadcast_active === false);
       } catch (_) {}
     })();
