@@ -54,8 +54,8 @@
   <main class="app">
     <div class="topbar">
       <div class="topbar-left">
-        <a class="pill" href="./index.html?v=87">← Start</a>
-        <a class="pill" href="./studio.html?v=87">Studio</a>
+        <a class="pill" href="./index.html?v=88">← Start</a>
+        <a class="pill" href="./studio.html?v=88">Studio</a>
       </div>
       <div class="topbar-right">
         <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Farb- & Theme-Menü" aria-expanded="false"></button>
@@ -77,7 +77,10 @@
 
     <section class="panel" id="loginPanel">
       <div class="head" style="justify-content:center">
-        <svg class="crown" viewBox="0 0 72 48" fill="none" aria-hidden="true"><path d="M9 34 6 14l11 9 8-15 11 13 11-13 8 15 11-9-3 20H9Z" fill="#e5be62"/><rect x="10" y="36" width="52" height="4.5" rx="2.2" fill="#e5be62"/></svg>
+        <svg class="crown" viewBox="0 0 72 48" fill="none" aria-hidden="true">
+          <defs><linearGradient id="crownKasseLogin" x1="36" y1="2" x2="36" y2="44" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff7d6"/><stop offset="48%" stop-color="#e5be62"/><stop offset="100%" stop-color="#7a530d"/></linearGradient></defs>
+          <g fill="url(#crownKasseLogin)"><path d="M9 34 6 14l11 9 8-15 11 13 11-13 8 15 11-9-3 20H9Z"/><circle cx="6" cy="11.5" r="3.1"/><circle cx="25" cy="6.2" r="3.3"/><circle cx="36" cy="4.2" r="3.6"/><circle cx="47" cy="6.2" r="3.3"/><circle cx="66" cy="11.5" r="3.1"/><rect x="10" y="36" width="52" height="4.5" rx="2.2"/></g>
+        </svg>
         <h1>AZO KASSE</h1>
       </div>
       <input class="input" id="emailInput" type="email" autocomplete="email" placeholder="E-Mail (Kasse)" />
@@ -210,7 +213,9 @@
     document.getElementById("filterInput").addEventListener("input",renderCardsList);
     document.getElementById("oldOnlyBtn").addEventListener("click",e=>{only14Plus=!only14Plus;e.currentTarget.classList.toggle("active",only14Plus);renderCardsList();});
     document.getElementById("takeBtn").addEventListener("click",()=>{
-      const num=document.getElementById("cardNumberInput").value.replace(/\D/g,"").padStart(4,"0");
+      const raw=document.getElementById("cardNumberInput").value.replace(/\D/g,"");
+      if(!raw){setBookingStatus("Bitte Kartennummer eingeben.","err");return;}
+      const num=raw.padStart(4,"0");
       const found=allCards.find(c=>c.card_number===num);
       if(!found){setBookingStatus(`Karte #${num} nicht gefunden.`,"err");return;}
       selectedCard=found; renderCardsList(); setBookingStatus(`Karte #${found.card_number} übernommen.`,"ok");
