@@ -139,10 +139,7 @@
         <small style="color:#c8bfa9">iPhone &amp; Samsung · Keine App nötig</small>
         <span id="fpSlogan" style="margin-top:6px;font-weight:700">Dein Laden</span>
       </div>
-      <div class="row">
-        <button class="btn" id="downloadPngBtn" type="button">⬇ A5-Flyer als PNG herunterladen</button>
-        <button class="btn-ghost" id="openFlyerBtn" type="button">A5 drucken</button>
-      </div>
+      <button class="btn" id="downloadPngBtn" type="button">⬇ A5-Flyer als PNG herunterladen</button>
 
       <div class="sep"></div>
       <h2>Audit-PIN &amp; Protokoll</h2>
@@ -194,6 +191,10 @@
     document.querySelectorAll("[data-color-choice]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const c=b.dataset.colorChoice;applyAppearance(c==="ivory"?"light":(localStorage.getItem("azo_theme")||"dark"),c);}));
     document.addEventListener("click",e=>{if(!e.target.closest(".topbar-right"))closeMenu();});
     document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu();});
+    function askYesNo(msg){
+      const ans = window.prompt(`${msg}\n\nMit "Ja" bestätigen oder "Nein" abbrechen:`);
+      return ans !== null && ans.trim().toLowerCase() === "ja";
+    }
 
     function syncFlyerPreview(){
       const ft = FLYER_THEMES[flyerColor] || FLYER_THEMES.obsidian;
@@ -297,16 +298,8 @@
       tmp.onload = ()=>finish(tmp); tmp.onerror = ()=>finish(qrImg); tmp.src = qrImg.src;
     });
 
-    document.getElementById("openFlyerBtn").addEventListener("click",()=>{
-      const qrUrl=document.getElementById("flyerUrlInput").value.trim()||"https://azo-system.github.io/Azo-Print-/karte.html?new=1&v=88";
-      const title=document.getElementById("offerTitleInput").value.trim()||"10 Stempel = Prämie";
-      const slogan=document.getElementById("sloganInput").value.trim()||"Dein Laden";
-      const w=window.open("","_blank"); if(!w)return;
-      w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>A5 Flyer</title><style>@page{size:A5 portrait;margin:12mm}body{font-family:Inter,sans-serif;text-align:center;padding:20px}img{width:220px;height:220px;margin:16px auto;display:block}</style></head><body><h1>AZO STEMPELKARTE</h1><h2>${title}</h2><p>${slogan}</p><img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(qrUrl)}" alt="QR"><script>window.onload=()=>window.print()</scr`+`ipt></body></html>`);
-      w.document.close();
-    });
-
     document.getElementById("setPinBtn").addEventListener("click",async()=>{
+      if(!askYesNo("Audit-PIN wirklich ändern/setzen?")) return;
       const {error}=await sb.rpc("set_or_change_audit_pin",{p_tenant_slug:TENANT_SLUG,p_current_pin:document.getElementById("currentPinInput").value.trim(),p_new_pin:document.getElementById("newPinInput").value.trim()});
       if(error){setAuditStatus(error.message,"err");return;}
       document.getElementById("currentPinInput").value="";document.getElementById("newPinInput").value="";setAuditStatus("PIN gespeichert.","ok");
@@ -319,6 +312,7 @@
       setAuditStatus(`${(data||[]).length} Einträge geladen.`,"ok");
     });
     document.getElementById("deleteLogsBtn").addEventListener("click",async()=>{
+      if(!askYesNo("Audit-Protokoll wirklich komplett leeren?")) return;
       const {data,error}=await sb.rpc("delete_audit_logs_with_pin",{p_tenant_slug:TENANT_SLUG,p_pin:document.getElementById("auditPinInput").value.trim()});
       if(error){setAuditStatus(error.message,"err");return;}
       document.getElementById("logsBox").innerHTML="";
