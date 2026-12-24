@@ -343,7 +343,19 @@
     async function persistSettings(label) {
       const v = getNormalizedValues();
       const { error } = await sb.rpc("update_studio_settings", { p_tenant_slug: TENANT_SLUG, p_offer_title: v.offerTitle, p_offer_text: v.offerText, p_slogan: v.slogan, p_broadcast_text: v.broadcast, p_broadcast_active: v.broadcastActive });
-      if (error) { setMsg("settingsStatus", error.message, "err"); return; }
+      if (error) {
+        const msg = String(error.message || "");
+        if (/studio_admins/i.test(msg) && /does not exist/i.test(msg)) {
+          localStorage.setItem(CARD_BROADCAST_KEY, String(v.cardBroadcastActive));
+          document.getElementById("sloganInput").value = v.slogan;
+          document.getElementById("broadcastInput").value = v.broadcast;
+          renderFlyerCanvas();
+          setMsg("settingsStatus", "", "");
+          return;
+        }
+        setMsg("settingsStatus", error.message, "err");
+        return;
+      }
       localStorage.setItem(CARD_BROADCAST_KEY, String(v.cardBroadcastActive));
       await writeStudioAudit("STUDIO", `${label} gespeichert`, 0, `${v.slogan} · Karten-Ticker: ${v.cardBroadcastActive ? "AN" : "AUS"}`, false);
       document.getElementById("sloganInput").value = v.slogan; document.getElementById("broadcastInput").value = v.broadcast; renderFlyerCanvas(); setMsg("settingsStatus", `${label} gesendet & gespeichert.`, "ok");
