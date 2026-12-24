@@ -43,15 +43,15 @@
     }
     .icon-btn { width: 42px; height: 42px; padding: 0; flex: 0 0 auto; }
     .icon-btn svg { width: 19px; height: 19px; }
-    .card, .sync-card, .offer-card {
+    .card, .sync-card, .broadcast-card, .offer-card {
       position: relative; background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
       border: 1px solid var(--border); border-radius: 30px; box-shadow: var(--shadow);
     }
-    .card::before, .sync-card::before, .offer-card::before {
+    .card::before, .sync-card::before, .broadcast-card::before, .offer-card::before {
       content: ""; position: absolute; inset: 6px; border-radius: 24px;
       border: 1px solid rgba(229, 190, 98, 0.14); pointer-events: none;
     }
-    .card > *, .sync-card > *, .offer-card > * { position: relative; }
+    .card > *, .sync-card > *, .broadcast-card > *, .offer-card > * { position: relative; }
     .card { padding: 26px 20px 22px; display: flex; flex-direction: column; gap: 14px; }
     .hero-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
     .crown-top { width: 66px; height: 42px; color: var(--gold); filter: drop-shadow(0 4px 14px rgba(229, 190, 98, 0.25)); }
@@ -126,6 +126,28 @@
     .live-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--ok); box-shadow: 0 0 10px var(--ok); }
     .live-state.err { color: var(--err); }
     .live-state.err .live-dot { background: var(--err); box-shadow: 0 0 10px var(--err); }
+    .broadcast-card { padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+    .broadcast-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .live-badge {
+      display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 800;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--ok);
+    }
+    .ticker-box {
+      overflow: hidden; border-radius: 16px; border: 1px solid rgba(229, 190, 98, 0.22);
+      background: var(--inset); padding: 12px 14px;
+    }
+    .ticker-track {
+      display: inline-block; white-space: nowrap; font-size: 14px; font-weight: 600; color: var(--text);
+      animation: marquee-rtl 32s linear infinite;
+    }
+    .ticker-box:hover .ticker-track,
+    .ticker-box:active .ticker-track {
+      animation-play-state: paused;
+    }
+    @keyframes marquee-rtl {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
     .offer-card {
       padding: 20px 22px; display: flex; flex-direction: column; gap: 8px;
       border-left: 4px solid var(--gold);
@@ -207,6 +229,18 @@
       <span class="live-state" id="liveState"><span class="live-dot"></span>24/7 KundenAnzeige aktiv</span>
     </section>
 
+    <section class="broadcast-card" id="broadcastCard">
+      <div class="broadcast-head">
+        <span class="live-badge"><span class="live-dot"></span>24/7 KundenAnzeige</span>
+        <span style="font-size:12px;color:var(--muted)">Live-Info</span>
+      </div>
+      <div class="ticker-box">
+        <div class="ticker-track" id="broadcastTrack">
+          VIP-Stempelkarte mit automatischer Nummernvergabe und Kassen-Synchronisation. &nbsp;&nbsp;•&nbsp;&nbsp; VIP-Stempelkarte mit automatischer Nummernvergabe und Kassen-Synchronisation.
+        </div>
+      </div>
+    </section>
+
     <section class="offer-card">
       <span class="offer-kicker">Persönliches Angebot</span>
       <h2 class="offer-title" id="offerTitle">10 Stempel = Prämie</h2>
@@ -222,6 +256,7 @@
     const TOKEN_KEY = `azo_owner_token_${TENANT_SLUG}`;
     const LAST_CARD_KEY = "azo_last_card";
     const CARD_LIVE_KEY = `azo_card_live_active_${TENANT_SLUG}`;
+    const DEFAULT_BROADCAST = "VIP-Stempelkarte mit automatischer Nummernvergabe und Kassen-Synchronisation.";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
@@ -261,8 +296,9 @@
     }
     function applyCardLiveVisibility() {
       const el = document.getElementById("liveState");
-      if (!el) return;
-      el.classList.toggle("hidden", !cardLiveActive);
+      const box = document.getElementById("broadcastCard");
+      if (el) el.classList.toggle("hidden", !cardLiveActive);
+      if (box) box.classList.toggle("hidden", !cardLiveActive);
     }
     function setConnected(ok, label = "") {
       const el = document.getElementById("liveState");
@@ -410,6 +446,8 @@
         if (!row) return;
         if (row.out_offer_title) document.getElementById("offerTitle").textContent = row.out_offer_title;
         if (row.out_offer_text) document.getElementById("offerText").textContent = row.out_offer_text;
+        const msg = (row.out_broadcast_text || "").trim() || DEFAULT_BROADCAST;
+        document.getElementById("broadcastTrack").textContent = `${msg}   •   ${msg}`;
         const label = String(row.out_live_label || "").trim();
         if (label) {
           configuredLiveLabel = label;
@@ -419,6 +457,11 @@
           cardLiveActive = row.out_card_live_active;
           localStorage.setItem(CARD_LIVE_KEY, cardLiveActive ? "1" : "0");
           applyCardLiveVisibility();
+        }
+        if (row.out_broadcast_active === false) {
+          document.getElementById("broadcastCard").classList.add("hidden");
+        } else if (cardLiveActive) {
+          document.getElementById("broadcastCard").classList.remove("hidden");
         }
       } catch (_) {}
     }
