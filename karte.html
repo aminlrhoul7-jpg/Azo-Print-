@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>AZO STEMPELKARTE</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -166,6 +168,43 @@
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg><span class="theme-ring"></span>`;
     const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg><span class="theme-ring"></span>`;
     const themeBtn = document.getElementById("themeBtn"), colorMenu = document.getElementById("colorMenu");
+    function isStandaloneApp(){
+      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    }
+    function readCookieCard(){
+      const match = document.cookie.split("; ").find(row => row.startsWith(`${STORAGE_KEY}=`));
+      if(!match) return null;
+      try{ return JSON.parse(decodeURIComponent(match.split("=").slice(1).join("="))); }catch(_){ return null; }
+    }
+    function writeCookieCard(c){
+      try{
+        const val = encodeURIComponent(JSON.stringify(c));
+        document.cookie = `${STORAGE_KEY}=${val}; Max-Age=31536000; Path=/; SameSite=Lax`;
+      }catch(_){}
+    }
+    function readStoredCard(){
+      let localObj = null;
+      try{ localObj = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); }catch(_){}
+      const cookieObj = readCookieCard();
+      let winObj = null;
+      try{
+        if(window.name && window.name.startsWith("AZO_CARD:")){
+          winObj = JSON.parse(window.name.slice("AZO_CARD:".length));
+        }
+      }catch(_){}
+      const best = (localObj?.owner_token && localObj) || (cookieObj?.owner_token && cookieObj) || (winObj?.owner_token && winObj) || localObj || cookieObj || winObj;
+      if(best?.owner_token){
+        try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(best)); }catch(_){}
+        writeCookieCard(best);
+        try{ window.name = `AZO_CARD:${JSON.stringify(best)}`; }catch(_){}
+      }
+      return best;
+    }
+    function persistCard(c){
+      try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(c)); }catch(_){}
+      writeCookieCard(c);
+      try{ window.name = `AZO_CARD:${JSON.stringify(c)}`; }catch(_){}
+    }
     function closeMenu(){ colorMenu.classList.add("hidden"); themeBtn.setAttribute("aria-expanded","false"); }
     function applyAppearance(theme, color, persist=true){
       const c=COLORS.includes(color)?color:"obsidian", t=c==="ivory"?"light":(theme==="light"?"light":"dark");
@@ -219,10 +258,11 @@
       }
     }
     function setStatus(m,t=""){const e=document.getElementById("status");e.textContent=m;e.className=`status ${t}`;}
-    function showFallback(msg){
+    function showFallback(msg, allowNew=true){
       document.getElementById("cardContent").classList.add("hidden");
       document.getElementById("fallbackBox").classList.remove("hidden");
       document.getElementById("fallbackMsg").textContent = msg;
+      document.getElementById("requestNewBtn").classList.toggle("hidden", !allowNew);
       setStatus(msg, "err");
     }
     function renderCard(c){
@@ -241,7 +281,7 @@
         const valEl = el.querySelector(".slot-val");
         if(valEl) valEl.textContent = stamped ? "★" : String(i + 1);
       });
-      localStorage.setItem(STORAGE_KEY,JSON.stringify(c));
+      persistCard(c);
       const u = new URL(location.href);
       if(u.searchParams.get("card") !== c.card_number || u.searchParams.get("new") === "1"){
         u.searchParams.set("card", c.card_number);
@@ -257,10 +297,11 @@
       refreshBtn.classList.add("spinning");
       try{
         const params=new URLSearchParams(location.search);
-        const forceNew=forceNewOverride || params.get("new")==="1";
+        const saved=readStoredCard();
+        const hasBoundCard = Boolean(saved?.owner_token && saved?.card_number);
+        const forceNew = hasBoundCard ? false : (forceNewOverride || params.get("new")==="1");
         const rawCard=(params.get("card")||"").replace(/\D/g,"");
         const reqNum=rawCard ? rawCard.padStart(4,"0") : "";
-        const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");
         try{
           const {data:sData}=await sb.rpc("get_public_tenant_settings",{p_tenant_slug:TENANT_SLUG});
           const s=Array.isArray(sData)?sData[0]:sData;
@@ -278,17 +319,43 @@
         }catch(_){}
 
         if(!forceNew && reqNum && (!saved || saved.card_number !== reqNum || !saved.owner_token)){
-          showFallback(`Karte #${reqNum} existiert bereits und kann in diesem Tab nicht geöffnet werden. Du musst eine neue Karte erstellen.`);
+          if(hasBoundCard){
+            showFallback(`Auf diesem Gerät ist bereits Karte #${saved.card_number} gespeichert. Solange du eine Karte auf dem Gerät hast, kannst du keine neue Karte erstellen.`, false);
+            return;
+          }
+          const {data:bindData,error:bindError}=await sb.rpc("claim_or_load_card",{
+            p_tenant_slug:TENANT_SLUG,
+            p_card_number:reqNum,
+            p_owner_token:"",
+            p_force_new:false
+          });
+          if(bindError || !bindData){
+            showFallback(`Karte #${reqNum} existiert bereits und kann in diesem Tab nicht geöffnet werden. Du musst eine neue Karte erstellen.`, !isStandaloneApp());
+            return;
+          }
+          const br=Array.isArray(bindData)?bindData[0]:bindData;
+          if(!br?.out_owner_token){
+            showFallback(`Karte #${reqNum} existiert bereits und kann in diesem Tab nicht geöffnet werden. Du musst eine neue Karte erstellen.`, !isStandaloneApp());
+            return;
+          }
+          renderCard({
+            card_number:br.out_card_number,
+            holder_name:br.out_holder_name,
+            stamps:br.out_stamps,
+            redeemed_count:br.out_redeemed_count,
+            owner_token:br.out_owner_token
+          });
+          setStatus(`Karte #${br.out_card_number} auf diesem Gerät gespeichert.`,"ok");
           return;
         }
 
         if(!forceNew && !reqNum && !saved?.owner_token){
-          showFallback("Keine Karte hinterlegt. Bitte erstelle eine neue Karte – du bekommst direkt die nächste Nummer.");
+          showFallback("Keine Karte hinterlegt. Bitte erstelle eine neue Karte – du bekommst direkt die nächste Nummer.", true);
           return;
         }
 
         const token = forceNew ? "" : (saved?.owner_token || "");
-        const numArg = forceNew ? "" : (reqNum || saved?.card_number || "");
+        const numArg = forceNew ? "" : (saved?.card_number || reqNum || "");
 
         const {data,error}=await sb.rpc("claim_or_load_card",{
           p_tenant_slug:TENANT_SLUG,
@@ -297,11 +364,11 @@
           p_force_new:forceNew
         });
         if(error){
-          showFallback(reqNum ? `Karte #${reqNum} existiert bereits und kann hier nicht geöffnet werden. Bitte erstelle eine neue Karte.` : (error.message || "Karte konnte nicht geladen werden."));
+          showFallback(reqNum ? `Karte #${reqNum} existiert bereits und kann hier nicht geöffnet werden. Bitte erstelle eine neue Karte.` : (error.message || "Karte konnte nicht geladen werden."), !hasBoundCard);
           return;
         }
         const r=Array.isArray(data)?data[0]:data;
-        if(!r){showFallback("Keine Kartendaten erhalten.");return;}
+        if(!r){showFallback("Keine Kartendaten erhalten.", !hasBoundCard);return;}
         renderCard({
           card_number:r.out_card_number,
           holder_name:r.out_holder_name,
@@ -310,24 +377,31 @@
           owner_token:r.out_owner_token
         });
         setStatus(forceNew ? `Neue Karte #${r.out_card_number} erstellt & dauerhaft gespeichert.` : "Aktualisiert.","ok");
-      }catch(err){showFallback(err?.message || "Verbindungsfehler.");}
+      }catch(err){showFallback(err?.message || "Verbindungsfehler.", !readStoredCard()?.owner_token);}
       finally{refreshBtn.classList.remove("spinning");}
     }
     document.getElementById("refreshBtn").addEventListener("click",()=>loadCard(false));
-    document.getElementById("requestNewBtn").addEventListener("click",()=>loadCard(true));
+    document.getElementById("requestNewBtn").addEventListener("click",()=>{
+      if(readStoredCard()?.owner_token){
+        setStatus("Du hast bereits eine Karte auf diesem Gerät – es kann keine neue Karte erstellt werden.","err");
+        return;
+      }
+      loadCard(true);
+    });
     document.getElementById("saveHolderBtn").addEventListener("click",async()=>{
-      if(!currentCard?.owner_token){setStatus("Keine gültige Karte geladen.","err");return;}
+      const activeCard = currentCard || readStoredCard();
+      if(!activeCard?.owner_token){setStatus("Keine gültige Karte geladen.","err");return;}
       const name=document.getElementById("holderInput").value.trim();
       const {data,error}=await sb.rpc("update_card_holder_with_token",{
         p_tenant_slug:TENANT_SLUG,
-        p_card_number:currentCard.card_number,
-        p_owner_token:currentCard.owner_token,
+        p_card_number:activeCard.card_number,
+        p_owner_token:activeCard.owner_token,
         p_holder_name:name
       });
       if(error){setStatus(error.message,"err");return;}
       const r=Array.isArray(data)?data[0]:data;
       const savedName = r?.out_holder_name ?? name;
-      renderCard({...currentCard,holder_name:savedName});
+      renderCard({...activeCard,holder_name:savedName});
       setStatus("Name gespeichert.","ok");
     });
     loadCard(false);
