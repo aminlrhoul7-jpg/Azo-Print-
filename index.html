@@ -57,8 +57,8 @@
   <main class="app">
     <div class="topbar">
       <div class="topbar-left">
-        <a class="pill" href="./kasse.html?v=87">Kasse</a>
-        <a class="pill" href="./studio.html?v=87">Studio</a>
+        <a class="pill" href="./kasse.html?v=88">Kasse</a>
+        <a class="pill" href="./studio.html?v=88">Studio</a>
       </div>
       <div class="topbar-right">
         <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Farb- & Theme-Menü" aria-expanded="false"></button>
@@ -84,8 +84,8 @@
         <g fill="url(#crownGold)"><path d="M9 34 6 14l11 9 8-15 11 13 11-13 8 15 11-9-3 20H9Z"/><circle cx="6" cy="11.5" r="3.1"/><circle cx="25" cy="6.2" r="3.3"/><circle cx="36" cy="4.2" r="3.6"/><circle cx="47" cy="6.2" r="3.3"/><circle cx="66" cy="11.5" r="3.1"/><rect x="10" y="36" width="52" height="4.5" rx="2.2"/></g>
       </svg>
       <h1 class="brand">AZO<br/>STEMPELKARTE</h1>
-      <p class="subtitle" id="offerSubtitle">10 Stempel sammeln und Prämie sichern.</p>
-      <a class="btn" id="openCardBtn" href="./karte.html?v=87">Meine Stempelkarte öffnen</a>
+      <p class="subtitle">10 Stempel sammeln und Prämie sichern.</p>
+      <a class="btn" id="openCardBtn" href="./karte.html?v=88">Meine Stempelkarte öffnen</a>
       <p class="bound" id="boundText">Herzlich willkommen</p>
     </section>
 
@@ -95,10 +95,10 @@
     </section>
 
     <section class="box slogan-box">
-      <svg width="86" height="30" viewBox="0 0 116 38" fill="none" aria-hidden="true">
+      <svg width="92" height="30" viewBox="0 0 122 38" fill="none" aria-hidden="true">
         <path d="M4 26c10-18 20-18 30 0s20 18 30 0 16-19 28-17c5 1 9 4 12 8" stroke="#d97706" stroke-width="4.4" stroke-linecap="round"/>
         <path d="M6 28c10-18 20-18 30 0s20 18 30 0 16-19 28-17" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 4"/>
-        <path d="M101 12l11 5-11 5-2-5 2-5Z" fill="#e5be62"/>
+        <path d="M107 12l11 5-11 5-2-5 2-5Z" fill="#e5be62"/>
       </svg>
       <p class="slogan-text" id="sloganText">DEIN LADEN</p>
     </section>
@@ -131,7 +131,7 @@
     const saved = JSON.parse(localStorage.getItem(`azo_card_${TENANT_SLUG}`)||"null");
     if(saved?.card_number){
       document.getElementById("openCardBtn").textContent = `Meine Stempelkarte (#${saved.card_number}) öffnen`;
-      document.getElementById("openCardBtn").href = `./karte.html?card=${encodeURIComponent(saved.card_number)}&v=87`;
+      document.getElementById("openCardBtn").href = `./karte.html?card=${encodeURIComponent(saved.card_number)}&v=88`;
       document.getElementById("boundText").textContent = `Gerät gebunden an Karte #${saved.card_number}`;
     }
     const cachedSlogan = localStorage.getItem(`azo_slogan_${TENANT_SLUG}`);
