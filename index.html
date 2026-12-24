@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-theme="dark">
+<html lang="de" data-theme="dark" data-palette="obsidian">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
@@ -11,117 +11,134 @@
   <style>
     :root {
       --bg: #070604; --surface: #131210; --surface-2: #22201b; --inset: rgba(11, 10, 8, 0.78);
-      --text: #f7f3e8; --muted: #b8b09f; --gold: #e5be62; --gold-bright: #fff4cc;
-      --gold-deep: #855e12; --gold-glow: rgba(229, 190, 98, 0.16);
-      --border: rgba(229, 190, 98, 0.30); --pill-bg: rgba(18, 17, 15, 0.92);
-      --live: #34d399; --shadow: 0 24px 60px rgba(0, 0, 0, 0.68);
+      --text: #f7f3e8; --muted: #b8b09f; --gold: #e5be62; --gold-deep: #855e12;
+      --gold-glow: rgba(229, 190, 98, 0.16); --border: rgba(229, 190, 98, 0.30);
+      --pill-bg: rgba(18, 17, 15, 0.92); --ok: #34d399; --err: #f87171;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.68);
+      --title-grad-top: #fff5cf; --title-grad-bot: var(--gold-deep);
     }
     html[data-theme="light"] {
       --bg: #efe9dc; --surface: #fffdf8; --surface-2: #f6efe0; --inset: #ebe2ce;
       --text: #17130d; --muted: #5a4f3f; --gold: #9a7016; --gold-deep: #664608;
       --gold-glow: rgba(154, 112, 22, 0.14); --border: rgba(122, 88, 18, 0.34);
-      --pill-bg: rgba(255, 253, 248, 0.94); --live: #0f766e; --shadow: 0 18px 42px rgba(24, 18, 8, 0.12);
+      --pill-bg: rgba(255, 253, 248, 0.94); --ok: #0f766e; --err: #b91c1c;
+      --shadow: 0 18px 42px rgba(24, 18, 8, 0.12);
+      --title-grad-top: #b8871d; --title-grad-bot: #6d4b09;
+    }
+    html[data-palette="ivory"] {
+      --bg: #efe9dc; --surface: #fffdf8; --surface-2: #f6efe0; --inset: #ebe2ce;
+      --text: #1a140c; --muted: #5c4d37; --gold: #8c6112; --gold-deep: #664608;
+      --gold-glow: rgba(140, 97, 18, 0.15); --border: rgba(140, 97, 18, 0.36);
+      --pill-bg: rgba(255, 253, 248, 0.95); --shadow: 0 18px 42px rgba(24, 18, 8, 0.12);
+      --title-grad-top: #b8871d; --title-grad-bot: #664608;
+    }
+    html[data-palette="emerald"][data-theme="dark"] {
+      --bg: #051611; --surface: #0b2920; --surface-2: #123b2f; --inset: rgba(5, 22, 17, 0.82);
+      --text: #f1fbf6; --muted: #b7dfd0; --gold: #7ee3b8; --gold-deep: #247a58;
+      --gold-glow: rgba(126, 227, 184, 0.16); --border: rgba(126, 227, 184, 0.34);
+      --pill-bg: rgba(8, 32, 25, 0.92); --title-grad-top: #d8fff0; --title-grad-bot: #2b8a64;
+    }
+    html[data-palette="sapphire"][data-theme="dark"] {
+      --bg: #060e1d; --surface: #0e1e3a; --surface-2: #152b52; --inset: rgba(6, 14, 29, 0.82);
+      --text: #f2f7ff; --muted: #b7cee9; --gold: #8ec5ff; --gold-deep: #285d9e;
+      --gold-glow: rgba(142, 197, 255, 0.16); --border: rgba(142, 197, 255, 0.34);
+      --pill-bg: rgba(10, 22, 44, 0.92); --title-grad-top: #e3f1ff; --title-grad-bot: #2e6ab5;
+    }
+    html[data-palette="royal"][data-theme="dark"] {
+      --bg: #0e061c; --surface: #1d1034; --surface-2: #2c174d; --inset: rgba(14, 6, 28, 0.82);
+      --text: #faf5ff; --muted: #d4c3eb; --gold: #d8b4fe; --gold-deep: #6b38a8;
+      --gold-glow: rgba(216, 180, 254, 0.16); --border: rgba(216, 180, 254, 0.34);
+      --pill-bg: rgba(24, 12, 43, 0.92); --title-grad-top: #f5eaff; --title-grad-bot: #7b45bd;
+    }
+    html[data-palette="burgundy"][data-theme="dark"] {
+      --bg: #17040a; --surface: #310b16; --surface-2: #4a1222; --inset: rgba(23, 4, 10, 0.82);
+      --text: #fff5f7; --muted: #e2bcc6; --gold: #f3b3c4; --gold-deep: #942b49;
+      --gold-glow: rgba(243, 179, 196, 0.16); --border: rgba(243, 179, 196, 0.34);
+      --pill-bg: rgba(38, 8, 17, 0.92); --title-grad-top: #ffe4eb; --title-grad-bot: #a63556;
     }
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; min-height: 100dvh; overflow-x: clip; }
     body {
       background: radial-gradient(ellipse 85% 32% at 50% 0%, var(--gold-glow), transparent 65%), var(--bg);
       color: var(--text); font-family: "Inter", system-ui, -apple-system, sans-serif;
-      display: flex; justify-content: center; padding: 20px 14px 52px; -webkit-font-smoothing: antialiased;
+      display: flex; justify-content: center; padding: 20px 14px 52px;
     }
     .app { width: 100%; max-width: 470px; display: flex; flex-direction: column; gap: 16px; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .nav-group { display: flex; align-items: center; gap: 8px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; position: relative; }
+    .nav-group, .actions-group { display: flex; align-items: center; gap: 6px; }
     .pill {
       display: inline-flex; align-items: center; justify-content: center;
-      padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--pill-bg); color: var(--text); font-size: 13.5px; font-weight: 700; text-decoration: none; cursor: pointer;
+      padding: 9px 13px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--pill-bg); color: var(--text); font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer;
     }
-    .icon-btn { width: 42px; height: 42px; padding: 0; }
-    .icon-btn svg { width: 19px; height: 19px; }
-    .hero-card, .shop-card, .broadcast-card {
+    .icon-btn { width: 38px; height: 38px; padding: 0; }
+    .icon-btn svg { width: 18px; height: 18px; }
+    .palette-popover {
+      position: absolute; top: 46px; right: 0; z-index: 40;
+      width: 214px; padding: 8px; border-radius: 18px;
+      border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow);
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px;
+    }
+    .palette-item {
+      display: flex; align-items: center; gap: 7px; padding: 7px 8px; border-radius: 11px;
+      border: 1px solid transparent; background: transparent; color: var(--text);
+      font-size: 12px; font-weight: 600; cursor: pointer; text-align: left;
+    }
+    .palette-item:hover, .palette-item.active { background: var(--inset); border-color: var(--border); color: var(--gold); }
+    .palette-dot { width: 12px; height: 12px; border-radius: 999px; flex: 0 0 auto; border: 1px solid rgba(255,255,255,0.28); }
+    .card, .broadcast-card, .slogan-card {
       position: relative; background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
       border: 1px solid var(--border); border-radius: 30px; box-shadow: var(--shadow);
     }
-    .hero-card::before, .shop-card::before, .broadcast-card::before {
-      content: ""; position: absolute; inset: 6px; border-radius: 24px;
-      border: 1px solid rgba(229, 190, 98, 0.14); pointer-events: none;
-    }
-    .hero-card > *, .shop-card > *, .broadcast-card > * { position: relative; }
-    .hero-card { padding: 32px 22px 26px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; }
-    .crown { width: 70px; height: 46px; color: var(--gold); filter: drop-shadow(0 4px 14px rgba(229, 190, 98, 0.25)); }
+    .card { padding: 28px 22px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; }
+    .crown-top { width: 70px; height: 46px; color: var(--gold); }
     .title {
-      margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 31px; font-weight: 700;
-      letter-spacing: 0.08em; text-transform: uppercase;
-      background: linear-gradient(180deg, #fff5cf 0%, var(--gold) 58%, var(--gold-deep) 100%);
+      margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 32px; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      background: linear-gradient(180deg, var(--title-grad-top) 0%, var(--gold) 58%, var(--title-grad-bot) 100%);
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    html[data-theme="light"] .title {
-      background: linear-gradient(180deg, #b8871d 0%, #6d4b09 100%);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
+    .subtitle { margin: 0; font-size: 15px; color: var(--muted); }
+    .cta {
+      width: 100%; margin-top: 6px; padding: 15px 20px; border-radius: 16px;
+      border: 1px solid rgba(255, 243, 201, 0.35);
+      background: linear-gradient(180deg, var(--title-grad-top) 0%, var(--gold) 52%, var(--gold-deep) 100%);
+      color: #161108; font-size: 15.5px; font-weight: 800; text-decoration: none; display: inline-flex; justify-content: center;
     }
-    .reward-gold {
-      margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 24px; font-weight: 700;
-      letter-spacing: 0.03em;
-      background: linear-gradient(180deg, #fff5cf 0%, var(--gold) 62%, var(--gold-deep) 100%);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
-    .cta-btn {
-      width: 100%; margin-top: 4px; padding: 18px 22px; border-radius: 18px; text-decoration: none;
-      border: 1px solid rgba(255, 243, 201, 0.42);
-      background: linear-gradient(180deg, #fff4cc 0%, #e5be62 52%, #9a6d14 100%);
-      color: #161108; font-size: 16.5px; font-weight: 800; text-align: center;
-    }
-    .welcome { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+    .bound-note { margin: 0; font-size: 13px; color: var(--muted); }
     .broadcast-card { padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
-    .broadcast-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .live-badge {
-      display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 800;
-      letter-spacing: 0.12em; text-transform: uppercase; color: var(--live);
-    }
-    .live-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--live); box-shadow: 0 0 10px var(--live); }
-    .ticker-box {
-      overflow: hidden; border-radius: 16px; border: 1px solid rgba(229, 190, 98, 0.22);
-      background: var(--inset); padding: 12px 14px;
-    }
-    .ticker-track {
-      display: inline-block; white-space: nowrap; font-size: 14px; font-weight: 600; color: var(--text);
-      animation: marquee-rtl 32s linear infinite;
-    }
-    .ticker-box:hover .ticker-track,
-    .ticker-box:active .ticker-track {
-      animation-play-state: paused;
-    }
-    @keyframes marquee-rtl {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
-    }
-    .shop-card { padding: 18px 20px; display: flex; align-items: center; justify-content: center; gap: 14px; }
-    .snake-svg { width: 104px; height: 30px; flex: 0 0 auto; }
-    .snake-svg path { animation: slither 3.2s ease-in-out infinite alternate; }
-    @keyframes slither { from { transform: translateY(-1px); } to { transform: translateY(2px); } }
-    .shop-label { font-size: 15px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text); }
+    .broadcast-head { display: flex; align-items: center; justify-content: space-between; }
+    .live-badge { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ok); }
+    .live-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+    .ticker-box { overflow: hidden; border-radius: 16px; border: 1px solid var(--border); background: var(--inset); padding: 12px 14px; }
+    .ticker-track { display: inline-block; white-space: nowrap; font-size: 14px; font-weight: 600; animation: marquee-rtl 32s linear infinite; }
+    @keyframes marquee-rtl { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    .slogan-card { padding: 16px 20px; display: flex; align-items: center; justify-content: center; gap: 14px; }
+    .snake-emblem { width: 64px; height: 24px; color: var(--gold); flex: 0 0 auto; }
+    .slogan-text { font-size: 14px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text); }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <main class="app">
     <div class="topbar">
       <div class="nav-group">
-        <a class="pill" href="./kasse.html?v=73">Kasse</a>
-        <a class="pill" href="./studio.html?v=73">Studio</a>
+        <a class="pill" href="./kasse.html?v=86">Kasse</a>
+        <a class="pill" href="./studio.html?v=86">Studio</a>
       </div>
-      <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
+      <div class="actions-group">
+        <button class="pill icon-btn" id="paletteBtn" type="button" aria-label="Farbwelt wählen" title="Farbwelt wählen"></button>
+        <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
+      </div>
+      <div class="palette-popover hidden" id="palettePopover"></div>
     </div>
 
-    <section class="hero-card">
-      <svg class="crown" viewBox="0 0 64 42" fill="currentColor" aria-hidden="true">
-        <path d="M5 33 12 10l13 12L32 6l7 16 13-12 7 25H5Zm1 3h52v4H6v-4Z"/>
-        <circle cx="12" cy="8" r="2.2"/><circle cx="25" cy="19" r="2.1"/><circle cx="32" cy="4" r="2.5"/><circle cx="39" cy="19" r="2.1"/><circle cx="52" cy="8" r="2.2"/>
-      </svg>
+    <section class="card">
+      <div class="crown-top" id="crownSlot"></div>
       <h1 class="title">AZO STEMPELKARTE</h1>
-      <p class="reward-gold" id="rewardTitle">10 Stempel = Prämie</p>
-      <a class="cta-btn" id="cardCtaBtn" href="./karte.html?new=1&v=73">Meine Stempelkarte öffnen</a>
-      <p class="welcome" id="welcomeText">Herzlich willkommen</p>
+      <p class="subtitle" id="offerTitle">10 Stempel sammeln</p>
+      <a class="cta" id="openCardLink" href="./karte.html?v=86">Meine Stempelkarte öffnen</a>
+      <p class="bound-note" id="boundNote">Gerät wird beim Öffnen gebunden</p>
     </section>
 
     <section class="broadcast-card" id="broadcastCard">
@@ -131,18 +148,14 @@
       </div>
       <div class="ticker-box">
         <div class="ticker-track" id="broadcastTrack">
-          VIP-Stempelkarte mit automatischer Nummernvergabe und Kassen-Synchronisation. &nbsp;&nbsp;•&nbsp;&nbsp; VIP-Stempelkarte mit automatischer Nummernvergabe und Kassen-Synchronisation.
+          VIP-Stempelkarte mit automatischer Nummernvergabe und Kassen-Synchronisation. • VIP-Stempelkarte mit automatischer Nummernvergabe und Kassen-Synchronisation.
         </div>
       </div>
     </section>
 
-    <section class="shop-card">
-      <svg class="snake-svg" viewBox="0 0 120 34" fill="none" aria-hidden="true">
-        <path d="M6 21C18 8 30 30 44 17s26-10 40 5 18 7 28-2" stroke="#16a34a" stroke-width="6" stroke-linecap="round"/>
-        <path d="M6 21C18 8 30 30 44 17s26-10 40 5 18 7 28-2" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M108 17l8 3-8 4" stroke="#e5be62" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <span class="shop-label" id="sloganLabel">DeinLaden-Slogan</span>
+    <section class="slogan-card">
+      <div class="snake-emblem" id="snakeSlot"></div>
+      <span class="slogan-text" id="sloganText">DeinLaden-Slogan</span>
     </section>
   </main>
 
@@ -150,50 +163,78 @@
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
     const TENANT_SLUG = "pilot-01";
-    const BOUND_KEY = `azo_bound_card_${TENANT_SLUG}`;
-    const TOKEN_KEY = `azo_owner_token_${TENANT_SLUG}`;
-    const DEFAULT_SLOGAN = "DeinLaden-Slogan";
-    const DEFAULT_BROADCAST = "VIP-Stempelkarte mit automatischer Nummernvergabe und Kassen-Synchronisation.";
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
+    const PALETTE_KEY = `azo_palette_${TENANT_SLUG}`;
+    const THEME_KEY = "azo_theme";
+    const PALETTES = [
+      { id: "obsidian", name: "Obsidian", dot: "linear-gradient(135deg,#1a1712,#e5be62)" },
+      { id: "ivory", name: "Ivory", dot: "linear-gradient(135deg,#fffdf8,#8c6112)" },
+      { id: "emerald", name: "Emerald", dot: "linear-gradient(135deg,#0e3b2e,#7ee3b8)" },
+      { id: "sapphire", name: "Sapphire", dot: "linear-gradient(135deg,#122b52,#8ec5ff)" },
+      { id: "royal", name: "Royal", dot: "linear-gradient(135deg,#2c174d,#d8b4fe)" },
+      { id: "burgundy", name: "Burgundy", dot: "linear-gradient(135deg,#4a1222,#f3b3c4)" }
+    ];
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
     const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>`;
+    const ICON_PALETTE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2Z"/></svg>`;
+    const CROWN_SVG = `<svg viewBox="0 0 80 52" fill="currentColor" aria-hidden="true"><path d="M12 37L6 16l13 9 9-17 12 18 12-18 9 17 13-9-6 21H12Zm0 4h56v4H12v-4Z"/><circle cx="6" cy="13" r="3"/><circle cx="28" cy="5" r="3"/><circle cx="40" cy="21" r="2.6"/><circle cx="52" cy="5" r="3"/><circle cx="74" cy="13" r="3"/></svg>`;
+    const SNAKE_SVG = `<svg viewBox="0 0 108 36" fill="none" aria-hidden="true"><path d="M6 27c10-18 18 17 29 0s18-17 28 0 15 13 24-5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M88 22c3-4 8-5 13-3-2 4-6 6-11 5" fill="currentColor"/><circle cx="96" cy="19" r="1.2" fill="var(--surface)"/></svg>`;
+
+    const paletteBtn = document.getElementById("paletteBtn");
     const themeBtn = document.getElementById("themeBtn");
-    function applyTheme(t) {
-      document.documentElement.setAttribute("data-theme", t);
-      localStorage.setItem("azo_theme", t);
-      themeBtn.innerHTML = t === "dark" ? ICON_SUN : ICON_MOON;
+    const palettePopover = document.getElementById("palettePopover");
+    paletteBtn.innerHTML = ICON_PALETTE;
+    document.getElementById("crownSlot").innerHTML = CROWN_SVG;
+    document.getElementById("snakeSlot").innerHTML = SNAKE_SVG;
+
+    function applyThemeAndPalette(theme, palette) {
+      const pal = PALETTES.some((p) => p.id === palette) ? palette : "obsidian";
+      const th = theme === "light" || theme === "dark" ? theme : (pal === "ivory" ? "light" : "dark");
+      document.documentElement.setAttribute("data-palette", pal);
+      document.documentElement.setAttribute("data-theme", th);
+      localStorage.setItem(PALETTE_KEY, pal);
+      localStorage.setItem(THEME_KEY, th);
+      themeBtn.innerHTML = th === "dark" ? ICON_SUN : ICON_MOON;
+      palettePopover.querySelectorAll(".palette-item").forEach((b) => b.classList.toggle("active", b.dataset.palette === pal));
     }
-    applyTheme(localStorage.getItem("azo_theme") || "dark");
-    themeBtn.addEventListener("click", () =>
-      applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark")
-    );
+    palettePopover.innerHTML = PALETTES.map((p) => `<button class="palette-item" type="button" data-palette="${p.id}"><span class="palette-dot" style="background:${p.dot}"></span><span>${p.name}</span></button>`).join("");
+    palettePopover.querySelectorAll(".palette-item").forEach((b) => b.addEventListener("click", () => {
+      const pal = b.dataset.palette;
+      const cur = localStorage.getItem(THEME_KEY) || "dark";
+      applyThemeAndPalette(pal === "ivory" ? "light" : (cur === "light" ? "dark" : cur), pal);
+      palettePopover.classList.add("hidden");
+    }));
+    paletteBtn.addEventListener("click", (e) => { e.stopPropagation(); palettePopover.classList.toggle("hidden"); });
+    document.addEventListener("click", (e) => { if (!palettePopover.contains(e.target) && e.target !== paletteBtn) palettePopover.classList.add("hidden"); });
+    themeBtn.addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme") || "dark";
+      applyThemeAndPalette(cur === "dark" ? "light" : "dark", localStorage.getItem(PALETTE_KEY) || "obsidian");
+    });
+    window.addEventListener("storage", (e) => {
+      if (e.key === PALETTE_KEY || e.key === THEME_KEY) {
+        const pal = localStorage.getItem(PALETTE_KEY) || "obsidian";
+        applyThemeAndPalette(localStorage.getItem(THEME_KEY) || (pal === "ivory" ? "light" : "dark"), pal);
+      }
+    });
+    const initPal = localStorage.getItem(PALETTE_KEY) || "obsidian";
+    applyThemeAndPalette(localStorage.getItem(THEME_KEY) || (initPal === "ivory" ? "light" : "dark"), initPal);
 
-    const boundCard = String(localStorage.getItem(BOUND_KEY) || "").replace(/\D/g, "").padStart(4, "0");
-    const ownerToken = String(localStorage.getItem(TOKEN_KEY) || "").trim();
-    const ctaBtn = document.getElementById("cardCtaBtn");
-    const welcomeText = document.getElementById("welcomeText");
-
-    if (boundCard && boundCard !== "0000" && ownerToken) {
-      ctaBtn.href = "./karte.html?v=73";
-      ctaBtn.textContent = `Meine Stempelkarte (#${boundCard}) öffnen`;
-      welcomeText.textContent = `Gerät gebunden an Karte #${boundCard}`;
-    } else {
-      ctaBtn.href = "./karte.html?new=1&v=73";
-      ctaBtn.textContent = "Meine Stempelkarte öffnen";
-      welcomeText.textContent = "Herzlich willkommen";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const boundCard = (localStorage.getItem(`azo_bound_card_${TENANT_SLUG}`) || "").trim();
+    if (boundCard) {
+      document.getElementById("openCardLink").textContent = `Meine Stempelkarte (#${boundCard}) öffnen`;
+      document.getElementById("boundNote").textContent = `Gerät gebunden an Karte #${boundCard}`;
     }
-
     (async () => {
-      const { data } = await sb.rpc("get_public_tenant_settings", { p_tenant_slug: TENANT_SLUG });
-      const row = Array.isArray(data) ? data[0] : data;
-      if (!row) return;
-      if (row.out_offer_title) document.getElementById("rewardTitle").textContent = row.out_offer_title;
-      const slogan = (row.out_slogan || "").trim() || DEFAULT_SLOGAN;
-      document.getElementById("sloganLabel").textContent = slogan;
-      const msg = (row.out_broadcast_text || "").trim() || DEFAULT_BROADCAST;
-      document.getElementById("broadcastTrack").textContent = `${msg}   •   ${msg}`;
-      document.getElementById("broadcastCard").style.display = row.out_broadcast_active === false ? "none" : "flex";
+      try {
+        const { data } = await sb.rpc("get_public_tenant_settings", { p_tenant_slug: TENANT_SLUG });
+        const row = Array.isArray(data) ? data[0] : data;
+        if (!row) return;
+        if (row.out_offer_title) document.getElementById("offerTitle").textContent = row.out_offer_title;
+        if (row.out_slogan) document.getElementById("sloganText").textContent = row.out_slogan;
+        const msg = (row.out_broadcast_text || "").trim() || "VIP-Stempelkarte mit automatischer Nummernvergabe und Kassen-Synchronisation.";
+        document.getElementById("broadcastTrack").textContent = `${msg}   •   ${msg}`;
+        document.getElementById("broadcastCard").classList.toggle("hidden", row.out_broadcast_active === false);
+      } catch (_) {}
     })();
   </script>
 </body>
