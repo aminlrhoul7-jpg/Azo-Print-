@@ -38,13 +38,19 @@
     .crown{width:72px;height:46px}
     .brand{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-size:31px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
     .sync-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;color:var(--muted)}
+    .refresh-btn{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--inset);color:var(--text);font-size:13px;font-weight:700;cursor:pointer}
+    .refresh-btn svg{width:15px;height:15px;color:var(--gold)}
+    .refresh-btn.spinning svg{animation:spinGear .8s linear infinite}
+    @keyframes spinGear{to{transform:rotate(360deg)}}
     .badge-ok{padding:6px 12px;border-radius:999px;border:1px solid rgba(52,211,153,.35);background:rgba(16,185,129,.12);color:#34d399;font-weight:700;font-size:12.5px}
     .stats-bar{border-radius:999px;border:1px solid var(--border);background:var(--inset);padding:11px 16px;display:flex;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:700}
     .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
     .slot{aspect-ratio:1;border-radius:18px;border:1px solid var(--border);background:var(--inset);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:var(--muted)}
     .slot.stamped{background:linear-gradient(180deg,#fff5cf 0%,var(--gold) 56%,var(--gold-deep) 120%);color:#161108}
     .row{display:flex;gap:10px;align-items:center}
-    .input{flex:1;min-width:0;padding:15px 16px;border-radius:18px;border:1px solid var(--border);background:var(--inset);color:var(--text);font-size:15px;outline:none}
+    .input-wrap{flex:1;min-width:0;position:relative;display:flex;align-items:center}
+    .input-pen{position:absolute;left:14px;width:18px;height:18px;color:var(--gold);pointer-events:none}
+    .input{width:100%;min-width:0;padding:15px 16px 15px 42px;border-radius:18px;border:1px solid var(--border);background:var(--inset);color:var(--text);font-size:15px;outline:none}
     .btn{padding:15px 22px;border-radius:18px;border:1px solid rgba(255,248,224,.42);background:linear-gradient(180deg,#fff6d6 0%,var(--gold) 54%,var(--gold-deep) 115%);color:#161108;font-size:15.5px;font-weight:800;cursor:pointer;width:100%}
     .row .btn{width:auto}
     .ticker-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
@@ -59,6 +65,9 @@
     .offer-kicker{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
     .offer-title{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;font-weight:700}
     .offer-text{margin:0;font-size:15px;color:var(--muted);line-height:1.45}
+    .reward-banner{border-radius:18px;padding:13px 15px;font-size:14px;font-weight:700;line-height:1.4;border:1px solid}
+    .reward-banner.locked{border-color:rgba(248,113,113,.48);background:rgba(127,29,29,.22);color:var(--err)}
+    .reward-banner.ready{border-color:rgba(52,211,153,.52);background:rgba(16,185,129,.16);color:var(--ok)}
     .status{margin:0;font-size:13.5px;color:var(--muted);min-height:18px}.status.ok{color:var(--ok)}.status.err{color:var(--err)}
     .fallback-box{border-radius:18px;border:1px solid var(--border);background:var(--inset);padding:14px;display:flex;flex-direction:column;gap:10px;text-align:center}
   </style>
@@ -97,7 +106,16 @@
         </svg>
         <h1 class="brand" id="cardHeaderTitle">AZO STEMPELKARTE</h1>
       </div>
-      <div class="sync-row"><span>Aktuell mit Kasse synchronisiert.</span><span class="badge-ok" id="bindBadge">Dein Laden</span></div>
+      <div class="sync-row">
+        <button class="refresh-btn" id="refreshBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.2"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+          </svg>
+          <span>Aktualisieren</span>
+        </button>
+        <span class="badge-ok" id="bindBadge">Dein Laden</span>
+      </div>
       <div class="fallback-box hidden" id="fallbackBox">
         <p class="status err" id="fallbackMsg">Bitte erstelle eine neue Karte.</p>
         <button class="btn" id="requestNewBtn" type="button">Neue Karte erstellen</button>
@@ -109,8 +127,15 @@
           <span>Bereits eingelöst: <strong id="redeemedCount">0</strong></span>
         </div>
         <div class="grid" id="grid" style="margin:12px 0"></div>
-        <div class="row">
-          <input class="input" id="holderInput" type="text" maxlength="40" placeholder="Kunde – Name eingeben" />
+        <div class="reward-banner locked" id="rewardBanner">Prämie noch nicht einlösbar – sammle noch 10 Stempel.</div>
+        <div class="row" style="margin-top:10px">
+          <div class="input-wrap">
+            <svg class="input-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 20h9"/>
+              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/>
+            </svg>
+            <input class="input" id="holderInput" type="text" maxlength="40" placeholder="Kunde – Name eingeben" />
+          </div>
           <button class="btn" id="saveHolderBtn" type="button">Speichern</button>
         </div>
       </div>
@@ -161,9 +186,27 @@
     const grid = document.getElementById("grid");
     for(let i=1;i<=10;i++){const d=document.createElement("div");d.className="slot";d.textContent=i;grid.appendChild(d);}
     let currentCard = null;
-    function setHeaderName(name){
+    function formatGenitiveName(name){
       const clean = (name || "").trim();
-      document.getElementById("cardHeaderTitle").textContent = clean ? `${clean} STEMPELKARTE` : "AZO STEMPELKARTE";
+      if(!clean) return "";
+      const upper = clean.toUpperCase();
+      return /[SßXZ]$/.test(upper) ? `${upper}’` : `${upper}S`;
+    }
+    function setHeaderName(name){
+      const gen = formatGenitiveName(name);
+      document.getElementById("cardHeaderTitle").textContent = gen ? `${gen} STEMPELKARTE` : "AZO STEMPELKARTE";
+    }
+    function updateRewardBanner(stamps){
+      const banner = document.getElementById("rewardBanner");
+      const count = Number(stamps) || 0;
+      if(count >= 10){
+        banner.className = "reward-banner ready";
+        banner.textContent = "Du bist bereit deine Karte einzulösen, zeig sie einfach einem unserer Mitarbeiter.";
+      }else{
+        const missing = 10 - count;
+        banner.className = "reward-banner locked";
+        banner.textContent = `Prämie noch nicht einlösbar – es fehlen noch ${missing} ${missing === 1 ? "Stempel" : "Stempel"}.`;
+      }
     }
     function setStatus(m,t=""){const e=document.getElementById("status");e.textContent=m;e.className=`status ${t}`;}
     function showFallback(msg){
@@ -181,6 +224,7 @@
       document.getElementById("redeemedCount").textContent=String(c.redeemed_count);
       document.getElementById("holderInput").value=c.holder_name||"";
       setHeaderName(c.holder_name||"");
+      updateRewardBanner(c.stamps);
       [...grid.children].forEach((el,i)=>el.classList.toggle("stamped",i<c.stamps));
       localStorage.setItem(STORAGE_KEY,JSON.stringify(c));
       const u = new URL(location.href);
@@ -190,45 +234,47 @@
         history.replaceState(null, "", u.toString());
       }
     }
+    document.getElementById("holderInput").addEventListener("input",e=>{
+      setHeaderName(e.target.value);
+    });
     async function loadCard(forceNewOverride=false){
-      const params=new URLSearchParams(location.search);
-      const forceNew=forceNewOverride || params.get("new")==="1";
-      const rawCard=(params.get("card")||"").replace(/\D/g,"");
-      const reqNum=rawCard ? rawCard.padStart(4,"0") : "";
-      const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");
+      const refreshBtn = document.getElementById("refreshBtn");
+      refreshBtn.classList.add("spinning");
       try{
-        const {data:sData}=await sb.rpc("get_public_tenant_settings",{p_tenant_slug:TENANT_SLUG});
-        const s=Array.isArray(sData)?sData[0]:sData;
-        if(s){
-          if(s.out_offer_title)document.getElementById("offerTitle").textContent=s.out_offer_title;
-          if(s.out_offer_text)document.getElementById("offerText").textContent=s.out_offer_text;
-          const slogan=(s.out_slogan||"").trim()||"Dein Laden";
-          document.getElementById("bindBadge").textContent=slogan;
-          localStorage.setItem(SLOGAN_KEY, slogan);
-          const t=(s.out_broadcast_text||"").trim()||"instagram:azo_stempelkarte • instagram:azo_stempell";
-          document.getElementById("cardTickerA").textContent=t;
-          document.getElementById("cardTickerB").textContent=t;
-          if(savedTicker===null) document.getElementById("cardTickerBox").classList.toggle("hidden", s.out_broadcast_active===false);
+        const params=new URLSearchParams(location.search);
+        const forceNew=forceNewOverride || params.get("new")==="1";
+        const rawCard=(params.get("card")||"").replace(/\D/g,"");
+        const reqNum=rawCard ? rawCard.padStart(4,"0") : "";
+        const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");
+        try{
+          const {data:sData}=await sb.rpc("get_public_tenant_settings",{p_tenant_slug:TENANT_SLUG});
+          const s=Array.isArray(sData)?sData[0]:sData;
+          if(s){
+            if(s.out_offer_title)document.getElementById("offerTitle").textContent=s.out_offer_title;
+            if(s.out_offer_text)document.getElementById("offerText").textContent=s.out_offer_text;
+            const slogan=(s.out_slogan||"").trim()||"Dein Laden";
+            document.getElementById("bindBadge").textContent=slogan;
+            localStorage.setItem(SLOGAN_KEY, slogan);
+            const t=(s.out_broadcast_text||"").trim()||"instagram:azo_stempelkarte • instagram:azo_stempell";
+            document.getElementById("cardTickerA").textContent=t;
+            document.getElementById("cardTickerB").textContent=t;
+            if(savedTicker===null) document.getElementById("cardTickerBox").classList.toggle("hidden", s.out_broadcast_active===false);
+          }
+        }catch(_){}
+
+        if(!forceNew && reqNum && (!saved || saved.card_number !== reqNum || !saved.owner_token)){
+          showFallback(`Karte #${reqNum} existiert bereits und kann in diesem Tab nicht geöffnet werden. Du musst eine neue Karte erstellen.`);
+          return;
         }
-      }catch(_){}
 
-      // 1) Gleicher Link im neuen/privaten Tab mit Nummer -> blockieren & neue Karte anbieten
-      if(!forceNew && reqNum && (!saved || saved.card_number !== reqNum || !saved.owner_token)){
-        showFallback(`Karte #${reqNum} existiert bereits und kann in diesem Tab nicht geöffnet werden. Du musst eine neue Karte erstellen.`);
-        return;
-      }
+        if(!forceNew && !reqNum && !saved?.owner_token){
+          showFallback("Keine Karte hinterlegt. Bitte erstelle eine neue Karte – du bekommst direkt die nächste Nummer.");
+          return;
+        }
 
-      // 2) Ohne Nummer und ohne gespeicherte Karte -> direkt neue Karte erstellen lassen
-      if(!forceNew && !reqNum && !saved?.owner_token){
-        showFallback("Keine Karte hinterlegt. Bitte erstelle eine neue Karte – du bekommst direkt die nächste Nummer.");
-        return;
-      }
+        const token = forceNew ? "" : (saved?.owner_token || "");
+        const numArg = forceNew ? "" : (reqNum || saved?.card_number || "");
 
-      // 3) Eigene gespeicherte Karte (z. B. #0001 vom Home-Bildschirm) -> IMMER bei dieser Nummer bleiben
-      const token = forceNew ? "" : (saved?.owner_token || "");
-      const numArg = forceNew ? "" : (reqNum || saved?.card_number || "");
-
-      try{
         const {data,error}=await sb.rpc("claim_or_load_card",{
           p_tenant_slug:TENANT_SLUG,
           p_card_number:numArg,
@@ -248,9 +294,11 @@
           redeemed_count:r.out_redeemed_count,
           owner_token:r.out_owner_token
         });
-        setStatus(forceNew ? `Neue Karte #${r.out_card_number} erstellt & dauerhaft gespeichert.` : "Synchronisiert.","ok");
+        setStatus(forceNew ? `Neue Karte #${r.out_card_number} erstellt & dauerhaft gespeichert.` : "Aktualisiert.","ok");
       }catch(err){showFallback(err?.message || "Verbindungsfehler.");}
+      finally{refreshBtn.classList.remove("spinning");}
     }
+    document.getElementById("refreshBtn").addEventListener("click",()=>loadCard(false));
     document.getElementById("requestNewBtn").addEventListener("click",()=>loadCard(true));
     document.getElementById("saveHolderBtn").addEventListener("click",async()=>{
       if(!currentCard?.owner_token){setStatus("Keine gültige Karte geladen.","err");return;}
