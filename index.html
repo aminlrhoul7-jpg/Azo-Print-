@@ -9,24 +9,73 @@
   <meta name="apple-mobile-web-app-title" content="AZO Karte" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-  <title>AZO Stempelkarte – Start</title>
+  <title>AZO Stempelkarte</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root{--bg:#0b0b0e;--bg-grad:radial-gradient(circle at 50% 0%,rgba(212,175,55,.16),transparent 58%),linear-gradient(180deg,#121217 0%,#09090c 100%);--card:#141419;--card-2:#1b1b22;--ink:#f5f2ea;--muted:#b9b19d;--line:rgba(212,175,55,.28);--gold:#e3be53;--gold-2:#b68c26;--accent:#e3be53;--accent-2:#b68c26;--accent-ink:#181305;--shadow:0 22px 60px rgba(0,0,0,.55)}
-    html[data-theme="light"]{--bg:#f6f3ec;--bg-grad:radial-gradient(circle at 50% 0%,rgba(182,140,38,.14),transparent 55%),linear-gradient(180deg,#faf7f2 0%,#efe9dc 100%);--card:#ffffff;--card-2:#f4efe4;--ink:#1b1915;--muted:#686052;--line:rgba(154,116,29,.28);--shadow:0 18px 46px rgba(34,27,12,.12)}
+    :root{
+      --bg:#070709;
+      --bg-grad:radial-gradient(circle at 50% 0%,rgba(212,175,55,.16),transparent 56%),linear-gradient(180deg,#111115 0%,#070709 100%);
+      --card:#121218;
+      --card-2:#171720;
+      --ink:#f6f1e4;
+      --muted:#c9bea6;
+      --line:rgba(212,175,55,.32);
+      --accent:#e5c158;
+      --accent-2:#b68822;
+      --accent-ink:#181204;
+      --shadow:0 22px 60px rgba(0,0,0,.6);
+    }
+    html[data-theme="light"]{
+      --bg:#f6f3ec;
+      --bg-grad:radial-gradient(circle at 50% 0%,rgba(182,140,38,.14),transparent 55%),linear-gradient(180deg,#faf7f2 0%,#efe9dc 100%);
+      --card:#ffffff;
+      --card-2:#f4efe4;
+      --ink:#1b1915;
+      --muted:#686052;
+      --line:rgba(154,116,29,.28);
+      --shadow:0 18px 46px rgba(34,27,12,.12);
+    }
     html[data-color="emerald"]{--accent:#2ec486;--accent-2:#158a5b;--accent-ink:#062015;--line:rgba(46,196,134,.34)}
     html[data-color="sapphire"]{--accent:#4ea8ff;--accent-2:#2563eb;--accent-ink:#06162b;--line:rgba(78,168,255,.34)}
     html[data-color="royal"]{--accent:#a78bfa;--accent-2:#6d28d9;--accent-ink:#17092e;--line:rgba(167,139,250,.34)}
     html[data-color="burgundy"]{--accent:#fb7185;--accent-2:#be123c;--accent-ink:#2b0610;--line:rgba(251,113,133,.34)}
-    *{box-sizing:border-box} html,body{margin:0;min-height:100%;background:var(--bg);background-image:var(--bg-grad);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-    .wrap{max-width:540px;margin:0 auto;padding:18px 16px 40px}
-    .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;position:relative;z-index:30}
-    .brand-mini{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-    .topbar-right{display:flex;align-items:center;gap:8px;position:relative}
-    .icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow);position:relative}
-    .icon-btn svg{width:18px;height:18px}
-    .theme-ring{position:absolute;right:5px;bottom:5px;width:8px;height:8px;border-radius:999px;background:var(--accent);box-shadow:0 0 0 2px var(--card)}
-    .color-menu{position:absolute;top:48px;right:0;width:230px;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);z-index:60}
+    *{box-sizing:border-box}
+    html,body{
+      margin:0;min-height:100%;
+      background:var(--bg);background-image:var(--bg-grad);
+      color:var(--ink);
+      font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;
+      -webkit-font-smoothing:antialiased;
+    }
+    .wrap{max-width:520px;margin:0 auto;padding:18px 16px 44px}
+    .topbar{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      margin-bottom:18px;position:relative;z-index:30;
+    }
+    .topbar-left{display:flex;align-items:center;gap:10px}
+    .pill-link{
+      display:inline-flex;align-items:center;justify-content:center;
+      height:44px;padding:0 22px;border-radius:999px;
+      text-decoration:none;color:var(--ink);font-size:15px;font-weight:700;
+      background:rgba(255,255,255,.04);border:1px solid var(--line);
+    }
+    html[data-theme="light"] .pill-link{background:rgba(255,255,255,.85)}
+    .topbar-right{position:relative}
+    .icon-btn{
+      width:48px;height:48px;border-radius:999px;
+      border:1px solid var(--line);background:rgba(255,255,255,.04);
+      color:var(--accent);display:inline-flex;align-items:center;justify-content:center;
+      cursor:pointer;position:relative;
+    }
+    .icon-btn svg{width:22px;height:22px}
+    .theme-ring{
+      position:absolute;right:6px;bottom:6px;width:9px;height:9px;border-radius:999px;
+      background:var(--accent);box-shadow:0 0 0 2px var(--bg);
+    }
+    .color-menu{
+      position:absolute;top:56px;right:0;width:230px;padding:12px;border-radius:16px;
+      background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);z-index:60;
+    }
     .color-menu-title{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
     .theme-toggle-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
     .theme-choice{padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card-2);color:var(--ink);font-size:12px;font-weight:700;cursor:pointer}
@@ -35,30 +84,70 @@
     .color-choice{display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card-2);color:var(--ink);font-size:11px;font-weight:700;cursor:pointer}
     .color-choice.active{outline:2px solid var(--accent)}
     .swatch{width:14px;height:14px;border-radius:999px;flex:0 0 auto;border:1px solid rgba(255,255,255,.35)}
-    .swatch-obsidian{background:linear-gradient(135deg,#f3d26b,#9e7316)} .swatch-ivory{background:linear-gradient(135deg,#d8c7a3,#8b6f38)} .swatch-emerald{background:linear-gradient(135deg,#34d399,#059669)} .swatch-sapphire{background:linear-gradient(135deg,#60a5fa,#2563eb)} .swatch-royal{background:linear-gradient(135deg,#c4b5fd,#7c3aed)} .swatch-burgundy{background:linear-gradient(135deg,#fda4af,#be123c)}
-    .hero{background:linear-gradient(160deg,var(--card) 0%,var(--card-2) 100%);border:1px solid var(--line);border-radius:26px;padding:28px 22px;text-align:center;box-shadow:var(--shadow)}
-    .kicker{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:700}
-    h1{margin:10px 0 8px;font-size:32px;letter-spacing:.04em}
-    .sub{margin:0 auto 22px;max-width:38ch;color:var(--muted);font-size:14px;line-height:1.55}
-    .ticker-box{margin:0 0 18px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.22);overflow:hidden;padding:8px 0;position:relative}
-    html[data-theme="light"] .ticker-box{background:rgba(255,255,255,.72)}
+    .swatch-obsidian{background:linear-gradient(135deg,#f3d26b,#9e7316)}
+    .swatch-ivory{background:linear-gradient(135deg,#d8c7a3,#8b6f38)}
+    .swatch-emerald{background:linear-gradient(135deg,#34d399,#059669)}
+    .swatch-sapphire{background:linear-gradient(135deg,#60a5fa,#2563eb)}
+    .swatch-royal{background:linear-gradient(135deg,#c4b5fd,#7c3aed)}
+    .swatch-burgundy{background:linear-gradient(135deg,#fda4af,#be123c)}
+
+    .panel{
+      background:linear-gradient(165deg,var(--card) 0%,var(--card-2) 100%);
+      border:1px solid var(--line);border-radius:28px;padding:28px 22px;
+      box-shadow:var(--shadow);margin-bottom:16px;
+    }
+    .hero-panel{text-align:center;padding:34px 22px 30px}
+    .crown{width:76px;height:46px;margin:0 auto 18px;color:var(--accent);display:block}
+    h1{
+      margin:0;font-size:32px;line-height:1.18;letter-spacing:.12em;
+      font-weight:600;color:var(--accent);text-transform:uppercase;
+      font-family:Georgia,"Times New Roman",serif;
+    }
+    .sub{
+      margin:18px 0 24px;font-size:18px;font-style:italic;
+      color:var(--ink);opacity:.92;font-family:Georgia,"Times New Roman",serif;
+    }
+    .cta-btn{
+      display:flex;align-items:center;justify-content:center;
+      width:100%;min-height:60px;padding:16px 20px;border-radius:18px;
+      text-decoration:none;font-size:17px;font-weight:800;letter-spacing:.01em;
+      background:linear-gradient(135deg,#f3d474 0%,var(--accent) 52%,var(--accent-2) 100%);
+      color:var(--accent-ink);box-shadow:0 14px 32px rgba(0,0,0,.4);
+    }
+    .bind-note{margin:16px 0 0;font-size:14px;color:var(--muted)}
+
+    .live-head{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      margin-bottom:14px;font-size:13px;font-weight:700;letter-spacing:.06em;
+    }
+    .live-label{display:inline-flex;align-items:center;gap:8px;color:var(--accent);text-transform:uppercase}
+    .live-dot{width:8px;height:8px;border-radius:999px;background:#34d399}
+    .live-meta{color:var(--muted);font-weight:600}
+    .ticker-box{
+      border-radius:18px;border:1px solid var(--line);
+      background:rgba(0,0,0,.28);overflow:hidden;padding:14px 0;position:relative;
+    }
+    html[data-theme="light"] .ticker-box{background:rgba(255,255,255,.78)}
     .ticker-track{display:flex;width:max-content;animation:tickerMove 18s linear infinite;will-change:transform}
-    .ticker-item{white-space:nowrap;padding:0 28px;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--accent)}
+    .ticker-item{white-space:nowrap;padding:0 18px;font-size:17px;font-weight:600;color:var(--ink)}
     @keyframes tickerMove{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
-    .actions{display:grid;gap:12px}
-    .btn{display:flex;align-items:center;justify-content:center;min-height:52px;padding:14px 18px;border-radius:16px;text-decoration:none;font-weight:800;font-size:15px;letter-spacing:.02em;border:1px solid var(--line);transition:transform .14s ease}
-    .btn:active{transform:scale(.985)}
-    .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--accent-ink);border:none;box-shadow:0 12px 28px rgba(0,0,0,.25)}
-    .btn-ghost{background:rgba(255,255,255,.04);color:var(--ink)}
-    html[data-theme="light"] .btn-ghost{background:rgba(255,255,255,.8)}
-    .meta{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--muted)}
+
+    .slogan-panel{display:flex;align-items:center;gap:18px;padding:20px 22px}
+    .snake-icon{width:86px;height:44px;flex:0 0 auto;display:block}
+    .slogan-text{
+      font-size:18px;font-weight:700;letter-spacing:.12em;
+      text-transform:uppercase;color:var(--ink);
+    }
     .hidden{display:none!important}
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="topbar">
-      <div class="brand-mini">AZO PRINT</div>
+      <div class="topbar-left">
+        <a class="pill-link" href="./kasse.html?v=89">Kasse</a>
+        <a class="pill-link" href="./studio.html?v=89">Studio</a>
+      </div>
       <div class="topbar-right">
         <button class="icon-btn" id="themeBtn" type="button" aria-label="Design & Farben" aria-expanded="false"></button>
         <div class="color-menu hidden" id="colorMenu">
@@ -79,32 +168,60 @@
         </div>
       </div>
     </div>
-    <section class="hero">
-      <div class="kicker">Digitale Kundenkarte</div>
-      <h1>AZO Stempelkarte</h1>
-      <p class="sub">Sammle 10 Stempel auf deiner persönlichen Karte und sichere dir deine Prämie.</p>
-      <div class="ticker-box" id="homeTickerBox">
+
+    <section class="panel hero-panel">
+      <svg class="crown" viewBox="0 0 88 52" fill="none" aria-hidden="true">
+        <path fill="currentColor" d="M12 40 7 15l15 11 22-21 22 21 15-11-5 25H12Z"/>
+        <circle cx="7" cy="11" r="4" fill="currentColor"/>
+        <circle cx="44" cy="5" r="4.5" fill="currentColor"/>
+        <circle cx="81" cy="11" r="4" fill="currentColor"/>
+      </svg>
+      <h1>AZO<br />STEMPELKARTE</h1>
+      <p class="sub" id="homeOffer">10 Stempel sammeln und Prämie sichern.</p>
+      <a class="cta-btn" id="openCardBtn" href="./karte.html?v=89" target="_blank" rel="noopener">Meine Stempelkarte öffnen</a>
+      <p class="bind-note hidden" id="bindNote"></p>
+    </section>
+
+    <section class="panel" id="homeTickerBox">
+      <div class="live-head">
+        <span class="live-label"><span class="live-dot"></span>24/7 Kundenanzeige</span>
+        <span class="live-meta">Live-Info</span>
+      </div>
+      <div class="ticker-box">
         <div class="ticker-track">
-          <span class="ticker-item" id="homeTickerA">instagram:azo_stempelkarte • instagram:azo_stempell</span>
-          <span class="ticker-item" id="homeTickerB" aria-hidden="true">instagram:azo_stempelkarte • instagram:azo_stempell</span>
+          <span class="ticker-item" id="homeTickerA">instagram:azo_stempelkarte • instagram:azo_stempelkarte</span>
+          <span class="ticker-item" id="homeTickerB" aria-hidden="true">instagram:azo_stempelkarte • instagram:azo_stempelkarte</span>
         </div>
       </div>
-      <div class="actions">
-        <a class="btn btn-primary" id="openCardBtn" href="./karte.html?v=88" target="_blank" rel="noopener">Meine Stempelkarte öffnen</a>
-        <a class="btn btn-ghost" href="./kasse.html?v=88">Kasse / Stempeln</a>
-        <a class="btn btn-ghost" href="./studio.html?v=88">Studio / Einstellungen</a>
-      </div>
-      <div class="meta"><span>Tenant: pilot-01</span><span id="homeOffer">10 Stempel = Prämie</span></div>
+    </section>
+
+    <section class="panel slogan-panel">
+      <svg class="snake-icon" viewBox="0 0 104 52" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="snakeGrad" x1="6" y1="38" x2="94" y2="12" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#d4af37"/>
+            <stop offset="55%" stop-color="#7bc47f"/>
+            <stop offset="100%" stop-color="#34d399"/>
+          </linearGradient>
+        </defs>
+        <path d="M8 38 C19 14, 31 12, 41 28 C51 44, 63 40, 75 20 C80 12, 86 11, 93 13"
+              stroke="url(#snakeGrad)" stroke-width="5.2" stroke-linecap="round" fill="none"/>
+        <path d="M84 9 L96 14 L87 23 Z" fill="#34d399"/>
+      </svg>
+      <div class="slogan-text" id="homeSlogan">MEINLADEN - SLOGAN</div>
     </section>
   </div>
+
   <script>
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
     const TENANT_SLUG = "pilot-01", COLORS = ["obsidian","ivory","emerald","sapphire","royal","burgundy"];
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg><span class="theme-ring"></span>`;
     const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg><span class="theme-ring"></span>`;
     const themeBtn = document.getElementById("themeBtn"), colorMenu = document.getElementById("colorMenu");
+
     function closeMenu(){ colorMenu.classList.add("hidden"); themeBtn.setAttribute("aria-expanded","false"); }
     function applyAppearance(theme, color, persist=true){
       const c=COLORS.includes(color)?color:"obsidian", t=c==="ivory"?"light":(theme==="light"?"light":"dark");
@@ -120,26 +237,27 @@
     document.querySelectorAll("[data-theme-choice]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();applyAppearance(b.dataset.themeChoice,localStorage.getItem("azo_color")||"obsidian");}));
     document.querySelectorAll("[data-color-choice]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const c=b.dataset.colorChoice;applyAppearance(c==="ivory"?"light":(localStorage.getItem("azo_theme")||"dark"),c);}));
     document.addEventListener("click",e=>{if(!e.target.closest(".topbar-right"))closeMenu();});
-    const STORAGE_KEY = `azo_card_${TENANT_SLUG}`, HOME_KEY = `azo_home_card_${TENANT_SLUG}`;
     document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu();});
-    function readSavedCard(){
-      try{ const c=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null"); if(c?.owner_token && c?.card_number) return c; }catch(_){}
-      const m=document.cookie.split("; ").find(r=>r.startsWith(`${STORAGE_KEY}=`));
-      if(m){ try{ const c=JSON.parse(decodeURIComponent(m.split("=").slice(1).join("="))); if(c?.owner_token && c?.card_number) return c; }catch(_){} }
-      return null;
-    }
+
+    // Beim Aufruf der Startseite bewusst keine Kartennummer (#0002) anzeigen
     const openBtn = document.getElementById("openCardBtn");
-    openBtn.href = "./karte.html?v=88";
+    const bindNote = document.getElementById("bindNote");
+    openBtn.href = "./karte.html?v=89";
     openBtn.target = "_blank";
     openBtn.rel = "noopener";
     openBtn.textContent = "Meine Stempelkarte öffnen";
+    bindNote.textContent = "";
+    bindNote.classList.add("hidden");
+
     (async()=>{
       try{
         const {data}=await sb.rpc("get_public_tenant_settings",{p_tenant_slug:TENANT_SLUG});
         const r=Array.isArray(data)?data[0]:data; if(!r)return;
         if(r.out_offer_title)document.getElementById("homeOffer").textContent=r.out_offer_title;
-        const t=(r.out_broadcast_text||"").trim()||"instagram:azo_stempelkarte • instagram:azo_stempell";
-        document.getElementById("homeTickerA").textContent=t; document.getElementById("homeTickerB").textContent=t;
+        if(r.out_slogan)document.getElementById("homeSlogan").textContent=r.out_slogan.toUpperCase();
+        const t=(r.out_broadcast_text||"").trim()||"instagram:azo_stempelkarte • instagram:azo_stempelkarte";
+        document.getElementById("homeTickerA").textContent=t;
+        document.getElementById("homeTickerB").textContent=t;
         document.getElementById("homeTickerBox").classList.toggle("hidden", r.out_broadcast_active===false);
       }catch(_){}
     })();
