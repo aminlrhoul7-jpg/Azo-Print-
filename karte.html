@@ -204,7 +204,7 @@
 
     <section class="sync-card">
       <button class="refresh-btn" id="refreshBtn" type="button">↻ Aktualisieren</button>
-      <span class="live-state" id="liveState"><span class="live-dot"></span>Verbunden</span>
+      <span class="live-state" id="liveState"><span class="live-dot"></span>24/7 Live</span>
     </section>
 
     <section class="offer-card">
@@ -243,6 +243,8 @@
     let loadSeq = 0;
     let savingName = false;
     let claimingNew = false;
+    let realtimeChannel = null;
+    let subscribedCardNo = "";
 
     const normNo = (v) => {
       const d = String(v || "").replace(/\D/g, "");
@@ -256,7 +258,7 @@
     function setConnected(ok, label = "") {
       const el = document.getElementById("liveState");
       el.classList.toggle("err", !ok);
-      el.innerHTML = `<span class="live-dot"></span>${ok ? (label || "Verbunden") : (label || "Getrennt")}`;
+      el.innerHTML = `<span class="live-dot"></span>${ok ? (label || "24/7 Live") : (label || "Getrennt")}`;
     }
     function updateHeaderTitle(name) {
       const clean = String(name || "").trim();
@@ -349,6 +351,25 @@
       });
       return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timerId));
     }
+    function subscribeCardRealtime(cardNo) {
+      const normalized = normNo(cardNo);
+      if (!normalized || !sb.channel || normalized === subscribedCardNo) return;
+      if (realtimeChannel) {
+        sb.removeChannel(realtimeChannel);
+        realtimeChannel = null;
+      }
+      subscribedCardNo = normalized;
+      realtimeChannel = sb
+        .channel(`card-${TENANT_SLUG}-${normalized}`)
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "cards", filter: `card_number=eq.${normalized}` },
+          () => { loadCard(false); }
+        )
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") setConnected(true, "24/7 Live");
+        });
+    }
     function renderCard(row) {
       currentCard = row;
       updateHeaderTitle(row.holder_name || "");
@@ -364,6 +385,7 @@
       document.getElementById("stampsGrid").innerHTML = Array.from({ length: 10 }, (_, i) =>
         `<div class="stamp ${i < stamps ? "done" : ""}">${CROWN_WM}<span class="stamp-label">${i < stamps ? "✓" : i + 1}</span></div>`
       ).join("");
+      subscribeCardRealtime(row.card_number);
     }
 
     async function loadOffer() {
@@ -405,7 +427,7 @@
           showClaimGate("Bitte erneut auf „Neue Karte anfordern“ tippen.");
           return;
         }
-        setConnected(true, "Verbunden");
+        setConnected(true, "24/7 Live");
         if (row.card_number && row.owner_token) {
           persistBinding(row.card_number, row.owner_token);
           const cleanUrl = new URL(window.location.href);
@@ -495,7 +517,7 @@
             return;
           }
 
-          setConnected(true, "Verbunden");
+          setConnected(true, "24/7 Live");
           persistBinding(row.card_number, row.owner_token || ownerToken);
           renderCard(row);
           if (isManualRefresh) setStatus("Karte aktualisiert.", "ok");
