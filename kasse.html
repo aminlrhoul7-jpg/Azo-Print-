@@ -86,11 +86,15 @@
     .head { display: flex; align-items: center; gap: 10px; }
     .crown { width: 52px; height: 34px; color: var(--gold); }
     .title { margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 28px; font-weight: 700; text-transform: uppercase; background: linear-gradient(180deg, var(--title-grad-top) 0%, var(--gold) 58%, var(--title-grad-bot) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .meta-bar { padding: 12px 15px; border-radius: 16px; background: var(--inset); border: 1px solid var(--border); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 13px; font-weight: 700; }
+    .meta-bar strong { color: var(--gold); }
     .input { width: 100%; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--border); background: var(--inset); color: var(--text); font-size: 15px; outline: none; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .btn { padding: 14px 16px; border-radius: 16px; border: 1px solid rgba(255, 243, 201, 0.35); background: linear-gradient(180deg, var(--title-grad-top) 0%, var(--gold) 52%, var(--gold-deep) 100%); color: #161108; font-size: 15px; font-weight: 800; cursor: pointer; }
     .btn.ghost { background: var(--inset); color: var(--text); border-color: var(--border); }
     .status { margin: 0; font-size: 13.5px; color: var(--muted); min-height: 18px; }
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--err); }
   </style>
 </head>
 <body>
@@ -113,7 +117,13 @@
         <div class="crown" id="crownSlot"></div>
         <h1 class="title">AZO KASSE</h1>
       </div>
+      <div class="meta-bar">
+        <span>Kunde: <strong id="kasseHolder">-</strong></span>
+        <span>Stempel: <strong id="kasseStamps">- / 10</strong></span>
+        <span>Eingelöst: <strong id="kasseRedeemed">-</strong></span>
+      </div>
       <input class="input" id="cardNoInput" type="text" inputmode="numeric" maxlength="4" placeholder="Kartennummer (z. B. 0001)" />
+      <button class="btn" id="addCardBtn" type="button">Karte hinzufügen (Nr. automatisch)</button>
       <div class="row">
         <button class="btn" id="stampBtn" type="button">+1 Stempel</button>
         <button class="btn ghost" id="redeemBtn" type="button">Einlösen</button>
@@ -180,16 +190,57 @@
     applyThemeAndPalette(localStorage.getItem(THEME_KEY) || (initPal === "ivory" ? "light" : "dark"), initPal);
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    const normNo = (v) => String(v || "").replace(/\D/g, "").padStart(4, "0");
+    const normNo = (v) => { const d = String(v || "").replace(/\D/g, ""); return d ? d.padStart(4, "0") : ""; };
+    const setStatus = (msg, type = "") => { const el = document.getElementById("kasseStatus"); el.textContent = msg; el.className = `status ${type}`; };
+    function renderSummary(row) {
+      document.getElementById("kasseHolder").textContent = row?.holder_name || "-";
+      document.getElementById("kasseStamps").textContent = `${row?.stamps ?? 0} / 10`;
+      document.getElementById("kasseRedeemed").textContent = String(row?.redeemed_count ?? 0);
+    }
+
+    document.getElementById("addCardBtn").addEventListener("click", async () => {
+      setStatus("Vergabe Kartennummer…");
+      try {
+        const { data, error } = await sb.rpc("claim_or_load_card", {
+          p_tenant_slug: TENANT_SLUG, p_card_number: "", p_owner_token: "", p_force_new: true
+        });
+        if (error) throw error;
+        const row = Array.isArray(data) ? data[0] : data;
+        if (!row?.card_number) throw new Error("Keine Nummer erhalten");
+        document.getElementById("cardNoInput").value = row.card_number;
+        renderSummary(row);
+        setStatus(`Karte #${row.card_number} angelegt.`, "ok");
+      } catch (err) {
+        setStatus(err?.message || "Karte konnte nicht angelegt werden.", "err");
+      }
+    });
+
     document.getElementById("stampBtn").addEventListener("click", async () => {
       const cardNo = normNo(document.getElementById("cardNoInput").value);
-      const { error } = await sb.rpc("add_stamp_from_kasse", { p_tenant_slug: TENANT_SLUG, p_card_number: cardNo, p_delta: 1 });
-      document.getElementById("kasseStatus").textContent = error ? error.message : `Stempel für #${cardNo} gebucht.`;
+      if (!cardNo) { setStatus("Bitte zuerst eine Kartennummer eingeben oder hinzufügen.", "err"); return; }
+      try {
+        const { data, error } = await sb.rpc("add_stamp_from_kasse", { p_tenant_slug: TENANT_SLUG, p_card_number: cardNo, p_delta: 1 });
+        if (error) throw error;
+        const row = Array.isArray(data) ? data[0] : data;
+        renderSummary(row);
+        setStatus(`Stempel für #${cardNo} gebucht (${row?.stamps ?? 0}/10).`, "ok");
+      } catch (err) {
+        setStatus(err?.message || "Stempelbuchung fehlgeschlagen.", "err");
+      }
     });
+
     document.getElementById("redeemBtn").addEventListener("click", async () => {
       const cardNo = normNo(document.getElementById("cardNoInput").value);
-      const { error } = await sb.rpc("redeem_card_from_kasse", { p_tenant_slug: TENANT_SLUG, p_card_number: cardNo });
-      document.getElementById("kasseStatus").textContent = error ? error.message : `Karte #${cardNo} eingelöst.`;
+      if (!cardNo) { setStatus("Bitte zuerst eine Kartennummer eingeben.", "err"); return; }
+      try {
+        const { data, error } = await sb.rpc("redeem_card_from_kasse", { p_tenant_slug: TENANT_SLUG, p_card_number: cardNo });
+        if (error) throw error;
+        const row = Array.isArray(data) ? data[0] : data;
+        renderSummary(row);
+        setStatus(row ? `Karte #${cardNo} eingelöst.` : `Karte #${cardNo} nicht gefunden.`, row ? "ok" : "err");
+      } catch (err) {
+        setStatus(err?.message || "Einlösen fehlgeschlagen.", "err");
+      }
     });
   </script>
 </body>
