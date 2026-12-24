@@ -122,8 +122,9 @@
     }
     .live-state {
       display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 700; color: var(--ok);
+      text-align: right;
     }
-    .live-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+    .live-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--ok); box-shadow: 0 0 10px var(--ok); flex: 0 0 auto; }
     .live-state.err { color: var(--err); }
     .live-state.err .live-dot { background: var(--err); box-shadow: 0 0 10px var(--err); }
     .broadcast-card { padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
@@ -257,6 +258,7 @@
     const LAST_CARD_KEY = "azo_last_card";
     const CARD_LIVE_KEY = `azo_card_live_active_${TENANT_SLUG}`;
     const DEFAULT_BROADCAST = "VIP-Stempelkarte mit automatischer Nummernvergabe und Kassen-Synchronisation.";
+    const DEFAULT_SLOGAN_FALLBACK = "DeinLaden-Slogan";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
@@ -448,11 +450,21 @@
         if (row.out_offer_text) document.getElementById("offerText").textContent = row.out_offer_text;
         const msg = (row.out_broadcast_text || "").trim() || DEFAULT_BROADCAST;
         document.getElementById("broadcastTrack").textContent = `${msg}   •   ${msg}`;
-        const label = String(row.out_live_label || "").trim();
-        if (label) {
-          configuredLiveLabel = label;
-          if (currentCard) setConnected(true, configuredLiveLabel);
+
+        const slogan = String(row.out_slogan || "").trim();
+        const label = (slogan && slogan !== DEFAULT_SLOGAN_FALLBACK)
+          ? slogan
+          : (String(row.out_live_label || "").trim() || DEFAULT_LIVE_LABEL);
+        configuredLiveLabel = label;
+
+        const liveEl = document.getElementById("liveState");
+        if (liveEl && !liveEl.classList.contains("err")) {
+          const currentText = (liveEl.textContent || "").trim();
+          if (currentText !== "Neue Karte nötig") {
+            setConnected(true, configuredLiveLabel);
+          }
         }
+
         if (typeof row.out_card_live_active === "boolean") {
           cardLiveActive = row.out_card_live_active;
           localStorage.setItem(CARD_LIVE_KEY, cardLiveActive ? "1" : "0");
