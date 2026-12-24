@@ -17,4 +17,282 @@
     html[data-color="royal"]{--bg:#0d061b;--surface:#1d1038;--surface-2:#301a5c;--inset:rgba(13,6,27,.84);--text:#faf5ff;--muted:#d2c1eb;--gold:#d8b4fe;--gold-deep:#6d28d9;--pill-bg:rgba(25,14,48,.92)}
     html[data-color="burgundy"]{--bg:#17040a;--surface:#330b18;--surface-2:#541328;--inset:rgba(23,4,10,.84);--text:#fff4f7;--muted:#e3bcc7;--gold:#f3b3c4;--gold-deep:#9f1239;--pill-bg:rgba(44,9,21,.92)}
     *,*::before,*::after{box-sizing:border-box}
-    html,body{margin:0;padding:0;min-height:100dvh;overflow-x:
+    html,body{margin:0;padding:0;min-height:100dvh;overflow-x:clip}
+    body{background:radial-gradient(ellipse 95% 38% at 50% -4%,var(--gold-glow),transparent 68%),var(--bg);color:var(--text);font-family:"Inter",system-ui,sans-serif;display:flex;justify-content:center;padding:18px 14px 52px}
+    .app{width:100%;max-width:500px;display:flex;flex-direction:column;gap:15px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative}
+    .topbar-left,.topbar-right{display:flex;align-items:center;gap:8px;position:relative}
+    .pill{display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:999px;border:1px solid var(--border);background:var(--pill-bg);color:var(--text);font-size:13.5px;font-weight:700;text-decoration:none;cursor:pointer}
+    .icon-btn{width:44px;height:44px;padding:0;position:relative}.icon-btn svg{width:19px;height:19px}
+    .theme-ring{position:absolute;right:5px;bottom:5px;width:9px;height:9px;border-radius:999px;background:var(--gold);border:2px solid var(--surface)}
+    .color-menu{position:absolute;top:52px;right:0;width:220px;padding:8px;border-radius:18px;border:1px solid var(--border);background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px;z-index:40}
+    .color-menu-title{padding:4px 10px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+    .color-menu-sep{height:1px;background:var(--border);margin:4px 0;opacity:.5}
+    .color-menu-item{width:100%;display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:12px;border:0;background:transparent;color:var(--text);font-size:13px;font-weight:700;cursor:pointer}
+    .color-menu-item:hover,.color-menu-item.active{background:var(--inset);color:var(--gold)}
+    .color-dot{width:13px;height:13px;border-radius:999px;border:1px solid rgba(255,255,255,.35)}
+    .hidden{display:none!important}
+    .panel{background:linear-gradient(165deg,var(--surface-2),var(--surface) 65%,var(--bg) 160%);border:1px solid var(--border);border-radius:30px;padding:20px 18px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}
+    .head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .crown{width:42px;height:28px}
+    h1{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+    h2{margin:0;font-size:18px;font-weight:800;color:var(--gold)}
+    .input{flex:1;min-width:0;padding:13px 15px;border-radius:16px;border:1px solid var(--border);background:var(--inset);color:var(--text);font-size:14.5px;outline:none}
+    .btn{padding:14px 16px;border-radius:16px;border:1px solid rgba(255,248,224,.42);background:linear-gradient(180deg,#fff6d6 0%,var(--gold) 54%,var(--gold-deep) 115%);color:#161108;font-size:15px;font-weight:800;cursor:pointer}
+    .btn-ghost{padding:11px 14px;border-radius:14px;border:1px solid var(--border);background:var(--inset);color:var(--text);font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+    .btn-ghost.active{border-color:var(--gold);color:var(--gold)}
+    .btn-danger{width:100%;padding:13px;border-radius:16px;border:1px solid rgba(248,113,113,.45);background:rgba(127,29,29,.35);color:#fecaca;font-size:14.5px;font-weight:800;cursor:pointer}
+    .row{display:flex;gap:8px;align-items:center}
+    .list{display:flex;flex-direction:column;gap:8px;max-height:290px;overflow:auto}
+    .item{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;border:1px solid var(--border);background:var(--inset);color:var(--text);cursor:pointer;text-align:left}
+    .item.selected{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+    .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .status{margin:0;font-size:13px;color:var(--muted);min-height:18px}.status.ok{color:var(--ok)}.status.err{color:var(--err)}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px;z-index:100}
+    .modal-card{width:100%;max-width:380px;background:linear-gradient(165deg,var(--surface-2),var(--surface));border:1px solid var(--border);border-radius:26px;padding:22px 20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:16px;text-align:center}
+    .modal-title{margin:0;font-size:18px;font-weight:800;color:var(--gold)}
+    .modal-text{margin:0;font-size:15px;line-height:1.45;color:var(--text)}
+    .modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="topbar">
+      <div class="topbar-left">
+        <a class="pill" href="./index.html?v=88">← Start</a>
+        <a class="pill" href="./studio.html?v=88">Studio</a>
+      </div>
+      <div class="topbar-right">
+        <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Farb- & Theme-Menü" aria-expanded="false"></button>
+        <div class="color-menu hidden" id="colorMenu" role="menu">
+          <div class="color-menu-title">Modus</div>
+          <button class="color-menu-item" type="button" data-theme-choice="dark"><span>Dunkel</span><span class="color-dot" style="background:#171511"></span></button>
+          <button class="color-menu-item" type="button" data-theme-choice="light"><span>Hell / Ivory</span><span class="color-dot" style="background:#f5efe2"></span></button>
+          <div class="color-menu-sep"></div>
+          <div class="color-menu-title">Farbwelt (6 Welten)</div>
+          <button class="color-menu-item" type="button" data-color-choice="obsidian"><span>Obsidian</span><span class="color-dot" style="background:#e5be62"></span></button>
+          <button class="color-menu-item" type="button" data-color-choice="ivory"><span>Ivory</span><span class="color-dot" style="background:#efe3cb"></span></button>
+          <button class="color-menu-item" type="button" data-color-choice="emerald"><span>Emerald</span><span class="color-dot" style="background:#7ee3b8"></span></button>
+          <button class="color-menu-item" type="button" data-color-choice="sapphire"><span>Sapphire</span><span class="color-dot" style="background:#8ec5ff"></span></button>
+          <button class="color-menu-item" type="button" data-color-choice="royal"><span>Royal</span><span class="color-dot" style="background:#d8b4fe"></span></button>
+          <button class="color-menu-item" type="button" data-color-choice="burgundy"><span>Burgundy</span><span class="color-dot" style="background:#f3b3c4"></span></button>
+        </div>
+      </div>
+    </div>
+
+    <section class="panel" id="loginPanel">
+      <div class="head" style="justify-content:center">
+        <svg class="crown" viewBox="0 0 72 48" fill="none" aria-hidden="true">
+          <defs><linearGradient id="crownKasseLogin" x1="36" y1="2" x2="36" y2="44" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff7d6"/><stop offset="48%" stop-color="#e5be62"/><stop offset="100%" stop-color="#7a530d"/></linearGradient></defs>
+          <g fill="url(#crownKasseLogin)"><path d="M9 34 6 14l11 9 8-15 11 13 11-13 8 15 11-9-3 20H9Z"/><circle cx="6" cy="11.5" r="3.1"/><circle cx="25" cy="6.2" r="3.3"/><circle cx="36" cy="4.2" r="3.6"/><circle cx="47" cy="6.2" r="3.3"/><circle cx="66" cy="11.5" r="3.1"/><rect x="10" y="36" width="52" height="4.5" rx="2.2"/></g>
+        </svg>
+        <h1>AZO KASSE</h1>
+      </div>
+      <input class="input" id="emailInput" type="email" autocomplete="email" placeholder="E-Mail (Kasse)" />
+      <input class="input" id="passwordInput" type="password" autocomplete="current-password" placeholder="Passwort" />
+      <button class="btn" id="loginBtn" type="button">Einloggen</button>
+      <p class="status" id="loginStatus"></p>
+    </section>
+
+    <section class="panel hidden" id="bookingPanel">
+      <div class="head">
+        <h2>Buchung</h2>
+        <button class="btn-ghost" id="logoutBtn" type="button">Logout</button>
+      </div>
+      <div class="row">
+        <input class="input" id="cardNumberInput" type="text" inputmode="numeric" maxlength="4" placeholder="Kartennummer (z. B. 0001)" />
+        <button class="btn-ghost" id="takeBtn" type="button">Übernehmen</button>
+      </div>
+      <div class="actions">
+        <button class="btn" id="add1Btn" type="button">+1 Stempel</button>
+        <button class="btn-ghost" id="sub1Btn" type="button">-1 Stempel</button>
+        <button class="btn-ghost" id="redeemBtn" type="button">Prämie einlösen</button>
+      </div>
+      <button class="btn-danger" id="deleteCardBtn" type="button">Karte löschen</button>
+      <p class="status" id="bookingStatus"></p>
+    </section>
+
+    <section class="panel hidden" id="overviewPanel">
+      <div class="head">
+        <h2 id="overviewTitle">Kartenübersicht (0)</h2>
+        <button class="btn-ghost" id="reloadBtn" type="button">↻ Laden</button>
+      </div>
+      <div class="row">
+        <input class="input" id="filterInput" type="text" placeholder="Nr. oder Name suchen..." />
+        <button class="btn-ghost" id="oldOnlyBtn" type="button">Nur 14+ Tage</button>
+      </div>
+      <div class="list" id="cardsList"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <h3 class="modal-title" id="confirmTitle">Bestätigung</h3>
+      <p class="modal-text" id="confirmMessage">Möchtest du diese Aktion ausführen?</p>
+      <div class="modal-actions">
+        <button class="btn-ghost" id="confirmNoBtn" type="button">Nein</button>
+        <button class="btn" id="confirmYesBtn" type="button">Ja</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
+    const TENANT_SLUG = "pilot-01", COLORS = ["obsidian","ivory","emerald","sapphire","royal","burgundy"];
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg><span class="theme-ring"></span>`;
+    const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg><span class="theme-ring"></span>`;
+    const themeBtn = document.getElementById("themeBtn"), colorMenu = document.getElementById("colorMenu");
+    function closeMenu(){ colorMenu.classList.add("hidden"); themeBtn.setAttribute("aria-expanded","false"); }
+    function applyAppearance(theme, color, persist=true){
+      const c=COLORS.includes(color)?color:"obsidian", t=c==="ivory"?"light":(theme==="light"?"light":"dark");
+      document.documentElement.setAttribute("data-theme",t); document.documentElement.setAttribute("data-color",c);
+      if(persist){localStorage.setItem("azo_theme",t);localStorage.setItem("azo_color",c);}
+      themeBtn.innerHTML=t==="dark"?ICON_SUN:ICON_MOON;
+      document.querySelectorAll("[data-theme-choice]").forEach(b=>b.classList.toggle("active",b.dataset.themeChoice===t));
+      document.querySelectorAll("[data-color-choice]").forEach(b=>b.classList.toggle("active",b.dataset.colorChoice===c));
+      closeMenu();
+    }
+    applyAppearance(localStorage.getItem("azo_theme")||"dark", localStorage.getItem("azo_color")||"obsidian", false);
+    themeBtn.addEventListener("click",e=>{e.stopPropagation();const o=colorMenu.classList.contains("hidden");colorMenu.classList.toggle("hidden",!o);themeBtn.setAttribute("aria-expanded",String(o));});
+    document.querySelectorAll("[data-theme-choice]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();applyAppearance(b.dataset.themeChoice,localStorage.getItem("azo_color")||"obsidian");}));
+    document.querySelectorAll("[data-color-choice]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const c=b.dataset.colorChoice;applyAppearance(c==="ivory"?"light":(localStorage.getItem("azo_theme")||"dark"),c);}));
+    document.addEventListener("click",e=>{if(!e.target.closest(".topbar-right"))closeMenu();});
+
+    let confirmResolver = null;
+    const confirmModal = document.getElementById("confirmModal");
+    const confirmYesBtn = document.getElementById("confirmYesBtn");
+    const confirmNoBtn = document.getElementById("confirmNoBtn");
+    function askYesNo(message, title = "Bestätigung"){
+      if (confirmResolver) confirmResolver(false);
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = message;
+      confirmModal.classList.remove("hidden");
+      return new Promise(resolve => { confirmResolver = resolve; });
+    }
+    function closeConfirm(answer){
+      confirmModal.classList.add("hidden");
+      const r = confirmResolver; confirmResolver = null;
+      if (r) r(answer);
+    }
+    confirmYesBtn.addEventListener("click", () => closeConfirm(true));
+    confirmNoBtn.addEventListener("click", () => closeConfirm(false));
+    confirmModal.addEventListener("click", e => { if (e.target === confirmModal) closeConfirm(false); });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        if (!confirmModal.classList.contains("hidden")) { closeConfirm(false); return; }
+        closeMenu();
+      }
+    });
+
+    let tenantId=null, staffEmail="", allCards=[], selectedCard=null, only14Plus=false;
+    function setLoginStatus(m,t=""){const e=document.getElementById("loginStatus");e.textContent=m;e.className=`status ${t}`;}
+    function setBookingStatus(m,t=""){const e=document.getElementById("bookingStatus");e.textContent=m;e.className=`status ${t}`;}
+
+    function renderCardsList(){
+      const q = document.getElementById("filterInput").value.trim().toLowerCase();
+      const cutoff = Date.now() - 14*24*3600*1000;
+      const rows = allCards.filter(c=>{
+        const matchQ = !q || c.card_number.toLowerCase().includes(q) || (c.holder_name||"").toLowerCase().includes(q);
+        const matchAge = !only14Plus || new Date(c.last_stamp_at||c.created_at).getTime() <= cutoff;
+        return matchQ && matchAge;
+      });
+      document.getElementById("overviewTitle").textContent = `Kartenübersicht (${rows.length})`;
+      const box = document.getElementById("cardsList");
+      box.innerHTML = "";
+      rows.forEach(c=>{
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `item ${selectedCard?.card_number===c.card_number?"selected":""}`;
+        btn.innerHTML = `<div><strong>#${c.card_number}</strong> · ${c.holder_name||"Ohne Name"}<br><small style="color:var(--muted)">Stempel: ${c.stamps}/10 · Eingelöst: ${c.redeemed_count}</small></div><span style="color:var(--ok);font-weight:700">Aktiv</span>`;
+        btn.addEventListener("click",()=>{
+          selectedCard = c;
+          document.getElementById("cardNumberInput").value = c.card_number;
+          renderCardsList();
+          setBookingStatus(`Karte #${c.card_number} übernommen.`, "ok");
+        });
+        box.appendChild(btn);
+      });
+    }
+
+    async function loadCards(){
+      if(!tenantId)return;
+      const {data,error}=await sb.from("cards").select("*").eq("tenant_id",tenantId).order("card_number",{ascending:true});
+      if(error){setBookingStatus(error.message,"err");return;}
+      allCards = data || [];
+      renderCardsList();
+    }
+
+    async function checkSession(){
+      const {data:{session}}=await sb.auth.getSession();
+      if(!session?.user){
+        document.getElementById("loginPanel").classList.remove("hidden");
+        document.getElementById("bookingPanel").classList.add("hidden");
+        document.getElementById("overviewPanel").classList.add("hidden");
+        return;
+      }
+      const {data:ok,error}=await sb.rpc("verify_tenant_staff_access",{p_tenant_slug:TENANT_SLUG});
+      if(error||!ok){setLoginStatus("Kein Kassen-Zugriff für diesen Account.","err");return;}
+      const {data:t}=await sb.from("tenants").select("id").eq("slug",TENANT_SLUG).single();
+      tenantId=t?.id||null; staffEmail=session.user.email||"Mitarbeiter";
+      document.getElementById("loginPanel").classList.add("hidden");
+      document.getElementById("bookingPanel").classList.remove("hidden");
+      document.getElementById("overviewPanel").classList.remove("hidden");
+      await loadCards();
+    }
+
+    document.getElementById("loginBtn").addEventListener("click",async()=>{
+      const email=document.getElementById("emailInput").value.trim(),password=document.getElementById("passwordInput").value;
+      if(!email||!password){setLoginStatus("Bitte E-Mail und Passwort eingeben.","err");return;}
+      const {error}=await sb.auth.signInWithPassword({email,password});
+      if(error){setLoginStatus(error.message,"err");return;}
+      await checkSession();
+    });
+    document.getElementById("logoutBtn").addEventListener("click",async()=>{await sb.auth.signOut();selectedCard=null;await checkSession();});
+    document.getElementById("reloadBtn").addEventListener("click",loadCards);
+    document.getElementById("filterInput").addEventListener("input",renderCardsList);
+    document.getElementById("oldOnlyBtn").addEventListener("click",e=>{only14Plus=!only14Plus;e.currentTarget.classList.toggle("active",only14Plus);renderCardsList();});
+    document.getElementById("takeBtn").addEventListener("click",()=>{
+      const raw=document.getElementById("cardNumberInput").value.replace(/\D/g,"");
+      if(!raw){setBookingStatus("Bitte Kartennummer eingeben.","err");return;}
+      const num=raw.padStart(4,"0");
+      const found=allCards.find(c=>c.card_number===num);
+      if(!found){setBookingStatus(`Karte #${num} nicht gefunden.`,"err");return;}
+      selectedCard=found; renderCardsList(); setBookingStatus(`Karte #${found.card_number} übernommen.`,"ok");
+    });
+
+    async function mutateCard(stamps,redeemed,action,delta){
+      if(!selectedCard){setBookingStatus("Bitte zuerst eine Karte übernehmen.","err");return;}
+      const ok = await askYesNo(`${action} für Karte #${selectedCard.card_number} ausführen?`, action);
+      if(!ok) return;
+      const {data,error}=await sb.from("cards").update({stamps:Math.max(0,Math.min(10,stamps)),redeemed_count:redeemed,last_stamp_at:new Date().toISOString()}).eq("tenant_id",tenantId).eq("card_number",selectedCard.card_number).select().single();
+      if(error){setBookingStatus(error.message,"err");return;}
+      selectedCard=data;
+      await sb.rpc("log_audit_entry",{p_tenant_slug:TENANT_SLUG,p_card_number:data.card_number,p_action:action,p_delta:delta,p_source:staffEmail,p_details:`Stand: ${data.stamps}/10`});
+      await loadCards();
+      setBookingStatus(`${action} für #${data.card_number} gebucht.`,"ok");
+    }
+    document.getElementById("add1Btn").addEventListener("click",()=>selectedCard&&mutateCard(selectedCard.stamps+1,selectedCard.redeemed_count,"+1 Stempel",1));
+    document.getElementById("sub1Btn").addEventListener("click",()=>selectedCard&&mutateCard(selectedCard.stamps-1,selectedCard.redeemed_count,"-1 Stempel",-1));
+    document.getElementById("redeemBtn").addEventListener("click",()=>{
+      if(!selectedCard)return;
+      if(selectedCard.stamps<10){setBookingStatus("10 Stempel für Prämie erforderlich.","err");return;}
+      mutateCard(0,selectedCard.redeemed_count+1,"Prämie eingelöst",-10);
+    });
+    document.getElementById("deleteCardBtn").addEventListener("click",async()=>{
+      if(!selectedCard)return;
+      const num=selectedCard.card_number;
+      const ok = await askYesNo(`Karte #${num} wirklich endgültig löschen?`, "Karte löschen");
+      if(!ok) return;
+      const {error}=await sb.from("cards").delete().eq("tenant_id",tenantId).eq("card_number",num);
+      if(error){setBookingStatus(error.message,"err");return;}
+      await sb.rpc("log_audit_entry",{p_tenant_slug:TENANT_SLUG,p_card_number:num,p_action:"Karte gelöscht",p_delta:0,p_source:staffEmail,p_details:"Kasse"});
+      selectedCard=null; document.getElementById("cardNumberInput").value="";
+      await loadCards();
+      setBookingStatus(`Karte #${num} gelöscht.`,"ok");
+    });
+    checkSession();
+  </script>
+</body>
+</html>
