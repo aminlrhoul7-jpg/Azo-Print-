@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-theme="dark">
+<html lang="de" data-theme="dark" data-palette="obsidian">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
@@ -10,391 +10,187 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #070604; --surface: #12141c; --surface-2: #191d28; --inset: rgba(8, 10, 15, 0.76);
+      --bg: #070604; --surface: #131210; --surface-2: #22201b; --inset: rgba(11, 10, 8, 0.78);
       --text: #f7f3e8; --muted: #b8b09f; --gold: #e5be62; --gold-deep: #855e12;
-      --gold-glow: rgba(229, 190, 98, 0.16); --border: rgba(229, 190, 98, 0.34);
+      --gold-glow: rgba(229, 190, 98, 0.16); --border: rgba(229, 190, 98, 0.30);
       --pill-bg: rgba(18, 17, 15, 0.92); --ok: #34d399; --err: #f87171;
-      --danger-bg: rgba(92, 24, 34, 0.36); --danger-border: rgba(248, 113, 113, 0.42);
-      --redeem-locked-bg: rgba(127, 29, 29, 0.42); --redeem-locked-border: rgba(248, 113, 113, 0.65); --redeem-locked-text: #fecaca;
-      --redeem-ready-bg: linear-gradient(180deg, #6ee7b7 0%, #10b981 55%, #047857 100%); --redeem-ready-border: rgba(167, 243, 208, 0.6); --redeem-ready-text: #062319;
       --shadow: 0 24px 60px rgba(0, 0, 0, 0.68);
+      --title-grad-top: #fff5cf; --title-grad-bot: var(--gold-deep);
     }
     html[data-theme="light"] {
       --bg: #efe9dc; --surface: #fffdf8; --surface-2: #f6efe0; --inset: #ebe2ce;
       --text: #17130d; --muted: #5a4f3f; --gold: #9a7016; --gold-deep: #664608;
       --gold-glow: rgba(154, 112, 22, 0.14); --border: rgba(122, 88, 18, 0.34);
       --pill-bg: rgba(255, 253, 248, 0.94); --ok: #0f766e; --err: #b91c1c;
-      --danger-bg: rgba(254, 226, 226, 0.85); --danger-border: rgba(185, 28, 28, 0.4);
-      --redeem-locked-bg: rgba(254, 202, 202, 0.92); --redeem-locked-border: rgba(185, 28, 28, 0.65); --redeem-locked-text: #7f1d1d;
-      --redeem-ready-bg: linear-gradient(180deg, #34d399 0%, #059669 60%, #065f46 100%); --redeem-ready-border: rgba(16, 185, 129, 0.65); --redeem-ready-text: #ffffff;
       --shadow: 0 18px 42px rgba(24, 18, 8, 0.12);
+      --title-grad-top: #b8871d; --title-grad-bot: #6d4b09;
+    }
+    html[data-palette="ivory"] {
+      --bg: #efe9dc; --surface: #fffdf8; --surface-2: #f6efe0; --inset: #ebe2ce;
+      --text: #1a140c; --muted: #5c4d37; --gold: #8c6112; --gold-deep: #664608;
+      --gold-glow: rgba(140, 97, 18, 0.15); --border: rgba(140, 97, 18, 0.36);
+      --pill-bg: rgba(255, 253, 248, 0.95); --shadow: 0 18px 42px rgba(24, 18, 8, 0.12);
+      --title-grad-top: #b8871d; --title-grad-bot: #664608;
+    }
+    html[data-palette="emerald"][data-theme="dark"] {
+      --bg: #051611; --surface: #0b2920; --surface-2: #123b2f; --inset: rgba(5, 22, 17, 0.82);
+      --text: #f1fbf6; --muted: #b7dfd0; --gold: #7ee3b8; --gold-deep: #247a58;
+      --gold-glow: rgba(126, 227, 184, 0.16); --border: rgba(126, 227, 184, 0.34);
+      --pill-bg: rgba(8, 32, 25, 0.92); --title-grad-top: #d8fff0; --title-grad-bot: #2b8a64;
+    }
+    html[data-palette="sapphire"][data-theme="dark"] {
+      --bg: #060e1d; --surface: #0e1e3a; --surface-2: #152b52; --inset: rgba(6, 14, 29, 0.82);
+      --text: #f2f7ff; --muted: #b7cee9; --gold: #8ec5ff; --gold-deep: #285d9e;
+      --gold-glow: rgba(142, 197, 255, 0.16); --border: rgba(142, 197, 255, 0.34);
+      --pill-bg: rgba(10, 22, 44, 0.92); --title-grad-top: #e3f1ff; --title-grad-bot: #2e6ab5;
+    }
+    html[data-palette="royal"][data-theme="dark"] {
+      --bg: #0e061c; --surface: #1d1034; --surface-2: #2c174d; --inset: rgba(14, 6, 28, 0.82);
+      --text: #faf5ff; --muted: #d4c3eb; --gold: #d8b4fe; --gold-deep: #6b38a8;
+      --gold-glow: rgba(216, 180, 254, 0.16); --border: rgba(216, 180, 254, 0.34);
+      --pill-bg: rgba(24, 12, 43, 0.92); --title-grad-top: #f5eaff; --title-grad-bot: #7b45bd;
+    }
+    html[data-palette="burgundy"][data-theme="dark"] {
+      --bg: #17040a; --surface: #310b16; --surface-2: #4a1222; --inset: rgba(23, 4, 10, 0.82);
+      --text: #fff5f7; --muted: #e2bcc6; --gold: #f3b3c4; --gold-deep: #942b49;
+      --gold-glow: rgba(243, 179, 196, 0.16); --border: rgba(243, 179, 196, 0.34);
+      --pill-bg: rgba(38, 8, 17, 0.92); --title-grad-top: #ffe4eb; --title-grad-bot: #a63556;
     }
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; min-height: 100dvh; overflow-x: clip; }
     body {
       background: radial-gradient(ellipse 85% 32% at 50% 0%, var(--gold-glow), transparent 65%), var(--bg);
       color: var(--text); font-family: "Inter", system-ui, -apple-system, sans-serif;
-      display: flex; justify-content: center; padding: 18px 14px 52px; -webkit-font-smoothing: antialiased;
+      display: flex; justify-content: center; padding: 20px 14px 52px;
     }
     .app { width: 100%; max-width: 470px; display: flex; flex-direction: column; gap: 16px; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .topbar-left { display: flex; align-items: center; gap: 8px; }
-    .pill {
-      display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--pill-bg); color: var(--text); font-size: 13.5px; font-weight: 700; text-decoration: none; cursor: pointer;
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; position: relative; }
+    .nav-group, .actions-group { display: flex; align-items: center; gap: 6px; }
+    .pill { padding: 9px 13px; border-radius: 999px; border: 1px solid var(--border); background: var(--pill-bg); color: var(--text); font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; }
+    .icon-btn { width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+    .icon-btn svg { width: 18px; height: 18px; }
+    .palette-popover {
+      position: absolute; top: 46px; right: 0; z-index: 40;
+      width: 214px; padding: 8px; border-radius: 18px;
+      border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow);
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px;
     }
-    .icon-btn { width: 42px; height: 42px; padding: 0; }
-    .icon-btn svg { width: 19px; height: 19px; }
-    .pill.active { border-color: var(--gold); background: linear-gradient(180deg, rgba(229,190,98,0.22), rgba(133,94,18,0.16)); }
-    .panel {
-      position: relative; background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
-      border: 1px solid var(--border); border-radius: 30px; padding: 22px 18px;
-      display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow);
+    .palette-item {
+      display: flex; align-items: center; gap: 7px; padding: 7px 8px; border-radius: 11px;
+      border: 1px solid transparent; background: transparent; color: var(--text);
+      font-size: 12px; font-weight: 600; cursor: pointer; text-align: left;
     }
-    .panel::before {
-      content: ""; position: absolute; inset: 6px; border-radius: 24px;
-      border: 1px solid rgba(229, 190, 98, 0.14); pointer-events: none;
-    }
-    .panel > * { position: relative; }
-    .head-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .brand {
-      margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 28px; font-weight: 700;
-      text-transform: uppercase; background: linear-gradient(180deg, #fff5cf 0%, var(--gold) 58%, var(--gold-deep) 100%);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
-    .h2 { margin: 0; font-size: 19px; font-weight: 700; }
-    .row { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .input {
-      flex: 1; min-width: 0; padding: 14px 16px; border-radius: 16px;
-      border: 1px solid rgba(229, 190, 98, 0.24); background: var(--inset); color: var(--text); font-size: 15px; outline: none;
-    }
-    .btn {
-      padding: 15px 14px; border-radius: 16px; border: 1px solid rgba(255, 243, 201, 0.35);
-      background: linear-gradient(180deg, #fff3c9 0%, #e5be62 52%, #9d7116 100%);
-      color: #161108; font-size: 15px; font-weight: 800; cursor: pointer; text-align: center;
-    }
-    .btn.ghost { background: var(--inset); color: var(--text); border: 1px solid rgba(229, 190, 98, 0.24); font-weight: 600; }
-    .btn.compact { padding: 0 18px; white-space: nowrap; }
-    .btn.danger { width: 100%; background: var(--danger-bg); color: var(--err); border: 1px solid var(--danger-border); font-weight: 700; }
-    .btn.redeem-locked {
-      background: var(--redeem-locked-bg); color: var(--redeem-locked-text);
-      border: 1px solid var(--redeem-locked-border); font-weight: 700; opacity: 0.92; cursor: not-allowed;
-    }
-    .btn.redeem-ready {
-      background: var(--redeem-ready-bg); color: var(--redeem-ready-text);
-      border: 1px solid var(--redeem-ready-border); font-weight: 800; cursor: pointer;
-      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
-    }
-    .card-list { display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; padding-right: 4px; }
-    .card-item {
-      width: 100%; text-align: left; padding: 14px 16px; border-radius: 18px;
-      border: 1px solid rgba(229, 190, 98, 0.20); background: var(--inset); color: var(--text);
-      display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer;
-    }
-    .card-item.active { border-color: var(--gold); }
-    .card-meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
-    .badge-ok { color: var(--ok); font-size: 13px; font-weight: 700; white-space: nowrap; }
-    .badge-warn { color: var(--gold); font-size: 12px; font-weight: 700; white-space: nowrap; }
-    .hint { margin: 0; font-size: 13px; color: var(--muted); }
+    .palette-item:hover, .palette-item.active { background: var(--inset); border-color: var(--border); color: var(--gold); }
+    .palette-dot { width: 12px; height: 12px; border-radius: 999px; flex: 0 0 auto; border: 1px solid rgba(255,255,255,0.28); }
+    .card { background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%); border: 1px solid var(--border); border-radius: 30px; padding: 24px 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow); }
+    .head { display: flex; align-items: center; gap: 10px; }
+    .crown { width: 52px; height: 34px; color: var(--gold); }
+    .title { margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 28px; font-weight: 700; text-transform: uppercase; background: linear-gradient(180deg, var(--title-grad-top) 0%, var(--gold) 58%, var(--title-grad-bot) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .input { width: 100%; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--border); background: var(--inset); color: var(--text); font-size: 15px; outline: none; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn { padding: 14px 16px; border-radius: 16px; border: 1px solid rgba(255, 243, 201, 0.35); background: linear-gradient(180deg, var(--title-grad-top) 0%, var(--gold) 52%, var(--gold-deep) 100%); color: #161108; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .btn.ghost { background: var(--inset); color: var(--text); border-color: var(--border); }
     .status { margin: 0; font-size: 13.5px; color: var(--muted); min-height: 18px; }
-    .status.ok { color: var(--ok); }
-    .status.err { color: var(--err); }
-    .hidden { display: none !important; }
-
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
-      display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 50;
-    }
-    .modal-card {
-      width: 100%; max-width: 390px; background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
-      border: 1px solid var(--border); border-radius: 26px; padding: 22px 20px;
-      display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow);
-    }
-    .modal-title { margin: 0; font-size: 19px; font-weight: 800; }
-    .modal-text { margin: 0; font-size: 14.5px; color: var(--muted); line-height: 1.45; }
-    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   </style>
 </head>
 <body>
   <main class="app">
     <div class="topbar">
-      <div class="topbar-left">
-        <a class="pill" href="./index.html?v=73">← Start</a>
-        <a class="pill" href="./studio.html?v=73">Studio</a>
+      <div class="nav-group">
+        <a class="pill" href="./index.html?v=86">← Start</a>
+        <a class="pill" href="./karte.html?v=86">Karte</a>
+        <a class="pill" href="./studio.html?v=86">Studio</a>
       </div>
-      <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
+      <div class="actions-group">
+        <button class="pill icon-btn" id="paletteBtn" type="button" aria-label="Farbwelt wählen" title="Farbwelt wählen"></button>
+        <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
+      </div>
+      <div class="palette-popover hidden" id="palettePopover"></div>
     </div>
 
-    <section class="panel" id="loginPanel">
-      <div class="head-row">
-        <h1 class="brand">AZO KASSE</h1>
-        <span class="hint">Login</span>
+    <section class="card">
+      <div class="head">
+        <div class="crown" id="crownSlot"></div>
+        <h1 class="title">AZO KASSE</h1>
       </div>
-      <form style="display:flex;flex-direction:column;gap:12px" id="loginForm">
-        <input class="input" id="emailInput" type="email" autocomplete="email" required placeholder="E-Mail (Kasse)" />
-        <input class="input" id="passwordInput" type="password" autocomplete="current-password" required placeholder="Passwort" />
-        <button class="btn" type="submit">Einloggen</button>
-      </form>
-      <p class="status" id="loginStatus"></p>
+      <input class="input" id="cardNoInput" type="text" inputmode="numeric" maxlength="4" placeholder="Kartennummer (z. B. 0001)" />
+      <div class="row">
+        <button class="btn" id="stampBtn" type="button">+1 Stempel</button>
+        <button class="btn ghost" id="redeemBtn" type="button">Einlösen</button>
+      </div>
+      <p class="status" id="kasseStatus"></p>
     </section>
-
-    <div class="hidden" id="posWorkspace" style="display:flex;flex-direction:column;gap:16px">
-      <section class="panel" id="bookingPanel">
-        <div class="head-row">
-          <h2 class="h2">Buchung</h2>
-          <button class="pill" id="logoutBtn" type="button">Logout</button>
-        </div>
-        <form class="row" id="takeoverForm">
-          <input class="input" id="cardNumberInput" type="text" inputmode="numeric" maxlength="6" placeholder="Kartennummer (z. B. 0001)" />
-          <button class="btn ghost compact" type="submit">Übernehmen</button>
-        </form>
-        <div class="grid-3">
-          <button class="btn" id="addStampBtn" type="button">+1 Stempel</button>
-          <button class="btn ghost" id="subStampBtn" type="button">-1 Stempel</button>
-          <button class="btn redeem-locked" id="redeemBtn" type="button" aria-disabled="true">Prämie<br />einlösen</button>
-        </div>
-        <button class="btn danger" id="deleteCardBtn" type="button">Karte löschen (Nummer freigeben)</button>
-        <p class="hint" id="bookingHint">Karte antippen oder Nummer eingeben.</p>
-        <p class="status" id="posStatus"></p>
-      </section>
-
-      <section class="panel" id="overviewPanel">
-        <div class="head-row">
-          <h2 class="h2" id="overviewTitle">Kartenübersicht (0)</h2>
-          <button class="pill" id="reloadBtn" type="button">↻ Laden</button>
-        </div>
-        <div class="row">
-          <button class="pill active" id="filterAllBtn" type="button">Alle Kunden</button>
-          <button class="pill" id="filter14Btn" type="button">+14 Tage inaktiv</button>
-        </div>
-        <div class="row">
-          <input class="input" id="searchInput" type="search" placeholder="Nr. oder Name suchen..." />
-        </div>
-        <div class="card-list" id="cardList"></div>
-      </section>
-    </div>
   </main>
-
-  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
-    <div class="modal-card">
-      <h3 class="modal-title" id="confirmTitle">Bestätigung</h3>
-      <p class="modal-text" id="confirmText">Möchtest du fortfahren?</p>
-      <div class="modal-actions">
-        <button class="btn ghost" id="confirmNoBtn" type="button">Nein</button>
-        <button class="btn" id="confirmYesBtn" type="button">Ja</button>
-      </div>
-    </div>
-  </div>
 
   <script>
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
     const TENANT_SLUG = "pilot-01";
-    const LAST_DELETE_KEY = `azo_last_audit_delete_${TENANT_SLUG}`;
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
+    const PALETTE_KEY = `azo_palette_${TENANT_SLUG}`;
+    const THEME_KEY = "azo_theme";
+    const PALETTES = [
+      { id: "obsidian", name: "Obsidian", dot: "linear-gradient(135deg,#1a1712,#e5be62)" },
+      { id: "ivory", name: "Ivory", dot: "linear-gradient(135deg,#fffdf8,#8c6112)" },
+      { id: "emerald", name: "Emerald", dot: "linear-gradient(135deg,#0e3b2e,#7ee3b8)" },
+      { id: "sapphire", name: "Sapphire", dot: "linear-gradient(135deg,#122b52,#8ec5ff)" },
+      { id: "royal", name: "Royal", dot: "linear-gradient(135deg,#2c174d,#d8b4fe)" },
+      { id: "burgundy", name: "Burgundy", dot: "linear-gradient(135deg,#4a1222,#f3b3c4)" }
+    ];
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
     const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>`;
+    const ICON_PALETTE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2Z"/></svg>`;
+    const CROWN_SVG = `<svg viewBox="0 0 80 52" fill="currentColor" aria-hidden="true"><path d="M12 37L6 16l13 9 9-17 12 18 12-18 9 17 13-9-6 21H12Zm0 4h56v4H12v-4Z"/><circle cx="6" cy="13" r="3"/><circle cx="28" cy="5" r="3"/><circle cx="40" cy="21" r="2.6"/><circle cx="52" cy="5" r="3"/><circle cx="74" cy="13" r="3"/></svg>`;
+
+    const paletteBtn = document.getElementById("paletteBtn");
     const themeBtn = document.getElementById("themeBtn");
-    function applyTheme(t) {
-      document.documentElement.setAttribute("data-theme", t);
-      localStorage.setItem("azo_theme", t);
-      themeBtn.innerHTML = t === "dark" ? ICON_SUN : ICON_MOON;
-    }
-    applyTheme(localStorage.getItem("azo_theme") || "dark");
-    themeBtn.addEventListener("click", () =>
-      applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark")
-    );
+    const palettePopover = document.getElementById("palettePopover");
+    paletteBtn.innerHTML = ICON_PALETTE;
+    document.getElementById("crownSlot").innerHTML = CROWN_SVG;
 
-    function askConfirm(title, text) {
-      return new Promise((resolve) => {
-        const modal = document.getElementById("confirmModal");
-        const yesBtn = document.getElementById("confirmYesBtn");
-        const noBtn = document.getElementById("confirmNoBtn");
-        document.getElementById("confirmTitle").textContent = title;
-        document.getElementById("confirmText").textContent = text;
-        modal.classList.remove("hidden");
-        const cleanup = (ans) => {
-          modal.classList.add("hidden");
-          yesBtn.removeEventListener("click", onYes);
-          noBtn.removeEventListener("click", onNo);
-          resolve(ans);
-        };
-        const onYes = () => cleanup(true);
-        const onNo = () => cleanup(false);
-        yesBtn.addEventListener("click", onYes);
-        noBtn.addEventListener("click", onNo);
-      });
+    function applyThemeAndPalette(theme, palette) {
+      const pal = PALETTES.some((p) => p.id === palette) ? palette : "obsidian";
+      const th = theme === "light" || theme === "dark" ? theme : (pal === "ivory" ? "light" : "dark");
+      document.documentElement.setAttribute("data-palette", pal);
+      document.documentElement.setAttribute("data-theme", th);
+      localStorage.setItem(PALETTE_KEY, pal);
+      localStorage.setItem(THEME_KEY, th);
+      themeBtn.innerHTML = th === "dark" ? ICON_SUN : ICON_MOON;
+      palettePopover.querySelectorAll(".palette-item").forEach((b) => b.classList.toggle("active", b.dataset.palette === pal));
     }
+    palettePopover.innerHTML = PALETTES.map((p) => `<button class="palette-item" type="button" data-palette="${p.id}"><span class="palette-dot" style="background:${p.dot}"></span><span>${p.name}</span></button>`).join("");
+    palettePopover.querySelectorAll(".palette-item").forEach((b) => b.addEventListener("click", () => {
+      const pal = b.dataset.palette;
+      const cur = localStorage.getItem(THEME_KEY) || "dark";
+      applyThemeAndPalette(pal === "ivory" ? "light" : (cur === "light" ? "dark" : cur), pal);
+      palettePopover.classList.add("hidden");
+    }));
+    paletteBtn.addEventListener("click", (e) => { e.stopPropagation(); palettePopover.classList.toggle("hidden"); });
+    document.addEventListener("click", (e) => { if (!palettePopover.contains(e.target) && e.target !== paletteBtn) palettePopover.classList.add("hidden"); });
+    themeBtn.addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme") || "dark";
+      applyThemeAndPalette(cur === "dark" ? "light" : "dark", localStorage.getItem(PALETTE_KEY) || "obsidian");
+    });
+    window.addEventListener("storage", (e) => {
+      if (e.key === PALETTE_KEY || e.key === THEME_KEY) {
+        const pal = localStorage.getItem(PALETTE_KEY) || "obsidian";
+        applyThemeAndPalette(localStorage.getItem(THEME_KEY) || (pal === "ivory" ? "light" : "dark"), pal);
+      }
+    });
+    const initPal = localStorage.getItem(PALETTE_KEY) || "obsidian";
+    applyThemeAndPalette(localStorage.getItem(THEME_KEY) || (initPal === "ivory" ? "light" : "dark"), initPal);
 
-    let tenantId = null, allCards = [], activeCard = null, only14Days = false, currentActor = "Kasse";
-    const normNo = (v) => { const d = String(v || "").replace(/\D/g, ""); return d ? d.padStart(4, "0") : ""; };
-    const displayHolder = (v) => {
-      const s = String(v || "").trim();
-      return (!s || s.toLowerCase() === "vip-gast") ? "Kunde" : s;
-    };
-    function formatStampTimestamp(date = new Date()) {
-      const pad = (n) => String(n).padStart(2, "0");
-      return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
-    }
-    function syncRedeemButton() {
-      const btn = document.getElementById("redeemBtn");
-      const stamps = Number(activeCard?.stamps || 0);
-      const ready = Boolean(activeCard) && stamps >= 10;
-      btn.classList.toggle("redeem-ready", ready);
-      btn.classList.toggle("redeem-locked", !ready);
-      btn.setAttribute("aria-disabled", String(!ready));
-      btn.title = ready ? "Prämie jetzt einlösen (10/10 erreicht)" : `Erst bei 10/10 Stempeln freigeschaltet (aktuell ${stamps}/10)`;
-    }
-    function setMsg(id, msg, type = "") { const el = document.getElementById(id); el.textContent = msg; el.className = `status ${type}`; }
-    async function ensureTenant() {
-      if (tenantId) return tenantId;
-      const { data, error } = await sb.from("tenants").select("id").eq("slug", TENANT_SLUG).single();
-      if (error) throw error;
-      tenantId = data.id;
-      return tenantId;
-    }
-    function isOlderThan14Days(c) {
-      const ts = c.last_stamp_at || c.created_at;
-      return ts ? (Date.now() - new Date(ts).getTime()) >= 14 * 86400000 : false;
-    }
-    function syncFilterButtons() {
-      document.getElementById("filterAllBtn").classList.toggle("active", !only14Days);
-      document.getElementById("filter14Btn").classList.toggle("active", only14Days);
-    }
-    function selectCard(card, syncInput = true) {
-      activeCard = card || null;
-      if (syncInput && card) document.getElementById("cardNumberInput").value = card.card_number;
-      document.getElementById("bookingHint").textContent = card
-        ? `Gewählt: #${card.card_number} · ${displayHolder(card.holder_name)} (${card.stamps}/10 · ${card.redeemed_count || 0}× eingelöst)`
-        : "Karte antippen oder Nummer eingeben.";
-      syncRedeemButton();
-      renderList();
-    }
-    function renderList() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const filtered = allCards.filter((c) => {
-        if (only14Days && !isOlderThan14Days(c)) return false;
-        if (!q) return true;
-        return String(c.card_number).toLowerCase().includes(q) || displayHolder(c.holder_name).toLowerCase().includes(q);
-      });
-      document.getElementById("overviewTitle").textContent = `Kartenübersicht (${filtered.length})`;
-      const list = document.getElementById("cardList");
-      if (!filtered.length) { list.innerHTML = `<p class="hint">Keine Karten gefunden.</p>`; return; }
-      list.innerHTML = filtered.map((c) => {
-        const active = activeCard && activeCard.id === c.id;
-        const inactive = isOlderThan14Days(c);
-        return `<button class="card-item ${active ? "active" : ""}" type="button" data-id="${c.id}">
-          <div><strong>#${c.card_number}</strong> · ${displayHolder(c.holder_name)}
-          <div class="card-meta">Stempel: ${c.stamps}/10 · Eingelöst: ${c.redeemed_count || 0}</div></div>
-          <span class="${inactive ? "badge-warn" : "badge-ok"}">${inactive ? "+14 Tage" : "Aktiv"}</span></button>`;
-      }).join("");
-      list.querySelectorAll(".card-item").forEach((btn) =>
-        btn.addEventListener("click", () => { const f = allCards.find((x) => x.id === btn.dataset.id); if (f) selectCard(f, true); })
-      );
-    }
-    async function loadCards(preferredNo = "") {
-      const tid = await ensureTenant();
-      const { data, error } = await sb.from("cards").select("id, tenant_id, card_number, holder_name, stamps, redeemed_count, last_stamp_at, created_at")
-        .eq("tenant_id", tid).order("card_number", { ascending: true });
-      if (error) { setMsg("posStatus", error.message, "err"); return; }
-      allCards = data || [];
-      const targetNo = normNo(preferredNo || activeCard?.card_number || "");
-      const match = allCards.find((c) => normNo(c.card_number) === targetNo) || allCards[0] || null;
-      selectCard(match, Boolean(match));
-      setMsg("posStatus", "Übersicht aktualisiert.", "ok");
-    }
-    async function writeAudit(cardNo, action, delta, details = "") {
-      localStorage.removeItem(LAST_DELETE_KEY);
-      const stamp = formatStampTimestamp();
-      const fullDetails = `[Wer: ${currentActor}] [Bereich: Kasse] [Zeit: ${stamp}] ${details}`.trim();
-      await sb.rpc("log_audit_entry", {
-        p_tenant_slug: TENANT_SLUG,
-        p_card_number: cardNo,
-        p_action: action,
-        p_delta: delta,
-        p_source: `Kasse · ${currentActor}`,
-        p_details: fullDetails
-      });
-    }
-    async function mutateStamps(mode) {
-      if (!activeCard) { setMsg("posStatus", "Bitte zuerst eine Karte wählen.", "err"); return; }
-      const currentStamps = Number(activeCard.stamps || 0);
-      if (mode === "redeem") {
-        if (currentStamps < 10) {
-          setMsg("posStatus", `Prämie gesperrt: Karte #${activeCard.card_number} hat erst ${currentStamps}/10 Stempel.`, "err");
-          return;
-        }
-        const ok = await askConfirm("Prämie einlösen?", `Karte #${activeCard.card_number} (${displayHolder(activeCard.holder_name)}) hat 10/10 Stempel. Jetzt einlösen und auf 0 zurücksetzen?`);
-        if (!ok) return;
-      }
-      let nextStamps = currentStamps, nextRedeemed = Number(activeCard.redeemed_count || 0), action = "", delta = 0;
-      if (mode === "add") { nextStamps = Math.min(10, nextStamps + 1); action = "+1 Stempel"; delta = 1; }
-      else if (mode === "sub") { nextStamps = Math.max(0, nextStamps - 1); action = "-1 Stempel"; delta = -1; }
-      else { delta = -nextStamps; nextStamps = 0; nextRedeemed += 1; action = "Prämie eingelöst"; }
-      const { data, error } = await sb.from("cards").update({ stamps: nextStamps, redeemed_count: nextRedeemed, last_stamp_at: new Date().toISOString() })
-        .eq("id", activeCard.id).select("id, tenant_id, card_number, holder_name, stamps, redeemed_count, last_stamp_at, created_at").single();
-      if (error) { setMsg("posStatus", error.message, "err"); return; }
-      await writeAudit(data.card_number, action, delta, `${displayHolder(data.holder_name)} · ${data.stamps}/10`);
-      await loadCards(data.card_number);
-      setMsg("posStatus", mode === "redeem"
-        ? `Prämie eingelöst gespeichert. Nummer #${data.card_number} bleibt erhalten · Gesamt eingelöst: ${data.redeemed_count || 0}`
-        : `${action} gespeichert.`, "ok");
-    }
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = document.getElementById("emailInput").value.trim();
-      const { error } = await sb.auth.signInWithPassword({
-        email,
-        password: document.getElementById("passwordInput").value
-      });
-      if (error) { setMsg("loginStatus", error.message, "err"); return; }
-      currentActor = email || "Kasse";
-      await syncAuth();
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const normNo = (v) => String(v || "").replace(/\D/g, "").padStart(4, "0");
+    document.getElementById("stampBtn").addEventListener("click", async () => {
+      const cardNo = normNo(document.getElementById("cardNoInput").value);
+      const { error } = await sb.rpc("add_stamp_from_kasse", { p_tenant_slug: TENANT_SLUG, p_card_number: cardNo, p_delta: 1 });
+      document.getElementById("kasseStatus").textContent = error ? error.message : `Stempel für #${cardNo} gebucht.`;
     });
-    document.getElementById("logoutBtn").addEventListener("click", async () => { await sb.auth.signOut(); activeCard = null; currentActor = "Kasse"; await syncAuth(); });
-    document.getElementById("takeoverForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const no = normNo(document.getElementById("cardNumberInput").value);
-      if (!no || no === "0000") { setMsg("posStatus", "Gültige Kartennummer eingeben.", "err"); return; }
-      const tid = await ensureTenant();
-      if (!allCards.find((c) => normNo(c.card_number) === no)) {
-        const { error } = await sb.from("cards").insert({ tenant_id: tid, card_number: no, holder_name: "", stamps: 0, redeemed_count: 0, last_stamp_at: new Date().toISOString() });
-        if (error) { setMsg("posStatus", error.message, "err"); return; }
-      }
-      await loadCards(no);
-      setMsg("posStatus", `Karte #${no} übernommen.`, "ok");
+    document.getElementById("redeemBtn").addEventListener("click", async () => {
+      const cardNo = normNo(document.getElementById("cardNoInput").value);
+      const { error } = await sb.rpc("redeem_card_from_kasse", { p_tenant_slug: TENANT_SLUG, p_card_number: cardNo });
+      document.getElementById("kasseStatus").textContent = error ? error.message : `Karte #${cardNo} eingelöst.`;
     });
-    document.getElementById("addStampBtn").addEventListener("click", () => mutateStamps("add"));
-    document.getElementById("subStampBtn").addEventListener("click", () => mutateStamps("sub"));
-    document.getElementById("redeemBtn").addEventListener("click", () => mutateStamps("redeem"));
-    document.getElementById("deleteCardBtn").addEventListener("click", async () => {
-      if (!activeCard) return;
-      const ok = await askConfirm("Karte löschen?", `Karte #${activeCard.card_number} dauerhaft löschen? Die Nummer wird danach für den nächsten Kunden mit 0/10 neu vergeben.`);
-      if (!ok) return;
-      const no = activeCard.card_number;
-      const { error } = await sb.from("cards").delete().eq("id", activeCard.id);
-      if (error) { setMsg("posStatus", error.message, "err"); return; }
-      await writeAudit(no, "Karte gelöscht", 0, "Nummer für Neuvergabe freigegeben");
-      activeCard = null;
-      await loadCards("");
-      setMsg("posStatus", `Karte #${no} gelöscht und Nummer freigegeben.`, "ok");
-    });
-    document.getElementById("reloadBtn").addEventListener("click", () => loadCards());
-    document.getElementById("searchInput").addEventListener("input", renderList);
-    document.getElementById("filterAllBtn").addEventListener("click", () => { only14Days = false; syncFilterButtons(); renderList(); });
-    document.getElementById("filter14Btn").addEventListener("click", () => { only14Days = true; syncFilterButtons(); renderList(); });
-    async function syncAuth() {
-      const { data: { session } } = await sb.auth.getSession();
-      const loggedIn = Boolean(session);
-      currentActor = session?.user?.email || currentActor || "Kasse";
-      document.getElementById("loginPanel").classList.toggle("hidden", loggedIn);
-      document.getElementById("posWorkspace").classList.toggle("hidden", !loggedIn);
-      syncRedeemButton();
-      if (loggedIn) await loadCards(localStorage.getItem("azo_last_card") || "");
-    }
-    syncAuth();
   </script>
 </body>
 </html>
