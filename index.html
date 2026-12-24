@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>AZO STEMPELKARTE</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -36,19 +37,24 @@
     .app { width: 100%; max-width: 470px; display: flex; flex-direction: column; gap: 16px; }
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; position: relative; }
     .nav-group { display: flex; align-items: center; gap: 8px; }
-    .topbar-right { position: relative; display: flex; align-items: center; gap: 8px; }
+    .topbar-right { position: relative; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .pill {
       display: inline-flex; align-items: center; justify-content: center;
       padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--pill-bg); color: var(--text); font-size: 13.5px; font-weight: 700; text-decoration: none; cursor: pointer;
+      background: var(--pill-bg); color: var(--text); font-size: 13.5px; font-weight: 700; text-decoration: none; cursor: pointer; white-space: nowrap;
     }
-    .icon-btn { width: 42px; height: 42px; padding: 0; }
-    .icon-btn svg { width: 19px; height: 19px; }
+    .icon-btn { width: 44px; height: 44px; padding: 0; position: relative; }
+    .icon-btn svg { width: 18px; height: 18px; }
+    .theme-ring {
+      position: absolute; right: 5px; bottom: 5px; width: 10px; height: 10px; border-radius: 999px;
+      background: var(--gold); border: 2px solid var(--surface);
+    }
     .color-menu {
-      position: absolute; top: 50px; right: 0; width: 210px; padding: 8px;
+      position: absolute; top: 52px; right: 0; width: 218px; padding: 8px;
       border-radius: 18px; border: 1px solid var(--border); background: var(--surface);
       box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 4px; z-index: 40;
     }
+    .color-menu-title { padding: 4px 10px; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
     .color-menu-sep { height: 1px; background: var(--border); margin: 4px 0; opacity: 0.5; }
     .color-menu-item {
       width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -56,7 +62,7 @@
       color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; text-align: left;
     }
     .color-menu-item:hover, .color-menu-item.active { background: var(--inset); color: var(--gold); }
-    .color-dot { width: 12px; height: 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.35); }
+    .color-dot { width: 13px; height: 13px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.35); flex-shrink: 0; }
     .hidden { display: none !important; }
     .hero-card, .shop-card, .broadcast-card {
       position: relative; background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
@@ -126,9 +132,11 @@
       <div class="topbar-right">
         <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Farb- & Theme-Menü" aria-expanded="false" aria-controls="colorMenu" title="Farb- & Theme-Menü"></button>
         <div class="color-menu hidden" id="colorMenu" data-color-menu role="menu">
+          <div class="color-menu-title">Modus</div>
           <button class="color-menu-item" type="button" data-theme-choice="dark"><span>Dunkel</span><span class="color-dot" style="background:#171511"></span></button>
           <button class="color-menu-item" type="button" data-theme-choice="light"><span>Hell / Ivory</span><span class="color-dot" style="background:#f5efe2"></span></button>
           <div class="color-menu-sep"></div>
+          <div class="color-menu-title">Farbwelt</div>
           <button class="color-menu-item" type="button" data-color-choice="obsidian"><span>Obsidian Gold</span><span class="color-dot" style="background:#e5be62"></span></button>
           <button class="color-menu-item" type="button" data-color-choice="emerald"><span>Emerald</span><span class="color-dot" style="background:#5eead4"></span></button>
           <button class="color-menu-item" type="button" data-color-choice="sapphire"><span>Sapphire</span><span class="color-dot" style="background:#7dd3fc"></span></button>
@@ -151,12 +159,12 @@
 
     <section class="broadcast-card" id="broadcastCard">
       <div class="broadcast-head">
-        <span class="live-badge"><span class="live-dot"></span>24/7 KundenAnzeige</span>
+        <span class="live-badge"><span class="live-dot"></span>24/7 KUNDENANZEIGE</span>
         <span style="font-size:12px;color:var(--muted)">Live-Info</span>
       </div>
       <div class="ticker-box">
         <div class="ticker-track" id="broadcastTrack">
-          VIP-Stempelkarte mit automatischer Nummernvergabe und Kassen-Synchronisation. &nbsp;&nbsp;•&nbsp;&nbsp; VIP-Stempelkarte mit automatischer Nummernvergabe und Kassen-Synchronisation.
+          instagram:azo_stempelkarte • instagram:azo_stempell &nbsp;&nbsp;•&nbsp;&nbsp; instagram:azo_stempelkarte • instagram:azo_stempell
         </div>
       </div>
     </section>
@@ -178,29 +186,36 @@
     const BOUND_KEY = `azo_bound_card_${TENANT_SLUG}`;
     const TOKEN_KEY = `azo_owner_token_${TENANT_SLUG}`;
     const DEFAULT_SLOGAN = "DeinLaden-Slogan";
-    const DEFAULT_BROADCAST = "VIP-Stempelkarte mit automatischer Nummernvergabe und Kassen-Synchronisation.";
+    const DEFAULT_BROADCAST = "instagram:azo_stempelkarte • instagram:azo_stempell";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
-    const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>`;
+    const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg><span class="theme-ring"></span>`;
+    const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg><span class="theme-ring"></span>`;
     const themeBtn = document.getElementById("themeBtn");
     const colorMenu = document.getElementById("colorMenu");
 
     function closeColorMenu() { colorMenu.classList.add("hidden"); themeBtn.setAttribute("aria-expanded", "false"); }
-    function applyAppearance(theme, color) {
+    function applyAppearance(theme, color, persist = true) {
       const t = theme === "light" ? "light" : "dark";
       const c = ["obsidian", "emerald", "sapphire", "royal", "burgundy"].includes(color) ? color : "obsidian";
       document.documentElement.setAttribute("data-theme", t);
       document.documentElement.setAttribute("data-color", c);
-      localStorage.setItem("azo_theme", t);
-      localStorage.setItem("azo_color", c);
+      if (persist) {
+        localStorage.setItem("azo_theme", t);
+        localStorage.setItem("azo_color", c);
+      }
       themeBtn.innerHTML = t === "dark" ? ICON_SUN : ICON_MOON;
       document.querySelectorAll("[data-theme-choice]").forEach((b) => b.classList.toggle("active", b.dataset.themeChoice === t));
       document.querySelectorAll("[data-color-choice]").forEach((b) => b.classList.toggle("active", b.dataset.colorChoice === c));
       closeColorMenu();
     }
     closeColorMenu();
-    applyAppearance(localStorage.getItem("azo_theme") || "dark", localStorage.getItem("azo_color") || "obsidian");
+    applyAppearance(localStorage.getItem("azo_theme") || "dark", localStorage.getItem("azo_color") || "obsidian", false);
+    window.addEventListener("storage", (e) => {
+      if (e.key === "azo_theme" || e.key === "azo_color") {
+        applyAppearance(localStorage.getItem("azo_theme") || "dark", localStorage.getItem("azo_color") || "obsidian", false);
+      }
+    });
 
     themeBtn.addEventListener("click", (e) => {
       e.stopPropagation();
