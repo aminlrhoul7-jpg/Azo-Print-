@@ -45,8 +45,12 @@
     .badge-ok{padding:6px 12px;border-radius:999px;border:1px solid rgba(52,211,153,.35);background:rgba(16,185,129,.12);color:#34d399;font-weight:700;font-size:12.5px}
     .stats-bar{border-radius:999px;border:1px solid var(--border);background:var(--inset);padding:11px 16px;display:flex;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:700}
     .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
-    .slot{aspect-ratio:1;border-radius:18px;border:1px solid var(--border);background:var(--inset);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:var(--muted)}
-    .slot.stamped{background:linear-gradient(180deg,#fff5cf 0%,var(--gold) 56%,var(--gold-deep) 120%);color:#161108}
+    .slot{aspect-ratio:1;border-radius:18px;border:1px solid var(--border);background:var(--inset);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:16px;color:var(--text)}
+    .slot .slot-crown{width:20px;height:12px;color:var(--muted);opacity:.72}
+    .slot .slot-val{line-height:1;font-size:16px}
+    .slot.stamped{border-color:rgba(255,248,224,.45);background:linear-gradient(155deg,#fff4c7 0%,var(--gold) 50%,var(--gold-deep) 125%);color:#161108;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+    .slot.stamped .slot-crown{color:#161108;opacity:1}
+    .slot.stamped .slot-val{font-size:17px}
     .row{display:flex;gap:10px;align-items:center}
     .input-wrap{flex:1;min-width:0;position:relative;display:flex;align-items:center}
     .input-pen{position:absolute;left:14px;width:18px;height:18px;color:var(--gold);pointer-events:none}
@@ -183,8 +187,14 @@
     document.addEventListener("click",e=>{if(!e.target.closest(".topbar-right"))closeMenu();});
     document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu();});
 
+    const CROWN_SVG = `<svg class="slot-crown" viewBox="0 0 72 48" fill="none" aria-hidden="true"><path fill="currentColor" d="M9 34 6 14l11 9 8-15 11 13 11-13 8 15 11-9-3 20H9Z"/><circle cx="6" cy="11.5" r="3.4" fill="currentColor"/><circle cx="25" cy="6.2" r="3.6" fill="currentColor"/><circle cx="36" cy="4.2" r="3.9" fill="currentColor"/><circle cx="47" cy="6.2" r="3.6" fill="currentColor"/><circle cx="66" cy="11.5" r="3.4" fill="currentColor"/></svg>`;
     const grid = document.getElementById("grid");
-    for(let i=1;i<=10;i++){const d=document.createElement("div");d.className="slot";d.textContent=i;grid.appendChild(d);}
+    for(let i=1;i<=10;i++){
+      const d=document.createElement("div");
+      d.className="slot";
+      d.innerHTML=`${CROWN_SVG}<span class="slot-val">${i}</span>`;
+      grid.appendChild(d);
+    }
     let currentCard = null;
     function formatGenitiveName(name){
       const clean = (name || "").trim();
@@ -225,7 +235,12 @@
       document.getElementById("holderInput").value=c.holder_name||"";
       setHeaderName(c.holder_name||"");
       updateRewardBanner(c.stamps);
-      [...grid.children].forEach((el,i)=>el.classList.toggle("stamped",i<c.stamps));
+      [...grid.children].forEach((el,i)=>{
+        const stamped = i < c.stamps;
+        el.classList.toggle("stamped", stamped);
+        const valEl = el.querySelector(".slot-val");
+        if(valEl) valEl.textContent = stamped ? "★" : String(i + 1);
+      });
       localStorage.setItem(STORAGE_KEY,JSON.stringify(c));
       const u = new URL(location.href);
       if(u.searchParams.get("card") !== c.card_number || u.searchParams.get("new") === "1"){
