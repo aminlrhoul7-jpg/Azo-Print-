@@ -90,7 +90,7 @@
         </div>
       </div>
       <div class="actions">
-        <a class="btn btn-primary" id="openCardBtn" href="./karte.html?v=88">Meine Karte öffnen</a>
+        <a class="btn btn-primary" id="openCardBtn" href="./karte.html?v=88" target="_blank" rel="noopener">Meine Stempelkarte öffnen</a>
         <a class="btn btn-ghost" href="./kasse.html?v=88">Kasse / Stempeln</a>
         <a class="btn btn-ghost" href="./studio.html?v=88">Studio / Einstellungen</a>
       </div>
@@ -128,12 +128,11 @@
       if(m){ try{ const c=JSON.parse(decodeURIComponent(m.split("=").slice(1).join("="))); if(c?.owner_token && c?.card_number) return c; }catch(_){} }
       return null;
     }
-    const saved = readSavedCard(), homeCard = localStorage.getItem(HOME_KEY), openBtn = document.getElementById("openCardBtn");
-    const targetNum = homeCard || saved?.card_number || "";
-    if(targetNum){
-      openBtn.href = `./karte.html?card=${encodeURIComponent(targetNum)}&v=88`;
-      openBtn.textContent = `Meine Karte (#${targetNum})`;
-    }
+    const openBtn = document.getElementById("openCardBtn");
+    openBtn.href = "./karte.html?v=88";
+    openBtn.target = "_blank";
+    openBtn.rel = "noopener";
+    openBtn.textContent = "Meine Stempelkarte öffnen";
     (async()=>{
       try{
         const {data}=await sb.rpc("get_public_tenant_settings",{p_tenant_slug:TENANT_SLUG});
