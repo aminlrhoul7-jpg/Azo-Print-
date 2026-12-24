@@ -440,6 +440,13 @@
           const requestedCard = normNo(params.get("card") || "");
           const { card: boundCard, token: ownerToken, hasLocalToken, hasCookieToken } = readDeviceBinding();
 
+          if (params.has("card") && (!ownerToken || !boundCard || (requestedCard && requestedCard !== boundCard))) {
+            showClaimGate(
+              "Die Weitergabe von Karten-Links ist nicht möglich. Diese Karte wird hier nicht geladen. Bitte erstelle dir eine neue Karte."
+            );
+            return;
+          }
+
           if (requestedCard && boundCard && requestedCard !== boundCard) {
             showClaimGate(
               "Diese URL passt nicht zu deiner gespeicherten Karte. Du kannst dir jetzt eine neue Karte anfordern."
