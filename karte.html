@@ -150,9 +150,9 @@
   <main class="app">
     <div class="topbar">
       <div class="nav-group">
-        <a class="pill" href="./index.html?v=85">← Start</a>
-        <a class="pill" href="./kasse.html?v=85">Kasse</a>
-        <a class="pill" href="./studio.html?v=85">Studio</a>
+        <a class="pill" href="./index.html?v=86">← Start</a>
+        <a class="pill" href="./kasse.html?v=86">Kasse</a>
+        <a class="pill" href="./studio.html?v=86">Studio</a>
       </div>
       <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Hell / Dunkel" title="Hell / Dunkel"></button>
     </div>
@@ -202,9 +202,9 @@
       <p class="status" id="cardStatus"></p>
     </section>
 
-    <section class="sync-card">
+    <section class="sync-card" id="syncCard">
       <button class="refresh-btn" id="refreshBtn" type="button">↻ Aktualisieren</button>
-      <span class="live-state" id="liveState"><span class="live-dot"></span>24/7 Live</span>
+      <span class="live-state" id="liveState"><span class="live-dot"></span>24/7 KundenAnzeige aktiv</span>
     </section>
 
     <section class="offer-card">
@@ -221,6 +221,7 @@
     const BOUND_KEY = `azo_bound_card_${TENANT_SLUG}`;
     const TOKEN_KEY = `azo_owner_token_${TENANT_SLUG}`;
     const LAST_CARD_KEY = "azo_last_card";
+    const CARD_LIVE_KEY = `azo_card_live_active_${TENANT_SLUG}`;
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
@@ -238,6 +239,9 @@
       applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark")
     );
 
+    const DEFAULT_LIVE_LABEL = "24/7 KundenAnzeige aktiv";
+    let configuredLiveLabel = DEFAULT_LIVE_LABEL;
+    let cardLiveActive = localStorage.getItem(CARD_LIVE_KEY) === null ? true : localStorage.getItem(CARD_LIVE_KEY) === "1";
     let currentCard = null;
     let inFlightLoad = null;
     let loadSeq = 0;
@@ -255,10 +259,16 @@
       el.textContent = msg;
       el.className = `status ${type}`;
     }
+    function applyCardLiveVisibility() {
+      const el = document.getElementById("liveState");
+      if (!el) return;
+      el.classList.toggle("hidden", !cardLiveActive);
+    }
     function setConnected(ok, label = "") {
       const el = document.getElementById("liveState");
       el.classList.toggle("err", !ok);
-      el.innerHTML = `<span class="live-dot"></span>${ok ? (label || "24/7 Live") : (label || "Getrennt")}`;
+      el.innerHTML = `<span class="live-dot"></span>${ok ? (label || configuredLiveLabel) : (label || "Getrennt")}`;
+      applyCardLiveVisibility();
     }
     function updateHeaderTitle(name) {
       const clean = String(name || "").trim();
@@ -367,7 +377,7 @@
           () => { loadCard(false); }
         )
         .subscribe((status) => {
-          if (status === "SUBSCRIBED") setConnected(true, "24/7 Live");
+          if (status === "SUBSCRIBED") setConnected(true, configuredLiveLabel);
         });
     }
     function renderCard(row) {
@@ -389,6 +399,8 @@
     }
 
     async function loadOffer() {
+      cardLiveActive = localStorage.getItem(CARD_LIVE_KEY) === null ? true : localStorage.getItem(CARD_LIVE_KEY) === "1";
+      applyCardLiveVisibility();
       try {
         const { data } = await withTimeout(
           sb.rpc("get_public_tenant_settings", { p_tenant_slug: TENANT_SLUG }),
@@ -398,6 +410,16 @@
         if (!row) return;
         if (row.out_offer_title) document.getElementById("offerTitle").textContent = row.out_offer_title;
         if (row.out_offer_text) document.getElementById("offerText").textContent = row.out_offer_text;
+        const label = String(row.out_live_label || "").trim();
+        if (label) {
+          configuredLiveLabel = label;
+          if (currentCard) setConnected(true, configuredLiveLabel);
+        }
+        if (typeof row.out_card_live_active === "boolean") {
+          cardLiveActive = row.out_card_live_active;
+          localStorage.setItem(CARD_LIVE_KEY, cardLiveActive ? "1" : "0");
+          applyCardLiveVisibility();
+        }
       } catch (_) {}
     }
 
@@ -427,13 +449,13 @@
           showClaimGate("Bitte erneut auf „Neue Karte anfordern“ tippen.");
           return;
         }
-        setConnected(true, "24/7 Live");
+        setConnected(true, configuredLiveLabel);
         if (row.card_number && row.owner_token) {
           persistBinding(row.card_number, row.owner_token);
           const cleanUrl = new URL(window.location.href);
           cleanUrl.searchParams.delete("new");
           cleanUrl.searchParams.delete("card");
-          cleanUrl.searchParams.set("v", "85");
+          cleanUrl.searchParams.set("v", "86");
           window.history.replaceState({}, "", cleanUrl.toString());
         }
         renderCard(row);
@@ -517,7 +539,7 @@
             return;
           }
 
-          setConnected(true, "24/7 Live");
+          setConnected(true, configuredLiveLabel);
           persistBinding(row.card_number, row.owner_token || ownerToken);
           renderCard(row);
           if (isManualRefresh) setStatus("Karte aktualisiert.", "ok");
@@ -596,6 +618,7 @@
     });
 
     (async () => {
+      applyCardLiveVisibility();
       await Promise.all([loadCard(false), loadOffer()]);
     })();
   </script>
