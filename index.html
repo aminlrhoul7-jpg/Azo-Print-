@@ -73,7 +73,7 @@
       background:var(--accent);box-shadow:0 0 0 2px var(--bg);
     }
     .color-menu{
-      position:absolute;top:56px;right:0;width:230px;padding:12px;border-radius:16px;
+      position:absolute;top:56px;right:0;width:238px;padding:12px;border-radius:16px;
       background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);z-index:60;
     }
     .color-menu-title{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
@@ -145,8 +145,8 @@
   <div class="wrap">
     <div class="topbar">
       <div class="topbar-left">
-        <a class="pill-link" href="./kasse.html?v=89">Kasse</a>
-        <a class="pill-link" href="./studio.html?v=89">Studio</a>
+        <a class="pill-link" href="./kasse.html?v=90">Kasse</a>
+        <a class="pill-link" href="./studio.html?v=90">Studio</a>
       </div>
       <div class="topbar-right">
         <button class="icon-btn" id="themeBtn" type="button" aria-label="Design & Farben" aria-expanded="false"></button>
@@ -158,12 +158,12 @@
           </div>
           <div class="color-menu-title">Farbwelt</div>
           <div class="color-grid">
-            <button class="color-choice" type="button" data-color-choice="obsidian"><span class="swatch swatch-obsidian"></span>Gold</button>
-            <button class="color-choice" type="button" data-color-choice="ivory"><span class="swatch swatch-ivory"></span>Elfenbein</button>
-            <button class="color-choice" type="button" data-color-choice="emerald"><span class="swatch swatch-emerald"></span>Smaragd</button>
-            <button class="color-choice" type="button" data-color-choice="sapphire"><span class="swatch swatch-sapphire"></span>Saphir</button>
+            <button class="color-choice" type="button" data-color-choice="obsidian"><span class="swatch swatch-obsidian"></span>Obsidian</button>
+            <button class="color-choice" type="button" data-color-choice="ivory"><span class="swatch swatch-ivory"></span>Ivory</button>
+            <button class="color-choice" type="button" data-color-choice="emerald"><span class="swatch swatch-emerald"></span>Emerald</button>
+            <button class="color-choice" type="button" data-color-choice="sapphire"><span class="swatch swatch-sapphire"></span>Sapphire</button>
             <button class="color-choice" type="button" data-color-choice="royal"><span class="swatch swatch-royal"></span>Royal</button>
-            <button class="color-choice" type="button" data-color-choice="burgundy"><span class="swatch swatch-burgundy"></span>Bordeaux</button>
+            <button class="color-choice" type="button" data-color-choice="burgundy"><span class="swatch swatch-burgundy"></span>Burgundy</button>
           </div>
         </div>
       </div>
@@ -178,7 +178,7 @@
       </svg>
       <h1>AZO<br />STEMPELKARTE</h1>
       <p class="sub" id="homeOffer">10 Stempel sammeln und Prämie sichern.</p>
-      <a class="cta-btn" id="openCardBtn" href="./karte.html?v=89" target="_blank" rel="noopener">Meine Stempelkarte öffnen</a>
+      <a class="cta-btn" id="openCardBtn" href="./karte.html?v=90" target="_blank" rel="noopener">Meine Stempelkarte öffnen</a>
       <p class="bind-note hidden" id="bindNote"></p>
     </section>
 
@@ -239,15 +239,14 @@
     document.addEventListener("click",e=>{if(!e.target.closest(".topbar-right"))closeMenu();});
     document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu();});
 
-    // Beim Aufruf der Startseite bewusst keine Kartennummer (#0002) anzeigen
+    // Keine automatische #0002-Vorbelegung; bei gebundener Karte nur anzeigen, wenn vorhanden und nicht #0002-Fallback
+    const STORAGE_KEY = `azo_card_${TENANT_SLUG}`, HOME_KEY = `azo_home_card_${TENANT_SLUG}`;
     const openBtn = document.getElementById("openCardBtn");
     const bindNote = document.getElementById("bindNote");
-    openBtn.href = "./karte.html?v=89";
+    openBtn.href = "./karte.html?v=90";
     openBtn.target = "_blank";
     openBtn.rel = "noopener";
     openBtn.textContent = "Meine Stempelkarte öffnen";
-    bindNote.textContent = "";
-    bindNote.classList.add("hidden");
 
     (async()=>{
       try{
