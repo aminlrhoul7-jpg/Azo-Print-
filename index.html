@@ -4,184 +4,65 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="AZO STEMPELKARTE" />
   <title>AZO STEMPELKARTE</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root {
-      --bg: #070604; --surface: #131210; --surface-2: #24211b; --inset: rgba(9, 8, 6, 0.84);
-      --text: #f7f3e8; --muted: #c2b8a3; --gold: #e5be62; --gold-deep: #855e12;
-      --gold-glow: rgba(229, 190, 98, 0.24); --border: rgba(229, 190, 98, 0.34);
-      --pill-bg: rgba(18, 17, 15, 0.92); --ok: #34d399; --err: #f87171;
-      --shadow: 0 26px 64px rgba(0, 0, 0, 0.72);
-    }
-    html[data-theme="light"] {
-      --bg: #efe9dc; --surface: #fffdf8; --surface-2: #f5ecda; --inset: #e8dec8;
-      --text: #17130d; --muted: #5a4f3f; --gold: #9a7016; --gold-deep: #664608;
-      --gold-glow: rgba(154, 112, 22, 0.18); --border: rgba(122, 88, 18, 0.34);
-      --pill-bg: rgba(255, 253, 248, 0.94); --ok: #0f766e; --err: #b91c1c;
-      --shadow: 0 18px 42px rgba(24, 18, 8, 0.14);
-    }
-    html[data-color="ivory"] {
-      --bg: #e9dec8; --surface: #fbf6ea; --surface-2: #efe3cb; --inset: #dfd1b5;
-      --text: #1b150d; --muted: #5a4c38; --gold: #8c6112; --gold-deep: #5e3f08;
-      --gold-glow: rgba(140, 97, 18, 0.22); --border: rgba(112, 77, 16, 0.34);
-      --pill-bg: rgba(251, 246, 234, 0.95);
-    }
-    html[data-color="emerald"] {
-      --bg: #04130e; --surface: #0b261d; --surface-2: #143f31; --inset: rgba(4, 19, 14, 0.84);
-      --text: #effcf6; --muted: #b5ddd0; --gold: #7ee3b8; --gold-deep: #0f766e;
-      --gold-glow: rgba(45, 212, 191, 0.24); --border: rgba(126, 227, 184, 0.36);
-      --pill-bg: rgba(9, 34, 26, 0.92);
-    }
-    html[data-color="sapphire"] {
-      --bg: #050d1c; --surface: #0c1d3a; --surface-2: #15315e; --inset: rgba(5, 13, 28, 0.84);
-      --text: #f0f6ff; --muted: #b8cde8; --gold: #8ec5ff; --gold-deep: #1d4ed8;
-      --gold-glow: rgba(56, 189, 248, 0.24); --border: rgba(142, 197, 255, 0.36);
-      --pill-bg: rgba(10, 25, 51, 0.92);
-    }
-    html[data-color="royal"] {
-      --bg: #0d061b; --surface: #1d1038; --surface-2: #301a5c; --inset: rgba(13, 6, 27, 0.84);
-      --text: #faf5ff; --muted: #d2c1eb; --gold: #d8b4fe; --gold-deep: #6d28d9;
-      --gold-glow: rgba(168, 85, 247, 0.25); --border: rgba(216, 180, 254, 0.36);
-      --pill-bg: rgba(25, 14, 48, 0.92);
-    }
-    html[data-color="burgundy"] {
-      --bg: #17040a; --surface: #330b18; --surface-2: #541328; --inset: rgba(23, 4, 10, 0.84);
-      --text: #fff4f7; --muted: #e3bcc7; --gold: #f3b3c4; --gold-deep: #9f1239;
-      --gold-glow: rgba(244, 63, 94, 0.24); --border: rgba(243, 179, 196, 0.36);
-      --pill-bg: rgba(44, 9, 21, 0.92);
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; min-height: 100dvh; overflow-x: clip; }
-    body {
-      background:
-        radial-gradient(ellipse 95% 38% at 50% -4%, var(--gold-glow), transparent 68%),
-        radial-gradient(circle at 85% 22%, rgba(255, 255, 255, 0.05), transparent 45%),
-        var(--bg);
-      color: var(--text); font-family: "Inter", system-ui, -apple-system, sans-serif;
-      display: flex; justify-content: center; padding: 20px 14px 52px; -webkit-font-smoothing: antialiased;
-    }
-    .app { width: 100%; max-width: 470px; display: flex; flex-direction: column; gap: 16px; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: nowrap; position: relative; }
-    .nav-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .topbar-right { position: relative; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .pill {
-      display: inline-flex; align-items: center; justify-content: center;
-      padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border);
-      background: linear-gradient(180deg, rgba(255,255,255,0.08), transparent), var(--pill-bg);
-      color: var(--text); font-size: 13.5px; font-weight: 700; text-decoration: none; cursor: pointer; white-space: nowrap;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 8px 18px rgba(0,0,0,0.28);
-    }
-    .icon-btn { width: 44px; height: 44px; padding: 0; flex: 0 0 auto; position: relative; }
-    .icon-btn svg { width: 18px; height: 18px; }
-    .theme-ring { position: absolute; right: 5px; bottom: 5px; width: 10px; height: 10px; border-radius: 999px; background: var(--gold); border: 2px solid var(--surface); }
-    .color-menu {
-      position: absolute; top: 52px; right: 0; width: 224px; padding: 8px;
-      border-radius: 18px; border: 1px solid var(--border); background: var(--surface);
-      box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 4px; z-index: 40;
-    }
-    .color-menu-title { padding: 4px 10px; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-    .color-menu-sep { height: 1px; background: var(--border); margin: 4px 0; opacity: 0.5; }
-    .color-menu-item {
-      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 9px 12px; border-radius: 12px; border: 0; background: transparent;
-      color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; text-align: left;
-    }
-    .color-menu-item:hover, .color-menu-item.active { background: var(--inset); color: var(--gold); }
-    .color-dot { width: 13px; height: 13px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.35); flex-shrink: 0; }
-    .card, .sync-card, .offer-card, .broadcast-card {
-      position: relative;
-      background: radial-gradient(120% 70% at 50% -10%, rgba(255,255,255,0.12), transparent 55%), linear-gradient(165deg, var(--surface-2) 0%, var(--surface) 62%, var(--bg) 160%);
-      border: 1px solid var(--border); border-radius: 30px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), var(--shadow);
-    }
-    .card::before, .sync-card::before, .offer-card::before, .broadcast-card::before {
-      content: ""; position: absolute; inset: 6px; border-radius: 24px; border: 1px solid var(--border); opacity: 0.35; pointer-events: none;
-    }
-    .card > *, .sync-card > *, .offer-card > *, .broadcast-card > * { position: relative; }
-    .card { padding: 26px 20px 22px; display: flex; flex-direction: column; gap: 14px; }
-    .hero-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
-    .crown-top { width: 74px; height: 48px; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.48)) drop-shadow(0 0 12px rgba(229, 190, 98, 0.28)); }
-    .title {
-      margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 29px; font-weight: 700;
-      letter-spacing: 0.06em; text-transform: uppercase;
-      background: linear-gradient(180deg, var(--text) 0%, var(--gold) 65%, var(--gold-deep) 125%);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
-    .sub-row { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
-    .subtitle { margin: 0; font-size: 13.5px; color: var(--muted); }
-    .badge { padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; border: 1px solid var(--border); background: var(--inset); color: var(--ok); white-space: nowrap; }
-    .meta-bar {
-      padding: 13px 16px; border-radius: 18px; background: var(--inset); border: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-      font-size: 13.5px; font-weight: 700; color: var(--text); box-shadow: inset 0 2px 8px rgba(0,0,0,0.28);
-    }
-    .meta-bar strong { color: var(--gold); font-weight: 800; }
-    .stamps-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
-    .stamp {
-      position: relative; overflow: hidden; aspect-ratio: 1 / 1; border-radius: 18px;
-      border: 1px solid var(--border); background: var(--inset); color: var(--muted); font-weight: 800; font-size: 16px;
-      display: flex; align-items: center; justify-content: center; box-shadow: inset 0 2px 7px rgba(0,0,0,0.32);
-    }
-    .stamp .crown-wm { position: absolute; width: 64%; height: 42%; color: #e5be62; opacity: 0.16; pointer-events: none; }
-    .stamp .stamp-label { position: relative; z-index: 1; }
-    .stamp.done {
-      background: linear-gradient(180deg, #fff6d6 0%, var(--gold) 56%, var(--gold-deep) 115%);
-      color: #161108; border-color: rgba(255, 248, 224, 0.55); box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 8px 18px rgba(0,0,0,0.34);
-    }
-    .stamp.done .crown-wm { color: #161108; opacity: 0.22; }
-    .name-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: stretch; margin-top: 14px; }
-    .input-wrap { position: relative; display: flex; align-items: center; border-radius: 16px; border: 1px solid var(--border); background: var(--inset); }
-    .input { width: 100%; padding: 14px 44px 14px 15px; border: 0; background: transparent; color: var(--text); font-size: 15px; outline: none; }
-    .edit-btn { position: absolute; right: 6px; width: 34px; height: 34px; border: 0; border-radius: 10px; background: transparent; color: var(--gold); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
-    .edit-btn svg { width: 17px; height: 17px; }
-    .btn {
-      padding: 15px 20px; border-radius: 16px; border: 1px solid rgba(255, 248, 224, 0.42);
-      background: linear-gradient(180deg, #fff6d6 0%, var(--gold) 54%, var(--gold-deep) 115%);
-      color: #161108; font-size: 15px; font-weight: 800; cursor: pointer; white-space: nowrap; box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 10px 22px rgba(0,0,0,0.35);
-    }
-    .btn:disabled, .refresh-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .sync-card { padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .refresh-btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--inset); color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer; }
-    .live-state { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 700; color: var(--ok); }
-    .live-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--ok); box-shadow: 0 0 10px var(--ok); flex-shrink: 0; }
-    .live-state.err { color: var(--err); }
-    .live-state.err .live-dot { background: var(--err); box-shadow: 0 0 10px var(--err); }
-    .broadcast-card { padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
-    .broadcast-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .ticker-box { overflow: hidden; border-radius: 16px; border: 1px solid var(--border); background: var(--inset); padding: 12px 14px; }
-    .ticker-track { display: inline-block; white-space: nowrap; font-size: 14px; font-weight: 600; color: var(--text); animation: marquee-rtl 32s linear infinite; }
-    .ticker-box:hover .ticker-track, .ticker-box:active .ticker-track { animation-play-state: paused; }
-    @keyframes marquee-rtl { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
-    .offer-card { padding: 20px 22px; display: flex; flex-direction: column; gap: 8px; border-left: 4px solid var(--gold); }
-    .offer-kicker { font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
-    .offer-title { margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 27px; font-weight: 700; color: var(--text); }
-    .offer-text { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.5; }
-    .status { margin: 0; font-size: 13px; color: var(--muted); min-height: 16px; }
-    .status.ok { color: var(--ok); }
-    .status.err { color: var(--err); }
-    .claim-box { display: none; flex-direction: column; gap: 10px; padding: 16px; border-radius: 18px; background: var(--inset); border: 1px solid var(--border); }
-    .claim-box.show { display: flex; }
-    .claim-meta { font-size: 11.5px; color: var(--muted); margin: 0; }
-    .hidden { display: none !important; }
+    :root{--bg:#070604;--surface:#12141c;--surface-2:#191d28;--inset:rgba(8,10,15,.78);--text:#f7f3e8;--muted:#c8bfa9;--gold:#e5be62;--gold-deep:#855e12;--gold-glow:rgba(229,190,98,.22);--border:rgba(229,190,98,.36);--pill-bg:rgba(18,17,15,.92);--shadow:0 24px 60px rgba(0,0,0,.68)}
+    html[data-theme="light"]{--bg:#efe9dc;--surface:#fffdf8;--surface-2:#f6efe0;--inset:#ebe2ce;--text:#17130d;--muted:#5a4f3f;--gold:#9a7016;--gold-deep:#664608;--gold-glow:rgba(154,112,22,.16);--border:rgba(122,88,18,.34);--pill-bg:rgba(255,253,248,.94);--shadow:0 18px 42px rgba(24,18,8,.12)}
+    html[data-color="ivory"]{--bg:#e9dec8;--surface:#fbf6ea;--surface-2:#efe3cb;--inset:#dfd1b5;--text:#1b150d;--muted:#5a4c38;--gold:#8c6112;--gold-deep:#5e3f08;--pill-bg:rgba(251,246,234,.95)}
+    html[data-color="emerald"]{--bg:#04130e;--surface:#0b261d;--surface-2:#143f31;--inset:rgba(4,19,14,.84);--text:#effcf6;--muted:#b5ddd0;--gold:#7ee3b8;--gold-deep:#0f766e;--pill-bg:rgba(9,34,26,.92)}
+    html[data-color="sapphire"]{--bg:#050d1c;--surface:#0c1d3a;--surface-2:#15315e;--inset:rgba(5,13,28,.84);--text:#f0f6ff;--muted:#b8cde8;--gold:#8ec5ff;--gold-deep:#1d4ed8;--pill-bg:rgba(10,25,51,.92)}
+    html[data-color="royal"]{--bg:#0d061b;--surface:#1d1038;--surface-2:#301a5c;--inset:rgba(13,6,27,.84);--text:#faf5ff;--muted:#d2c1eb;--gold:#d8b4fe;--gold-deep:#6d28d9;--pill-bg:rgba(25,14,48,.92)}
+    html[data-color="burgundy"]{--bg:#17040a;--surface:#330b18;--surface-2:#541328;--inset:rgba(23,4,10,.84);--text:#fff4f7;--muted:#e3bcc7;--gold:#f3b3c4;--gold-deep:#9f1239;--pill-bg:rgba(44,9,21,.92)}
+    *,*::before,*::after{box-sizing:border-box}
+    html,body{margin:0;padding:0;min-height:100dvh;overflow-x:clip}
+    body{background:radial-gradient(ellipse 95% 38% at 50% -4%,var(--gold-glow),transparent 68%),var(--bg);color:var(--text);font-family:"Inter",system-ui,sans-serif;display:flex;justify-content:center;padding:18px 14px 52px}
+    .app{width:100%;max-width:460px;display:flex;flex-direction:column;gap:16px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative}
+    .topbar-left,.topbar-right{display:flex;align-items:center;gap:8px;position:relative}
+    .pill{display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;border-radius:999px;border:1px solid var(--border);background:var(--pill-bg);color:var(--text);font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
+    .icon-btn{width:44px;height:44px;padding:0;position:relative}.icon-btn svg{width:20px;height:20px}
+    .theme-ring{position:absolute;right:5px;bottom:5px;width:9px;height:9px;border-radius:999px;background:var(--gold);border:2px solid var(--surface)}
+    .color-menu{position:absolute;top:52px;right:0;width:220px;padding:8px;border-radius:18px;border:1px solid var(--border);background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px;z-index:40}
+    .color-menu-title{padding:4px 10px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+    .color-menu-sep{height:1px;background:var(--border);margin:4px 0;opacity:.5}
+    .color-menu-item{width:100%;display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:12px;border:0;background:transparent;color:var(--text);font-size:13px;font-weight:700;cursor:pointer}
+    .color-menu-item:hover,.color-menu-item.active{background:var(--inset);color:var(--gold)}
+    .color-dot{width:13px;height:13px;border-radius:999px;border:1px solid rgba(255,255,255,.35)}
+    .hidden{display:none!important}
+    .card{position:relative;background:linear-gradient(165deg,var(--surface-2),var(--surface) 65%,var(--bg) 160%);border:1px solid var(--border);border-radius:30px;padding:30px 22px 26px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;box-shadow:var(--shadow)}
+    .card::before{content:"";position:absolute;inset:7px;border-radius:24px;border:1px solid var(--border);opacity:.28;pointer-events:none}
+    .crown{width:76px;height:48px}
+    .brand{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-size:34px;line-height:1.12;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:linear-gradient(180deg,var(--text),var(--gold) 65%,var(--gold-deep) 125%);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .subtitle{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:23px;color:var(--text)}
+    .btn{width:100%;padding:16px 20px;border-radius:18px;border:1px solid rgba(255,248,224,.42);background:linear-gradient(180deg,#fff6d6 0%,var(--gold) 54%,var(--gold-deep) 115%);color:#161108;font-size:16px;font-weight:800;text-decoration:none;text-align:center}
+    .bound{margin:2px 0 0;font-size:14px;color:var(--muted)}
+    .box{background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--border);border-radius:26px;padding:16px;box-shadow:var(--shadow)}
+    .ticker-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .ticker-badge{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#34d399}
+    .ticker-dot{width:8px;height:8px;border-radius:999px;background:#34d399}
+    .ticker-meta{font-size:13px;color:var(--muted)}
+    .marquee{overflow:hidden;border-radius:16px;border:1px solid var(--border);background:var(--inset);padding:12px 0}
+    .marquee-track{display:inline-flex;white-space:nowrap;animation:scrollX 18s linear infinite}
+    .marquee-item{font-size:16px;font-weight:700;padding-right:44px}
+    @keyframes scrollX{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+    .slogan-box{display:flex;align-items:center;gap:14px;padding:14px 18px}
+    .slogan-text{margin:0;font-family:"Inter",sans-serif;font-size:17px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   </style>
 </head>
 <body>
   <main class="app">
     <div class="topbar">
-      <div class="nav-group">
-        <a class="pill" href="./index.html?v=86">← Start</a>
-        <a class="pill" href="./kasse.html?v=86">Kasse</a>
-        <a class="pill" href="./studio.html?v=86">Studio</a>
+      <div class="topbar-left">
+        <a class="pill" href="./kasse.html?v=87">Kasse</a>
+        <a class="pill" href="./studio.html?v=87">Studio</a>
       </div>
       <div class="topbar-right">
-        <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Farb- & Theme-Menü" aria-expanded="false" aria-controls="colorMenu" title="Farb- & Theme-Menü"></button>
-        <div class="color-menu hidden" id="colorMenu" data-color-menu role="menu">
+        <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Farb- & Theme-Menü" aria-expanded="false"></button>
+        <div class="color-menu hidden" id="colorMenu" role="menu">
           <div class="color-menu-title">Modus</div>
           <button class="color-menu-item" type="button" data-theme-choice="dark"><span>Dunkel</span><span class="color-dot" style="background:#171511"></span></button>
           <button class="color-menu-item" type="button" data-theme-choice="light"><span>Hell / Ivory</span><span class="color-dot" style="background:#f5efe2"></span></button>
@@ -198,255 +79,76 @@
     </div>
 
     <section class="card">
-      <div class="hero-head">
-        <svg class="crown-top" viewBox="0 0 72 48" fill="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="rolexCrownFixedGoldKarte" x1="36" y1="2" x2="36" y2="44" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#fff7d6" /><stop offset="48%" stop-color="#e5be62" /><stop offset="100%" stop-color="#7a530d" />
-            </linearGradient>
-          </defs>
-          <g fill="url(#rolexCrownFixedGoldKarte)">
-            <path d="M9 34 6 14l11 9 8-15 11 13 11-13 8 15 11-9-3 20H9Z" />
-            <circle cx="6" cy="11.5" r="3.1" /><circle cx="25" cy="6.2" r="3.3" /><circle cx="36" cy="4.2" r="3.6" /><circle cx="47" cy="6.2" r="3.3" /><circle cx="66" cy="11.5" r="3.1" />
-            <rect x="10" y="36" width="52" height="4.5" rx="2.2" /><rect x="14" y="42" width="44" height="3" rx="1.5" opacity="0.85" />
-          </g>
-        </svg>
-        <h1 class="title" id="cardHeaderTitle">AZO STEMPELKARTE</h1>
-        <div class="sub-row">
-          <p class="subtitle">Aktuell mit Kasse synchronisiert.</p>
-          <span class="badge" id="bindBadge">Gerätegebunden</span>
-        </div>
-      </div>
-
-      <div id="cardView">
-        <div class="meta-bar">
-          <span>Nr. <strong id="cardNumberDisplay">----</strong></span>
-          <span>Stempel: <strong id="stampsCount">0 / 10</strong></span>
-          <span>Bereits eingelöst: <strong id="redeemedCount">0</strong></span>
-        </div>
-        <div class="stamps-grid" id="stampsGrid"></div>
-        <div id="ownerControls" class="name-row">
-          <div class="input-wrap">
-            <input class="input" id="holderInput" type="text" maxlength="40" placeholder="Kunde — Name eingeben" />
-            <button class="edit-btn" id="editNameBtn" type="button" aria-label="Name bearbeiten" title="Name bearbeiten">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
-            </button>
-          </div>
-          <button class="btn" id="saveNameBtn" type="button">Speichern</button>
-        </div>
-      </div>
-
-      <div class="claim-box" id="claimBox">
-        <p class="status" id="claimText">Auf diesem Gerät ist keine eigene Karte gespeichert. Bitte eine neue Karte anfordern.</p>
-        <p class="claim-meta" id="claimMeta"></p>
-        <button class="btn" id="claimNewBtn" type="button">Neue Karte anfordern</button>
-      </div>
-      <p class="status" id="cardStatus"></p>
+      <svg class="crown" viewBox="0 0 72 48" fill="none" aria-hidden="true">
+        <defs><linearGradient id="crownGold" x1="36" y1="2" x2="36" y2="44" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff7d6"/><stop offset="48%" stop-color="#e5be62"/><stop offset="100%" stop-color="#7a530d"/></linearGradient></defs>
+        <g fill="url(#crownGold)"><path d="M9 34 6 14l11 9 8-15 11 13 11-13 8 15 11-9-3 20H9Z"/><circle cx="6" cy="11.5" r="3.1"/><circle cx="25" cy="6.2" r="3.3"/><circle cx="36" cy="4.2" r="3.6"/><circle cx="47" cy="6.2" r="3.3"/><circle cx="66" cy="11.5" r="3.1"/><rect x="10" y="36" width="52" height="4.5" rx="2.2"/></g>
+      </svg>
+      <h1 class="brand">AZO<br/>STEMPELKARTE</h1>
+      <p class="subtitle" id="offerSubtitle">10 Stempel sammeln und Prämie sichern.</p>
+      <a class="btn" id="openCardBtn" href="./karte.html?v=87">Meine Stempelkarte öffnen</a>
+      <p class="bound" id="boundText">Herzlich willkommen</p>
     </section>
 
-    <section class="sync-card">
-      <button class="refresh-btn" id="refreshBtn" type="button">↻ Aktualisieren</button>
-      <span class="live-state" id="liveState"><span class="live-dot"></span><span id="liveLabel">DeinLaden-Slogan</span></span>
+    <section class="box" id="tickerBox">
+      <div class="ticker-top"><span class="ticker-badge"><span class="ticker-dot"></span>24/7 KUNDENANZEIGE</span><span class="ticker-meta">Live-Info</span></div>
+      <div class="marquee"><div class="marquee-track"><span class="marquee-item" id="tickerA">instagram:azo_stempelkarte • instagram:azo_stempell</span><span class="marquee-item" id="tickerB" aria-hidden="true">instagram:azo_stempelkarte • instagram:azo_stempell</span></div></div>
     </section>
 
-    <section class="broadcast-card" id="cardBroadcastCard">
-      <div class="broadcast-head">
-        <span class="live-state"><span class="live-dot"></span>24/7 KUNDENANZEIGE</span>
-        <span style="font-size:12px;color:var(--muted)">Live-Info</span>
-      </div>
-      <div class="ticker-box">
-        <div class="ticker-track" id="cardBroadcastTrack">
-          instagram:azo_stempelkarte • instagram:azo_stempell &nbsp;&nbsp;•&nbsp;&nbsp; instagram:azo_stempelkarte • instagram:azo_stempell
-        </div>
-      </div>
-    </section>
-
-    <section class="offer-card">
-      <span class="offer-kicker">Persönliches Angebot</span>
-      <h2 class="offer-title" id="offerTitle">10 Stempel = Prämie</h2>
-      <p class="offer-text" id="offerText">Schon ab einem Einkaufswert von 5 € veredeln wir deinen Besuch mit einem Stempel.</p>
+    <section class="box slogan-box">
+      <svg width="86" height="30" viewBox="0 0 116 38" fill="none" aria-hidden="true">
+        <path d="M4 26c10-18 20-18 30 0s20 18 30 0 16-19 28-17c5 1 9 4 12 8" stroke="#d97706" stroke-width="4.4" stroke-linecap="round"/>
+        <path d="M6 28c10-18 20-18 30 0s20 18 30 0 16-19 28-17" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 4"/>
+        <path d="M101 12l11 5-11 5-2-5 2-5Z" fill="#e5be62"/>
+      </svg>
+      <p class="slogan-text" id="sloganText">DEIN LADEN</p>
     </section>
   </main>
 
   <script>
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
-    const TENANT_SLUG = "pilot-01";
-    const BOUND_KEY = `azo_bound_card_${TENANT_SLUG}`;
-    const TOKEN_KEY = `azo_owner_token_${TENANT_SLUG}`;
-    const LAST_CARD_KEY = "azo_last_card";
-    const DEFAULT_SLOGAN = "DeinLaden-Slogan";
-    const DEFAULT_BROADCAST = "instagram:azo_stempelkarte • instagram:azo_stempell";
-    const CARD_BROADCAST_KEY = `azo_card_broadcast_active_${TENANT_SLUG}`;
-    const COLORS = ["obsidian", "ivory", "emerald", "sapphire", "royal", "burgundy"];
+    const TENANT_SLUG = "pilot-01", COLORS = ["obsidian","ivory","emerald","sapphire","royal","burgundy"];
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-    const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg><span class="theme-ring"></span>`;
-    const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg><span class="theme-ring"></span>`;
-    const CROWN_WM = `<svg class="crown-wm" viewBox="0 0 72 48" fill="currentColor" aria-hidden="true"><path d="M9 34 6 14l11 9 8-15 11 13 11-13 8 15 11-9-3 20H9Z"/></svg>`;
-
-    const themeBtn = document.getElementById("themeBtn");
-    const colorMenu = document.getElementById("colorMenu");
-    let currentLiveLabel = DEFAULT_SLOGAN;
-    function closeColorMenu() { colorMenu.classList.add("hidden"); themeBtn.setAttribute("aria-expanded", "false"); }
-    function applyAppearance(theme, color, persist = true) {
-      const c = COLORS.includes(color) ? color : "obsidian";
-      const t = c === "ivory" ? "light" : (theme === "light" ? "light" : "dark");
-      document.documentElement.setAttribute("data-theme", t);
-      document.documentElement.setAttribute("data-color", c);
-      if (persist) { localStorage.setItem("azo_theme", t); localStorage.setItem("azo_color", c); }
-      themeBtn.innerHTML = t === "dark" ? ICON_SUN : ICON_MOON;
-      document.querySelectorAll("[data-theme-choice]").forEach((b) => b.classList.toggle("active", b.dataset.themeChoice === t));
-      document.querySelectorAll("[data-color-choice]").forEach((b) => b.classList.toggle("active", b.dataset.colorChoice === c));
-      closeColorMenu();
+    const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg><span class="theme-ring"></span>`;
+    const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg><span class="theme-ring"></span>`;
+    const themeBtn = document.getElementById("themeBtn"), colorMenu = document.getElementById("colorMenu");
+    function closeMenu(){ colorMenu.classList.add("hidden"); themeBtn.setAttribute("aria-expanded","false"); }
+    function applyAppearance(theme, color, persist=true){
+      const c = COLORS.includes(color)?color:"obsidian", t = c==="ivory"?"light":(theme==="light"?"light":"dark");
+      document.documentElement.setAttribute("data-theme",t); document.documentElement.setAttribute("data-color",c);
+      if(persist){ localStorage.setItem("azo_theme",t); localStorage.setItem("azo_color",c); }
+      themeBtn.innerHTML = t==="dark"?ICON_SUN:ICON_MOON;
+      document.querySelectorAll("[data-theme-choice]").forEach(b=>b.classList.toggle("active",b.dataset.themeChoice===t));
+      document.querySelectorAll("[data-color-choice]").forEach(b=>b.classList.toggle("active",b.dataset.colorChoice===c));
+      closeMenu();
     }
-    function applyCardBroadcastState() {
-      const saved = localStorage.getItem(CARD_BROADCAST_KEY);
-      document.getElementById("cardBroadcastCard").style.display = (saved === null ? true : saved === "true") ? "flex" : "none";
+    applyAppearance(localStorage.getItem("azo_theme")||"dark", localStorage.getItem("azo_color")||"obsidian", false);
+    themeBtn.addEventListener("click",e=>{e.stopPropagation();const o=colorMenu.classList.contains("hidden");colorMenu.classList.toggle("hidden",!o);themeBtn.setAttribute("aria-expanded",String(o));});
+    document.querySelectorAll("[data-theme-choice]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();applyAppearance(b.dataset.themeChoice,localStorage.getItem("azo_color")||"obsidian");}));
+    document.querySelectorAll("[data-color-choice]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const c=b.dataset.colorChoice;applyAppearance(c==="ivory"?"light":(localStorage.getItem("azo_theme")||"dark"),c);}));
+    document.addEventListener("click",e=>{if(!e.target.closest(".topbar-right"))closeMenu();});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu();});
+    const saved = JSON.parse(localStorage.getItem(`azo_card_${TENANT_SLUG}`)||"null");
+    if(saved?.card_number){
+      document.getElementById("openCardBtn").textContent = `Meine Stempelkarte (#${saved.card_number}) öffnen`;
+      document.getElementById("openCardBtn").href = `./karte.html?card=${encodeURIComponent(saved.card_number)}&v=87`;
+      document.getElementById("boundText").textContent = `Gerät gebunden an Karte #${saved.card_number}`;
     }
-    closeColorMenu();
-    applyAppearance(localStorage.getItem("azo_theme") || "dark", localStorage.getItem("azo_color") || "obsidian", false);
-    applyCardBroadcastState();
-    window.addEventListener("storage", (e) => {
-      if (e.key === "azo_theme" || e.key === "azo_color") applyAppearance(localStorage.getItem("azo_theme") || "dark", localStorage.getItem("azo_color") || "obsidian", false);
-      if (e.key === CARD_BROADCAST_KEY) applyCardBroadcastState();
-    });
-
-    themeBtn.addEventListener("click", (e) => { e.stopPropagation(); const open = colorMenu.classList.contains("hidden"); colorMenu.classList.toggle("hidden", !open); themeBtn.setAttribute("aria-expanded", String(open)); });
-    document.querySelectorAll("[data-theme-choice]").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); applyAppearance(b.dataset.themeChoice, localStorage.getItem("azo_color") || "obsidian"); }));
-    document.querySelectorAll("[data-color-choice]").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); const c = b.dataset.colorChoice; applyAppearance(c === "ivory" ? "light" : (localStorage.getItem("azo_theme") || "dark"), c); }));
-    document.addEventListener("click", (e) => { if (!e.target.closest(".topbar-right")) closeColorMenu(); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeColorMenu(); });
-
-    let currentCard = null, inFlightLoad = null, loadSeq = 0, savingName = false, claimingNew = false;
-    let realtimeChannel = null, subscribedCardNo = "";
-    const normNo = (v) => { const d = String(v || "").replace(/\D/g, ""); return d ? d.padStart(4, "0") : ""; };
-    function setStatus(msg, type = "") { const el = document.getElementById("cardStatus"); el.textContent = String(msg ?? ""); el.className = `status ${type}`; }
-    function setLiveLabel(text) {
-      const lbl = document.getElementById("liveLabel");
-      if (lbl) lbl.textContent = String(text ?? "");
-    }
-    function setConnected(ok, label = "") {
-      const el = document.getElementById("liveState");
-      el.classList.toggle("err", !ok);
-      setLiveLabel(ok ? (label || currentLiveLabel || DEFAULT_SLOGAN) : (label || "Getrennt"));
-    }
-    function updateHeaderTitle(name) { const clean = String(name || "").trim(); document.getElementById("cardHeaderTitle").textContent = clean ? `${clean} · STEMPELKARTE` : "AZO STEMPELKARTE"; }
-    function writeBindCookie(cardNo, token) {
-      const maxAge = 60 * 60 * 24 * 365; const secure = window.location.protocol === "https:" ? "; Secure" : "";
-      document.cookie = `azo_card_${TENANT_SLUG}=${encodeURIComponent(cardNo)}; path=/; max-age=${maxAge}; SameSite=Lax${secure}`;
-      document.cookie = `azo_tok_${TENANT_SLUG}=${encodeURIComponent(token)}; path=/; max-age=${maxAge}; SameSite=Lax${secure}`;
-    }
-    function clearBindCookie() {
-      const secure = window.location.protocol === "https:" ? "; Secure" : "";
-      document.cookie = `azo_card_${TENANT_SLUG}=; path=/; max-age=0; SameSite=Lax${secure}`;
-      document.cookie = `azo_tok_${TENANT_SLUG}=; path=/; max-age=0; SameSite=Lax${secure}`;
-    }
-    function readBindCookie() {
-      const mCard = document.cookie.match(new RegExp(`(?:^|; )azo_card_${TENANT_SLUG}=([^;]+)`));
-      const mTok = document.cookie.match(new RegExp(`(?:^|; )azo_tok_${TENANT_SLUG}=([^;]+)`));
-      return { card: mCard ? normNo(decodeURIComponent(mCard[1])) : "", token: mTok ? decodeURIComponent(mTok[1]).trim() : "" };
-    }
-    function stripForeignHash() { if (window.location.hash && window.location.hash.includes("azo_bind=")) history.replaceState(null, "", `${window.location.pathname}${window.location.search}`); }
-    function persistBinding(cardNo, token) { if (!cardNo || !token) return; localStorage.setItem(BOUND_KEY, cardNo); localStorage.setItem(TOKEN_KEY, token); localStorage.setItem(LAST_CARD_KEY, cardNo); writeBindCookie(cardNo, token); stripForeignHash(); }
-    function clearDeviceBinding() { currentCard = null; localStorage.removeItem(BOUND_KEY); localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(LAST_CARD_KEY); clearBindCookie(); stripForeignHash(); }
-    function readDeviceBinding() {
-      const cookie = readBindCookie(); const lsCard = normNo(localStorage.getItem(BOUND_KEY) || ""); const lsToken = String(localStorage.getItem(TOKEN_KEY) || "").trim();
-      const card = lsToken ? lsCard : cookie.card; const token = lsToken || cookie.token;
-      const hasLocalToken = Boolean(lsToken); const hasCookieToken = Boolean(cookie.token);
-      if (card && token) { if (!hasLocalToken) { localStorage.setItem(BOUND_KEY, card); localStorage.setItem(TOKEN_KEY, token); } localStorage.setItem(LAST_CARD_KEY, card); if (!hasCookieToken) writeBindCookie(card, token); }
-      return { card, token, hasLocalToken, hasCookieToken };
-    }
-    function isTokenGateError(error) { return /TOKEN_REQUIRED_NO_AUTO_CLAIM|INVALID_OWNER_TOKEN/i.test([error?.message, error?.details, error?.hint, error?.code].filter(Boolean).join(" ")); }
-    function showClaimGate(text, meta = "") {
-      currentCard = null; setConnected(true, "Neue Karte nötig"); updateHeaderTitle("");
-      document.getElementById("bindBadge").textContent = "Neue Karte nötig"; document.getElementById("cardView").classList.add("hidden");
-      document.getElementById("cardNumberDisplay").textContent = "----"; document.getElementById("stampsCount").textContent = "0 / 10"; document.getElementById("redeemedCount").textContent = "0";
-      document.getElementById("stampsGrid").innerHTML = ""; document.getElementById("holderInput").value = "";
-      document.getElementById("claimText").textContent = text; document.getElementById("claimMeta").textContent = meta; document.getElementById("claimBox").classList.add("show"); setStatus("", "");
-    }
-    function withTimeout(promise, ms = 8000) { let t; return Promise.race([promise, new Promise((_, r) => { t = setTimeout(() => r(new Error("RPC_TIMEOUT")), ms); })]).finally(() => clearTimeout(t)); }
-    function subscribeCardRealtime(cardNo) {
-      const normalized = normNo(cardNo); if (!normalized || !sb.channel || normalized === subscribedCardNo) return;
-      if (realtimeChannel) { sb.removeChannel(realtimeChannel); realtimeChannel = null; }
-      subscribedCardNo = normalized;
-      realtimeChannel = sb.channel(`card-${TENANT_SLUG}-${normalized}`)
-        .on("postgres_changes", { event: "*", schema: "public", table: "cards", filter: `card_number=eq.${normalized}` }, () => { loadCard(false); })
-        .on("postgres_changes", { event: "*", schema: "public", table: "tenant_settings" }, () => { loadOffer(); })
-        .subscribe((status) => { if (status === "SUBSCRIBED") setConnected(true, currentLiveLabel); });
-    }
-    function renderCard(row) {
-      currentCard = row; updateHeaderTitle(row.holder_name || ""); document.getElementById("cardView").classList.remove("hidden");
-      document.getElementById("cardNumberDisplay").textContent = row.card_number || "----"; document.getElementById("stampsCount").textContent = `${row.stamps || 0} / 10`;
-      document.getElementById("redeemedCount").textContent = String(row.redeemed_count || 0); document.getElementById("holderInput").value = row.holder_name || "";
-      document.getElementById("bindBadge").textContent = "Gerätegebunden"; document.getElementById("claimBox").classList.remove("show");
-      const stamps = Math.max(0, Math.min(10, Number(row.stamps || 0)));
-      document.getElementById("stampsGrid").innerHTML = Array.from({ length: 10 }, (_, i) => `<div class="stamp ${i < stamps ? "done" : ""}">${CROWN_WM}<span class="stamp-label">${i < stamps ? "✓" : i + 1}</span></div>`).join("");
-      subscribeCardRealtime(row.card_number);
-    }
-    async function loadOffer() {
-      try {
-        const { data } = await withTimeout(sb.rpc("get_public_tenant_settings", { p_tenant_slug: TENANT_SLUG }), 6000);
-        const row = Array.isArray(data) ? data[0] : data;
-        if (!row) { applyCardBroadcastState(); return; }
-        if (row.out_offer_title) document.getElementById("offerTitle").textContent = row.out_offer_title;
-        if (row.out_offer_text) document.getElementById("offerText").textContent = row.out_offer_text;
-        currentLiveLabel = (row.out_slogan || "").trim() || DEFAULT_SLOGAN;
-        setLiveLabel(currentLiveLabel);
-        const msg = (row.out_broadcast_text || "").trim() || DEFAULT_BROADCAST;
-        document.getElementById("cardBroadcastTrack").textContent = `${msg}   •   ${msg}`;
-        applyCardBroadcastState();
-      } catch (_) { applyCardBroadcastState(); }
-    }
-    async function requestNewCard() {
-      if (claimingNew) return; claimingNew = true; const btn = document.getElementById("claimNewBtn"); if (btn) btn.disabled = true; setStatus("Erstelle Karte…");
-      try {
-        const { data, error } = await withTimeout(sb.rpc("claim_or_load_card", { p_tenant_slug: TENANT_SLUG, p_card_number: "", p_owner_token: "", p_force_new: true }), 8000);
-        if (error) { showClaimGate("Neue Karte konnte gerade nicht erstellt werden. Bitte erneut tippen."); return; }
-        const row = Array.isArray(data) ? data[0] : data; if (!row) { showClaimGate("Bitte erneut auf „Neue Karte anfordern“ tippen."); return; }
-        setConnected(true, currentLiveLabel);
-        if (row.card_number && row.owner_token) { persistBinding(row.card_number, row.owner_token); const cleanUrl = new URL(window.location.href); cleanUrl.searchParams.delete("new"); cleanUrl.searchParams.delete("card"); cleanUrl.searchParams.set("v", "86"); window.history.replaceState({}, "", cleanUrl.toString()); }
-        renderCard(row); setStatus("Neue Karte erstellt.", "ok");
-      } catch (_) { showClaimGate("Zeitüberschreitung – bitte erneut auf „Neue Karte anfordern“ tippen."); } finally { claimingNew = false; if (btn) btn.disabled = false; }
-    }
-    async function loadCard(isManualRefresh = false) {
-      if (inFlightLoad) return inFlightLoad; const seq = ++loadSeq; const refreshBtn = document.getElementById("refreshBtn"); if (refreshBtn) refreshBtn.disabled = true;
-      inFlightLoad = (async () => {
-        try {
-          const hadForeignHash = Boolean(window.location.hash && window.location.hash.includes("azo_bind=")); stripForeignHash();
-          const params = new URLSearchParams(window.location.search); const requestedCard = normNo(params.get("card") || "");
-          const { card: boundCard, token: ownerToken, hasLocalToken, hasCookieToken } = readDeviceBinding();
-          if (params.has("card") && (!ownerToken || !boundCard || (requestedCard && requestedCard !== boundCard))) { showClaimGate("Die Weitergabe von Karten-Links ist nicht möglich. Diese Karte wird hier nicht geladen. Bitte erstelle dir eine neue Karte."); return; }
-          if (requestedCard && boundCard && requestedCard !== boundCard) { showClaimGate("Diese URL passt nicht zu deiner gespeicherten Karte. Du kannst dir jetzt eine neue Karte anfordern."); return; }
-          if (!ownerToken || !boundCard) { showClaimGate(hadForeignHash ? "Weitergeleitete Links übernehmen keine Karte. Bitte eine neue Karte anfordern." : "Auf diesem Gerät ist noch keine eigene Stempelkarte gespeichert. Bitte eine neue Karte anfordern.", `Speicher: localStorage=${hasLocalToken ? "OK" : "leer"}, Cookie=${hasCookieToken ? "OK" : "leer"}`); return; }
-          const { data, error } = await withTimeout(sb.rpc("claim_or_load_card", { p_tenant_slug: TENANT_SLUG, p_card_number: boundCard, p_owner_token: ownerToken, p_force_new: false }), 8000);
-          if (seq !== loadSeq) return;
-          if (error) { if (isTokenGateError(error)) { clearDeviceBinding(); showClaimGate("Für diese URL liegt kein gültiges Gerätetoken vor. Bitte eine neue Karte anfordern."); return; } showClaimGate("Karte konnte gerade nicht geladen werden. Bitte eine neue Karte anfordern."); return; }
-          const row = Array.isArray(data) ? data[0] : data;
-          if (!row || !row.card_number || normNo(row.card_number) !== boundCard) { clearDeviceBinding(); showClaimGate("Diese Karte gehört nicht zu diesem Gerät. Bitte eine neue Karte anfordern."); return; }
-          setConnected(true, currentLiveLabel); persistBinding(row.card_number, row.owner_token || ownerToken); renderCard(row);
-          if (isManualRefresh) setStatus("Karte aktualisiert.", "ok");
-        } catch (_) { if (seq !== loadSeq) return; showClaimGate("Verbindung unterbrochen. Bitte erneut versuchen oder eine neue Karte anfordern."); } finally { if (refreshBtn) refreshBtn.disabled = false; inFlightLoad = null; }
-      })();
-      return inFlightLoad;
-    }
-
-    document.getElementById("claimNewBtn").addEventListener("click", requestNewCard);
-    document.getElementById("editNameBtn").addEventListener("click", () => { const i = document.getElementById("holderInput"); i.focus(); i.select(); });
-    document.getElementById("saveNameBtn").addEventListener("click", async () => {
-      if (!currentCard || savingName) return; savingName = true; const btn = document.getElementById("saveNameBtn"); if (btn) btn.disabled = true;
-      try {
-        const holder = document.getElementById("holderInput").value.trim(); const { token } = readDeviceBinding();
-        if (!token) { showClaimGate("Kein gültiges Gerätetoken vorhanden. Bitte eine neue Karte anfordern."); return; }
-        const { data, error } = await withTimeout(sb.rpc("update_card_holder_with_token", { p_tenant_slug: TENANT_SLUG, p_card_number: currentCard.card_number, p_owner_token: token, p_holder_name: holder }), 8000);
-        if (error) { if (isTokenGateError(error)) { clearDeviceBinding(); showClaimGate("Gerätetoken ungültig. Bitte eine neue Karte anfordern."); return; } setStatus("Name konnte nicht gespeichert werden.", "err"); return; }
-        const row = Array.isArray(data) ? data[0] : data;
-        if (row) { currentCard = { ...currentCard, ...row }; persistBinding(currentCard.card_number, token); renderCard(currentCard); setStatus("Name gespeichert.", "ok"); }
-      } catch (err) { setStatus(err?.message === "RPC_TIMEOUT" ? "Zeitüberschreitung beim Speichern." : "Fehler beim Speichern.", "err"); } finally { savingName = false; if (btn) btn.disabled = false; }
-    });
-    document.getElementById("refreshBtn").addEventListener("click", async () => { await Promise.all([loadCard(true), loadOffer()]); });
-    window.addEventListener("hashchange", () => { loadCard(false); });
-    (async () => { await Promise.all([loadCard(false), loadOffer()]); })();
+    const cachedSlogan = localStorage.getItem(`azo_slogan_${TENANT_SLUG}`);
+    if(cachedSlogan) document.getElementById("sloganText").textContent = cachedSlogan;
+    (async()=>{
+      try{
+        const {data}=await sb.rpc("get_public_tenant_settings",{p_tenant_slug:TENANT_SLUG});
+        const r=Array.isArray(data)?data[0]:data;
+        if(!r)return;
+        const s=(r.out_slogan||"").trim()||"DEIN LADEN";
+        document.getElementById("sloganText").textContent = s;
+        localStorage.setItem(`azo_slogan_${TENANT_SLUG}`, s);
+        const t=(r.out_broadcast_text||"").trim()||"instagram:azo_stempelkarte • instagram:azo_stempell";
+        document.getElementById("tickerA").textContent=t; document.getElementById("tickerB").textContent=t;
+        document.getElementById("tickerBox").classList.toggle("hidden",r.out_broadcast_active===false);
+      }catch(_){}
+    })();
   </script>
 </body>
 </html>
