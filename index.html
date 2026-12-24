@@ -186,10 +186,7 @@
     const themeBtn = document.getElementById("themeBtn");
     const colorMenu = document.getElementById("colorMenu");
 
-    function closeColorMenu() {
-      colorMenu.classList.add("hidden");
-      themeBtn.setAttribute("aria-expanded", "false");
-    }
+    function closeColorMenu() { colorMenu.classList.add("hidden"); themeBtn.setAttribute("aria-expanded", "false"); }
     function applyAppearance(theme, color) {
       const t = theme === "light" ? "light" : "dark";
       const c = ["obsidian", "emerald", "sapphire", "royal", "burgundy"].includes(color) ? color : "obsidian";
