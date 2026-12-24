@@ -113,9 +113,15 @@
     .ticker-box { overflow: hidden; border-radius: 16px; border: 1px solid var(--border); background: var(--inset); padding: 12px 14px; }
     .ticker-track { display: inline-block; white-space: nowrap; font-size: 14px; font-weight: 600; animation: marquee-rtl 32s linear infinite; }
     @keyframes marquee-rtl { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
-    .slogan-card { padding: 16px 20px; display: flex; align-items: center; justify-content: center; gap: 14px; }
-    .snake-emblem { width: 64px; height: 24px; color: var(--gold); flex: 0 0 auto; }
-    .slogan-text { font-size: 14px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text); }
+    .slogan-card {
+      padding: 18px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    }
+    .snake-emblem {
+      width: min(100%, 260px); height: 54px; color: var(--gold); flex: 0 0 auto;
+      filter: drop-shadow(0 4px 12px rgba(229, 190, 98, 0.22));
+    }
+    .snake-emblem svg { width: 100%; height: 100%; display: block; }
+    .slogan-text { font-size: 14px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text); text-align: center; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -177,7 +183,13 @@
     const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>`;
     const ICON_PALETTE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2Z"/></svg>`;
     const CROWN_SVG = `<svg viewBox="0 0 80 52" fill="currentColor" aria-hidden="true"><path d="M12 37L6 16l13 9 9-17 12 18 12-18 9 17 13-9-6 21H12Zm0 4h56v4H12v-4Z"/><circle cx="6" cy="13" r="3"/><circle cx="28" cy="5" r="3"/><circle cx="40" cy="21" r="2.6"/><circle cx="52" cy="5" r="3"/><circle cx="74" cy="13" r="3"/></svg>`;
-    const SNAKE_SVG = `<svg viewBox="0 0 108 36" fill="none" aria-hidden="true"><path d="M6 27c10-18 18 17 29 0s18-17 28 0 15 13 24-5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M88 22c3-4 8-5 13-3-2 4-6 6-11 5" fill="currentColor"/><circle cx="96" cy="19" r="1.2" fill="var(--surface)"/></svg>`;
+    const SNAKE_SVG = `<svg viewBox="0 0 260 64" fill="none" aria-hidden="true">
+      <path d="M12 46c18 5 27-26 48-26 22 0 21 31 44 31 22 0 22-32 45-32 16 0 25 13 39 14" stroke="currentColor" stroke-width="5.2" stroke-linecap="round"/>
+      <path d="M40 33l6 4M68 25l-5 5M98 44l6-4M126 44l-5-5M156 24l6 5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" opacity="0.65"/>
+      <path d="M222 33c7-8 20-7 28 1-3 8-14 14-24 11-5-1-8-5-4-12Z" fill="currentColor"/>
+      <path d="M249 34l9-2-7 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="238" cy="31" r="2.1" fill="var(--surface)"/>
+    </svg>`;
 
     const paletteBtn = document.getElementById("paletteBtn");
     const themeBtn = document.getElementById("themeBtn");
