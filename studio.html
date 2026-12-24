@@ -14,9 +14,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #070604; --surface: #12141c; --surface-2: #191d28; --inset: rgba(8, 10, 15, 0.76);
-      --text: #f7f3e8; --muted: #b8b09f; --gold: #e5be62; --gold-deep: #855e12;
-      --gold-glow: rgba(229, 190, 98, 0.22); --border: rgba(229, 190, 98, 0.34);
+      --bg: #070604; --surface: #12141c; --surface-2: #191d28; --inset: rgba(8, 10, 15, 0.78);
+      --text: #f7f3e8; --muted: #c8bfa9; --gold: #e5be62; --gold-deep: #855e12;
+      --gold-glow: rgba(229, 190, 98, 0.24); --border: rgba(229, 190, 98, 0.36);
       --pill-bg: rgba(18, 17, 15, 0.92); --ok: #34d399; --err: #f87171;
       --shadow: 0 24px 60px rgba(0, 0, 0, 0.68);
     }
@@ -39,17 +39,17 @@
       color: var(--text); font-family: "Inter", system-ui, -apple-system, sans-serif;
       display: flex; justify-content: center; padding: 18px 14px 52px; -webkit-font-smoothing: antialiased;
     }
-    .app { width: 100%; max-width: 470px; display: flex; flex-direction: column; gap: 16px; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: nowrap; position: relative; }
-    .topbar-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .topbar-right { position: relative; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .app { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 15px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; position: relative; }
+    .topbar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; position: relative; }
     .pill {
-      display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center; padding: 10px 15px; border-radius: 999px;
       border: 1px solid var(--border); background: linear-gradient(180deg, rgba(255,255,255,0.08), transparent), var(--pill-bg);
-      color: var(--text); font-size: 13.5px; font-weight: 700; text-decoration: none; cursor: pointer; white-space: nowrap;
+      color: var(--text); font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; white-space: nowrap;
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 8px 18px rgba(0,0,0,0.28);
     }
-    .icon-btn { width: 44px; height: 44px; padding: 0; flex: 0 0 auto; position: relative; }
+    .icon-btn { width: 44px; height: 44px; padding: 0; position: relative; }
     .icon-btn svg { width: 18px; height: 18px; }
     .theme-ring { position: absolute; right: 5px; bottom: 5px; width: 10px; height: 10px; border-radius: 999px; background: var(--gold); border: 2px solid var(--surface); }
     .color-menu { position: absolute; top: 52px; right: 0; width: 224px; padding: 8px; border-radius: 18px; border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 4px; z-index: 40; }
@@ -58,43 +58,33 @@
     .color-menu-item { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 12px; border: 0; background: transparent; color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; text-align: left; }
     .color-menu-item:hover, .color-menu-item.active { background: var(--inset); color: var(--gold); }
     .color-dot { width: 13px; height: 13px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.35); flex-shrink: 0; }
-    .workspace { display: flex; flex-direction: column; gap: 16px; }
+    .hidden { display: none !important; }
     .panel {
       position: relative; background: radial-gradient(120% 70% at 50% -10%, rgba(255,255,255,0.12), transparent 55%), linear-gradient(165deg, var(--surface-2) 0%, var(--surface) 62%, var(--bg) 160%);
-      border: 1px solid var(--border); border-radius: 30px; padding: 22px 18px; display: flex; flex-direction: column; gap: 13px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), var(--shadow);
+      border: 1px solid var(--border); border-radius: 28px; padding: 22px 20px;
+      display: flex; flex-direction: column; gap: 13px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), var(--shadow);
     }
-    .panel::before { content: ""; position: absolute; inset: 6px; border-radius: 24px; border: 1px solid var(--border); opacity: 0.35; pointer-events: none; }
     .panel > * { position: relative; }
-    .crown-staff { width: 46px; height: 30px; flex: 0 0 auto; filter: drop-shadow(0 5px 12px rgba(0,0,0,0.45)); }
-    .head-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .brand { margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 30px; font-weight: 700; text-transform: uppercase; background: linear-gradient(180deg, var(--text) 0%, var(--gold) 65%, var(--gold-deep) 125%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .h2 { margin: 0; font-size: 18px; font-weight: 700; }
-    .row { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
-    .input, .textarea { width: 100%; min-width: 0; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--border); background: var(--inset); color: var(--text); font-size: 15px; outline: none; }
-    .textarea { min-height: 76px; resize: vertical; font-family: inherit; }
-    .btn { width: 100%; padding: 15px 18px; border-radius: 16px; border: 1px solid rgba(255, 248, 224, 0.42); background: linear-gradient(180deg, #fff6d6 0%, var(--gold) 54%, var(--gold-deep) 115%); color: #161108; font-size: 15.5px; font-weight: 800; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 10px 22px rgba(0,0,0,0.35); }
-    .btn.ghost { background: var(--inset); color: var(--text); border: 1px solid var(--border); font-weight: 700; width: auto; padding: 0 18px; white-space: nowrap; box-shadow: none; }
-    .check-row { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
-    .logs-wrap { overflow-x: auto; max-height: 280px; border-radius: 14px; border: 1px solid var(--border); background: var(--inset); }
-    .logs-table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
-    .logs-table th, .logs-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
-    .logs-table th { position: sticky; top: 0; background: var(--surface-2); color: var(--gold); font-weight: 700; white-space: nowrap; }
-    .logs-table tr:last-child td { border-bottom: none; }
+    .brand-row { display: flex; align-items: center; gap: 10px; }
+    .crown-sm { width: 42px; height: 28px; flex: 0 0 auto; }
+    h1 { margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 30px; font-weight: 700; text-transform: uppercase; background: linear-gradient(180deg, var(--text) 0%, var(--gold) 65%, var(--gold-deep) 125%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    h2 { margin: 0; font-size: 16px; font-weight: 800; color: var(--gold); }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .input, .textarea { width: 100%; padding: 12px 14px; border-radius: 15px; border: 1px solid var(--border); background: var(--inset); color: var(--text); font-size: 14.5px; outline: none; font-family: inherit; }
+    .textarea { min-height: 76px; resize: vertical; }
+    .check { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text); cursor: pointer; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn { padding: 13px 16px; border-radius: 15px; border: 1px solid rgba(255,248,224,0.42); background: linear-gradient(180deg, #fff6d6 0%, var(--gold) 54%, var(--gold-deep) 115%); color: #161108; font-size: 14.5px; font-weight: 800; cursor: pointer; }
+    .btn-ghost { padding: 13px 15px; border-radius: 15px; border: 1px solid var(--border); background: var(--inset); color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer; }
+    .btn-danger { padding: 13px 15px; border-radius: 15px; border: 1px solid rgba(248,113,113,0.45); background: rgba(127,29,29,0.35); color: #fecaca; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .logs { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow: auto; }
+    .log-item { border-radius: 14px; border: 1px solid var(--border); background: var(--inset); padding: 10px 12px; font-size: 13px; display: flex; flex-direction: column; gap: 3px; }
+    .log-meta { font-size: 11.5px; color: var(--muted); }
     .status { margin: 0; font-size: 13.5px; color: var(--muted); min-height: 18px; }
     .status.ok { color: var(--ok); }
     .status.err { color: var(--err); }
-    .hidden { display: none !important; }
-    .palette-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .swatch-btn { display: flex; align-items: center; gap: 8px; padding: 10px 11px; border-radius: 14px; border: 1px solid var(--border); background: var(--inset); color: var(--text); font-size: 12.5px; font-weight: 700; cursor: pointer; text-align: left; }
-    .swatch-btn.active { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold-glow); }
-    .swatch-dot { width: 16px; height: 16px; border-radius: 999px; flex: 0 0 auto; border: 1px solid rgba(255,255,255,0.35); }
-    .flyer-preview-wrap { border-radius: 18px; border: 1px solid var(--border); background: var(--inset); padding: 12px; display: flex; justify-content: center; }
-    #flyerCanvas { width: 100%; max-width: 340px; aspect-ratio: 148 / 210; border-radius: 12px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45); }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 50; }
-    .modal-card { width: 100%; max-width: 390px; background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%); border: 1px solid var(--border); border-radius: 26px; padding: 22px 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow); }
-    .modal-title { margin: 0; font-size: 19px; font-weight: 800; }
-    .modal-text { margin: 0; font-size: 14.5px; color: var(--muted); line-height: 1.45; }
-    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .sep { height: 1px; background: var(--border); opacity: 0.45; margin: 4px 0; }
   </style>
 </head>
 <body>
@@ -103,6 +93,7 @@
       <div class="topbar-left">
         <a class="pill" href="./index.html?v=86">← Start</a>
         <a class="pill" href="./kasse.html?v=86">Kasse</a>
+        <button class="pill hidden" id="logoutBtn" type="button">Logout</button>
       </div>
       <div class="topbar-right">
         <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Farb- & Theme-Menü" aria-expanded="false" aria-controls="colorMenu" title="Farb- & Theme-Menü"></button>
@@ -123,102 +114,67 @@
     </div>
 
     <section class="panel" id="loginPanel">
-      <div class="head-row" style="justify-content:flex-start;gap:12px">
-        <svg class="crown-staff" viewBox="0 0 72 48" fill="none" aria-hidden="true">
-          <defs><linearGradient id="rolexCrownFixedGoldStudio" x1="36" y1="2" x2="36" y2="44" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff7d6" /><stop offset="48%" stop-color="#e5be62" /><stop offset="100%" stop-color="#7a530d" /></linearGradient></defs>
-          <g fill="url(#rolexCrownFixedGoldStudio)"><path d="M9 34 6 14l11 9 8-15 11 13 11-13 8 15 11-9-3 20H9Z" /><circle cx="6" cy="11.5" r="3.1" /><circle cx="25" cy="6.2" r="3.3" /><circle cx="36" cy="4.2" r="3.6" /><circle cx="47" cy="6.2" r="3.3" /><circle cx="66" cy="11.5" r="3.1" /><rect x="10" y="36" width="52" height="4.5" rx="2.2" /><rect x="14" y="42" width="44" height="3" rx="1.5" opacity="0.85" /></g>
+      <div class="brand-row">
+        <svg class="crown-sm" viewBox="0 0 72 48" fill="none" aria-hidden="true">
+          <defs><linearGradient id="rolexCrownStudioLogin" x1="36" y1="2" x2="36" y2="44" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff7d6" /><stop offset="48%" stop-color="#e5be62" /><stop offset="100%" stop-color="#7a530d" /></linearGradient></defs>
+          <g fill="url(#rolexCrownStudioLogin)"><path d="M9 34 6 14l11 9 8-15 11 13 11-13 8 15 11-9-3 20H9Z" /><circle cx="6" cy="11.5" r="3.1" /><circle cx="25" cy="6.2" r="3.3" /><circle cx="36" cy="4.2" r="3.6" /><circle cx="47" cy="6.2" r="3.3" /><circle cx="66" cy="11.5" r="3.1" /><rect x="10" y="36" width="52" height="4.5" rx="2.2" /><rect x="14" y="42" width="44" height="3" rx="1.5" opacity="0.85" /></g>
         </svg>
-        <h1 class="brand">AZO STUDIO</h1>
+        <h1>STUDIO LOGIN</h1>
       </div>
-      <form style="display:flex;flex-direction:column;gap:12px" id="loginForm">
-        <input class="input" id="emailInput" type="email" autocomplete="email" required placeholder="E-Mail (Studio)" />
-        <input class="input" id="passwordInput" type="password" autocomplete="current-password" required placeholder="Passwort" />
-        <button class="btn" type="submit">Einloggen</button>
-      </form>
+      <input class="input" id="emailInput" type="email" autocomplete="email" placeholder="Admin-E-Mail" />
+      <input class="input" id="passwordInput" type="password" autocomplete="current-password" placeholder="Passwort" />
+      <button class="btn" id="loginBtn" type="button">Anmelden</button>
       <p class="status" id="loginStatus"></p>
     </section>
 
-    <div class="workspace hidden" id="studioWorkspace">
-      <section class="panel">
-        <div class="head-row"><h1 class="brand">AZO STUDIO</h1><button class="pill" id="logoutBtn" type="button">Logout</button></div>
-        <input class="input" id="offerTitleInput" type="text" placeholder="10 Stempel = Prämie" />
-        <textarea class="textarea" id="offerTextInput" placeholder="Angebotstext..."></textarea>
-        <div class="row"><input class="input" id="sloganInput" type="text" placeholder="DeinLaden-Slogan" /><button class="btn ghost" id="sendSloganBtn" type="button">Senden</button></div>
-        <div class="row"><input class="input" id="broadcastInput" type="text" placeholder="instagram:azo_stempelkarte • instagram:azo_stempell" /><button class="btn ghost" id="sendBroadcastBtn" type="button">Senden</button></div>
-        <label class="check-row"><input id="broadcastActiveInput" type="checkbox" checked /><span>24/7 KundenAnzeige auf Startseite aktiv</span></label>
-        <label class="check-row"><input id="cardBroadcastActiveInput" type="checkbox" checked /><span>24/7 KundenAnzeige auf Karten aktiv</span></label>
-        <button class="btn" id="saveSettingsBtn" type="button">Studio-Einstellungen speichern</button>
-        <p class="status" id="settingsStatus"></p>
-      </section>
-
-      <section class="panel">
-        <h2 class="h2">A5-Flyer-Generator (6 Farbwelten)</h2>
-        <div class="palette-grid" id="flyerPalette"></div>
-        <input class="input" id="flyerBrandInput" type="text" placeholder="AZO STEMPELKARTE" value="AZO STEMPELKARTE" />
-        <input class="input" id="flyerUrlInput" type="url" placeholder="https://azo-system.github.io/Azo-Print-/karte.html?new=1&v=86" value="https://azo-system.github.io/Azo-Print-/karte.html?new=1&v=86" />
-        <div class="flyer-preview-wrap"><canvas id="flyerCanvas" width="1240" height="1754"></canvas></div>
-        <button class="btn" id="downloadFlyerBtn" type="button">⬇ A5-Flyer als PNG herunterladen</button>
-        <p class="status" id="flyerStatus"></p>
-      </section>
-
-      <section class="panel">
-        <h2 class="h2">Audit-PIN & Protokoll</h2>
-        <div class="row">
-          <input class="input" id="curPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Aktueller PIN" />
-          <input class="input" id="newPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Neuer 6-stellig. PIN" />
-          <button class="pill" id="savePinBtn" type="button">PIN setzen</button>
-        </div>
-        <div class="row">
-          <input class="input" id="auditPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="PIN für Protokoll" />
-          <button class="pill" id="loadLogsBtn" type="button">Laden</button>
-          <button class="pill" id="delLogsBtn" type="button">Löschen</button>
-        </div>
-        <div class="row">
-          <button class="pill" id="downloadLogsBtn" type="button">⬇ CSV herunterladen</button>
-          <button class="pill" id="shareLogsBtn" type="button">⤴ Teilen</button>
-        </div>
-        <div class="logs-wrap">
-          <table class="logs-table" aria-label="Audit-Protokoll">
-            <thead><tr><th>Karte</th><th>Aktion</th><th>Bereich</th><th>Wer</th><th>Zeit</th></tr></thead>
-            <tbody id="logsBody"><tr><td colspan="5" style="color:var(--muted)">Nach Login laden.</td></tr></tbody>
-          </table>
-        </div>
-        <p class="status" id="auditStatus"></p>
-      </section>
-    </div>
-  </main>
-
-  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
-    <div class="modal-card">
-      <h3 class="modal-title" id="confirmTitle">Bestätigung</h3>
-      <p class="modal-text" id="confirmText">Möchtest du fortfahren?</p>
-      <div class="modal-actions">
-        <button class="btn ghost" style="width:100%" id="confirmNoBtn" type="button">Nein</button>
-        <button class="btn" id="confirmYesBtn" type="button">Ja</button>
+    <section class="panel hidden" id="studioPanel">
+      <div class="brand-row">
+        <svg class="crown-sm" viewBox="0 0 72 48" fill="none" aria-hidden="true">
+          <defs><linearGradient id="rolexCrownStudioMain" x1="36" y1="2" x2="36" y2="44" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff7d6" /><stop offset="48%" stop-color="#e5be62" /><stop offset="100%" stop-color="#7a530d" /></linearGradient></defs>
+          <g fill="url(#rolexCrownStudioMain)"><path d="M9 34 6 14l11 9 8-15 11 13 11-13 8 15 11-9-3 20H9Z" /><circle cx="6" cy="11.5" r="3.1" /><circle cx="25" cy="6.2" r="3.3" /><circle cx="36" cy="4.2" r="3.6" /><circle cx="47" cy="6.2" r="3.3" /><circle cx="66" cy="11.5" r="3.1" /><rect x="10" y="36" width="52" height="4.5" rx="2.2" /><rect x="14" y="42" width="44" height="3" rx="1.5" opacity="0.85" /></g>
+        </svg>
+        <h1>STUDIO</h1>
       </div>
-    </div>
-  </div>
+
+      <h2>Angebot & Slogan (Stempelkarte & Startseite)</h2>
+      <div class="field"><label for="offerTitleInput">Angebotstitel (Karte)</label><input class="input" id="offerTitleInput" type="text" maxlength="80" /></div>
+      <div class="field"><label for="offerTextInput">Angebotstext (Karte)</label><textarea class="textarea" id="offerTextInput" maxlength="240"></textarea></div>
+      <div class="field"><label for="sloganInput">Laden-Slogan (Startseite)</label><input class="input" id="sloganInput" type="text" maxlength="80" /></div>
+      <div class="field"><label for="broadcastInput">Laufband-Text</label><input class="input" id="broadcastInput" type="text" maxlength="160" /></div>
+      <label class="check"><input id="broadcastActiveInput" type="checkbox" checked /> Laufband auf Startseite aktiv</label>
+      <label class="check"><input id="cardBroadcastActiveInput" type="checkbox" checked /> Laufband auf Stempelkarte anzeigen</label>
+      <div class="row">
+        <button class="btn" id="saveSettingsBtn" type="button">Einstellungen speichern</button>
+        <button class="btn-ghost" id="openFlyerBtn" type="button">A5-Flyer drucken</button>
+      </div>
+      <p class="status" id="settingsStatus"></p>
+
+      <div class="sep"></div>
+      <h2>Audit-PIN & Protokoll</h2>
+      <div class="row">
+        <input class="input" id="currentPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Aktueller PIN (optional beim 1. Mal)" />
+        <input class="input" id="newPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Neuer 6-stellig. PIN" />
+        <button class="btn-ghost" id="setPinBtn" type="button">PIN setzen</button>
+      </div>
+      <div class="row">
+        <input class="input" id="auditPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="PIN zum Laden/Löschen" />
+        <button class="btn-ghost" id="loadLogsBtn" type="button">Protokoll laden</button>
+        <button class="btn-danger" id="deleteLogsBtn" type="button">Leeren</button>
+      </div>
+      <p class="status" id="auditStatus"></p>
+      <div class="logs" id="logsBox"></div>
+    </section>
+  </main>
 
   <script>
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
     const TENANT_SLUG = "pilot-01";
-    const DEFAULT_SLOGAN = "DeinLaden-Slogan";
-    const DEFAULT_BROADCAST = "instagram:azo_stempelkarte • instagram:azo_stempell";
+    const BASE_URL = "https://azo-system.github.io/Azo-Print-/";
+    const SLOGAN_CACHE_KEY = `azo_slogan_${TENANT_SLUG}`;
     const CARD_BROADCAST_KEY = `azo_card_broadcast_active_${TENANT_SLUG}`;
-    const LAST_DELETE_KEY = `azo_last_audit_delete_${TENANT_SLUG}`;
     const COLORS = ["obsidian", "ivory", "emerald", "sapphire", "royal", "burgundy"];
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-    const FLYER_THEMES = [
-      { id: "obsidian", name: "Obsidian", bgTop: "#1a1712", bgBot: "#080705", accent: "#e5be62", text: "#f7f3e8", muted: "#cbbd9a", qrBg: "#fffdf8", qrFg: "#0b0906" },
-      { id: "ivory", name: "Ivory", bgTop: "#fffdf8", bgBot: "#eadec7", accent: "#8c6112", text: "#1a140c", muted: "#5c4d37", qrBg: "#ffffff", qrFg: "#1a140c" },
-      { id: "emerald", name: "Emerald", bgTop: "#0e3b2e", bgBot: "#061b15", accent: "#7ee3b8", text: "#f1fbf6", muted: "#b7dfd0", qrBg: "#f5fbf8", qrFg: "#072219" },
-      { id: "sapphire", name: "Sapphire", bgTop: "#122b52", bgBot: "#071124", accent: "#8ec5ff", text: "#f2f7ff", muted: "#b7cee9", qrBg: "#f6f9ff", qrFg: "#091833" },
-      { id: "royal", name: "Royal", bgTop: "#2c174d", bgBot: "#120824", accent: "#d8b4fe", text: "#faf5ff", muted: "#d4c3eb", qrBg: "#fcfaff", qrFg: "#1b0b38" },
-      { id: "burgundy", name: "Burgundy", bgTop: "#4a1222", bgBot: "#1e050d", accent: "#f3b3c4", text: "#fff5f7", muted: "#e2bcc6", qrBg: "#fff9fa", qrFg: "#290711" }
-    ];
-    let selectedFlyerTheme = FLYER_THEMES[0], isLoggedIn = false, currentActor = "Studio", loadedLogs = [];
 
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg><span class="theme-ring"></span>`;
     const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg><span class="theme-ring"></span>`;
@@ -237,157 +193,130 @@
       document.querySelectorAll("[data-color-choice]").forEach((b) => b.classList.toggle("active", b.dataset.colorChoice === c));
       closeColorMenu();
     }
-    function getCardBroadcastActive() { const saved = localStorage.getItem(CARD_BROADCAST_KEY); return saved === null ? true : saved === "true"; }
     closeColorMenu();
     applyAppearance(localStorage.getItem("azo_theme") || "dark", localStorage.getItem("azo_color") || "obsidian", false);
-    window.addEventListener("storage", (e) => {
-      if (e.key === "azo_theme" || e.key === "azo_color") applyAppearance(localStorage.getItem("azo_theme") || "dark", localStorage.getItem("azo_color") || "obsidian", false);
-      if (e.key === CARD_BROADCAST_KEY) { const el = document.getElementById("cardBroadcastActiveInput"); if (el) el.checked = getCardBroadcastActive(); }
-    });
-
+    window.addEventListener("storage", (e) => { if (e.key === "azo_theme" || e.key === "azo_color") applyAppearance(localStorage.getItem("azo_theme") || "dark", localStorage.getItem("azo_color") || "obsidian", false); });
     themeBtn.addEventListener("click", (e) => { e.stopPropagation(); const open = colorMenu.classList.contains("hidden"); colorMenu.classList.toggle("hidden", !open); themeBtn.setAttribute("aria-expanded", String(open)); });
     document.querySelectorAll("[data-theme-choice]").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); applyAppearance(b.dataset.themeChoice, localStorage.getItem("azo_color") || "obsidian"); }));
     document.querySelectorAll("[data-color-choice]").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); const c = b.dataset.colorChoice; applyAppearance(c === "ivory" ? "light" : (localStorage.getItem("azo_theme") || "dark"), c); }));
     document.addEventListener("click", (e) => { if (!e.target.closest(".topbar-right")) closeColorMenu(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeColorMenu(); });
 
-    function loadScriptWithFallback(urls) {
-      return new Promise((resolve) => {
-        if (window.QRCode && typeof window.QRCode.toCanvas === "function") return resolve(true);
-        let idx = 0;
-        const tryNext = () => { if (idx >= urls.length) return resolve(false); const s = document.createElement("script"); s.src = urls[idx++]; s.async = true; s.onload = () => resolve(Boolean(window.QRCode && typeof window.QRCode.toCanvas === "function")); s.onerror = tryNext; document.head.appendChild(s); };
-        tryNext();
-      });
-    }
-    function drawCrownCanvas(ctx, cx, cy, w, h, color) {
-      ctx.save(); ctx.fillStyle = color; ctx.beginPath();
-      ctx.moveTo(cx - w / 2, cy + h * 0.35); ctx.lineTo(cx - w * 0.38, cy - h * 0.42); ctx.lineTo(cx - w * 0.14, cy + h * 0.04);
-      ctx.lineTo(cx, cy - h * 0.52); ctx.lineTo(cx + w * 0.14, cy + h * 0.04); ctx.lineTo(cx + w * 0.38, cy - h * 0.42);
-      ctx.lineTo(cx + w / 2, cy + h * 0.35); ctx.closePath(); ctx.fill(); ctx.fillRect(cx - w * 0.48, cy + h * 0.42, w * 0.96, h * 0.12); ctx.restore();
-    }
-    function loadQrImage(url, size) {
-      return new Promise((resolve) => {
-        const img = new Image(); img.crossOrigin = "anonymous"; const timer = setTimeout(() => resolve(null), 3500);
-        img.onload = () => { clearTimeout(timer); resolve(img); }; img.onerror = () => { clearTimeout(timer); resolve(null); };
-        img.src = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=8&data=${encodeURIComponent(url)}`;
-      });
-    }
-    async function buildRealQrCanvas(text, size, bg, fg) {
-      const qrCanvas = document.createElement("canvas"); qrCanvas.width = size; qrCanvas.height = size;
-      const ctx = qrCanvas.getContext("2d"); ctx.fillStyle = bg; ctx.fillRect(0, 0, size, size);
-      const okLib = await loadScriptWithFallback(["https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js", "https://unpkg.com/qrcode@1.5.4/build/qrcode.min.js", "https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.1/qrcode.min.js"]);
-      if (okLib && window.QRCode && typeof window.QRCode.toCanvas === "function") { await window.QRCode.toCanvas(qrCanvas, text, { width: size, margin: 2, color: { dark: fg, light: bg } }); return qrCanvas; }
-      const img = await loadQrImage(text, size); if (img) { ctx.drawImage(img, 0, 0, size, size); return qrCanvas; } return qrCanvas;
-    }
-    let renderToken = 0;
-    async function renderFlyerCanvas() {
-      const token = ++renderToken; const canvas = document.getElementById("flyerCanvas"); if (!canvas) return;
-      const ctx = canvas.getContext("2d"); const w = canvas.width, h = canvas.height; const t = selectedFlyerTheme;
-      const offer = (document.getElementById("offerTitleInput")?.value || "10 Stempel = Prämie").trim() || "10 Stempel = Prämie";
-      const slogan = (document.getElementById("sloganInput")?.value || DEFAULT_SLOGAN).trim() || DEFAULT_SLOGAN;
-      const brand = (document.getElementById("flyerBrandInput")?.value || "AZO STEMPELKARTE").trim() || "AZO STEMPELKARTE";
-      const url = (document.getElementById("flyerUrlInput")?.value || "https://azo-system.github.io/Azo-Print-/karte.html?new=1&v=86").trim();
-      const grad = ctx.createLinearGradient(0, 0, 0, h); grad.addColorStop(0, t.bgTop); grad.addColorStop(1, t.bgBot);
-      ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h); ctx.strokeStyle = t.accent; ctx.lineWidth = 6; ctx.strokeRect(42, 42, w - 84, h - 84); ctx.lineWidth = 2; ctx.strokeRect(58, 58, w - 116, h - 116);
-      drawCrownCanvas(ctx, w / 2, 205, 205, 135, t.accent); ctx.textAlign = "center"; ctx.fillStyle = t.text; ctx.font = "700 76px 'Cormorant Garamond', Georgia, serif"; ctx.fillText(brand.toUpperCase(), w / 2, 365);
-      ctx.fillStyle = t.accent; ctx.font = "800 54px Inter, sans-serif"; ctx.fillText(offer, w / 2, 470);
-      const qrSize = 580; const qrCanvas = await buildRealQrCanvas(url, qrSize, t.qrBg, t.qrFg); if (token !== renderToken) return;
-      ctx.drawImage(qrCanvas, (w - qrSize) / 2, 565, qrSize, qrSize); ctx.fillStyle = t.text; ctx.font = "700 42px Inter, sans-serif"; ctx.fillText("EINFACH EINSCANNEN", w / 2, 1225);
-      ctx.fillStyle = t.muted; ctx.font = "600 32px Inter, sans-serif"; ctx.fillText("iPhone & Samsung · Keine App nötig", w / 2, 1290); ctx.fillStyle = t.text; ctx.font = "700 42px Inter, sans-serif"; ctx.fillText(slogan, w / 2, 1475);
-    }
-    function initFlyerPalette() {
-      const wrap = document.getElementById("flyerPalette"); if (!wrap) return;
-      wrap.innerHTML = FLYER_THEMES.map((th, idx) => `<button class="swatch-btn ${idx === 0 ? "active" : ""}" type="button" data-id="${th.id}"><span class="swatch-dot" style="background:linear-gradient(135deg,${th.bgTop},${th.accent})"></span><span>${th.name}</span></button>`).join("");
-      wrap.querySelectorAll(".swatch-btn").forEach((btn) => btn.addEventListener("click", () => { const found = FLYER_THEMES.find((x) => x.id === btn.dataset.id); if (!found) return; selectedFlyerTheme = found; wrap.querySelectorAll(".swatch-btn").forEach((b) => b.classList.toggle("active", b === btn)); renderFlyerCanvas(); }));
-      ["offerTitleInput", "sloganInput", "flyerBrandInput", "flyerUrlInput"].forEach((id) => document.getElementById(id)?.addEventListener("input", renderFlyerCanvas));
-      renderFlyerCanvas();
+    function setLoginStatus(msg, type = "") { const el = document.getElementById("loginStatus"); el.textContent = msg; el.className = `status ${type}`; }
+    function setSettingsStatus(msg, type = "") { const el = document.getElementById("settingsStatus"); el.textContent = msg; el.className = `status ${type}`; }
+    function setAuditStatus(msg, type = "") { const el = document.getElementById("auditStatus"); el.textContent = msg; el.className = `status ${type}`; }
+
+    async function loadSettings() {
+      const { data } = await sb.rpc("get_public_tenant_settings", { p_tenant_slug: TENANT_SLUG });
+      const row = Array.isArray(data) ? data[0] : data;
+      if (!row) return;
+      document.getElementById("offerTitleInput").value = row.out_offer_title || "10 Stempel = Prämie";
+      document.getElementById("offerTextInput").value = row.out_offer_text || "";
+      document.getElementById("sloganInput").value = row.out_slogan || "DeinLaden-Slogan";
+      document.getElementById("broadcastInput").value = row.out_broadcast_text || "";
+      document.getElementById("broadcastActiveInput").checked = row.out_broadcast_active !== false;
+      const savedCardActive = localStorage.getItem(CARD_BROADCAST_KEY);
+      document.getElementById("cardBroadcastActiveInput").checked = savedCardActive === null ? true : savedCardActive === "true";
     }
 
-    const escapeHtml = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    const csvCell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    function formatDateTimeSec(input = new Date()) { const d = input instanceof Date ? input : new Date(input); if (Number.isNaN(d.getTime())) return String(input || ""); const pad = (n) => String(n).padStart(2, "0"); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; }
-    function parseLogEntry(r) {
-      const rawSource = String(r.source || "System"); const rawDetails = String(r.details || "");
-      const werMatch = rawDetails.match(/\[Wer:\s*([^\]]+)\]/i); const bereichMatch = rawDetails.match(/\[Bereich:\s*([^\]]+)\]/i); const zeitMatch = rawDetails.match(/\[Zeit:\s*([^\]]+)\]/i);
-      const sourceParts = rawSource.split("·").map((s) => s.trim());
-      return { cardNumber: r.card_number || "0000", action: r.action || "Aktion", area: bereichMatch ? bereichMatch[1].trim() : (sourceParts[0] || "System"), actor: werMatch ? werMatch[1].trim() : (sourceParts[1] || currentActor || "Unbekannt"), timeText: zeitMatch ? zeitMatch[1].trim() : formatDateTimeSec(r.created_at || Date.now()), details: rawDetails.replace(/\[Wer:\s*[^\]]+\]/gi, "").replace(/\[Bereich:\s*[^\]]+\]/gi, "").replace(/\[Zeit:\s*[^\]]+\]/gi, "").trim(), timestampMs: r.created_at ? new Date(r.created_at).getTime() : Date.now(), isDelete: /gelöscht/i.test(String(r.action || "")) && String(r.card_number || "") === "PROTOKOLL" };
-    }
-    function loadLastDeleteMarker() { if (!isLoggedIn) return null; try { const raw = localStorage.getItem(LAST_DELETE_KEY); return raw ? JSON.parse(raw) : null; } catch { return null; } }
-    function saveLastDeleteMarker(actor, count) { const now = new Date(); const marker = { cardNumber: "PROTOKOLL", action: `Protokoll gelöscht (${count} Einträge)`, area: "Studio", actor: actor || currentActor || "Studio", timeText: formatDateTimeSec(now), details: "Einträge wurden gelöscht", timestampMs: now.getTime(), isDelete: true }; localStorage.setItem(LAST_DELETE_KEY, JSON.stringify(marker)); return marker; }
-    function clearLastDeleteMarker() { localStorage.removeItem(LAST_DELETE_KEY); }
-    function clearSensitiveState() { loadedLogs = []; document.getElementById("logsBody").innerHTML = `<tr><td colspan="5" style="color:var(--muted)">Nach Login laden.</td></tr>`; ["passwordInput", "curPinInput", "newPinInput", "auditPinInput"].forEach((id) => { const el = document.getElementById(id); if (el) el.value = ""; }); }
-    async function verifyStaffAccess() { try { const { data, error } = await sb.rpc("verify_tenant_staff_access", { p_tenant_slug: TENANT_SLUG }); if (error) return true; return data !== false; } catch (_) { return true; } }
-    async function writeStudioAudit(cardNo, action, delta, details = "", isDeleteAction = false) { if (!isDeleteAction) clearLastDeleteMarker(); const stamp = formatDateTimeSec(new Date()); try { await sb.rpc("log_audit_entry", { p_tenant_slug: TENANT_SLUG, p_card_number: cardNo, p_action: action, p_delta: delta, p_source: `Studio · ${currentActor}`, p_details: `[Wer: ${currentActor}] [Bereich: Studio] [Zeit: ${stamp}] ${details}`.trim() }); } catch (_) {} }
-    function renderAuditLogs(rows) {
-      const tbody = document.getElementById("logsBody");
-      if (!isLoggedIn) { loadedLogs = []; tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted)">Nach Login laden.</td></tr>`; return; }
-      const parsed = (rows || []).map(parseLogEntry); const lastDelete = parsed.some((e) => e.isDelete) ? null : loadLastDeleteMarker();
-      const merged = lastDelete ? [lastDelete, ...parsed] : parsed; merged.sort((a, b) => (b.timestampMs || 0) - (a.timestampMs || 0)); loadedLogs = merged;
-      if (!merged.length) { tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted)">Keine Einträge.</td></tr>`; return; }
-      tbody.innerHTML = merged.map((entry) => `<tr><td>#${escapeHtml(entry.cardNumber)}</td><td>${escapeHtml(entry.action)}${entry.details ? `<br><span style="color:var(--muted);font-size:11.5px">${escapeHtml(entry.details)}</span>` : ""}</td><td>${escapeHtml(entry.area)}</td><td>${escapeHtml(entry.actor)}</td><td style="white-space:nowrap">${escapeHtml(entry.timeText)}</td></tr>`).join("");
-    }
-    function askConfirm(title, text) {
-      return new Promise((resolve) => {
-        const modal = document.getElementById("confirmModal"); const yesBtn = document.getElementById("confirmYesBtn"); const noBtn = document.getElementById("confirmNoBtn");
-        document.getElementById("confirmTitle").textContent = title; document.getElementById("confirmText").textContent = text; modal.classList.remove("hidden");
-        const cleanup = (ans) => { modal.classList.add("hidden"); yesBtn.removeEventListener("click", onYes); noBtn.removeEventListener("click", onNo); resolve(ans); };
-        const onYes = () => cleanup(true); const onNo = () => cleanup(false); yesBtn.addEventListener("click", onYes); noBtn.addEventListener("click", onNo);
-      });
-    }
-    function setMsg(id, msg, type = "") { const el = document.getElementById(id); el.textContent = String(msg ?? ""); el.className = `status ${type}`; }
-    function getNormalizedValues() {
-      const offerTitle = document.getElementById("offerTitleInput").value.trim() || "10 Stempel = Prämie"; const offerText = document.getElementById("offerTextInput").value.trim();
-      const rawSlogan = document.getElementById("sloganInput").value.trim(); const rawBroadcast = document.getElementById("broadcastInput").value.trim();
-      return { offerTitle, offerText, slogan: (!rawSlogan || rawSlogan === DEFAULT_SLOGAN) ? DEFAULT_SLOGAN : rawSlogan, broadcast: (!rawBroadcast || rawBroadcast === DEFAULT_BROADCAST) ? DEFAULT_BROADCAST : rawBroadcast, broadcastActive: document.getElementById("broadcastActiveInput").checked, cardBroadcastActive: document.getElementById("cardBroadcastActiveInput").checked };
-    }
-    async function persistSettings(label) {
-      const v = getNormalizedValues();
-      const { error } = await sb.rpc("update_studio_settings", { p_tenant_slug: TENANT_SLUG, p_offer_title: v.offerTitle, p_offer_text: v.offerText, p_slogan: v.slogan, p_broadcast_text: v.broadcast, p_broadcast_active: v.broadcastActive });
-      if (error) {
-        const msg = String(error.message || "");
-        if (/studio_admins/i.test(msg) && /does not exist/i.test(msg)) {
-          localStorage.setItem(CARD_BROADCAST_KEY, String(v.cardBroadcastActive));
-          document.getElementById("sloganInput").value = v.slogan;
-          document.getElementById("broadcastInput").value = v.broadcast;
-          renderFlyerCanvas();
-          setMsg("settingsStatus", "", "");
-          return;
-        }
-        setMsg("settingsStatus", error.message, "err");
+    async function checkSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session?.user) {
+        document.getElementById("loginPanel").classList.remove("hidden");
+        document.getElementById("studioPanel").classList.add("hidden");
+        document.getElementById("logoutBtn").classList.add("hidden");
         return;
       }
-      localStorage.setItem(CARD_BROADCAST_KEY, String(v.cardBroadcastActive));
-      await writeStudioAudit("STUDIO", `${label} gespeichert`, 0, `${v.slogan} · Karten-Ticker: ${v.cardBroadcastActive ? "AN" : "AUS"}`, false);
-      document.getElementById("sloganInput").value = v.slogan; document.getElementById("broadcastInput").value = v.broadcast; renderFlyerCanvas(); setMsg("settingsStatus", `${label} gesendet & gespeichert.`, "ok");
-    }
-    async function loadSettings() {
-      const { data } = await sb.rpc("get_public_tenant_settings", { p_tenant_slug: TENANT_SLUG }); const row = Array.isArray(data) ? data[0] : data;
-      document.getElementById("cardBroadcastActiveInput").checked = getCardBroadcastActive();
-      if (!row) { renderFlyerCanvas(); return; }
-      document.getElementById("offerTitleInput").value = row.out_offer_title || "10 Stempel = Prämie"; document.getElementById("offerTextInput").value = row.out_offer_text || "";
-      document.getElementById("sloganInput").value = row.out_slogan || DEFAULT_SLOGAN; document.getElementById("broadcastInput").value = row.out_broadcast_text || DEFAULT_BROADCAST;
-      document.getElementById("broadcastActiveInput").checked = row.out_broadcast_active !== false; renderFlyerCanvas();
+      const { data: ok, error } = await sb.rpc("verify_tenant_staff_access", { p_tenant_slug: TENANT_SLUG });
+      if (error || !ok) {
+        setLoginStatus("Kein Studio-Zugriff für diesen Account.", "err");
+        document.getElementById("logoutBtn").classList.remove("hidden");
+        return;
+      }
+      document.getElementById("loginPanel").classList.add("hidden");
+      document.getElementById("studioPanel").classList.remove("hidden");
+      document.getElementById("logoutBtn").classList.remove("hidden");
+      setLoginStatus("");
+      await loadSettings();
     }
 
-    document.getElementById("loginForm").addEventListener("submit", async (e) => { e.preventDefault(); const email = document.getElementById("emailInput").value.trim(); const { error } = await sb.auth.signInWithPassword({ email, password: document.getElementById("passwordInput").value }); if (error) { setMsg("loginStatus", error.message, "err"); return; } document.getElementById("passwordInput").value = ""; currentActor = email || "Studio"; await syncAuth(); });
-    document.getElementById("logoutBtn").addEventListener("click", async () => { clearSensitiveState(); await sb.auth.signOut(); currentActor = "Studio"; await syncAuth(); });
-    document.getElementById("sendSloganBtn").addEventListener("click", async () => { const v = getNormalizedValues(); if (await askConfirm("Slogan senden?", `Slogan „${v.slogan}“ jetzt senden und speichern?`)) await persistSettings("Slogan"); });
-    document.getElementById("sendBroadcastBtn").addEventListener("click", async () => { const v = getNormalizedValues(); if (await askConfirm("Ticker senden?", `Ticker-Text „${v.broadcast}“ jetzt senden und speichern?`)) await persistSettings("Ticker"); });
-    document.getElementById("saveSettingsBtn").addEventListener("click", async () => { if (await askConfirm("Einstellungen speichern?", "Alle Studio-Einstellungen jetzt speichern?")) await persistSettings("Studio-Einstellungen"); });
-    document.getElementById("downloadFlyerBtn").addEventListener("click", async () => { await renderFlyerCanvas(); const a = document.createElement("a"); a.href = document.getElementById("flyerCanvas").toDataURL("image/png"); a.download = `AZO-A5-Flyer-${selectedFlyerTheme.id}.png`; document.body.appendChild(a); a.click(); a.remove(); setMsg("flyerStatus", `PNG (${selectedFlyerTheme.name}) heruntergeladen.`, "ok"); });
-    document.getElementById("savePinBtn").addEventListener("click", async () => { const newPin = document.getElementById("newPinInput").value.trim(); if (!/^\d{6}$/.test(newPin)) { setMsg("auditStatus", "Der neue PIN muss genau 6 Ziffern haben.", "err"); return; } const { error } = await sb.rpc("set_or_change_audit_pin", { p_tenant_slug: TENANT_SLUG, p_current_pin: document.getElementById("curPinInput").value.trim(), p_new_pin: newPin }); if (error) { setMsg("auditStatus", error.message, "err"); return; } await writeStudioAudit("PIN", "Audit-PIN geändert", 0, "6-stelliger PIN aktualisiert", false); document.getElementById("curPinInput").value = ""; document.getElementById("newPinInput").value = ""; setMsg("auditStatus", "Audit-PIN (6-stellig) gespeichert.", "ok"); });
-    document.getElementById("loadLogsBtn").addEventListener("click", async () => { if (!isLoggedIn) { setMsg("auditStatus", "Bitte zuerst einloggen.", "err"); return; } const { data, error } = await sb.rpc("get_audit_logs_with_pin", { p_tenant_slug: TENANT_SLUG, p_pin: document.getElementById("auditPinInput").value.trim() }); if (error) { setMsg("auditStatus", error.message, "err"); return; } renderAuditLogs(data || []); setMsg("auditStatus", `${loadedLogs.length} Einträge geladen.`, "ok"); });
-    document.getElementById("delLogsBtn").addEventListener("click", async () => { if (!isLoggedIn) { setMsg("auditStatus", "Bitte zuerst einloggen.", "err"); return; } if (!(await askConfirm("Protokoll löschen?", "Alle Audit-Logs wirklich löschen?"))) return; const { data, error } = await sb.rpc("delete_audit_logs_with_pin", { p_tenant_slug: TENANT_SLUG, p_pin: document.getElementById("auditPinInput").value.trim() }); if (error) { setMsg("auditStatus", error.message, "err"); return; } const count = Array.isArray(data) ? data[0]?.deleted_count ?? 0 : 0; saveLastDeleteMarker(currentActor, count); await writeStudioAudit("PROTOKOLL", `Protokoll gelöscht (${count} Einträge)`, 0, "Einträge wurden gelöscht", true); renderAuditLogs([]); setMsg("auditStatus", `${count} Logs gelöscht.`, "ok"); });
-    document.getElementById("downloadLogsBtn").addEventListener("click", () => { if (!loadedLogs.length) { setMsg("auditStatus", "Keine Logs zum Herunterladen geladen.", "err"); return; } const header = ["Karte", "Aktion", "Details", "Bereich", "Wer", "Zeit"].map(csvCell).join(";"); const lines = loadedLogs.map((e) => [e.cardNumber, e.action, e.details || "", e.area, e.actor, e.timeText].map(csvCell).join(";")); const blob = new Blob(["\uFEFF" + [header, ...lines].join("\r\n")], { type: "text/csv;charset=utf-8" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `azo-audit-protokoll-${Date.now()}.csv`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); setMsg("auditStatus", "CSV-Protokoll heruntergeladen.", "ok"); });
-    document.getElementById("shareLogsBtn").addEventListener("click", async () => { if (!loadedLogs.length) { setMsg("auditStatus", "Keine Logs zum Teilen geladen.", "err"); return; } const text = loadedLogs.map((e) => `${e.timeText} | ${e.area} | ${e.actor} | #${e.cardNumber} | ${e.action}`).join("\n"); try { if (navigator.share) { await navigator.share({ title: "AZO Audit-Protokoll", text }); setMsg("auditStatus", "Audit-Protokoll geteilt.", "ok"); } else if (navigator.clipboard) { await navigator.clipboard.writeText(text); setMsg("auditStatus", "Audit-Protokoll in die Zwischenablage kopiert.", "ok"); } else setMsg("auditStatus", "Teilen wird auf diesem Gerät nicht unterstützt.", "err"); } catch (err) { if (err?.name !== "AbortError") setMsg("auditStatus", "Teilen abgebrochen oder fehlgeschlagen.", "err"); } });
-    async function syncAuth() {
-      const { data: { session } } = await sb.auth.getSession(); isLoggedIn = Boolean(session);
-      if (isLoggedIn) { const allowed = await verifyStaffAccess(); if (!allowed) { isLoggedIn = false; clearSensitiveState(); await sb.auth.signOut(); document.getElementById("loginPanel").classList.remove("hidden"); document.getElementById("studioWorkspace").classList.add("hidden"); setMsg("loginStatus", "Kein Studio-Zugriff für diesen Account.", "err"); return; } } else { clearSensitiveState(); }
-      currentActor = session?.user?.email || "Studio"; document.getElementById("loginPanel").classList.toggle("hidden", isLoggedIn); document.getElementById("studioWorkspace").classList.toggle("hidden", !isLoggedIn);
-      if (isLoggedIn) { initFlyerPalette(); await loadSettings(); renderAuditLogs([]); }
-    }
-    sb.auth.onAuthStateChange((event) => { if (event === "SIGNED_OUT") clearSensitiveState(); syncAuth(); });
-    syncAuth();
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      const email = document.getElementById("emailInput").value.trim();
+      const password = document.getElementById("passwordInput").value;
+      if (!email || !password) { setLoginStatus("Bitte E-Mail und Passwort eingeben.", "err"); return; }
+      setLoginStatus("Anmeldung läuft…");
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) { setLoginStatus(error.message, "err"); return; }
+      await checkSession();
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await sb.auth.signOut();
+      await checkSession();
+    });
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
+      const slogan = document.getElementById("sloganInput").value.trim() || "DeinLaden-Slogan";
+      const cardTickerActive = document.getElementById("cardBroadcastActiveInput").checked;
+      const { error } = await sb.rpc("update_studio_settings", {
+        p_tenant_slug: TENANT_SLUG,
+        p_offer_title: document.getElementById("offerTitleInput").value.trim() || "10 Stempel = Prämie",
+        p_offer_text: document.getElementById("offerTextInput").value.trim(),
+        p_slogan: slogan,
+        p_broadcast_text: document.getElementById("broadcastInput").value.trim() || "instagram:azo_stempelkarte • instagram:azo_stempell",
+        p_broadcast_active: document.getElementById("broadcastActiveInput").checked
+      });
+      if (error) { setSettingsStatus(error.message, "err"); return; }
+      localStorage.setItem(SLOGAN_CACHE_KEY, slogan);
+      localStorage.setItem(CARD_BROADCAST_KEY, String(cardTickerActive));
+      setSettingsStatus("Einstellungen gespeichert.", "ok");
+    });
+
+    document.getElementById("openFlyerBtn").addEventListener("click", () => {
+      const qrUrl = `${BASE_URL}karte.html?new=1&v=86`;
+      const title = document.getElementById("offerTitleInput").value.trim() || "10 Stempel = Prämie";
+      const slogan = document.getElementById("sloganInput").value.trim() || "DeinLaden-Slogan";
+      const w = window.open("", "_blank");
+      if (!w) return;
+      w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>A5 Flyer</title><style>@page{size:A5 portrait;margin:12mm}body{font-family:Inter,sans-serif;text-align:center;padding:20px}img{width:220px;height:220px;margin:16px auto;display:block}</style></head><body><h1>AZO STEMPELKARTE</h1><h2>${title}</h2><p>${slogan}</p><img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(qrUrl)}" alt="QR"><p style="font-size:12px;word-break:break-all">${qrUrl}</p><script>window.onload=()=>window.print()</scr`+`ipt></body></html>`);
+      w.document.close();
+    });
+
+    document.getElementById("setPinBtn").addEventListener("click", async () => {
+      const curPin = document.getElementById("currentPinInput").value.trim();
+      const newPin = document.getElementById("newPinInput").value.trim();
+      const { error } = await sb.rpc("set_or_change_audit_pin", { p_tenant_slug: TENANT_SLUG, p_current_pin: curPin, p_new_pin: newPin });
+      if (error) { setAuditStatus(error.message, "err"); return; }
+      document.getElementById("currentPinInput").value = "";
+      document.getElementById("newPinInput").value = "";
+      setAuditStatus("6-stelliger Audit-PIN gespeichert.", "ok");
+    });
+
+    document.getElementById("loadLogsBtn").addEventListener("click", async () => {
+      const pin = document.getElementById("auditPinInput").value.trim();
+      const { data, error } = await sb.rpc("get_audit_logs_with_pin", { p_tenant_slug: TENANT_SLUG, p_pin: pin });
+      if (error) { setAuditStatus(error.message, "err"); return; }
+      const box = document.getElementById("logsBox");
+      box.innerHTML = "";
+      (data || []).forEach((r) => {
+        const d = document.createElement("div");
+        d.className = "log-item";
+        d.innerHTML = `<strong>#${r.card_number} · ${r.action} (${r.delta >= 0 ? "+" : ""}${r.delta})</strong><span class="log-meta">${r.source} · ${new Date(r.created_at).toLocaleString("de-DE")}</span>`;
+        box.appendChild(d);
+      });
+      setAuditStatus(`${(data || []).length} Einträge geladen.`, "ok");
+    });
+
+    document.getElementById("deleteLogsBtn").addEventListener("click", async () => {
+      const pin = document.getElementById("auditPinInput").value.trim();
+      const { data, error } = await sb.rpc("delete_audit_logs_with_pin", { p_tenant_slug: TENANT_SLUG, p_pin: pin });
+      if (error) { setAuditStatus(error.message, "err"); return; }
+      document.getElementById("logsBox").innerHTML = "";
+      const cnt = Array.isArray(data) ? data[0]?.deleted_count : data?.deleted_count;
+      setAuditStatus(`Protokoll geleert (${cnt ?? 0} Einträge).`, "ok");
+    });
+
+    checkSession();
   </script>
 </body>
 </html>
