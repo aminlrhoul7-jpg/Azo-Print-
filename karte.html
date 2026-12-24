@@ -47,8 +47,14 @@
     .input{flex:1;min-width:0;padding:15px 16px;border-radius:18px;border:1px solid var(--border);background:var(--inset);color:var(--text);font-size:15px;outline:none}
     .btn{padding:15px 22px;border-radius:18px;border:1px solid rgba(255,248,224,.42);background:linear-gradient(180deg,#fff6d6 0%,var(--gold) 54%,var(--gold-deep) 115%);color:#161108;font-size:15.5px;font-weight:800;cursor:pointer;width:100%}
     .row .btn{width:auto}
-    .btn-ghost{padding:12px 16px;border-radius:999px;border:1px solid var(--border);background:var(--inset);color:var(--text);font-size:14px;font-weight:700;cursor:pointer}
-    .live-pill{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:#34d399}
+    .ticker-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .ticker-badge{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#34d399}
+    .ticker-dot{width:8px;height:8px;border-radius:999px;background:#34d399}
+    .ticker-meta{font-size:13px;color:var(--muted)}
+    .marquee{overflow:hidden;border-radius:16px;border:1px solid var(--border);background:var(--inset);padding:12px 0}
+    .marquee-track{display:inline-flex;white-space:nowrap;animation:scrollX 18s linear infinite}
+    .marquee-item{font-size:16px;font-weight:700;padding-right:44px}
+    @keyframes scrollX{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
     .offer-card{border-left:4px solid var(--gold);display:flex;flex-direction:column;gap:6px}
     .offer-kicker{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
     .offer-title{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;font-weight:700}
@@ -61,9 +67,9 @@
   <main class="app">
     <div class="topbar">
       <div class="topbar-left">
-        <a class="pill" href="./index.html?v=87">← Start</a>
-        <a class="pill" href="./kasse.html?v=87">Kasse</a>
-        <a class="pill" href="./studio.html?v=87">Studio</a>
+        <a class="pill" href="./index.html?v=88">← Start</a>
+        <a class="pill" href="./kasse.html?v=88">Kasse</a>
+        <a class="pill" href="./studio.html?v=88">Studio</a>
       </div>
       <div class="topbar-right">
         <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Farb- & Theme-Menü" aria-expanded="false"></button>
@@ -91,7 +97,7 @@
         </svg>
         <h1 class="brand">AZO STEMPELKARTE</h1>
       </div>
-      <div class="sync-row"><span>Aktuell mit Kasse synchronisiert.</span><span class="badge-ok" id="bindBadge">Gerätegebunden</span></div>
+      <div class="sync-row"><span>Aktuell mit Kasse synchronisiert.</span><span class="badge-ok" id="bindBadge">Dein Laden</span></div>
       <div class="fallback-box hidden" id="fallbackBox">
         <p class="status err" id="fallbackMsg">Karte konnte nicht geladen werden.</p>
         <button class="btn" id="requestNewBtn" type="button">Neue Karte anfordern</button>
@@ -111,9 +117,9 @@
       <p class="status" id="status"></p>
     </section>
 
-    <section class="box row" id="cardTickerBox" style="justify-content:space-between">
-      <button class="btn-ghost" id="refreshBtn" type="button">↻ Aktualisieren</button>
-      <span class="live-pill" id="cardShopPill">● 24/7 KundenAnzeige aktiv</span>
+    <section class="box" id="cardTickerBox">
+      <div class="ticker-top"><span class="ticker-badge"><span class="ticker-dot"></span>24/7 KUNDENANZEIGE</span><span class="ticker-meta">Live-Info</span></div>
+      <div class="marquee"><div class="marquee-track"><span class="marquee-item" id="cardTickerA">instagram:azo_stempelkarte • instagram:azo_stempell</span><span class="marquee-item" id="cardTickerB" aria-hidden="true">instagram:azo_stempelkarte • instagram:azo_stempell</span></div></div>
     </section>
 
     <section class="box offer-card">
@@ -126,7 +132,7 @@
   <script>
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
-    const TENANT_SLUG = "pilot-01", STORAGE_KEY = `azo_card_${TENANT_SLUG}`, COLORS = ["obsidian","ivory","emerald","sapphire","royal","burgundy"];
+    const TENANT_SLUG = "pilot-01", STORAGE_KEY = `azo_card_${TENANT_SLUG}`, SLOGAN_KEY = `azo_slogan_${TENANT_SLUG}`, COLORS = ["obsidian","ivory","emerald","sapphire","royal","burgundy"];
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg><span class="theme-ring"></span>`;
     const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg><span class="theme-ring"></span>`;
@@ -142,6 +148,8 @@
       closeMenu();
     }
     applyAppearance(localStorage.getItem("azo_theme")||"dark", localStorage.getItem("azo_color")||"obsidian", false);
+    const cachedSlogan = localStorage.getItem(SLOGAN_KEY);
+    if(cachedSlogan) document.getElementById("bindBadge").textContent = cachedSlogan;
     const savedTicker = localStorage.getItem(`azo_card_broadcast_active_${TENANT_SLUG}`);
     document.getElementById("cardTickerBox").classList.toggle("hidden", savedTicker==="false");
     themeBtn.addEventListener("click",e=>{e.stopPropagation();const o=colorMenu.classList.contains("hidden");colorMenu.classList.toggle("hidden",!o);themeBtn.setAttribute("aria-expanded",String(o));});
@@ -157,14 +165,12 @@
     function showFallback(msg){
       document.getElementById("fallbackBox").classList.remove("hidden");
       document.getElementById("fallbackMsg").textContent = msg;
-      document.getElementById("bindBadge").textContent = "Neue Karte nötig";
       setStatus(msg, "err");
     }
     function renderCard(c){
       currentCard=c;
       document.getElementById("fallbackBox").classList.add("hidden");
       document.getElementById("cardContent").classList.remove("hidden");
-      document.getElementById("bindBadge").textContent = "Gerätegebunden";
       document.getElementById("cardNum").textContent=c.card_number;
       document.getElementById("stampCount").textContent=`${c.stamps} / 10`;
       document.getElementById("redeemedCount").textContent=String(c.redeemed_count);
@@ -184,7 +190,13 @@
         if(s){
           if(s.out_offer_title)document.getElementById("offerTitle").textContent=s.out_offer_title;
           if(s.out_offer_text)document.getElementById("offerText").textContent=s.out_offer_text;
-          if(s.out_slogan)document.getElementById("cardShopPill").textContent=`● ${s.out_slogan}`;
+          const slogan=(s.out_slogan||"").trim()||"Dein Laden";
+          document.getElementById("bindBadge").textContent=slogan;
+          localStorage.setItem(SLOGAN_KEY, slogan);
+          const t=(s.out_broadcast_text||"").trim()||"instagram:azo_stempelkarte • instagram:azo_stempell";
+          document.getElementById("cardTickerA").textContent=t;
+          document.getElementById("cardTickerB").textContent=t;
+          if(savedTicker===null) document.getElementById("cardTickerBox").classList.toggle("hidden", s.out_broadcast_active===false);
         }
       }catch(_){}
       const token=(saved&&(!reqNum||saved.card_number===reqNum))?(saved.owner_token||""):"";
@@ -195,10 +207,9 @@
         const r=Array.isArray(data)?data[0]:data;
         if(!r){showFallback("Keine Kartendaten erhalten.");return;}
         renderCard({card_number:r.out_card_number,holder_name:r.out_holder_name,stamps:r.out_stamps,redeemed_count:r.out_redeemed_count,owner_token:r.out_owner_token});
-        setStatus("Synchronisiert.","ok");
+        setStatus(forceNew||!token ? "Neue Karte erstellt & gespeichert." : "Synchronisiert.","ok");
       }catch(err){showFallback(err?.message || "Verbindungsfehler.");}
     }
-    document.getElementById("refreshBtn").addEventListener("click",()=>loadCard(false));
     document.getElementById("requestNewBtn").addEventListener("click",()=>loadCard(true));
     document.getElementById("saveHolderBtn").addEventListener("click",async()=>{
       if(!currentCard?.owner_token){setStatus("Keine gültige Karte geladen.","err");return;}
