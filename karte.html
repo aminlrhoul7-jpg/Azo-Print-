@@ -95,12 +95,12 @@
           <defs><linearGradient id="crownCard" x1="36" y1="2" x2="36" y2="44" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff7d6"/><stop offset="48%" stop-color="#e5be62"/><stop offset="100%" stop-color="#7a530d"/></linearGradient></defs>
           <g fill="url(#crownCard)"><path d="M9 34 6 14l11 9 8-15 11 13 11-13 8 15 11-9-3 20H9Z"/><circle cx="6" cy="11.5" r="3.1"/><circle cx="25" cy="6.2" r="3.3"/><circle cx="36" cy="4.2" r="3.6"/><circle cx="47" cy="6.2" r="3.3"/><circle cx="66" cy="11.5" r="3.1"/><rect x="10" y="36" width="52" height="4.5" rx="2.2"/></g>
         </svg>
-        <h1 class="brand">AZO STEMPELKARTE</h1>
+        <h1 class="brand" id="cardHeaderTitle">AZO STEMPELKARTE</h1>
       </div>
       <div class="sync-row"><span>Aktuell mit Kasse synchronisiert.</span><span class="badge-ok" id="bindBadge">Dein Laden</span></div>
       <div class="fallback-box hidden" id="fallbackBox">
-        <p class="status err" id="fallbackMsg">Karte konnte nicht geladen werden.</p>
-        <button class="btn" id="requestNewBtn" type="button">Neue Karte anfordern</button>
+        <p class="status err" id="fallbackMsg">Diese Karte kann in diesem Tab nicht geöffnet werden. Bitte erstelle eine neue Karte.</p>
+        <button class="btn" id="requestNewBtn" type="button">Neue Karte erstellen</button>
       </div>
       <div id="cardContent">
         <div class="stats-bar">
@@ -161,8 +161,13 @@
     const grid = document.getElementById("grid");
     for(let i=1;i<=10;i++){const d=document.createElement("div");d.className="slot";d.textContent=i;grid.appendChild(d);}
     let currentCard = null;
+    function setHeaderName(name){
+      const clean = (name || "").trim();
+      document.getElementById("cardHeaderTitle").textContent = clean ? `${clean} STEMPELKARTE` : "AZO STEMPELKARTE";
+    }
     function setStatus(m,t=""){const e=document.getElementById("status");e.textContent=m;e.className=`status ${t}`;}
     function showFallback(msg){
+      document.getElementById("cardContent").classList.add("hidden");
       document.getElementById("fallbackBox").classList.remove("hidden");
       document.getElementById("fallbackMsg").textContent = msg;
       setStatus(msg, "err");
@@ -175,8 +180,15 @@
       document.getElementById("stampCount").textContent=`${c.stamps} / 10`;
       document.getElementById("redeemedCount").textContent=String(c.redeemed_count);
       document.getElementById("holderInput").value=c.holder_name||"";
+      setHeaderName(c.holder_name||"");
       [...grid.children].forEach((el,i)=>el.classList.toggle("stamped",i<c.stamps));
       localStorage.setItem(STORAGE_KEY,JSON.stringify(c));
+      const u = new URL(location.href);
+      if(u.searchParams.get("card") !== c.card_number || u.searchParams.get("new") === "1"){
+        u.searchParams.set("card", c.card_number);
+        u.searchParams.delete("new");
+        history.replaceState(null, "", u.toString());
+      }
     }
     async function loadCard(forceNewOverride=false){
       const params=new URLSearchParams(location.search);
@@ -199,15 +211,29 @@
           if(savedTicker===null) document.getElementById("cardTickerBox").classList.toggle("hidden", s.out_broadcast_active===false);
         }
       }catch(_){}
-      const token=(saved&&(!reqNum||saved.card_number===reqNum))?(saved.owner_token||""):"";
-      const numArg=reqNum||(saved?.card_number||"");
+
+      if(!forceNew && reqNum && (!saved || saved.card_number !== reqNum || !saved.owner_token)){
+        showFallback("Diese Karte kann in einem neuen privaten Tab nicht geöffnet werden. Bitte erstelle eine neue Karte.");
+        return;
+      }
+
+      const token = forceNew ? "" : (saved?.owner_token || "");
+      const numArg = forceNew ? "" : (reqNum || saved?.card_number || "");
+      if(!forceNew && !token){
+        showFallback("Keine gespeicherte Karte auf diesem Gerät gefunden. Bitte erstelle eine neue Karte.");
+        return;
+      }
+
       try{
-        const {data,error}=await sb.rpc("claim_or_load_card",{p_tenant_slug:TENANT_SLUG,p_card_number:numArg,p_owner_token:token,p_force_new:forceNew||!token});
-        if(error){showFallback(error.message || "Karte konnte nicht geladen werden.");return;}
+        const {data,error}=await sb.rpc("claim_or_load_card",{p_tenant_slug:TENANT_SLUG,p_card_number:numArg,p_owner_token:token,p_force_new:forceNew});
+        if(error){
+          showFallback(reqNum ? "Diese Karte kann hier nicht geöffnet werden. Bitte erstelle eine neue Karte." : (error.message || "Karte konnte nicht geladen werden."));
+          return;
+        }
         const r=Array.isArray(data)?data[0]:data;
         if(!r){showFallback("Keine Kartendaten erhalten.");return;}
         renderCard({card_number:r.out_card_number,holder_name:r.out_holder_name,stamps:r.out_stamps,redeemed_count:r.out_redeemed_count,owner_token:r.out_owner_token});
-        setStatus(forceNew||!token ? "Neue Karte erstellt & gespeichert." : "Synchronisiert.","ok");
+        setStatus(forceNew ? "Neue Karte erstellt & dauerhaft gespeichert." : "Synchronisiert.","ok");
       }catch(err){showFallback(err?.message || "Verbindungsfehler.");}
     }
     document.getElementById("requestNewBtn").addEventListener("click",()=>loadCard(true));
@@ -217,7 +243,8 @@
       const {data,error}=await sb.rpc("update_card_holder_with_token",{p_tenant_slug:TENANT_SLUG,p_card_number:currentCard.card_number,p_owner_token:currentCard.owner_token,p_holder_name:name});
       if(error){setStatus(error.message,"err");return;}
       const r=Array.isArray(data)?data[0]:data;
-      renderCard({...currentCard,holder_name:r?.out_holder_name??name});
+      const savedName = r?.out_holder_name ?? name;
+      renderCard({...currentCard,holder_name:savedName});
       setStatus("Name gespeichert.","ok");
     });
     loadCard(false);
