@@ -89,18 +89,6 @@
       <p class="status" id="loginStatus"></p>
     </section>
 
-    <section class="panel hidden" id="overviewPanel">
-      <div class="head">
-        <h2 id="overviewTitle">Kartenübersicht (0)</h2>
-        <button class="btn-ghost" id="reloadBtn" type="button">↻ Laden</button>
-      </div>
-      <div class="row">
-        <input class="input" id="filterInput" type="text" placeholder="Nr. oder Name suchen..." />
-        <button class="btn-ghost" id="oldOnlyBtn" type="button">Nur 14+ Tage</button>
-      </div>
-      <div class="list" id="cardsList"></div>
-    </section>
-
     <section class="panel hidden" id="bookingPanel">
       <div class="head">
         <h2>Buchung</h2>
@@ -117,6 +105,18 @@
       </div>
       <button class="btn-danger" id="deleteCardBtn" type="button">Karte löschen</button>
       <p class="status" id="bookingStatus"></p>
+    </section>
+
+    <section class="panel hidden" id="overviewPanel">
+      <div class="head">
+        <h2 id="overviewTitle">Kartenübersicht (0)</h2>
+        <button class="btn-ghost" id="reloadBtn" type="button">↻ Laden</button>
+      </div>
+      <div class="row">
+        <input class="input" id="filterInput" type="text" placeholder="Nr. oder Name suchen..." />
+        <button class="btn-ghost" id="oldOnlyBtn" type="button">Nur 14+ Tage</button>
+      </div>
+      <div class="list" id="cardsList"></div>
     </section>
   </main>
 
@@ -148,6 +148,10 @@
     let tenantId=null, staffEmail="", allCards=[], selectedCard=null, only14Plus=false;
     function setLoginStatus(m,t=""){const e=document.getElementById("loginStatus");e.textContent=m;e.className=`status ${t}`;}
     function setBookingStatus(m,t=""){const e=document.getElementById("bookingStatus");e.textContent=m;e.className=`status ${t}`;}
+    function askYesNo(msg){
+      const ans = window.prompt(`${msg}\n\nMit "Ja" bestätigen oder "Nein" abbrechen:`);
+      return ans !== null && ans.trim().toLowerCase() === "ja";
+    }
 
     function renderCardsList(){
       const q = document.getElementById("filterInput").value.trim().toLowerCase();
@@ -187,8 +191,8 @@
       const {data:{session}}=await sb.auth.getSession();
       if(!session?.user){
         document.getElementById("loginPanel").classList.remove("hidden");
-        document.getElementById("overviewPanel").classList.add("hidden");
         document.getElementById("bookingPanel").classList.add("hidden");
+        document.getElementById("overviewPanel").classList.add("hidden");
         return;
       }
       const {data:ok,error}=await sb.rpc("verify_tenant_staff_access",{p_tenant_slug:TENANT_SLUG});
@@ -196,8 +200,8 @@
       const {data:t}=await sb.from("tenants").select("id").eq("slug",TENANT_SLUG).single();
       tenantId=t?.id||null; staffEmail=session.user.email||"Mitarbeiter";
       document.getElementById("loginPanel").classList.add("hidden");
-      document.getElementById("overviewPanel").classList.remove("hidden");
       document.getElementById("bookingPanel").classList.remove("hidden");
+      document.getElementById("overviewPanel").classList.remove("hidden");
       await loadCards();
     }
 
@@ -223,6 +227,7 @@
 
     async function mutateCard(stamps,redeemed,action,delta){
       if(!selectedCard){setBookingStatus("Bitte zuerst eine Karte übernehmen.","err");return;}
+      if(!askYesNo(`${action} für Karte #${selectedCard.card_number} ausführen?`)) return;
       const {data,error}=await sb.from("cards").update({stamps:Math.max(0,Math.min(10,stamps)),redeemed_count:redeemed,last_stamp_at:new Date().toISOString()}).eq("tenant_id",tenantId).eq("card_number",selectedCard.card_number).select().single();
       if(error){setBookingStatus(error.message,"err");return;}
       selectedCard=data;
@@ -240,6 +245,7 @@
     document.getElementById("deleteCardBtn").addEventListener("click",async()=>{
       if(!selectedCard)return;
       const num=selectedCard.card_number;
+      if(!askYesNo(`Karte #${num} wirklich endgültig löschen?`)) return;
       const {error}=await sb.from("cards").delete().eq("tenant_id",tenantId).eq("card_number",num);
       if(error){setBookingStatus(error.message,"err");return;}
       await sb.rpc("log_audit_entry",{p_tenant_slug:TENANT_SLUG,p_card_number:num,p_action:"Karte gelöscht",p_delta:0,p_source:staffEmail,p_details:"Kasse"});
