@@ -71,8 +71,8 @@
   <main class="app">
     <div class="topbar">
       <div class="topbar-left">
-        <a class="pill" id="homeLink" href="./index.html?v=88">← Start</a>
-        <a class="pill" id="studioLink" href="./studio.html?v=88">Studio</a>
+        <a class="pill" id="homeLink" href="./index.html?v=95">← Start</a>
+        <a class="pill" id="studioLink" href="./studio.html?v=95">Studio</a>
       </div>
       <div class="topbar-right">
         <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Farb- & Theme-Menü" aria-expanded="false"></button>
@@ -182,8 +182,8 @@
     const COLORS = ["obsidian","ivory","emerald","sapphire","royal","burgundy"];
     const homeLink = document.getElementById("homeLink");
     const studioLink = document.getElementById("studioLink");
-    if (homeLink) homeLink.href = `./index.html?shop=${encodeURIComponent(TENANT_SLUG)}&v=88`;
-    if (studioLink) studioLink.href = `./studio.html?shop=${encodeURIComponent(TENANT_SLUG)}&v=88`;
+    if (homeLink) homeLink.href = `./index.html?shop=${encodeURIComponent(TENANT_SLUG)}&v=95`;
+    if (studioLink) studioLink.href = `./studio.html?shop=${encodeURIComponent(TENANT_SLUG)}&v=95`;
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg><span class="theme-ring"></span>`;
@@ -231,7 +231,7 @@
       }
     });
 
-    let tenantId=null, staffEmail="", allCards=[], selectedCard=null, ageFilter="all";
+    let tenantId=null, staffEmail="", allCards=[], selectedCard=null, ageFilter="all", isCheckingSession=false;
     const redeemBtn = document.getElementById("redeemBtn");
     function syncRedeemButton(){
       const ready = Boolean(selectedCard && Number(selectedCard.stamps) >= 10);
@@ -291,7 +291,13 @@
     }
 
     async function loadCards(){
-      if(!tenantId)return;
+      const {data:{session}} = await sb.auth.getSession();
+      if(!session?.user) return;
+      if(!tenantId){
+        const {data:t,error:tErr} = await sb.from("tenants").select("id").eq("slug",TENANT_SLUG).single();
+        if(tErr || !t?.id){ setBookingStatus("Betrieb konnte nicht geladen werden. Bitte neu einloggen.","err"); return; }
+        tenantId = t.id;
+      }
       const {data,error}=await sb.from("cards").select("*").eq("tenant_id",tenantId).order("card_number",{ascending:true});
       if(error){setBookingStatus(error.message,"err");return;}
       allCards = data || [];
@@ -300,24 +306,32 @@
         if(updated) selectedCard = updated;
       }
       renderCardsList();
+      setBookingStatus("","");
     }
 
     async function checkSession(){
-      const {data:{session}}=await sb.auth.getSession();
-      if(!session?.user){
-        document.getElementById("loginPanel").classList.remove("hidden");
-        document.getElementById("bookingPanel").classList.add("hidden");
-        document.getElementById("overviewPanel").classList.add("hidden");
-        return;
+      if(isCheckingSession) return;
+      isCheckingSession = true;
+      try {
+        const {data:{session}}=await sb.auth.getSession();
+        if(!session?.user){
+          tenantId = null;
+          document.getElementById("loginPanel").classList.remove("hidden");
+          document.getElementById("bookingPanel").classList.add("hidden");
+          document.getElementById("overviewPanel").classList.add("hidden");
+          return;
+        }
+        const {data:ok,error}=await sb.rpc("verify_tenant_staff_access",{p_tenant_slug:TENANT_SLUG});
+        if(error||!ok){setLoginStatus("Kein Kassen-Zugriff für diesen Account.","err");return;}
+        const {data:t}=await sb.from("tenants").select("id").eq("slug",TENANT_SLUG).single();
+        tenantId=t?.id||null; staffEmail=session.user.email||"Mitarbeiter";
+        document.getElementById("loginPanel").classList.add("hidden");
+        document.getElementById("bookingPanel").classList.remove("hidden");
+        document.getElementById("overviewPanel").classList.remove("hidden");
+        await loadCards();
+      } finally {
+        isCheckingSession = false;
       }
-      const {data:ok,error}=await sb.rpc("verify_tenant_staff_access",{p_tenant_slug:TENANT_SLUG});
-      if(error||!ok){setLoginStatus("Kein Kassen-Zugriff für diesen Account.","err");return;}
-      const {data:t}=await sb.from("tenants").select("id").eq("slug",TENANT_SLUG).single();
-      tenantId=t?.id||null; staffEmail=session.user.email||"Mitarbeiter";
-      document.getElementById("loginPanel").classList.add("hidden");
-      document.getElementById("bookingPanel").classList.remove("hidden");
-      document.getElementById("overviewPanel").classList.remove("hidden");
-      await loadCards();
     }
 
     document.getElementById("loginBtn").addEventListener("click",async()=>{
@@ -327,8 +341,15 @@
       if(error){setLoginStatus(error.message,"err");return;}
       await checkSession();
     });
-    document.getElementById("logoutBtn").addEventListener("click",async()=>{await sb.auth.signOut();selectedCard=null;syncRedeemButton();await checkSession();});
-    document.getElementById("reloadBtn").addEventListener("click",loadCards);
+    document.getElementById("logoutBtn").addEventListener("click",async()=>{
+      await sb.auth.signOut();
+      tenantId=null; selectedCard=null; syncRedeemButton();
+      await checkSession();
+    });
+    document.getElementById("reloadBtn").addEventListener("click",async()=>{
+      tenantId=null;
+      await checkSession();
+    });
     document.getElementById("filterInput").addEventListener("input",renderCardsList);
     document.getElementById("filter14Btn").addEventListener("click",()=>{ageFilter = ageFilter === "14" ? "all" : "14"; syncAgeButtons(); renderCardsList();});
     document.getElementById("filter30Btn").addEventListener("click",()=>{ageFilter = ageFilter === "30" ? "all" : "30"; syncAgeButtons(); renderCardsList();});
@@ -371,6 +392,11 @@
       selectedCard=null; document.getElementById("cardNumberInput").value=""; syncRedeemButton();
       await loadCards();
       setBookingStatus(`Karte #${num} gelöscht.`,"ok");
+    });
+
+    sb.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") tenantId = null;
+      checkSession();
     });
     checkSession();
   </script>
