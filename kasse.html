@@ -71,8 +71,8 @@
   <main class="app">
     <div class="topbar">
       <div class="topbar-left">
-        <a class="pill" href="./index.html?v=88">← Start</a>
-        <a class="pill" href="./studio.html?v=88">Studio</a>
+        <a class="pill" id="homeLink" href="./index.html?v=88">← Start</a>
+        <a class="pill" id="studioLink" href="./studio.html?v=88">Studio</a>
       </div>
       <div class="topbar-right">
         <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Farb- & Theme-Menü" aria-expanded="false"></button>
@@ -174,11 +174,17 @@
   <script>
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
-    const TENANT_SLUG = "const DEFAULT_TENANT_SLUG = "pilot-01";
-const TENANT_SLUG = (() => {
-  const raw = (new URLSearchParams(location.search).get("shop") || "").trim().toLowerCase();
-  return /^[a-z0-9-]+$/.test(raw) ? raw : DEFAULT_TENANT_SLUG;
-})();", COLORS = ["obsidian","ivory","emerald","sapphire","royal","burgundy"];
+    const DEFAULT_TENANT_SLUG = "pilot-01";
+    const TENANT_SLUG = (() => {
+      const raw = (new URLSearchParams(location.search).get("shop") || "").trim().toLowerCase();
+      return /^[a-z0-9-]+$/.test(raw) ? raw : DEFAULT_TENANT_SLUG;
+    })();
+    const COLORS = ["obsidian","ivory","emerald","sapphire","royal","burgundy"];
+    const homeLink = document.getElementById("homeLink");
+    const studioLink = document.getElementById("studioLink");
+    if (homeLink) homeLink.href = `./index.html?shop=${encodeURIComponent(TENANT_SLUG)}&v=88`;
+    if (studioLink) studioLink.href = `./studio.html?shop=${encodeURIComponent(TENANT_SLUG)}&v=88`;
+
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg><span class="theme-ring"></span>`;
     const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg><span class="theme-ring"></span>`;
