@@ -62,8 +62,8 @@
   <main class="app">
     <div class="topbar">
       <div class="topbar-left">
-        <a class="pill" href="./index.html?v=88">← Start</a>
-        <a class="pill" href="./kasse.html?v=88">Kasse</a>
+        <a class="pill" id="homeLink" href="./index.html?v=101">← Start</a>
+        <a class="pill" id="kasseLink" href="./kasse.html?v=101">Kasse</a>
       </div>
       <div class="topbar-right">
         <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Farb- & Theme-Menü" aria-expanded="false"></button>
@@ -158,7 +158,7 @@
         <button class="btn-ghost" type="button" data-flyer-color="burgundy">Burgundy</button>
       </div>
       <input class="input" id="flyerTitleInput" type="text" value="AZO STEMPELKARTE" />
-      <input class="input" id="flyerUrlInput" type="text" value="https://azo-system.github.io/Azo-Print-/karte.html?new=1&v=88" />
+      <input class="input" id="flyerUrlInput" type="text" value="https://azo-system.github.io/Azo-Print-/karte.html?shop=pilot-01&new=1&v=101" />
       <div class="flyer-preview" id="flyerPreview">
         <svg width="56" height="36" viewBox="0 0 84 56" fill="none" aria-hidden="true">
           <defs><linearGradient id="crownFlyer" x1="42" y1="4" x2="42" y2="53" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff7d6"/><stop offset="48%" stop-color="#e5be62"/><stop offset="100%" stop-color="#7a530d"/></linearGradient></defs>
@@ -174,7 +174,7 @@
         </svg>
         <strong id="fpBrand" style="font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;letter-spacing:.08em">AZO STEMPELKARTE</strong>
         <span id="fpOffer" style="font-weight:800;color:#e5be62">10 Stempel = Prämie</span>
-        <img id="fpQr" alt="QR Code" src="https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=https%3A%2F%2Fazo-system.github.io%2FAzo-Print-%2Fkarte.html%3Fnew%3D1%26v%3D88" />
+        <img id="fpQr" alt="QR Code" src="https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=https%3A%2F%2Fazo-system.github.io%2FAzo-Print-%2Fkarte.html%3Fshop%3Dpilot-01%26new%3D1%26v%3D101" />
         <strong style="letter-spacing:.08em;font-size:13px">EINFACH EINSCANNEN</strong>
         <small style="color:#c8bfa9">iPhone &amp; Samsung · Keine App nötig</small>
         <span id="fpSlogan" style="margin-top:6px;font-weight:700">Dein Laden</span>
@@ -212,7 +212,20 @@
   <script>
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
-    const TENANT_SLUG = "pilot-01", COLORS = ["obsidian","ivory","emerald","sapphire","royal","burgundy"];
+    const DEFAULT_TENANT_SLUG = "pilot-01";
+    const TENANT_SLUG = (() => {
+      const raw = (new URLSearchParams(location.search).get("shop") || "").trim().toLowerCase();
+      return /^[a-z0-9-]+$/.test(raw) ? raw : DEFAULT_TENANT_SLUG;
+    })();
+    const COLORS = ["obsidian","ivory","emerald","sapphire","royal","burgundy"];
+    const shopParam = encodeURIComponent(TENANT_SLUG);
+    const homeLink = document.getElementById("homeLink");
+    const kasseLink = document.getElementById("kasseLink");
+    if (homeLink) homeLink.href = `./index.html?shop=${shopParam}&v=101`;
+    if (kasseLink) kasseLink.href = `./kasse.html?shop=${shopParam}&v=101`;
+    const flyerUrlInput = document.getElementById("flyerUrlInput");
+    if (flyerUrlInput) flyerUrlInput.value = `https://azo-system.github.io/Azo-Print-/karte.html?shop=${shopParam}&new=1&v=101`;
+
     const FLYER_THEMES = {
       obsidian:{bg:"#0c0b09",gold:"#e5be62",text:"#f7f3e8"},
       ivory:{bg:"#fbf6ea",gold:"#8c6112",text:"#1b150d"},
@@ -281,7 +294,7 @@
       const ft = FLYER_THEMES[flyerColor] || FLYER_THEMES.obsidian;
       const box = document.getElementById("flyerPreview");
       const title = document.getElementById("flyerTitleInput").value.trim() || "AZO STEMPELKARTE";
-      const url = document.getElementById("flyerUrlInput").value.trim() || "https://azo-system.github.io/Azo-Print-/karte.html?new=1&v=88";
+      const url = document.getElementById("flyerUrlInput").value.trim() || `https://azo-system.github.io/Azo-Print-/karte.html?shop=${shopParam}&new=1&v=101`;
       const offer = document.getElementById("offerTitleInput").value.trim() || "10 Stempel = Prämie";
       const slogan = document.getElementById("sloganInput").value.trim() || "Dein Laden";
       box.style.background = ft.bg; box.style.borderColor = ft.gold; box.style.color = ft.text;
@@ -394,7 +407,7 @@
         ctx.font = "600 28px Inter, sans-serif";
         ctx.fillText(document.getElementById("sloganInput").value.trim() || "Dein Laden", canvas.width/2, 1180);
         const a = document.createElement("a");
-        a.download = `azo-flyer-a5-${flyerColor}.png`;
+        a.download = `azo-flyer-${TENANT_SLUG}-${flyerColor}.png`;
         a.href = canvas.toDataURL("image/png");
         a.click();
       };
