@@ -71,8 +71,8 @@
   <main class="app">
     <div class="topbar">
       <div class="topbar-left">
-        <a class="pill" id="homeLink" href="./index.html?v=97">← Start</a>
-        <a class="pill" id="studioLink" href="./studio.html?v=97">Studio</a>
+        <a class="pill" id="homeLink" href="./index.html?v=98">← Start</a>
+        <a class="pill" id="studioLink" href="./studio.html?v=98">Studio</a>
       </div>
       <div class="topbar-right">
         <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Farb- & Theme-Menü" aria-expanded="false"></button>
@@ -182,8 +182,8 @@
     const COLORS = ["obsidian","ivory","emerald","sapphire","royal","burgundy"];
     const homeLink = document.getElementById("homeLink");
     const studioLink = document.getElementById("studioLink");
-    if (homeLink) homeLink.href = `./index.html?shop=${encodeURIComponent(TENANT_SLUG)}&v=97`;
-    if (studioLink) studioLink.href = `./studio.html?shop=${encodeURIComponent(TENANT_SLUG)}&v=97`;
+    if (homeLink) homeLink.href = `./index.html?shop=${encodeURIComponent(TENANT_SLUG)}&v=98`;
+    if (studioLink) studioLink.href = `./studio.html?shop=${encodeURIComponent(TENANT_SLUG)}&v=98`;
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg><span class="theme-ring"></span>`;
@@ -291,18 +291,27 @@
     }
 
     async function loadCards(){
-      const {data:{session}} = await sb.auth.getSession();
+      const { data: sessData } = await sb.auth.getSession();
+      const session = sessData?.session;
       if(!session?.user) return;
       if(!tenantId){
         const {data:t,error:tErr} = await sb.from("tenants").select("id").eq("slug",TENANT_SLUG).single();
         if(tErr || !t?.id){ setBookingStatus("Betriebs-ID konnte nicht geladen werden.","err"); return; }
         tenantId = t.id;
       }
-      const {data,error}=await sb
+      let {data,error}=await sb
         .from("cards")
         .select("*")
         .eq("tenant_id",tenantId)
         .order("card_number",{ascending:true});
+      if(error){
+        try { await sb.auth.refreshSession(); } catch (_) {}
+        ({data,error}=await sb
+          .from("cards")
+          .select("*")
+          .eq("tenant_id",tenantId)
+          .order("card_number",{ascending:true}));
+      }
       if(error){setBookingStatus(error.message,"err");return;}
       allCards = Array.isArray(data) ? data : [];
       if(selectedCard){
@@ -355,9 +364,16 @@
       await checkSession();
     });
     document.getElementById("logoutBtn").addEventListener("click",async()=>{
-      await sb.auth.signOut();
-      tenantId=null; selectedCard=null; syncRedeemButton();
-      await checkSession();
+      try { await sb.auth.signOut({ scope: "local" }); } catch (_) {}
+      tenantId = null;
+      selectedCard = null;
+      allCards = [];
+      syncRedeemButton();
+      renderCardsList();
+      document.getElementById("bookingPanel").classList.add("hidden");
+      document.getElementById("overviewPanel").classList.add("hidden");
+      document.getElementById("loginPanel").classList.remove("hidden");
+      setLoginStatus("Ausgeloggt.", "ok");
     });
     document.getElementById("reloadBtn").addEventListener("click",async()=>{
       setBookingStatus("Lade Karten...","");
@@ -412,13 +428,13 @@
       if (event === "SIGNED_OUT") {
         tenantId = null;
         selectedCard = null;
+        allCards = [];
         syncRedeemButton();
-        checkSession();
+        renderCardsList();
+        document.getElementById("bookingPanel").classList.add("hidden");
+        document.getElementById("overviewPanel").classList.add("hidden");
+        document.getElementById("loginPanel").classList.remove("hidden");
       }
-    });
-    window.addEventListener("pageshow", () => {
-      tenantId = null;
-      checkSession();
     });
     checkSession();
   </script>
