@@ -62,7 +62,7 @@
     .slot.stamped .slot-crown{opacity:1;color:var(--accent-ink)}
     .slot.stamped .slot-val{opacity:1;font-size:12px}
     .reward-banner{margin:0 0 16px;padding:13px 15px;border-radius:16px;border:1px solid var(--line);font-size:13px;font-weight:800;line-height:1.45;text-align:center}
-    .reward-banner.locked{background:rgba(255,255,255,.04);color:var(--muted)}
+    .reward-banner.locked{background:rgba(248,113,113,.16);border-color:rgba(248,113,113,.75);color:#fecaca;box-shadow:0 0 18px rgba(248,113,113,.22)}
     .reward-banner.ready{background:linear-gradient(135deg,rgba(52,211,153,.2),rgba(227,190,83,.22));border-color:var(--ok);color:var(--ink)}
     .home-lock-banner{margin:0 0 14px;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(227,190,83,.1);color:var(--ink);font-size:12px;font-weight:700;line-height:1.45}
     .field-row{display:flex;gap:8px;margin-bottom:14px}
@@ -169,7 +169,7 @@
     document.querySelectorAll("[data-theme-choice]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();applyAppearance(b.dataset.themeChoice,localStorage.getItem("azo_color")||"obsidian");}));
     document.querySelectorAll("[data-color-choice]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const c=b.dataset.colorChoice;applyAppearance(c==="ivory"?"light":(localStorage.getItem("azo_theme")||"dark"),c);}));
     document.addEventListener("click",e=>{if(!e.target.closest(".topbar-right"))closeMenu();});
-    const STORAGE_KEY = `azo_card_${TENANT_SLUG}`, HOME_KEY = `azo_home_card_${TENANT_SLUG}`, SLOGAN_KEY = `azo_slogan_${TENANT_SLUG}`;
+    const STORAGE_KEY = `azo_card_${TENANT_SLUG}`, HOME_KEY = `azo_home_card_${TENANT_SLUG}`, SLOGAN_KEY = `azo_slogan_${TENANT_SLUG}`, STAMP_TS_KEY = `azo_last_stamp_${TENANT_SLUG}`, WINBACK_KEY = `azo_winback_${TENANT_SLUG}`, WINBACK_STAMPS_KEY = `azo_winback_stamps_${TENANT_SLUG}`;
     document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu();});
     function isStandaloneApp(){ return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; }
     function readCookieCard(){ const match=document.cookie.split("; ").find(r=>r.startsWith(`${STORAGE_KEY}=`)); if(!match)return null; try{return JSON.parse(decodeURIComponent(match.split("=").slice(1).join("=")));}catch(_){return null;} }
@@ -204,16 +204,37 @@
     const savedTicker=localStorage.getItem(`azo_card_broadcast_active_${TENANT_SLUG}`); document.getElementById("cardTickerBox").classList.toggle("hidden",savedTicker==="false");
     const CROWN_SVG=`<svg class="slot-crown" viewBox="0 0 72 48" fill="none" aria-hidden="true"><path fill="currentColor" d="M9 34 6 14l11 9 8-15 11 13 11-13 8 15 11-9-3 20H9Z"/><circle cx="6" cy="11.5" r="3.4" fill="currentColor"/><circle cx="25" cy="6.2" r="3.6" fill="currentColor"/><circle cx="36" cy="4.2" r="3.9" fill="currentColor"/><circle cx="47" cy="6.2" r="3.6" fill="currentColor"/><circle cx="66" cy="11.5" r="3.4" fill="currentColor"/></svg>`;
     const grid=document.getElementById("grid"); for(let i=1;i<=10;i++){const d=document.createElement("div");d.className="slot";d.innerHTML=`${CROWN_SVG}<span class="slot-val">${i}</span>`;grid.appendChild(d);}
-    let currentCard=null;
+    let currentCard=null, baseOfferTitle="10 Stempel = Prämie", baseOfferText="Zeige diese Karte an der Kasse für deinen Stempel.";
     function formatGenitiveName(name){const clean=(name||"").trim();if(!clean)return"";const upper=clean.toUpperCase();return /[SßXZ]$/.test(upper)?`${upper}’`:`${upper}S`;}
     function setHeaderName(name){const gen=formatGenitiveName(name);document.getElementById("cardHeaderTitle").textContent=gen?`${gen} STEMPELKARTE`:"AZO STEMPELKARTE";}
     function updateRewardBanner(stamps){const banner=document.getElementById("rewardBanner"),count=Number(stamps)||0;if(count>=10){banner.className="reward-banner ready";banner.textContent="Du bist bereit deine Karte einzulösen, zeig sie einfach einem unserer Mitarbeiter.";}else{const m=10-count;banner.className="reward-banner locked";banner.textContent=`Prämie noch nicht einlösbar – es fehlen noch ${m} ${m===1?"Stempel":"Stempel"}.`;}}
+    function syncWinbackOffer(stamps){
+      const count=Number(stamps)||0;
+      const prevStamps=Number(localStorage.getItem(WINBACK_STAMPS_KEY)??count);
+      const lastStampTs=Number(localStorage.getItem(STAMP_TS_KEY)||0);
+      const daysInactive=lastStampTs?(Date.now()-lastStampTs)/86400000:999;
+      let wb=null; try{wb=JSON.parse(localStorage.getItem(WINBACK_KEY)||"null");}catch(_){}
+      if(count>prevStamps){
+        if(wb){wb.active=false;localStorage.setItem(WINBACK_KEY,JSON.stringify(wb));}
+      }
+      localStorage.setItem(WINBACK_STAMPS_KEY,String(count));
+      if(wb?.active && daysInactive>=14){
+        document.getElementById("offerTitle").textContent=wb.title||"Persönliches Comeback-Angebot";
+        document.getElementById("offerText").textContent=wb.text||"Extra für dich: Komm vorbei und sichere dir deinen nächsten Stempel.";
+      }else{
+        document.getElementById("offerTitle").textContent=baseOfferTitle;
+        document.getElementById("offerText").textContent=baseOfferText;
+      }
+    }
     function setStatus(m,t=""){const e=document.getElementById("status");e.textContent=m;e.className=`status ${t}`;}
     function showFallback(msg,allowNew=true){document.getElementById("cardContent").classList.add("hidden");document.getElementById("fallbackBox").classList.remove("hidden");document.getElementById("fallbackMsg").textContent=msg;document.getElementById("requestNewBtn").classList.toggle("hidden",!allowNew);setStatus(msg,"err");}
     function renderCard(c){
+      const prev=currentCard?.stamps;
       currentCard=c;document.getElementById("fallbackBox").classList.add("hidden");document.getElementById("cardContent").classList.remove("hidden");
       document.getElementById("cardNum").textContent=c.card_number;document.getElementById("stampCount").textContent=`${c.stamps} / 10`;document.getElementById("redeemedCount").textContent=String(c.redeemed_count);
       document.getElementById("holderInput").value=c.holder_name||"";setHeaderName(c.holder_name||"");updateRewardBanner(c.stamps);
+      if(prev===undefined || c.stamps!==prev){localStorage.setItem(STAMP_TS_KEY,String(Date.now()));}
+      syncWinbackOffer(c.stamps);
       [...grid.children].forEach((el,i)=>{const stamped=i<c.stamps;el.classList.toggle("stamped",stamped);const valEl=el.querySelector(".slot-val");if(valEl)valEl.textContent=stamped?"★":String(i+1);});
       persistCard(c);
       const u=new URL(location.href);
@@ -229,7 +250,7 @@
         try{
           const {data:sData}=await sb.rpc("get_public_tenant_settings",{p_tenant_slug:TENANT_SLUG});
           const s=Array.isArray(sData)?sData[0]:sData;
-          if(s){if(s.out_offer_title)document.getElementById("offerTitle").textContent=s.out_offer_title;if(s.out_offer_text)document.getElementById("offerText").textContent=s.out_offer_text;const slogan=(s.out_slogan||"").trim()||"Dein Laden";document.getElementById("bindBadge").textContent=slogan;localStorage.setItem(SLOGAN_KEY,slogan);const t=(s.out_broadcast_text||"").trim()||"instagram:azo_stempelkarte • instagram:azo_stempell";document.getElementById("cardTickerA").textContent=t;document.getElementById("cardTickerB").textContent=t;if(savedTicker===null)document.getElementById("cardTickerBox").classList.toggle("hidden",s.out_broadcast_active===false);}
+          if(s){if(s.out_offer_title)baseOfferTitle=s.out_offer_title;if(s.out_offer_text)baseOfferText=s.out_offer_text;document.getElementById("offerTitle").textContent=baseOfferTitle;document.getElementById("offerText").textContent=baseOfferText;const slogan=(s.out_slogan||"").trim()||"Dein Laden";document.getElementById("bindBadge").textContent=slogan;localStorage.setItem(SLOGAN_KEY,slogan);const t=(s.out_broadcast_text||"").trim()||"instagram:azo_stempelkarte • instagram:azo_stempell";document.getElementById("cardTickerA").textContent=t;document.getElementById("cardTickerB").textContent=t;if(savedTicker===null)document.getElementById("cardTickerBox").classList.toggle("hidden",s.out_broadcast_active===false);}
         }catch(_){}
         if(homeCard && reqNum && reqNum !== homeCard){
           const {data:checkData}=await sb.rpc("claim_or_load_card",{p_tenant_slug:TENANT_SLUG,p_card_number:reqNum,p_owner_token:"",p_force_new:false});
