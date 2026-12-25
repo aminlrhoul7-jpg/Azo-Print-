@@ -66,8 +66,10 @@
     .reward-banner.ready{background:linear-gradient(135deg,rgba(52,211,153,.2),rgba(227,190,83,.22));border-color:var(--ok);color:var(--ink)}
     .home-lock-banner{margin:0 0 14px;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(227,190,83,.1);color:var(--ink);font-size:12px;font-weight:700;line-height:1.45}
     .field-row{display:flex;gap:8px;margin-bottom:14px}
-    .input{flex:1;min-width:0;height:46px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);padding:0 13px;font-size:14px;outline:none}
-    html[data-theme="light"] .input{background:rgba(255,255,255,.9)}
+    .input-wrap{flex:1;min-width:0;height:46px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.05);display:flex;align-items:center;gap:8px;padding:0 12px}
+    html[data-theme="light"] .input-wrap{background:rgba(255,255,255,.9)}
+    .input-pen{width:16px;height:16px;flex:0 0 auto;color:var(--muted)}
+    .input{flex:1;min-width:0;height:100%;border:none;background:transparent;color:var(--ink);padding:0;font-size:14px;outline:none}
     .btn{height:46px;padding:0 16px;border-radius:13px;border:none;font-weight:800;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
     .btn-gold{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--accent-ink)}
     .offer-box{padding:14px 15px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
@@ -111,7 +113,6 @@
     <div class="card-shell">
       <div class="card-top">
         <div>
-          <div class="brand" id="bindBadge">AZO PRINT • PILOT-01</div>
           <h1 id="cardHeaderTitle">AZO STEMPELKARTE</h1>
         </div>
         <div class="num-pill">#<span id="cardNum">----</span></div>
@@ -131,7 +132,10 @@
         <div class="reward-banner locked" id="rewardBanner">Prämie noch nicht einlösbar – es fehlen noch 10 Stempel.</div>
         <div class="home-lock-banner hidden" id="homeLockBanner"></div>
         <div class="field-row">
-          <input class="input" id="holderInput" type="text" maxlength="40" placeholder="Dein Name (optional)" />
+          <div class="input-wrap">
+            <svg class="input-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <input class="input" id="holderInput" type="text" maxlength="40" placeholder="Dein Name (optional)" />
+          </div>
           <button class="btn btn-gold" id="saveHolderBtn" type="button">Speichern</button>
         </div>
         <div class="offer-box">
@@ -209,7 +213,6 @@
       }
       syncHomeLockBanner(c.card_number);
     }
-    const cachedSlogan=localStorage.getItem(SLOGAN_KEY); if(cachedSlogan)document.getElementById("bindBadge").textContent=cachedSlogan;
     const savedTicker=localStorage.getItem(`azo_card_broadcast_active_${TENANT_SLUG}`); document.getElementById("cardTickerBox").classList.toggle("hidden",savedTicker==="false");
     const CROWN_SVG=`<svg class="slot-crown" viewBox="0 0 72 48" fill="none" aria-hidden="true"><path fill="currentColor" d="M9 34 6 14l11 9 8-15 11 13 11-13 8 15 11-9-3 20H9Z"/><circle cx="6" cy="11.5" r="3.4" fill="currentColor"/><circle cx="25" cy="6.2" r="3.6" fill="currentColor"/><circle cx="36" cy="4.2" r="3.9" fill="currentColor"/><circle cx="47" cy="6.2" r="3.6" fill="currentColor"/><circle cx="66" cy="11.5" r="3.4" fill="currentColor"/></svg>`;
     const grid=document.getElementById("grid"); for(let i=1;i<=10;i++){const d=document.createElement("div");d.className="slot";d.innerHTML=`${CROWN_SVG}<span class="slot-val">${i}</span>`;grid.appendChild(d);}
@@ -264,7 +267,7 @@
         try{
           const {data:sData}=await sb.rpc("get_public_tenant_settings",{p_tenant_slug:TENANT_SLUG});
           const s=Array.isArray(sData)?sData[0]:sData;
-          if(s){if(s.out_offer_title)baseOfferTitle=s.out_offer_title;if(s.out_offer_text)baseOfferText=s.out_offer_text;document.getElementById("offerTitle").textContent=baseOfferTitle;document.getElementById("offerText").textContent=baseOfferText;const slogan=(s.out_slogan||"").trim()||"Dein Laden";document.getElementById("bindBadge").textContent=slogan;localStorage.setItem(SLOGAN_KEY,slogan);const t=(s.out_broadcast_text||"").trim()||"instagram:azo_stempelkarte • instagram:azo_stempelkarte";document.getElementById("cardTickerA").textContent=t;document.getElementById("cardTickerB").textContent=t;if(savedTicker===null)document.getElementById("cardTickerBox").classList.toggle("hidden",s.out_broadcast_active===false);}
+          if(s){if(s.out_offer_title)baseOfferTitle=s.out_offer_title;if(s.out_offer_text)baseOfferText=s.out_offer_text;document.getElementById("offerTitle").textContent=baseOfferTitle;document.getElementById("offerText").textContent=baseOfferText;const slogan=(s.out_slogan||"").trim()||"Dein Laden";localStorage.setItem(SLOGAN_KEY,slogan);const t=(s.out_broadcast_text||"").trim()||"instagram:azo_stempelkarte • instagram:azo_stempelkarte";document.getElementById("cardTickerA").textContent=t;document.getElementById("cardTickerB").textContent=t;if(savedTicker===null)document.getElementById("cardTickerBox").classList.toggle("hidden",s.out_broadcast_active===false);}
         }catch(_){}
         if(homeCard && reqNum && reqNum !== homeCard){
           const {data:checkData}=await sb.rpc("claim_or_load_card",{p_tenant_slug:TENANT_SLUG,p_card_number:reqNum,p_owner_token:"",p_force_new:false});
@@ -302,9 +305,13 @@
     }
     document.getElementById("refreshBtn").addEventListener("click",()=>loadCard(false));
     document.getElementById("requestNewBtn").addEventListener("click",()=>loadCard(true));
+    const holderInput = document.getElementById("holderInput");
+    holderInput.addEventListener("input", () => {
+      setHeaderName(holderInput.value);
+    });
     document.getElementById("saveHolderBtn").addEventListener("click",async()=>{
       const activeCard=currentCard||readStoredCard();if(!activeCard?.owner_token){setStatus("Keine gültige Karte geladen.","err");return;}
-      const rawName=document.getElementById("holderInput").value.trim();
+      const rawName=holderInput.value.trim();
       const name=formatGenitiveName(rawName);
       const {data,error}=await sb.rpc("update_card_holder_with_token",{p_tenant_slug:TENANT_SLUG,p_card_number:activeCard.card_number,p_owner_token:activeCard.owner_token,p_holder_name:name});
       if(error){setStatus(error.message,"err");return;}
