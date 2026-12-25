@@ -97,7 +97,7 @@
       box-shadow:var(--shadow);margin-bottom:16px;
     }
     .hero-panel{text-align:center;padding:34px 22px 30px}
-    .crown{width:96px;height:64px;margin:0 auto 16px;color:var(--accent);display:block}
+    .crown{width:96px;height:64px;margin:0 auto 16px;color:#e5be62;display:block}
     h1{
       margin:0;font-size:32px;line-height:1.18;letter-spacing:.12em;
       font-weight:600;color:var(--accent);text-transform:uppercase;
@@ -171,13 +171,22 @@
 
     <section class="panel hero-panel">
       <svg class="crown" viewBox="0 0 84 56" fill="none" aria-hidden="true">
-        <path fill="currentColor" d="M18 46L10 21l12.5 5.5L26 11l9 12.5L42 7l7 16.5L58 11l3.5 15.5L74 21l-8 25H18Z"/>
-        <path fill="currentColor" d="M21 49.5h42v3.8H21z"/>
-        <circle cx="10" cy="17.5" r="3.4" fill="currentColor"/>
-        <circle cx="26" cy="7.5" r="3.6" fill="currentColor"/>
-        <circle cx="42" cy="4.2" r="4.0" fill="currentColor"/>
-        <circle cx="58" cy="7.5" r="3.6" fill="currentColor"/>
-        <circle cx="74" cy="17.5" r="3.4" fill="currentColor"/>
+        <defs>
+          <linearGradient id="crownIndexGold" x1="42" y1="4" x2="42" y2="53" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fff7d6"/>
+            <stop offset="48%" stop-color="#e5be62"/>
+            <stop offset="100%" stop-color="#7a530d"/>
+          </linearGradient>
+        </defs>
+        <g fill="url(#crownIndexGold)">
+          <path d="M18 46L10 21l12.5 5.5L26 11l9 12.5L42 7l7 16.5L58 11l3.5 15.5L74 21l-8 25H18Z"/>
+          <path d="M21 49.5h42v3.8H21z"/>
+          <circle cx="10" cy="17.5" r="3.4"/>
+          <circle cx="26" cy="7.5" r="3.6"/>
+          <circle cx="42" cy="4.2" r="4.0"/>
+          <circle cx="58" cy="7.5" r="3.6"/>
+          <circle cx="74" cy="17.5" r="3.4"/>
+        </g>
       </svg>
       <h1>AZO<br />STEMPELKARTE</h1>
       <p class="sub" id="homeOffer">10 Stempel sammeln und Prämie sichern.</p>
