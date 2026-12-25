@@ -269,7 +269,7 @@ const COLORS = ["obsidian","ivory","emerald","sapphire","royal","burgundy"];
     const STORAGE_KEY = `azo_card_${TENANT_SLUG}`, HOME_KEY = `azo_home_card_${TENANT_SLUG}`;
     const openBtn = document.getElementById("openCardBtn");
     const bindNote = document.getElementById("bindNote");
-    openBtn.href = "./karte.html?v=90";
+    openBtn.href = `./karte.html?shop=${encodeURIComponent(TENANT_SLUG)}&v=90`;
     openBtn.target = "_blank";
     openBtn.rel = "noopener";
     openBtn.textContent = "Meine Stempelkarte öffnen";
