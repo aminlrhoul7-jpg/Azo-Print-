@@ -3,153 +3,174 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <meta name="theme-color" content="#0d0d10" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="AZO Karte" />
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-  <title>AZO Stempelkarte</title>
+  <title>AZO KASSE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root{--bg:#0b0b0e;--bg-grad:radial-gradient(circle at 50% 0%,rgba(212,175,55,.16),transparent 58%),linear-gradient(180deg,#121217 0%,#09090c 100%);--card:#15151b;--card-2:#1d1d25;--ink:#f6f3eb;--muted:#bdb49f;--line:rgba(212,175,55,.3);--accent:#e3be53;--accent-2:#b68c26;--accent-ink:#181305;--ok:#34d399;--err:#f87171;--shadow:0 24px 64px rgba(0,0,0,.55)}
-    html[data-theme="light"]{--bg:#f6f3ec;--bg-grad:radial-gradient(circle at 50% 0%,rgba(182,140,38,.14),transparent 55%),linear-gradient(180deg,#faf7f2 0%,#efe9dc 100%);--card:#ffffff;--card-2:#f4efe4;--ink:#1b1915;--muted:#686052;--line:rgba(154,116,29,.28);--ok:#059669;--err:#dc2626;--shadow:0 18px 46px rgba(34,27,12,.12)}
-    html[data-color="emerald"]{--accent:#2ec486;--accent-2:#158a5b;--accent-ink:#062015;--line:rgba(46,196,134,.34)}
-    html[data-color="sapphire"]{--accent:#4ea8ff;--accent-2:#2563eb;--accent-ink:#06162b;--line:rgba(78,168,255,.34)}
-    html[data-color="royal"]{--accent:#a78bfa;--accent-2:#6d28d9;--accent-ink:#17092e;--line:rgba(167,139,250,.34)}
-    html[data-color="burgundy"]{--accent:#fb7185;--accent-2:#be123c;--accent-ink:#2b0610;--line:rgba(251,113,133,.34)}
-    *{box-sizing:border-box} html,body{margin:0;min-height:100%;background:var(--bg);background-image:var(--bg-grad);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-    .wrap{max-width:540px;margin:0 auto;padding:16px 16px 48px}
-    .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;position:relative;z-index:30}
-    .topbar-right{display:flex;align-items:center;gap:8px;position:relative}
-    .back-link{display:inline-flex;align-items:center;gap:6px;color:var(--ink);text-decoration:none;font-size:13px;font-weight:700;padding:9px 13px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
-    .icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
-    .icon-btn svg{width:18px;height:18px}
-    .icon-btn.spinning svg{animation:spin .8s linear infinite}
-    @keyframes spin{to{transform:rotate(360deg)}}
-    .theme-ring{position:absolute;right:5px;bottom:5px;width:8px;height:8px;border-radius:999px;background:var(--accent);box-shadow:0 0 0 2px var(--card)}
-    .color-menu{position:absolute;top:48px;right:0;width:230px;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);z-index:60}
-    .color-menu-title{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
-    .theme-toggle-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
-    .theme-choice{padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card-2);color:var(--ink);font-size:12px;font-weight:700;cursor:pointer}
-    .theme-choice.active{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--accent-ink);border-color:transparent}
-    .color-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-    .color-choice{display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card-2);color:var(--ink);font-size:11px;font-weight:700;cursor:pointer}
-    .color-choice.active{outline:2px solid var(--accent)}
-    .swatch{width:14px;height:14px;border-radius:999px;flex:0 0 auto;border:1px solid rgba(255,255,255,.35)}
-    .swatch-obsidian{background:linear-gradient(135deg,#f3d26b,#9e7316)} .swatch-ivory{background:linear-gradient(135deg,#d8c7a3,#8b6f38)} .swatch-emerald{background:linear-gradient(135deg,#34d399,#059669)} .swatch-sapphire{background:linear-gradient(135deg,#60a5fa,#2563eb)} .swatch-royal{background:linear-gradient(135deg,#c4b5fd,#7c3aed)} .swatch-burgundy{background:linear-gradient(135deg,#fda4af,#be123c)}
-    .card-shell{background:linear-gradient(165deg,var(--card) 0%,var(--card-2) 100%);border:1px solid var(--line);border-radius:26px;padding:22px 18px;box-shadow:var(--shadow)}
-    .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-    .brand{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:800}
-    h1{margin:4px 0 0;font-size:24px;letter-spacing:.04em;text-transform:uppercase;overflow-wrap:anywhere}
-    .num-pill{padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-weight:800;font-size:16px;color:var(--accent);white-space:nowrap}
-    html[data-theme="light"] .num-pill{background:rgba(255,255,255,.85)}
-    .ticker-box{margin:14px 0 0;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.22);overflow:hidden;padding:8px 0;position:relative}
-    html[data-theme="light"] .ticker-box{background:rgba(255,255,255,.72)}
-    .ticker-track{display:flex;width:max-content;animation:tickerMove 18s linear infinite;will-change:transform}
-    .ticker-item{white-space:nowrap;padding:0 28px;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--accent)}
-    @keyframes tickerMove{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
-    .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
-    .stat{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
-    html[data-theme="light"] .stat{background:rgba(255,255,255,.75)}
-    .stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
-    .stat-val{font-size:22px;font-weight:800;margin-top:3px}
-    .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0 16px}
-    .slot{aspect-ratio:1/1;border-radius:16px;border:1px dashed var(--line);background:rgba(255,255,255,.03);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);position:relative;overflow:hidden}
-    .slot-crown{width:36px;height:24px;opacity:.48;display:block}
-    .slot-val{font-size:11px;font-weight:800;letter-spacing:.04em;opacity:.85}
-    .slot.stamped{border:1px solid transparent;background:linear-gradient(145deg,var(--accent),var(--accent-2));color:var(--accent-ink);box-shadow:0 10px 22px rgba(0,0,0,.25)}
-    .slot.stamped .slot-crown{opacity:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
-    .slot.stamped .slot-val{opacity:1;font-size:12px}
-    .reward-banner{margin:0 0 16px;padding:13px 15px;border-radius:16px;border:1px solid var(--line);font-size:13px;font-weight:800;line-height:1.45;text-align:center}
-    .reward-banner.locked{background:rgba(248,113,113,.16);border-color:rgba(248,113,113,.75);color:#fecaca;box-shadow:0 0 18px rgba(248,113,113,.22)}
-    .reward-banner.ready{background:linear-gradient(135deg,rgba(52,211,153,.2),rgba(227,190,83,.22));border-color:var(--ok);color:var(--ink)}
-    .home-lock-banner{margin:0 0 14px;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(227,190,83,.1);color:var(--ink);font-size:12px;font-weight:700;line-height:1.45}
-    .field-row{display:flex;gap:8px;margin-bottom:14px}
-    .input-wrap{flex:1;min-width:0;height:46px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.05);display:flex;align-items:center;gap:8px;padding:0 12px}
-    html[data-theme="light"] .input-wrap{background:rgba(255,255,255,.9)}
-    .input-pen{width:16px;height:16px;flex:0 0 auto;color:var(--muted)}
-    .input{flex:1;min-width:0;height:100%;border:none;background:transparent;color:var(--ink);padding:0;font-size:14px;outline:none}
-    .btn{height:46px;padding:0 16px;border-radius:13px;border:none;font-weight:800;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-    .btn-gold{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--accent-ink)}
-    .offer-box{padding:14px 15px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
-    html[data-theme="light"] .offer-box{background:rgba(255,255,255,.78)}
-    .offer-title{font-weight:800;font-size:14px;color:var(--accent)}
-    .offer-text{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.45}
-    .status{margin-top:12px;font-size:13px;min-height:20px;color:var(--muted)}
-    .status.ok{color:var(--ok)} .status.err{color:var(--err)}
-    .fallback{text-align:center;padding:12px 4px}
-    .fallback p{color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 14px}
+    :root{--bg:#070604;--surface:#12141c;--surface-2:#191d28;--inset:rgba(8,10,15,.78);--text:#f7f3e8;--muted:#c8bfa9;--gold:#e5be62;--gold-deep:#855e12;--gold-glow:rgba(229,190,98,.22);--border:rgba(229,190,98,.36);--pill-bg:rgba(18,17,15,.92);--ok:#34d399;--err:#f87171;--shadow:0 24px 60px rgba(0,0,0,.68)}
+    html[data-theme="light"]{--bg:#efe9dc;--surface:#fffdf8;--surface-2:#f6efe0;--inset:#ebe2ce;--text:#17130d;--muted:#5a4f3f;--gold:#9a7016;--gold-deep:#664608;--border:rgba(122,88,18,.34);--pill-bg:rgba(255,253,248,.94);--ok:#0f766e;--err:#b91c1c}
+    html[data-color="ivory"]{--bg:#e9dec8;--surface:#fbf6ea;--surface-2:#efe3cb;--inset:#dfd1b5;--text:#1b150d;--muted:#5a4c38;--gold:#8c6112;--gold-deep:#5e3f08;--pill-bg:rgba(251,246,234,.95)}
+    html[data-color="emerald"]{--bg:#04130e;--surface:#0b261d;--surface-2:#143f31;--inset:rgba(4,19,14,.84);--text:#effcf6;--muted:#b5ddd0;--gold:#7ee3b8;--gold-deep:#0f766e;--pill-bg:rgba(9,34,26,.92)}
+    html[data-color="sapphire"]{--bg:#050d1c;--surface:#0c1d3a;--surface-2:#15315e;--inset:rgba(5,13,28,.84);--text:#f0f6ff;--muted:#b8cde8;--gold:#8ec5ff;--gold-deep:#1d4ed8;--pill-bg:rgba(10,25,51,.92)}
+    html[data-color="royal"]{--bg:#0d061b;--surface:#1d1038;--surface-2:#301a5c;--inset:rgba(13,6,27,.84);--text:#faf5ff;--muted:#d2c1eb;--gold:#d8b4fe;--gold-deep:#6d28d9;--pill-bg:rgba(25,14,48,.92)}
+    html[data-color="burgundy"]{--bg:#17040a;--surface:#330b18;--surface-2:#541328;--inset:rgba(23,4,10,.84);--text:#fff4f7;--muted:#e3bcc7;--gold:#f3b3c4;--gold-deep:#9f1239;--pill-bg:rgba(44,9,21,.92)}
+    *,*::before,*::after{box-sizing:border-box}
+    html,body{margin:0;padding:0;min-height:100dvh;overflow-x:clip}
+    body{background:radial-gradient(ellipse 95% 38% at 50% -4%,var(--gold-glow),transparent 68%),var(--bg);color:var(--text);font-family:"Inter",system-ui,sans-serif;display:flex;justify-content:center;padding:18px 14px 52px}
+    .app{width:100%;max-width:560px;display:flex;flex-direction:column;gap:15px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative}
+    .topbar-left,.topbar-right{display:flex;align-items:center;gap:8px;position:relative}
+    .pill{display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:999px;border:1px solid var(--border);background:var(--pill-bg);color:var(--text);font-size:13.5px;font-weight:700;text-decoration:none;cursor:pointer}
+    .icon-btn{width:44px;height:44px;padding:0;position:relative}.icon-btn svg{width:19px;height:19px}
+    .theme-ring{position:absolute;right:5px;bottom:5px;width:9px;height:9px;border-radius:999px;background:var(--gold);border:2px solid var(--surface)}
+    .color-menu{position:absolute;top:52px;right:0;width:220px;padding:8px;border-radius:18px;border:1px solid var(--border);background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px;z-index:40}
+    .color-menu-title{padding:4px 10px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+    .color-menu-sep{height:1px;background:var(--border);margin:4px 0;opacity:.5}
+    .color-menu-item{width:100%;display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:12px;border:0;background:transparent;color:var(--text);font-size:13px;font-weight:700;cursor:pointer}
+    .color-menu-item:hover,.color-menu-item.active{background:var(--inset);color:var(--gold)}
+    .color-dot{width:13px;height:13px;border-radius:999px;border:1px solid rgba(255,255,255,.35)}
     .hidden{display:none!important}
+    .panel{background:linear-gradient(165deg,var(--surface-2),var(--surface) 65%,var(--bg) 160%);border:1px solid var(--border);border-radius:30px;padding:20px 18px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}
+    .head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .crown{width:42px;height:28px}
+    h1{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+    h2{margin:0;font-size:18px;font-weight:800;color:var(--gold)}
+    .input{flex:1;min-width:0;padding:13px 15px;border-radius:16px;border:1px solid var(--border);background:var(--inset);color:var(--text);font-size:14.5px;outline:none}
+    .btn{padding:14px 16px;border-radius:16px;border:1px solid rgba(255,248,224,.42);background:linear-gradient(180deg,#fff6d6 0%,var(--gold) 54%,var(--gold-deep) 115%);color:#161108;font-size:15px;font-weight:800;cursor:pointer}
+    .btn-ghost{padding:11px 14px;border-radius:14px;border:1px solid var(--border);background:var(--inset);color:var(--text);font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+    .btn-ghost.active{border-color:var(--gold);color:var(--gold)}
+    .btn-redeem{padding:11px 14px;border-radius:14px;border:1px solid rgba(248,113,113,.65);background:linear-gradient(180deg,rgba(248,113,113,.32),rgba(127,29,29,.65));color:#fecaca;font-size:13.5px;font-weight:800;cursor:not-allowed;white-space:nowrap;box-shadow:0 0 14px rgba(248,113,113,.24)}
+    .btn-redeem.ready{border-color:rgba(167,243,208,.75);background:linear-gradient(180deg,#6ee7b7 0%,var(--ok) 55%,#047857 120%);color:#052e16;cursor:pointer;box-shadow:0 0 18px rgba(52,211,153,.45)}
+    .btn-danger{width:100%;padding:13px;border-radius:16px;border:1px solid rgba(248,113,113,.45);background:rgba(127,29,29,.35);color:#fecaca;font-size:14.5px;font-weight:800;cursor:pointer}
+    .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .table-wrap{max-height:330px;overflow:auto;border-radius:16px;border:1px solid var(--border);background:var(--inset)}
+    table.cards-table{width:100%;border-collapse:collapse;font-size:12.5px}
+    table.cards-table th,table.cards-table td{padding:10px 9px;text-align:left;border-bottom:1px solid rgba(255,255,255,.07);white-space:nowrap}
+    table.cards-table th{position:sticky;top:0;background:var(--surface-2);color:var(--gold);font-size:11px;text-transform:uppercase;letter-spacing:.06em;z-index:2}
+    table.cards-table tbody tr{cursor:pointer}
+    table.cards-table tbody tr:hover{background:rgba(255,255,255,.04)}
+    table.cards-table tbody tr.selected{outline:1px solid var(--gold);background:rgba(229,190,98,.12)}
+    table.cards-table tbody tr.age-14{background:rgba(229,190,98,.14);box-shadow:inset 3px 0 0 var(--gold)}
+    table.cards-table tbody tr.age-30{background:rgba(248,113,113,.16);box-shadow:inset 3px 0 0 var(--err)}
+    .badge-age{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800}
+    .badge-ok{background:rgba(52,211,153,.16);color:var(--ok)}
+    .badge-14{background:rgba(229,190,98,.22);color:var(--gold)}
+    .badge-30{background:rgba(248,113,113,.24);color:#fecaca}
+    .status{margin:0;font-size:13px;color:var(--muted);min-height:18px}.status.ok{color:var(--ok)}.status.err{color:var(--err)}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px;z-index:100}
+    .modal-card{width:100%;max-width:380px;background:linear-gradient(165deg,var(--surface-2),var(--surface));border:1px solid var(--border);border-radius:26px;padding:22px 20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:16px;text-align:center}
+    .modal-title{margin:0;font-size:18px;font-weight:800;color:var(--gold)}
+    .modal-text{margin:0;font-size:15px;line-height:1.45;color:var(--text)}
+    .modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <main class="app">
     <div class="topbar">
-      <a class="back-link" id="backHomeLink" href="./index.html?v=88">← Start</a>
+      <div class="topbar-left">
+        <a class="pill" id="homeLink" href="./index.html?v=98">← Start</a>
+        <a class="pill" id="studioLink" href="./studio.html?v=98">Studio</a>
+      </div>
       <div class="topbar-right">
-        <button class="icon-btn" id="refreshBtn" type="button" aria-label="Aktualisieren" title="Aktualisieren">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-        </button>
-        <button class="icon-btn" id="themeBtn" type="button" aria-label="Design & Farben" aria-expanded="false"></button>
-        <div class="color-menu hidden" id="colorMenu">
+        <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Farb- & Theme-Menü" aria-expanded="false"></button>
+        <div class="color-menu hidden" id="colorMenu" role="menu">
           <div class="color-menu-title">Modus</div>
-          <div class="theme-toggle-row">
-            <button class="theme-choice" type="button" data-theme-choice="dark">Dunkel</button>
-            <button class="theme-choice" type="button" data-theme-choice="light">Hell</button>
-          </div>
-          <div class="color-menu-title">Farbwelt</div>
-          <div class="color-grid">
-            <button class="color-choice" type="button" data-color-choice="obsidian"><span class="swatch swatch-obsidian"></span>Gold</button>
-            <button class="color-choice" type="button" data-color-choice="ivory"><span class="swatch swatch-ivory"></span>Elfenbein</button>
-            <button class="color-choice" type="button" data-color-choice="emerald"><span class="swatch swatch-emerald"></span>Smaragd</button>
-            <button class="color-choice" type="button" data-color-choice="sapphire"><span class="swatch swatch-sapphire"></span>Saphir</button>
-            <button class="color-choice" type="button" data-color-choice="royal"><span class="swatch swatch-royal"></span>Royal</button>
-            <button class="color-choice" type="button" data-color-choice="burgundy"><span class="swatch swatch-burgundy"></span>Bordeaux</button>
-          </div>
+          <button class="color-menu-item" type="button" data-theme-choice="dark"><span>Dunkel</span><span class="color-dot" style="background:#171511"></span></button>
+          <button class="color-menu-item" type="button" data-theme-choice="light"><span>Hell / Ivory</span><span class="color-dot" style="background:#f5efe2"></span></button>
+          <div class="color-menu-sep"></div>
+          <div class="color-menu-title">Farbwelt (6 Welten)</div>
+          <button class="color-menu-item" type="button" data-color-choice="obsidian"><span>Obsidian</span><span class="color-dot" style="background:#e5be62"></span></button>
+          <button class="color-menu-item" type="button" data-color-choice="ivory"><span>Ivory</span><span class="color-dot" style="background:#efe3cb"></span></button>
+          <button class="color-menu-item" type="button" data-color-choice="emerald"><span>Emerald</span><span class="color-dot" style="background:#7ee3b8"></span></button>
+          <button class="color-menu-item" type="button" data-color-choice="sapphire"><span>Sapphire</span><span class="color-dot" style="background:#8ec5ff"></span></button>
+          <button class="color-menu-item" type="button" data-color-choice="royal"><span>Royal</span><span class="color-dot" style="background:#d8b4fe"></span></button>
+          <button class="color-menu-item" type="button" data-color-choice="burgundy"><span>Burgundy</span><span class="color-dot" style="background:#f3b3c4"></span></button>
         </div>
       </div>
     </div>
-    <div class="card-shell">
-      <div class="card-top">
-        <div>
-          <h1 id="cardHeaderTitle">AZO STEMPELKARTE</h1>
-        </div>
-        <div class="num-pill">#<span id="cardNum">----</span></div>
+
+    <section class="panel" id="loginPanel">
+      <div class="head" style="justify-content:center">
+        <svg class="crown" viewBox="0 0 84 56" fill="none" aria-hidden="true">
+          <defs><linearGradient id="crownKasseLogin" x1="42" y1="4" x2="42" y2="53" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff7d6"/><stop offset="48%" stop-color="#e5be62"/><stop offset="100%" stop-color="#7a530d"/></linearGradient></defs>
+          <g fill="url(#crownKasseLogin)">
+            <path d="M18 46L10 21l12.5 5.5L26 11l9 12.5L42 7l7 16.5L58 11l3.5 15.5L74 21l-8 25H18Z"/>
+            <path d="M21 49.5h42v3.8H21z"/>
+            <circle cx="10" cy="17.5" r="3.4"/>
+            <circle cx="26" cy="7.5" r="3.6"/>
+            <circle cx="42" cy="4.2" r="4.0"/>
+            <circle cx="58" cy="7.5" r="3.6"/>
+            <circle cx="74" cy="17.5" r="3.4"/>
+          </g>
+        </svg>
+        <h1>AZO KASSE</h1>
       </div>
-      <div class="ticker-box" id="cardTickerBox">
-        <div class="ticker-track">
-          <span class="ticker-item" id="cardTickerA">instagram:azo_stempelkarte • instagram:azo_stempelkarte</span>
-          <span class="ticker-item" id="cardTickerB" aria-hidden="true">instagram:azo_stempelkarte • instagram:azo_stempelkarte</span>
-        </div>
+      <input class="input" id="emailInput" type="email" autocomplete="email" placeholder="Admin-Login" />
+      <input class="input" id="passwordInput" type="password" autocomplete="current-password" placeholder="Passwort" />
+      <button class="btn" id="loginBtn" type="button">Einloggen</button>
+      <p class="status" id="loginStatus"></p>
+    </section>
+
+    <section class="panel hidden" id="bookingPanel">
+      <div class="head">
+        <h2>Buchung</h2>
+        <button class="btn-ghost" id="logoutBtn" type="button">Logout</button>
       </div>
-      <div id="cardContent">
-        <div class="stats">
-          <div class="stat"><div class="stat-label">Stempel</div><div class="stat-val" id="stampCount">0 / 10</div></div>
-          <div class="stat"><div class="stat-label">Einlösungen</div><div class="stat-val" id="redeemedCount">0</div></div>
-        </div>
-        <div class="grid" id="grid"></div>
-        <div class="reward-banner locked" id="rewardBanner">Prämie noch nicht einlösbar – es fehlen noch 10 Stempel.</div>
-        <div class="home-lock-banner hidden" id="homeLockBanner"></div>
-        <div class="field-row">
-          <div class="input-wrap">
-            <svg class="input-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
-            <input class="input" id="holderInput" type="text" maxlength="40" placeholder="Dein Name (optional)" />
-          </div>
-          <button class="btn btn-gold" id="saveHolderBtn" type="button">Speichern</button>
-        </div>
-        <div class="offer-box">
-          <div class="offer-title" id="offerTitle">10 Stempel = Prämie</div>
-          <div class="offer-text" id="offerText">Zeige diese Karte an der Kasse für deinen Stempel.</div>
-        </div>
+      <div class="row">
+        <input class="input" id="cardNumberInput" type="text" inputmode="numeric" maxlength="4" placeholder="Kartennummer (z. B. 0001)" />
+        <button class="btn-ghost" id="takeBtn" type="button">Übernehmen</button>
       </div>
-      <div class="fallback hidden" id="fallbackBox">
-        <p id="fallbackMsg">Karte nicht gefunden.</p>
-        <button class="btn btn-gold" id="requestNewBtn" type="button">Neue Karte anfordern</button>
+      <div class="actions">
+        <button class="btn" id="add1Btn" type="button">+1 Stempel</button>
+        <button class="btn-ghost" id="sub1Btn" type="button">-1 Stempel</button>
+        <button class="btn-redeem" id="redeemBtn" type="button" disabled>Prämie einlösen</button>
       </div>
-      <div class="status" id="status"></div>
+      <button class="btn-danger" id="deleteCardBtn" type="button">Karte löschen</button>
+      <p class="status" id="bookingStatus"></p>
+    </section>
+
+    <section class="panel hidden" id="overviewPanel">
+      <div class="head">
+        <h2 id="overviewTitle">Kartenübersicht (0)</h2>
+        <button class="btn-ghost" id="reloadBtn" type="button">↻ Laden</button>
+      </div>
+      <div class="row">
+        <input class="input" id="filterInput" type="text" placeholder="Nr. oder Name suchen..." />
+        <button class="btn-ghost" id="filter14Btn" type="button">+14 Tage</button>
+        <button class="btn-ghost" id="filter30Btn" type="button">30 Tage</button>
+      </div>
+      <div class="table-wrap">
+        <table class="cards-table">
+          <thead>
+            <tr>
+              <th>Nr.</th>
+              <th>Name</th>
+              <th>Stempel</th>
+              <th>Eingelöst</th>
+              <th>Inaktivität</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="cardsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <h3 class="modal-title" id="confirmTitle">Bestätigung</h3>
+      <p class="modal-text" id="confirmMessage">Möchtest du diese Aktion ausführen?</p>
+      <div class="modal-actions">
+        <button class="btn" id="confirmYesBtn" type="button">Ja</button>
+        <button class="btn" id="confirmNoBtn" type="button">Nein</button>
+      </div>
     </div>
   </div>
+
   <script>
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
@@ -159,10 +180,11 @@
       return /^[a-z0-9-]+$/.test(raw) ? raw : DEFAULT_TENANT_SLUG;
     })();
     const COLORS = ["obsidian","ivory","emerald","sapphire","royal","burgundy"];
-    const backHomeLink = document.getElementById("backHomeLink");
-    if (backHomeLink) {
-      backHomeLink.href = `./index.html?shop=${encodeURIComponent(TENANT_SLUG)}&v=88`;
-    }
+    const homeLink = document.getElementById("homeLink");
+    const studioLink = document.getElementById("studioLink");
+    if (homeLink) homeLink.href = `./index.html?shop=${encodeURIComponent(TENANT_SLUG)}&v=98`;
+    if (studioLink) studioLink.href = `./studio.html?shop=${encodeURIComponent(TENANT_SLUG)}&v=98`;
+
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg><span class="theme-ring"></span>`;
     const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg><span class="theme-ring"></span>`;
@@ -182,145 +204,239 @@
     document.querySelectorAll("[data-theme-choice]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();applyAppearance(b.dataset.themeChoice,localStorage.getItem("azo_color")||"obsidian");}));
     document.querySelectorAll("[data-color-choice]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const c=b.dataset.colorChoice;applyAppearance(c==="ivory"?"light":(localStorage.getItem("azo_theme")||"dark"),c);}));
     document.addEventListener("click",e=>{if(!e.target.closest(".topbar-right"))closeMenu();});
-    const STORAGE_KEY = `azo_card_${TENANT_SLUG}`, HOME_KEY = `azo_home_card_${TENANT_SLUG}`, SLOGAN_KEY = `azo_slogan_${TENANT_SLUG}`, STAMP_TS_KEY = `azo_last_stamp_${TENANT_SLUG}`, WINBACK_KEY = `azo_winback_${TENANT_SLUG}`, WINBACK_STAMPS_KEY = `azo_winback_stamps_${TENANT_SLUG}`;
-    document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu();});
-    function isStandaloneApp(){ return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; }
-    function readCookieCard(){ const match=document.cookie.split("; ").find(r=>r.startsWith(`${STORAGE_KEY}=`)); if(!match)return null; try{return JSON.parse(decodeURIComponent(match.split("=").slice(1).join("=")));}catch(_){return null;} }
-    function writeCookieCard(c){ try{document.cookie=`${STORAGE_KEY}=${encodeURIComponent(JSON.stringify(c))}; Max-Age=31536000; Path=/; SameSite=Lax`;}catch(_){} }
-    function readStoredCard(){
-      let localObj=null; try{localObj=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");}catch(_){}
-      const cookieObj=readCookieCard(); let winObj=null; try{if(window.name&&window.name.startsWith("AZO_CARD:"))winObj=JSON.parse(window.name.slice("AZO_CARD:".length));}catch(_){}
-      const best=(localObj?.owner_token&&localObj)||(cookieObj?.owner_token&&cookieObj)||(winObj?.owner_token&&winObj)||localObj||cookieObj||winObj;
-      if(best?.owner_token){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(best));}catch(_){} writeCookieCard(best); try{window.name=`AZO_CARD:${JSON.stringify(best)}`;}catch(_){}}
-      return best;
+
+    let confirmResolver = null;
+    const confirmModal = document.getElementById("confirmModal");
+    const confirmYesBtn = document.getElementById("confirmYesBtn");
+    const confirmNoBtn = document.getElementById("confirmNoBtn");
+    function askYesNo(message, title = "Bestätigung"){
+      if (confirmResolver) confirmResolver(false);
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = message;
+      confirmModal.classList.remove("hidden");
+      return new Promise(resolve => { confirmResolver = resolve; });
     }
-    function syncHomeLockBanner(cardNum){
-      const banner=document.getElementById("homeLockBanner"), homeCard=localStorage.getItem(HOME_KEY);
-      if(homeCard && homeCard !== cardNum){
-        banner.classList.remove("hidden");
-        banner.textContent=`Home-Bildschirm ist bereits auf #${homeCard} gebunden. #${cardNum} kann nicht erneut als Home-Bildschirm-App hinzugefügt werden.`;
-      }else{
-        banner.classList.add("hidden");
-        banner.textContent="";
+    function closeConfirm(answer){
+      confirmModal.classList.add("hidden");
+      const r = confirmResolver; confirmResolver = null;
+      if (r) r(answer);
+    }
+    confirmYesBtn.addEventListener("click", () => closeConfirm(true));
+    confirmNoBtn.addEventListener("click", () => closeConfirm(false));
+    confirmModal.addEventListener("click", e => { if (e.target === confirmModal) closeConfirm(false); });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        if (!confirmModal.classList.contains("hidden")) { closeConfirm(false); return; }
+        closeMenu();
       }
-    }
-    function persistCard(c){
-      try{localStorage.setItem(STORAGE_KEY,JSON.stringify(c));}catch(_){}
-      writeCookieCard(c);
-      try{window.name=`AZO_CARD:${JSON.stringify(c)}`;}catch(_){}
-      if(isStandaloneApp() && !localStorage.getItem(HOME_KEY)){
-        localStorage.setItem(HOME_KEY, c.card_number);
-      }
-      syncHomeLockBanner(c.card_number);
-    }
-    const savedTicker=localStorage.getItem(`azo_card_broadcast_active_${TENANT_SLUG}`); document.getElementById("cardTickerBox").classList.toggle("hidden",savedTicker==="false");
-    const CROWN_SVG=`<svg class="slot-crown" viewBox="0 0 100 62" fill="none" aria-hidden="true"><defs><linearGradient id="azoCrownGrad" x1="10" y1="6" x2="90" y2="54" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff4c2"/><stop offset="52%" stop-color="#e3be53"/><stop offset="100%" stop-color="#966c16"/></linearGradient></defs><path fill="url(#azoCrownGrad)" d="M16 44 10 21l13 10 8-18 9 14 10-18 10 18 9-14 8 18 13-10-6 23H16Z"/><rect x="16" y="48" width="68" height="5" rx="2.5" fill="url(#azoCrownGrad)"/><circle cx="10" cy="17.5" r="3.2" fill="#fff4c2"/><circle cx="31" cy="10" r="3.4" fill="#fff4c2"/><circle cx="50" cy="6.5" r="3.9" fill="#fff4c2"/><circle cx="69" cy="10" r="3.4" fill="#fff4c2"/><circle cx="90" cy="17.5" r="3.2" fill="#fff4c2"/></svg>`;
-    const grid=document.getElementById("grid"); for(let i=1;i<=10;i++){const d=document.createElement("div");d.className="slot";d.innerHTML=`${CROWN_SVG}<span class="slot-val">${i}</span>`;grid.appendChild(d);}
-    let currentCard=null, baseOfferTitle="10 Stempel = Prämie", baseOfferText="Zeige diese Karte an der Kasse für deinen Stempel.";
-    function formatGenitiveName(name){
-      const clean=(name||"").trim();
-      if(!clean)return"";
-      const base=clean.replace(/['’‘]s$/i,"");
-      const cap=base.charAt(0).toUpperCase()+base.slice(1);
-      return `${cap}‘s`;
-    }
-    function setHeaderName(name){const gen=formatGenitiveName(name);document.getElementById("cardHeaderTitle").textContent=gen?`${gen} STEMPELKARTE`:"AZO STEMPELKARTE";}
-    function updateRewardBanner(stamps){const banner=document.getElementById("rewardBanner"),count=Number(stamps)||0;if(count>=10){banner.className="reward-banner ready";banner.textContent="Du bist bereit deine Karte einzulösen, zeig sie einfach einem unserer Mitarbeiter.";}else{const m=10-count;banner.className="reward-banner locked";banner.textContent=`Prämie noch nicht einlösbar – es fehlen noch ${m} ${m===1?"Stempel":"Stempel"}.`;}}
-    function syncWinbackOffer(stamps){
-      const count=Number(stamps)||0;
-      const prevStamps=Number(localStorage.getItem(WINBACK_STAMPS_KEY)??count);
-      const lastStampTs=Number(localStorage.getItem(STAMP_TS_KEY)||0);
-      const daysInactive=lastStampTs?(Date.now()-lastStampTs)/86400000:999;
-      let wb=null; try{wb=JSON.parse(localStorage.getItem(WINBACK_KEY)||"null");}catch(_){}
-      if(count>prevStamps){
-        if(wb){wb.active=false;localStorage.setItem(WINBACK_KEY,JSON.stringify(wb));}
-      }
-      localStorage.setItem(WINBACK_STAMPS_KEY,String(count));
-      if(wb?.active && daysInactive>=14){
-        document.getElementById("offerTitle").textContent=wb.title||"Persönliches Comeback-Angebot";
-        document.getElementById("offerText").textContent=wb.text||"Extra für dich: Komm vorbei und sichere dir deinen nächsten Stempel.";
-      }else{
-        document.getElementById("offerTitle").textContent=baseOfferTitle;
-        document.getElementById("offerText").textContent=baseOfferText;
-      }
-    }
-    function setStatus(m,t=""){const e=document.getElementById("status");e.textContent=m;e.className=`status ${t}`;}
-    function showFallback(msg,allowNew=true){document.getElementById("cardContent").classList.add("hidden");document.getElementById("fallbackBox").classList.remove("hidden");document.getElementById("fallbackMsg").textContent=msg;document.getElementById("requestNewBtn").classList.toggle("hidden",!allowNew);setStatus(msg,"err");}
-    function renderCard(c){
-      const prev=currentCard?.stamps;
-      currentCard=c;document.getElementById("fallbackBox").classList.add("hidden");document.getElementById("cardContent").classList.remove("hidden");
-      document.getElementById("cardNum").textContent=c.card_number;document.getElementById("stampCount").textContent=`${c.stamps} / 10`;document.getElementById("redeemedCount").textContent=String(c.redeemed_count);
-      document.getElementById("holderInput").value=c.holder_name||"";setHeaderName(c.holder_name||"");updateRewardBanner(c.stamps);
-      if(prev===undefined || c.stamps!==prev){localStorage.setItem(STAMP_TS_KEY,String(Date.now()));}
-      syncWinbackOffer(c.stamps);
-      [...grid.children].forEach((el,i)=>{const stamped=i<c.stamps;el.classList.toggle("stamped",stamped);const valEl=el.querySelector(".slot-val");if(valEl)valEl.textContent=stamped?"★":String(i+1);});
-      persistCard(c);
-      const u=new URL(location.href);
-      if(u.searchParams.get("card")!==c.card_number||u.searchParams.get("new")==="1"){u.searchParams.set("card",c.card_number);u.searchParams.delete("new");history.replaceState(null,"",u.toString());}
-    }
-    async function loadCard(forceNewOverride=false){
-      const refreshBtn=document.getElementById("refreshBtn");refreshBtn.classList.add("spinning");
-      try{
-        const params=new URLSearchParams(location.search),saved=readStoredCard(),homeCard=localStorage.getItem(HOME_KEY);
-        const rawCard=(params.get("card")||"").replace(/\D/g,""),reqNum=rawCard?rawCard.padStart(4,"0"):"";
-        const forceNew=Boolean(forceNewOverride||params.get("new")==="1");
-        try{
-          const {data:sData}=await sb.rpc("get_public_tenant_settings",{p_tenant_slug:TENANT_SLUG});
-          const s=Array.isArray(sData)?sData[0]:sData;
-          if(s){if(s.out_offer_title)baseOfferTitle=s.out_offer_title;if(s.out_offer_text)baseOfferText=s.out_offer_text;document.getElementById("offerTitle").textContent=baseOfferTitle;document.getElementById("offerText").textContent=baseOfferText;const slogan=(s.out_slogan||"").trim()||"Dein Laden";localStorage.setItem(SLOGAN_KEY,slogan);const t=(s.out_broadcast_text||"").trim()||"instagram:azo_stempelkarte • instagram:azo_stempelkarte";document.getElementById("cardTickerA").textContent=t;document.getElementById("cardTickerB").textContent=t;if(savedTicker===null)document.getElementById("cardTickerBox").classList.toggle("hidden",s.out_broadcast_active===false);}
-        }catch(_){}
-        if(homeCard && reqNum && reqNum !== homeCard){
-          const {data:checkData}=await sb.rpc("claim_or_load_card",{p_tenant_slug:TENANT_SLUG,p_card_number:reqNum,p_owner_token:"",p_force_new:false});
-          const cr=Array.isArray(checkData)?checkData[0]:checkData;
-          if(cr?.out_card_number){
-            renderCard({card_number:cr.out_card_number,holder_name:cr.out_holder_name,stamps:cr.out_stamps,redeemed_count:cr.out_redeemed_count,owner_token:cr.out_owner_token});
-            setStatus(`Karte #${cr.out_card_number} geöffnet. Home-Bildschirm bleibt fest auf #${homeCard} – kein erneutes Hinzufügen möglich.`,"ok");
-            return;
-          }
-        }
-        if(!forceNew && !reqNum && !saved?.owner_token){
-          showFallback("Keine Karte hinterlegt. Bitte erstelle eine neue Karte – du bekommst direkt die nächste Nummer.",true);
-          return;
-        }
-        const token=forceNew?"":(saved?.card_number===reqNum||!reqNum?(saved?.owner_token||""):"");
-        const numArg=forceNew?"":(reqNum||saved?.card_number||"");
-        const {data,error}=await sb.rpc("claim_or_load_card",{p_tenant_slug:TENANT_SLUG,p_card_number:numArg,p_owner_token:token,p_force_new:forceNew});
-        if(error){
-          showFallback(`Karte #${reqNum||numArg} existiert bereits. Erstelle eine neue Karte über den goldenen Button.`,true);
-          return;
-        }
-        const r=Array.isArray(data)?data[0]:data;
-        if(!r){showFallback("Keine Kartendaten erhalten.",true);return;}
-        if(homeCard && r.out_card_number !== homeCard && saved?.card_number === homeCard){
-          localStorage.removeItem(HOME_KEY);
-        }
-        renderCard({card_number:r.out_card_number,holder_name:r.out_holder_name,stamps:r.out_stamps,redeemed_count:r.out_redeemed_count,owner_token:r.out_owner_token});
-        if(homeCard && r.out_card_number !== homeCard){
-          setStatus(`Karte #${r.out_card_number} aktiv (Home-Bildschirm bleibt bei #${homeCard}; kein erneutes Hinzufügen).`,"ok");
-        }else{
-          setStatus(forceNew?`Neue Karte #${r.out_card_number} erstellt & gespeichert.`:"Aktualisiert.","ok");
-        }
-      }catch(err){showFallback(err?.message||"Verbindungsfehler.",true);}
-      finally{refreshBtn.classList.remove("spinning");}
-    }
-    document.getElementById("refreshBtn").addEventListener("click",()=>loadCard(false));
-    document.getElementById("requestNewBtn").addEventListener("click",()=>loadCard(true));
-    const holderInput = document.getElementById("holderInput");
-    holderInput.addEventListener("input", () => {
-      setHeaderName(holderInput.value);
     });
-    document.getElementById("saveHolderBtn").addEventListener("click",async()=>{
-      const activeCard=currentCard||readStoredCard();if(!activeCard?.owner_token){setStatus("Keine gültige Karte geladen.","err");return;}
-      const rawName=holderInput.value.trim();
-      const name=formatGenitiveName(rawName);
-      const {data,error}=await sb.rpc("update_card_holder_with_token",{p_tenant_slug:TENANT_SLUG,p_card_number:activeCard.card_number,p_owner_token:activeCard.owner_token,p_holder_name:name});
-      if(error){setStatus(error.message,"err");return;}
-      const r=Array.isArray(data)?data[0]:data;
-      const savedName=formatGenitiveName(r?.out_holder_name??name);
-      renderCard({...activeCard,holder_name:savedName});
-      setStatus("Name gespeichert.","ok");
+
+    let tenantId=null, staffEmail="", allCards=[], selectedCard=null, ageFilter="all", sessionRunId=0;
+    const redeemBtn = document.getElementById("redeemBtn");
+    function syncRedeemButton(){
+      const ready = Boolean(selectedCard && Number(selectedCard.stamps) >= 10);
+      redeemBtn.disabled = !ready;
+      redeemBtn.classList.toggle("ready", ready);
+    }
+    function setLoginStatus(m,t=""){const e=document.getElementById("loginStatus");e.textContent=m;e.className=`status ${t}`;}
+    function setBookingStatus(m,t=""){const e=document.getElementById("bookingStatus");e.textContent=m;e.className=`status ${t}`;}
+    function getInactiveDays(c){
+      const ts = new Date(c.last_stamp_at || c.created_at).getTime();
+      if(!Number.isFinite(ts)) return 0;
+      return Math.max(0, Math.floor((Date.now() - ts) / 86400000));
+    }
+    function syncAgeButtons(){
+      document.getElementById("filter14Btn").classList.toggle("active", ageFilter === "14");
+      document.getElementById("filter30Btn").classList.toggle("active", ageFilter === "30");
+    }
+
+    function renderCardsList(){
+      const q = document.getElementById("filterInput").value.trim().toLowerCase();
+      const rows = allCards.filter(c=>{
+        const days = getInactiveDays(c);
+        const matchQ = !q || c.card_number.toLowerCase().includes(q) || (c.holder_name||"").toLowerCase().includes(q);
+        const matchAge = ageFilter === "all" || (ageFilter === "14" && days >= 14) || (ageFilter === "30" && days >= 30);
+        return matchQ && matchAge;
+      });
+      document.getElementById("overviewTitle").textContent = `Kartenübersicht (${rows.length})`;
+      const tbody = document.getElementById("cardsTableBody");
+      tbody.innerHTML = "";
+      rows.forEach(c=>{
+        const days = getInactiveDays(c);
+        const rowClass = [
+          selectedCard?.card_number===c.card_number ? "selected" : "",
+          days >= 30 ? "age-30" : (days >= 14 ? "age-14" : "")
+        ].filter(Boolean).join(" ");
+        const badgeClass = days >= 30 ? "badge-30" : (days >= 14 ? "badge-14" : "badge-ok");
+        const tr = document.createElement("tr");
+        if(rowClass) tr.className = rowClass;
+        tr.innerHTML = `
+          <td><strong>#${c.card_number}</strong></td>
+          <td>${c.holder_name||"Ohne Name"}</td>
+          <td>${c.stamps}/10</td>
+          <td>${c.redeemed_count}</td>
+          <td><span class="badge-age ${badgeClass}">${days} Tage</span></td>
+          <td style="color:var(--ok);font-weight:700">Aktiv</td>
+        `;
+        tr.addEventListener("click",()=>{
+          selectedCard = c;
+          document.getElementById("cardNumberInput").value = c.card_number;
+          syncRedeemButton();
+          renderCardsList();
+          setBookingStatus(`Karte #${c.card_number} übernommen.`, "ok");
+        });
+        tbody.appendChild(tr);
+      });
+      syncRedeemButton();
+    }
+
+    async function loadCards(){
+      const { data: sessData } = await sb.auth.getSession();
+      const session = sessData?.session;
+      if(!session?.user) return;
+      if(!tenantId){
+        const {data:t,error:tErr} = await sb.from("tenants").select("id").eq("slug",TENANT_SLUG).single();
+        if(tErr || !t?.id){ setBookingStatus("Betriebs-ID konnte nicht geladen werden.","err"); return; }
+        tenantId = t.id;
+      }
+      let {data,error}=await sb
+        .from("cards")
+        .select("*")
+        .eq("tenant_id",tenantId)
+        .order("card_number",{ascending:true});
+      if(error){
+        try { await sb.auth.refreshSession(); } catch (_) {}
+        ({data,error}=await sb
+          .from("cards")
+          .select("*")
+          .eq("tenant_id",tenantId)
+          .order("card_number",{ascending:true}));
+      }
+      if(error){setBookingStatus(error.message,"err");return;}
+      allCards = Array.isArray(data) ? data : [];
+      if(selectedCard){
+        const updated = allCards.find(c=>c.card_number===selectedCard.card_number);
+        if(updated) selectedCard = updated;
+      }
+      renderCardsList();
+      setBookingStatus(allCards.length ? "" : "Keine Karten für diesen Betrieb gefunden.","");
+    }
+
+    async function checkSession(){
+      const runId = ++sessionRunId;
+      const {data:{session}}=await sb.auth.getSession();
+      if(runId !== sessionRunId) return;
+      if(!session?.user){
+        tenantId = null;
+        document.getElementById("loginPanel").classList.remove("hidden");
+        document.getElementById("bookingPanel").classList.add("hidden");
+        document.getElementById("overviewPanel").classList.add("hidden");
+        return;
+      }
+      const {data:ok,error}=await sb.rpc("verify_tenant_staff_access",{p_tenant_slug:TENANT_SLUG});
+      if(runId !== sessionRunId) return;
+      if(error||!ok){setLoginStatus("Kein Kassen-Zugriff für diesen Account.","err");return;}
+
+      const {data:t,error:tErr}=await sb.from("tenants").select("id").eq("slug",TENANT_SLUG).single();
+      if(runId !== sessionRunId) return;
+      if(tErr || !t?.id){
+        tenantId = null;
+        document.getElementById("loginPanel").classList.add("hidden");
+        document.getElementById("bookingPanel").classList.remove("hidden");
+        document.getElementById("overviewPanel").classList.remove("hidden");
+        setBookingStatus("Betriebs-ID konnte nicht geladen werden.","err");
+        return;
+      }
+
+      tenantId = t.id;
+      staffEmail = session.user.email || "Mitarbeiter";
+      document.getElementById("loginPanel").classList.add("hidden");
+      document.getElementById("bookingPanel").classList.remove("hidden");
+      document.getElementById("overviewPanel").classList.remove("hidden");
+      await loadCards();
+    }
+
+    document.getElementById("loginBtn").addEventListener("click",async()=>{
+      const email=document.getElementById("emailInput").value.trim(),password=document.getElementById("passwordInput").value;
+      if(!email||!password){setLoginStatus("Bitte E-Mail und Passwort eingeben.","err");return;}
+      const {error}=await sb.auth.signInWithPassword({email,password});
+      if(error){setLoginStatus(error.message,"err");return;}
+      await checkSession();
     });
-    loadCard(false);
+    document.getElementById("logoutBtn").addEventListener("click",async()=>{
+      try { await sb.auth.signOut({ scope: "local" }); } catch (_) {}
+      tenantId = null;
+      selectedCard = null;
+      allCards = [];
+      syncRedeemButton();
+      renderCardsList();
+      document.getElementById("bookingPanel").classList.add("hidden");
+      document.getElementById("overviewPanel").classList.add("hidden");
+      document.getElementById("loginPanel").classList.remove("hidden");
+      setLoginStatus("Ausgeloggt.", "ok");
+    });
+    document.getElementById("reloadBtn").addEventListener("click",async()=>{
+      setBookingStatus("Lade Karten...","");
+      tenantId=null;
+      await checkSession();
+    });
+    document.getElementById("filterInput").addEventListener("input",renderCardsList);
+    document.getElementById("filter14Btn").addEventListener("click",()=>{ageFilter = ageFilter === "14" ? "all" : "14"; syncAgeButtons(); renderCardsList();});
+    document.getElementById("filter30Btn").addEventListener("click",()=>{ageFilter = ageFilter === "30" ? "all" : "30"; syncAgeButtons(); renderCardsList();});
+    document.getElementById("takeBtn").addEventListener("click",()=>{
+      const raw=document.getElementById("cardNumberInput").value.replace(/\D/g,"");
+      if(!raw){setBookingStatus("Bitte Kartennummer eingeben.","err");return;}
+      const num=raw.padStart(4,"0");
+      const found=allCards.find(c=>c.card_number===num);
+      if(!found){setBookingStatus(`Karte #${num} nicht gefunden.`,"err");return;}
+      selectedCard=found; syncRedeemButton(); renderCardsList(); setBookingStatus(`Karte #${found.card_number} übernommen.`,"ok");
+    });
+
+    async function mutateCard(stamps,redeemed,action,delta){
+      if(!selectedCard){setBookingStatus("Bitte zuerst eine Karte übernehmen.","err");return;}
+      const ok = await askYesNo(`${action} für Karte #${selectedCard.card_number} ausführen?`, action);
+      if(!ok) return;
+      const {data,error}=await sb.from("cards").update({stamps:Math.max(0,Math.min(10,stamps)),redeemed_count:redeemed,last_stamp_at:new Date().toISOString()}).eq("tenant_id",tenantId).eq("card_number",selectedCard.card_number).select().single();
+      if(error){setBookingStatus(error.message,"err");return;}
+      selectedCard=data;
+      syncRedeemButton();
+      await sb.rpc("log_audit_entry",{p_tenant_slug:TENANT_SLUG,p_card_number:data.card_number,p_action:action,p_delta:delta,p_source:staffEmail,p_details:`Stand: ${data.stamps}/10`});
+      await loadCards();
+      setBookingStatus(`${action} für #${data.card_number} gebucht.`,"ok");
+    }
+    document.getElementById("add1Btn").addEventListener("click",()=>selectedCard&&mutateCard(selectedCard.stamps+1,selectedCard.redeemed_count,"+1 Stempel",1));
+    document.getElementById("sub1Btn").addEventListener("click",()=>selectedCard&&mutateCard(selectedCard.stamps-1,selectedCard.redeemed_count,"-1 Stempel",-1));
+    redeemBtn.addEventListener("click",()=>{
+      if(!selectedCard)return;
+      if(selectedCard.stamps<10){setBookingStatus("10 Stempel für Prämie erforderlich.","err");return;}
+      mutateCard(0,selectedCard.redeemed_count+1,"Prämie eingelöst",-10);
+    });
+    document.getElementById("deleteCardBtn").addEventListener("click",async()=>{
+      if(!selectedCard)return;
+      const num=selectedCard.card_number;
+      const ok = await askYesNo(`Karte #${num} wirklich endgültig löschen?`, "Karte löschen");
+      if(!ok) return;
+      const {error}=await sb.from("cards").delete().eq("tenant_id",tenantId).eq("card_number",num);
+      if(error){setBookingStatus(error.message,"err");return;}
+      await sb.rpc("log_audit_entry",{p_tenant_slug:TENANT_SLUG,p_card_number:num,p_action:"Karte gelöscht",p_delta:0,p_source:staffEmail,p_details:"Kasse"});
+      selectedCard=null; document.getElementById("cardNumberInput").value=""; syncRedeemButton();
+      await loadCards();
+      setBookingStatus(`Karte #${num} gelöscht.`,"ok");
+    });
+
+    sb.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") {
+        tenantId = null;
+        selectedCard = null;
+        allCards = [];
+        syncRedeemButton();
+        renderCardsList();
+        document.getElementById("bookingPanel").classList.add("hidden");
+        document.getElementById("overviewPanel").classList.add("hidden");
+        document.getElementById("loginPanel").classList.remove("hidden");
+      }
+    });
+    checkSession();
   </script>
 </body>
 </html>
