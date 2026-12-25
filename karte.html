@@ -56,10 +56,10 @@
     .stat-val{font-size:22px;font-weight:800;margin-top:3px}
     .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0 16px}
     .slot{aspect-ratio:1/1;border-radius:16px;border:1px dashed var(--line);background:rgba(255,255,255,.03);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);position:relative;overflow:hidden}
-    .slot-crown{width:28px;height:18px;opacity:.35;color:var(--accent)}
+    .slot-crown{width:34px;height:22px;opacity:.48;display:block}
     .slot-val{font-size:11px;font-weight:800;letter-spacing:.04em;opacity:.85}
     .slot.stamped{border:1px solid transparent;background:linear-gradient(145deg,var(--accent),var(--accent-2));color:var(--accent-ink);box-shadow:0 10px 22px rgba(0,0,0,.25)}
-    .slot.stamped .slot-crown{opacity:1;color:var(--accent-ink)}
+    .slot.stamped .slot-crown{opacity:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
     .slot.stamped .slot-val{opacity:1;font-size:12px}
     .reward-banner{margin:0 0 16px;padding:13px 15px;border-radius:16px;border:1px solid var(--line);font-size:13px;font-weight:800;line-height:1.45;text-align:center}
     .reward-banner.locked{background:rgba(248,113,113,.16);border-color:rgba(248,113,113,.75);color:#fecaca;box-shadow:0 0 18px rgba(248,113,113,.22)}
@@ -214,7 +214,7 @@
       syncHomeLockBanner(c.card_number);
     }
     const savedTicker=localStorage.getItem(`azo_card_broadcast_active_${TENANT_SLUG}`); document.getElementById("cardTickerBox").classList.toggle("hidden",savedTicker==="false");
-    const CROWN_SVG=`<svg class="slot-crown" viewBox="0 0 72 48" fill="none" aria-hidden="true"><path fill="currentColor" d="M9 34 6 14l11 9 8-15 11 13 11-13 8 15 11-9-3 20H9Z"/><circle cx="6" cy="11.5" r="3.4" fill="currentColor"/><circle cx="25" cy="6.2" r="3.6" fill="currentColor"/><circle cx="36" cy="4.2" r="3.9" fill="currentColor"/><circle cx="47" cy="6.2" r="3.6" fill="currentColor"/><circle cx="66" cy="11.5" r="3.4" fill="currentColor"/></svg>`;
+    const CROWN_SVG=`<svg class="slot-crown" viewBox="0 0 88 56" fill="none" aria-hidden="true"><defs><linearGradient id="azoCrownGrad" x1="12" y1="8" x2="76" y2="48" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff1b8"/><stop offset="52%" stop-color="#e3be53"/><stop offset="100%" stop-color="#9b7018"/></linearGradient></defs><path fill="url(#azoCrownGrad)" d="M14 40 9 18l14 11 11-18 10 15 10-15 11 18 14-11-5 22H14Z"/><rect x="14" y="44" width="60" height="5" rx="2.5" fill="url(#azoCrownGrad)"/><circle cx="9" cy="14.5" r="3.4" fill="#fff1b8"/><circle cx="34" cy="7.5" r="3.8" fill="#fff1b8"/><circle cx="54" cy="7.5" r="3.8" fill="#fff1b8"/><circle cx="79" cy="14.5" r="3.4" fill="#fff1b8"/></svg>`;
     const grid=document.getElementById("grid"); for(let i=1;i<=10;i++){const d=document.createElement("div");d.className="slot";d.innerHTML=`${CROWN_SVG}<span class="slot-val">${i}</span>`;grid.appendChild(d);}
     let currentCard=null, baseOfferTitle="10 Stempel = Prämie", baseOfferText="Zeige diese Karte an der Kasse für deinen Stempel.";
     function formatGenitiveName(name){
