@@ -145,8 +145,8 @@
   <div class="wrap">
     <div class="topbar">
       <div class="topbar-left">
-        <a class="pill-link" href="./kasse.html?v=90">Kasse</a>
-        <a class="pill-link" href="./studio.html?v=90">Studio</a>
+        <a class="pill-link" id="kasseLink" href="./kasse.html?v=98">Kasse</a>
+        <a class="pill-link" id="studioLink" href="./studio.html?v=98">Studio</a>
       </div>
       <div class="topbar-right">
         <button class="icon-btn" id="themeBtn" type="button" aria-label="Design & Farben" aria-expanded="false"></button>
@@ -190,7 +190,7 @@
       </svg>
       <h1>AZO<br />STEMPELKARTE</h1>
       <p class="sub" id="homeOffer">10 Stempel sammeln und Prämie sichern.</p>
-      <a class="cta-btn" id="openCardBtn" href="./karte.html?v=90" target="_blank" rel="noopener">Meine Stempelkarte öffnen</a>
+      <a class="cta-btn" id="openCardBtn" href="./karte.html?v=98" target="_blank" rel="noopener">Meine Stempelkarte öffnen</a>
       <p class="bind-note hidden" id="bindNote"></p>
     </section>
 
@@ -237,11 +237,11 @@
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
     const DEFAULT_TENANT_SLUG = "pilot-01";
-const TENANT_SLUG = (() => {
-  const raw = (new URLSearchParams(location.search).get("shop") || "").trim().toLowerCase();
-  return /^[a-z0-9-]+$/.test(raw) ? raw : DEFAULT_TENANT_SLUG;
-})();
-const COLORS = ["obsidian","ivory","emerald","sapphire","royal","burgundy"];
+    const TENANT_SLUG = (() => {
+      const raw = (new URLSearchParams(location.search).get("shop") || "").trim().toLowerCase();
+      return /^[a-z0-9-]+$/.test(raw) ? raw : DEFAULT_TENANT_SLUG;
+    })();
+    const COLORS = ["obsidian","ivory","emerald","sapphire","royal","burgundy"];
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg><span class="theme-ring"></span>`;
@@ -265,11 +265,13 @@ const COLORS = ["obsidian","ivory","emerald","sapphire","royal","burgundy"];
     document.addEventListener("click",e=>{if(!e.target.closest(".topbar-right"))closeMenu();});
     document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu();});
 
-    // Keine automatische #0002-Vorbelegung; bei gebundener Karte nur anzeigen, wenn vorhanden und nicht #0002-Fallback
-    const STORAGE_KEY = `azo_card_${TENANT_SLUG}`, HOME_KEY = `azo_home_card_${TENANT_SLUG}`;
     const openBtn = document.getElementById("openCardBtn");
-    const bindNote = document.getElementById("bindNote");
-    openBtn.href = `./karte.html?shop=${encodeURIComponent(TENANT_SLUG)}&v=90`;
+    const kasseLink = document.getElementById("kasseLink");
+    const studioLink = document.getElementById("studioLink");
+    const shopParam = encodeURIComponent(TENANT_SLUG);
+    openBtn.href = `./karte.html?shop=${shopParam}&v=98`;
+    if (kasseLink) kasseLink.href = `./kasse.html?shop=${shopParam}&v=98`;
+    if (studioLink) studioLink.href = `./studio.html?shop=${shopParam}&v=98`;
     openBtn.target = "_blank";
     openBtn.rel = "noopener";
     openBtn.textContent = "Meine Stempelkarte öffnen";
