@@ -19,7 +19,7 @@
     *,*::before,*::after{box-sizing:border-box}
     html,body{margin:0;padding:0;min-height:100dvh;overflow-x:clip}
     body{background:radial-gradient(ellipse 95% 38% at 50% -4%,var(--gold-glow),transparent 68%),var(--bg);color:var(--text);font-family:"Inter",system-ui,sans-serif;display:flex;justify-content:center;padding:18px 14px 52px}
-    .app{width:100%;max-width:500px;display:flex;flex-direction:column;gap:15px}
+    .app{width:100%;max-width:560px;display:flex;flex-direction:column;gap:15px}
     .topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative}
     .topbar-left,.topbar-right{display:flex;align-items:center;gap:8px;position:relative}
     .pill{display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:999px;border:1px solid var(--border);background:var(--pill-bg);color:var(--text);font-size:13.5px;font-weight:700;text-decoration:none;cursor:pointer}
@@ -44,11 +44,21 @@
     .btn-redeem{padding:11px 14px;border-radius:14px;border:1px solid rgba(248,113,113,.65);background:linear-gradient(180deg,rgba(248,113,113,.32),rgba(127,29,29,.65));color:#fecaca;font-size:13.5px;font-weight:800;cursor:not-allowed;white-space:nowrap;box-shadow:0 0 14px rgba(248,113,113,.24)}
     .btn-redeem.ready{border-color:rgba(167,243,208,.75);background:linear-gradient(180deg,#6ee7b7 0%,var(--ok) 55%,#047857 120%);color:#052e16;cursor:pointer;box-shadow:0 0 18px rgba(52,211,153,.45)}
     .btn-danger{width:100%;padding:13px;border-radius:16px;border:1px solid rgba(248,113,113,.45);background:rgba(127,29,29,.35);color:#fecaca;font-size:14.5px;font-weight:800;cursor:pointer}
-    .row{display:flex;gap:8px;align-items:center}
-    .list{display:flex;flex-direction:column;gap:8px;max-height:290px;overflow:auto}
-    .item{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;border:1px solid var(--border);background:var(--inset);color:var(--text);cursor:pointer;text-align:left}
-    .item.selected{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+    .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
     .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .table-wrap{max-height:330px;overflow:auto;border-radius:16px;border:1px solid var(--border);background:var(--inset)}
+    table.cards-table{width:100%;border-collapse:collapse;font-size:12.5px}
+    table.cards-table th,table.cards-table td{padding:10px 9px;text-align:left;border-bottom:1px solid rgba(255,255,255,.07);white-space:nowrap}
+    table.cards-table th{position:sticky;top:0;background:var(--surface-2);color:var(--gold);font-size:11px;text-transform:uppercase;letter-spacing:.06em;z-index:2}
+    table.cards-table tbody tr{cursor:pointer}
+    table.cards-table tbody tr:hover{background:rgba(255,255,255,.04)}
+    table.cards-table tbody tr.selected{outline:1px solid var(--gold);background:rgba(229,190,98,.12)}
+    table.cards-table tbody tr.age-14{background:rgba(229,190,98,.14);box-shadow:inset 3px 0 0 var(--gold)}
+    table.cards-table tbody tr.age-30{background:rgba(248,113,113,.16);box-shadow:inset 3px 0 0 var(--err)}
+    .badge-age{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800}
+    .badge-ok{background:rgba(52,211,153,.16);color:var(--ok)}
+    .badge-14{background:rgba(229,190,98,.22);color:var(--gold)}
+    .badge-30{background:rgba(248,113,113,.24);color:#fecaca}
     .status{margin:0;font-size:13px;color:var(--muted);min-height:18px}.status.ok{color:var(--ok)}.status.err{color:var(--err)}
     .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px;z-index:100}
     .modal-card{width:100%;max-width:380px;background:linear-gradient(165deg,var(--surface-2),var(--surface));border:1px solid var(--border);border-radius:26px;padding:22px 20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:16px;text-align:center}
@@ -129,9 +139,24 @@
       </div>
       <div class="row">
         <input class="input" id="filterInput" type="text" placeholder="Nr. oder Name suchen..." />
-        <button class="btn-ghost" id="oldOnlyBtn" type="button">Nur 14+ Tage</button>
+        <button class="btn-ghost" id="filter14Btn" type="button">+14 Tage</button>
+        <button class="btn-ghost" id="filter30Btn" type="button">30 Tage</button>
       </div>
-      <div class="list" id="cardsList"></div>
+      <div class="table-wrap">
+        <table class="cards-table">
+          <thead>
+            <tr>
+              <th>Nr.</th>
+              <th>Name</th>
+              <th>Stempel</th>
+              <th>Eingelöst</th>
+              <th>Inaktivität</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="cardsTableBody"></tbody>
+        </table>
+      </div>
     </section>
   </main>
 
@@ -196,7 +221,7 @@
       }
     });
 
-    let tenantId=null, staffEmail="", allCards=[], selectedCard=null, only14Plus=false;
+    let tenantId=null, staffEmail="", allCards=[], selectedCard=null, ageFilter="all";
     const redeemBtn = document.getElementById("redeemBtn");
     function syncRedeemButton(){
       const ready = Boolean(selectedCard && Number(selectedCard.stamps) >= 10);
@@ -205,31 +230,52 @@
     }
     function setLoginStatus(m,t=""){const e=document.getElementById("loginStatus");e.textContent=m;e.className=`status ${t}`;}
     function setBookingStatus(m,t=""){const e=document.getElementById("bookingStatus");e.textContent=m;e.className=`status ${t}`;}
+    function getInactiveDays(c){
+      const ts = new Date(c.last_stamp_at || c.created_at).getTime();
+      if(!Number.isFinite(ts)) return 0;
+      return Math.max(0, Math.floor((Date.now() - ts) / 86400000));
+    }
+    function syncAgeButtons(){
+      document.getElementById("filter14Btn").classList.toggle("active", ageFilter === "14");
+      document.getElementById("filter30Btn").classList.toggle("active", ageFilter === "30");
+    }
 
     function renderCardsList(){
       const q = document.getElementById("filterInput").value.trim().toLowerCase();
-      const cutoff = Date.now() - 14*24*3600*1000;
       const rows = allCards.filter(c=>{
+        const days = getInactiveDays(c);
         const matchQ = !q || c.card_number.toLowerCase().includes(q) || (c.holder_name||"").toLowerCase().includes(q);
-        const matchAge = !only14Plus || new Date(c.last_stamp_at||c.created_at).getTime() <= cutoff;
+        const matchAge = ageFilter === "all" || (ageFilter === "14" && days >= 14) || (ageFilter === "30" && days >= 30);
         return matchQ && matchAge;
       });
       document.getElementById("overviewTitle").textContent = `Kartenübersicht (${rows.length})`;
-      const box = document.getElementById("cardsList");
-      box.innerHTML = "";
+      const tbody = document.getElementById("cardsTableBody");
+      tbody.innerHTML = "";
       rows.forEach(c=>{
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `item ${selectedCard?.card_number===c.card_number?"selected":""}`;
-        btn.innerHTML = `<div><strong>#${c.card_number}</strong> · ${c.holder_name||"Ohne Name"}<br><small style="color:var(--muted)">Stempel: ${c.stamps}/10 · Eingelöst: ${c.redeemed_count}</small></div><span style="color:var(--ok);font-weight:700">Aktiv</span>`;
-        btn.addEventListener("click",()=>{
+        const days = getInactiveDays(c);
+        const rowClass = [
+          selectedCard?.card_number===c.card_number ? "selected" : "",
+          days >= 30 ? "age-30" : (days >= 14 ? "age-14" : "")
+        ].filter(Boolean).join(" ");
+        const badgeClass = days >= 30 ? "badge-30" : (days >= 14 ? "badge-14" : "badge-ok");
+        const tr = document.createElement("tr");
+        if(rowClass) tr.className = rowClass;
+        tr.innerHTML = `
+          <td><strong>#${c.card_number}</strong></td>
+          <td>${c.holder_name||"Ohne Name"}</td>
+          <td>${c.stamps}/10</td>
+          <td>${c.redeemed_count}</td>
+          <td><span class="badge-age ${badgeClass}">${days} Tage</span></td>
+          <td style="color:var(--ok);font-weight:700">Aktiv</td>
+        `;
+        tr.addEventListener("click",()=>{
           selectedCard = c;
           document.getElementById("cardNumberInput").value = c.card_number;
           syncRedeemButton();
           renderCardsList();
           setBookingStatus(`Karte #${c.card_number} übernommen.`, "ok");
         });
-        box.appendChild(btn);
+        tbody.appendChild(tr);
       });
       syncRedeemButton();
     }
@@ -274,7 +320,8 @@
     document.getElementById("logoutBtn").addEventListener("click",async()=>{await sb.auth.signOut();selectedCard=null;syncRedeemButton();await checkSession();});
     document.getElementById("reloadBtn").addEventListener("click",loadCards);
     document.getElementById("filterInput").addEventListener("input",renderCardsList);
-    document.getElementById("oldOnlyBtn").addEventListener("click",e=>{only14Plus=!only14Plus;e.currentTarget.classList.toggle("active",only14Plus);renderCardsList();});
+    document.getElementById("filter14Btn").addEventListener("click",()=>{ageFilter = ageFilter === "14" ? "all" : "14"; syncAgeButtons(); renderCardsList();});
+    document.getElementById("filter30Btn").addEventListener("click",()=>{ageFilter = ageFilter === "30" ? "all" : "30"; syncAgeButtons(); renderCardsList();});
     document.getElementById("takeBtn").addEventListener("click",()=>{
       const raw=document.getElementById("cardNumberInput").value.replace(/\D/g,"");
       if(!raw){setBookingStatus("Bitte Kartennummer eingeben.","err");return;}
