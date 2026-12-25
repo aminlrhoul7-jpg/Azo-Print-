@@ -205,7 +205,13 @@
     const CROWN_SVG=`<svg class="slot-crown" viewBox="0 0 72 48" fill="none" aria-hidden="true"><path fill="currentColor" d="M9 34 6 14l11 9 8-15 11 13 11-13 8 15 11-9-3 20H9Z"/><circle cx="6" cy="11.5" r="3.4" fill="currentColor"/><circle cx="25" cy="6.2" r="3.6" fill="currentColor"/><circle cx="36" cy="4.2" r="3.9" fill="currentColor"/><circle cx="47" cy="6.2" r="3.6" fill="currentColor"/><circle cx="66" cy="11.5" r="3.4" fill="currentColor"/></svg>`;
     const grid=document.getElementById("grid"); for(let i=1;i<=10;i++){const d=document.createElement("div");d.className="slot";d.innerHTML=`${CROWN_SVG}<span class="slot-val">${i}</span>`;grid.appendChild(d);}
     let currentCard=null, baseOfferTitle="10 Stempel = Prämie", baseOfferText="Zeige diese Karte an der Kasse für deinen Stempel.";
-    function formatGenitiveName(name){const clean=(name||"").trim();if(!clean)return"";const upper=clean.toUpperCase();return /[SßXZ]$/.test(upper)?`${upper}’`:`${upper}S`;}
+    function formatGenitiveName(name){
+      const clean=(name||"").trim();
+      if(!clean)return"";
+      const base=clean.replace(/['’‘]s$/i,"");
+      const cap=base.charAt(0).toUpperCase()+base.slice(1);
+      return `${cap}‘s`;
+    }
     function setHeaderName(name){const gen=formatGenitiveName(name);document.getElementById("cardHeaderTitle").textContent=gen?`${gen} STEMPELKARTE`:"AZO STEMPELKARTE";}
     function updateRewardBanner(stamps){const banner=document.getElementById("rewardBanner"),count=Number(stamps)||0;if(count>=10){banner.className="reward-banner ready";banner.textContent="Du bist bereit deine Karte einzulösen, zeig sie einfach einem unserer Mitarbeiter.";}else{const m=10-count;banner.className="reward-banner locked";banner.textContent=`Prämie noch nicht einlösbar – es fehlen noch ${m} ${m===1?"Stempel":"Stempel"}.`;}}
     function syncWinbackOffer(stamps){
@@ -240,7 +246,6 @@
       const u=new URL(location.href);
       if(u.searchParams.get("card")!==c.card_number||u.searchParams.get("new")==="1"){u.searchParams.set("card",c.card_number);u.searchParams.delete("new");history.replaceState(null,"",u.toString());}
     }
-    document.getElementById("holderInput").addEventListener("input",e=>setHeaderName(e.target.value));
     async function loadCard(forceNewOverride=false){
       const refreshBtn=document.getElementById("refreshBtn");refreshBtn.classList.add("spinning");
       try{
@@ -290,10 +295,14 @@
     document.getElementById("requestNewBtn").addEventListener("click",()=>loadCard(true));
     document.getElementById("saveHolderBtn").addEventListener("click",async()=>{
       const activeCard=currentCard||readStoredCard();if(!activeCard?.owner_token){setStatus("Keine gültige Karte geladen.","err");return;}
-      const name=document.getElementById("holderInput").value.trim();
+      const rawName=document.getElementById("holderInput").value.trim();
+      const name=formatGenitiveName(rawName);
       const {data,error}=await sb.rpc("update_card_holder_with_token",{p_tenant_slug:TENANT_SLUG,p_card_number:activeCard.card_number,p_owner_token:activeCard.owner_token,p_holder_name:name});
       if(error){setStatus(error.message,"err");return;}
-      const r=Array.isArray(data)?data[0]:data;renderCard({...activeCard,holder_name:r?.out_holder_name??name});setStatus("Name gespeichert.","ok");
+      const r=Array.isArray(data)?data[0]:data;
+      const savedName=formatGenitiveName(r?.out_holder_name??name);
+      renderCard({...activeCard,holder_name:savedName});
+      setStatus("Name gespeichert.","ok");
     });
     loadCard(false);
   </script>
