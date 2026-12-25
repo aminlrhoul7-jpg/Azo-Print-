@@ -71,8 +71,8 @@
   <main class="app">
     <div class="topbar">
       <div class="topbar-left">
-        <a class="pill" id="homeLink" href="./index.html?v=95">← Start</a>
-        <a class="pill" id="studioLink" href="./studio.html?v=95">Studio</a>
+        <a class="pill" id="homeLink" href="./index.html?v=96">← Start</a>
+        <a class="pill" id="studioLink" href="./studio.html?v=96">Studio</a>
       </div>
       <div class="topbar-right">
         <button class="pill icon-btn" id="themeBtn" type="button" aria-label="Farb- & Theme-Menü" aria-expanded="false"></button>
@@ -182,8 +182,8 @@
     const COLORS = ["obsidian","ivory","emerald","sapphire","royal","burgundy"];
     const homeLink = document.getElementById("homeLink");
     const studioLink = document.getElementById("studioLink");
-    if (homeLink) homeLink.href = `./index.html?shop=${encodeURIComponent(TENANT_SLUG)}&v=95`;
-    if (studioLink) studioLink.href = `./studio.html?shop=${encodeURIComponent(TENANT_SLUG)}&v=95`;
+    if (homeLink) homeLink.href = `./index.html?shop=${encodeURIComponent(TENANT_SLUG)}&v=96`;
+    if (studioLink) studioLink.href = `./studio.html?shop=${encodeURIComponent(TENANT_SLUG)}&v=96`;
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg><span class="theme-ring"></span>`;
@@ -347,7 +347,9 @@
       await checkSession();
     });
     document.getElementById("reloadBtn").addEventListener("click",async()=>{
+      setBookingStatus("Lade Karten...", "");
       tenantId=null;
+      isCheckingSession=false;
       await checkSession();
     });
     document.getElementById("filterInput").addEventListener("input",renderCardsList);
@@ -395,8 +397,12 @@
     });
 
     sb.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") tenantId = null;
-      checkSession();
+      if (event === "SIGNED_OUT") {
+        tenantId = null;
+        selectedCard = null;
+        syncRedeemButton();
+        checkSession();
+      }
     });
     checkSession();
   </script>
