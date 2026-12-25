@@ -84,7 +84,7 @@
 <body>
   <div class="wrap">
     <div class="topbar">
-     <a class="back-link" id="backHomeLink" href="./index.html?v=88">← Start</a>
+      <a class="back-link" id="backHomeLink" href="./index.html?v=88">← Start</a>
       <div class="topbar-right">
         <button class="icon-btn" id="refreshBtn" type="button" aria-label="Aktualisieren" title="Aktualisieren">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
@@ -118,8 +118,8 @@
       </div>
       <div class="ticker-box" id="cardTickerBox">
         <div class="ticker-track">
-          <span class="ticker-item" id="cardTickerA">instagram:azo_stempelkarte • instagram:azo_stempell</span>
-          <span class="ticker-item" id="cardTickerB" aria-hidden="true">instagram:azo_stempelkarte • instagram:azo_stempell</span>
+          <span class="ticker-item" id="cardTickerA">instagram:azo_stempelkarte • instagram:azo_stempelkarte</span>
+          <span class="ticker-item" id="cardTickerB" aria-hidden="true">instagram:azo_stempelkarte • instagram:azo_stempelkarte</span>
         </div>
       </div>
       <div id="cardContent">
@@ -149,13 +149,16 @@
   <script>
     const SUPABASE_URL = "https://dzewqqkridouerilyhmo.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6ZXdxcWtyaWRvdWVyaWx5aG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjYsImV4cCI6MjExMzM0MTY2Nn0.qHtvJg6ptoaLBcxEyXdXwTvIcubU64_kbYSWkXVK_eg";
- const DEFAULT_TENANT_SLUG = "pilot-01";
- const TENANT_SLUG = (() => {
-  document.getElementById("backHomeLink").href = `./index.html?shop=${encodeURIComponent(TENANT_SLUG)}&v=88`;
-  const raw = (new URLSearchParams(location.search).get("shop") || "").trim().toLowerCase();
-  return /^[a-z0-9-]+$/.test(raw) ? raw : DEFAULT_TENANT_SLUG;
-})();
-const COLORS = ["obsidian","ivory","emerald","sapphire","royal","burgundy"];
+    const DEFAULT_TENANT_SLUG = "pilot-01";
+    const TENANT_SLUG = (() => {
+      const raw = (new URLSearchParams(location.search).get("shop") || "").trim().toLowerCase();
+      return /^[a-z0-9-]+$/.test(raw) ? raw : DEFAULT_TENANT_SLUG;
+    })();
+    const COLORS = ["obsidian","ivory","emerald","sapphire","royal","burgundy"];
+    const backHomeLink = document.getElementById("backHomeLink");
+    if (backHomeLink) {
+      backHomeLink.href = `./index.html?shop=${encodeURIComponent(TENANT_SLUG)}&v=88`;
+    }
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg><span class="theme-ring"></span>`;
     const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg><span class="theme-ring"></span>`;
@@ -261,7 +264,7 @@ const COLORS = ["obsidian","ivory","emerald","sapphire","royal","burgundy"];
         try{
           const {data:sData}=await sb.rpc("get_public_tenant_settings",{p_tenant_slug:TENANT_SLUG});
           const s=Array.isArray(sData)?sData[0]:sData;
-          if(s){if(s.out_offer_title)baseOfferTitle=s.out_offer_title;if(s.out_offer_text)baseOfferText=s.out_offer_text;document.getElementById("offerTitle").textContent=baseOfferTitle;document.getElementById("offerText").textContent=baseOfferText;const slogan=(s.out_slogan||"").trim()||"Dein Laden";document.getElementById("bindBadge").textContent=slogan;localStorage.setItem(SLOGAN_KEY,slogan);const t=(s.out_broadcast_text||"").trim()||"instagram:azo_stempelkarte • instagram:azo_stempell";document.getElementById("cardTickerA").textContent=t;document.getElementById("cardTickerB").textContent=t;if(savedTicker===null)document.getElementById("cardTickerBox").classList.toggle("hidden",s.out_broadcast_active===false);}
+          if(s){if(s.out_offer_title)baseOfferTitle=s.out_offer_title;if(s.out_offer_text)baseOfferText=s.out_offer_text;document.getElementById("offerTitle").textContent=baseOfferTitle;document.getElementById("offerText").textContent=baseOfferText;const slogan=(s.out_slogan||"").trim()||"Dein Laden";document.getElementById("bindBadge").textContent=slogan;localStorage.setItem(SLOGAN_KEY,slogan);const t=(s.out_broadcast_text||"").trim()||"instagram:azo_stempelkarte • instagram:azo_stempelkarte";document.getElementById("cardTickerA").textContent=t;document.getElementById("cardTickerB").textContent=t;if(savedTicker===null)document.getElementById("cardTickerBox").classList.toggle("hidden",s.out_broadcast_active===false);}
         }catch(_){}
         if(homeCard && reqNum && reqNum !== homeCard){
           const {data:checkData}=await sb.rpc("claim_or_load_card",{p_tenant_slug:TENANT_SLUG,p_card_number:reqNum,p_owner_token:"",p_force_new:false});
