@@ -125,8 +125,19 @@
         <button class="pill" id="panelLogoutBtn" type="button">Logout</button>
       </div>
 
+      <div class="row">
+        <button class="btn-ghost active" id="audienceAllBtn" type="button" data-audience="all">Alle Kunden</button>
+        <button class="btn-ghost" id="audienceInactiveBtn" type="button" data-audience="inactive14">+14 Tage inaktiv</button>
+      </div>
+
       <input class="input" id="offerTitleInput" type="text" maxlength="80" placeholder="10 Stempel = Prämie" />
       <textarea class="textarea" id="offerTextInput" maxlength="240" placeholder="Schon ab einem Einkaufswert von 5 € veredeln wir deinen Besuch mit einem Stempel."></textarea>
+
+      <div class="hidden" id="winbackControls">
+        <input class="input" id="winbackTitleInput" type="text" maxlength="80" placeholder="Winback-Angebot (z. B. 1 Gratis-Stempel + 15 %)" />
+        <textarea class="textarea" id="winbackTextInput" maxlength="240" placeholder="Nachricht nur für +14 Tage inaktive Kunden (gilt bis zum ersten neuen Stempel)."></textarea>
+      </div>
+
       <input class="input" id="sloganInput" type="text" maxlength="80" placeholder="Dein Laden" />
       <div class="row"><button class="btn-ghost" id="sendSloganBtn" type="button">Senden</button></div>
       <input class="input" id="broadcastInput" type="text" maxlength="160" placeholder="instagram:azo_stempelkarte • instagram:azo_stempell" />
@@ -214,7 +225,7 @@
     const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg><span class="theme-ring"></span>`;
     const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg><span class="theme-ring"></span>`;
     const themeBtn = document.getElementById("themeBtn"), colorMenu = document.getElementById("colorMenu");
-    let flyerColor = "obsidian";
+    let flyerColor = "obsidian", targetAudience = "all";
     function closeMenu(){ colorMenu.classList.add("hidden"); themeBtn.setAttribute("aria-expanded","false"); }
     function applyAppearance(theme, color, persist=true){
       const c=COLORS.includes(color)?color:"obsidian", t=c==="ivory"?"light":(theme==="light"?"light":"dark");
@@ -230,6 +241,15 @@
     document.querySelectorAll("[data-theme-choice]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();applyAppearance(b.dataset.themeChoice,localStorage.getItem("azo_color")||"obsidian");}));
     document.querySelectorAll("[data-color-choice]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const c=b.dataset.colorChoice;applyAppearance(c==="ivory"?"light":(localStorage.getItem("azo_theme")||"dark"),c);}));
     document.addEventListener("click",e=>{if(!e.target.closest(".topbar-right"))closeMenu();});
+
+    function setAudience(mode){
+      targetAudience = mode === "inactive14" ? "inactive14" : "all";
+      document.getElementById("audienceAllBtn").classList.toggle("active", targetAudience === "all");
+      document.getElementById("audienceInactiveBtn").classList.toggle("active", targetAudience === "inactive14");
+      document.getElementById("winbackControls").classList.toggle("hidden", targetAudience !== "inactive14");
+    }
+    document.getElementById("audienceAllBtn").addEventListener("click",()=>setAudience("all"));
+    document.getElementById("audienceInactiveBtn").addEventListener("click",()=>setAudience("inactive14"));
 
     let confirmResolver = null;
     const confirmModal = document.getElementById("confirmModal");
@@ -281,6 +301,22 @@
     async function saveSettings(label="Studio-Einstellungen gespeichert."){
       const slogan=document.getElementById("sloganInput").value.trim()||"Dein Laden";
       const cardActive=document.getElementById("cardBroadcastActiveInput").checked;
+      const winbackTitle=document.getElementById("winbackTitleInput").value.trim();
+      const winbackText=document.getElementById("winbackTextInput").value.trim();
+
+      if(targetAudience === "inactive14"){
+        const winbackPayload = {
+          active: true,
+          inactive_days: 14,
+          title: winbackTitle || "Persönliches Comeback-Angebot",
+          text: winbackText || "Extra für dich: Komm vorbei und sichere dir deinen nächsten Stempel.",
+          updated_at: new Date().toISOString()
+        };
+        localStorage.setItem(`azo_winback_${TENANT_SLUG}`, JSON.stringify(winbackPayload));
+        setSettingsStatus("Winback-Nachricht für +14 Tage inaktive Kunden gespeichert (gilt bis zum ersten Stempel).","ok");
+        return;
+      }
+
       const {error}=await sb.rpc("update_studio_settings",{
         p_tenant_slug:TENANT_SLUG,
         p_offer_title:document.getElementById("offerTitleInput").value.trim()||"10 Stempel = Prämie",
@@ -307,6 +343,13 @@
       document.getElementById("broadcastActiveInput").checked=r.out_broadcast_active!==false;
       const savedCardActive=localStorage.getItem(`azo_card_broadcast_active_${TENANT_SLUG}`);
       document.getElementById("cardBroadcastActiveInput").checked=savedCardActive===null?true:savedCardActive==="true";
+      try{
+        const wb=JSON.parse(localStorage.getItem(`azo_winback_${TENANT_SLUG}`)||"null");
+        if(wb){
+          document.getElementById("winbackTitleInput").value=wb.title||"";
+          document.getElementById("winbackTextInput").value=wb.text||"";
+        }
+      }catch(_){}
       syncFlyerPreview();
     }
 
