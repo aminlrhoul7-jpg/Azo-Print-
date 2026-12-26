@@ -387,22 +387,65 @@
     document.getElementById("sendBroadcastBtn").addEventListener("click",()=>saveSettings("Laufband gesendet."));
     document.getElementById("saveSettingsBtn").addEventListener("click",()=>saveSettings("Studio-Einstellungen gespeichert."));
 
-    document.getElementById("downloadPngBtn").addEventListener("click",()=>{
+    document.getElementById("downloadPngBtn").addEventListener("click", async () => {
       const ft = FLYER_THEMES[flyerColor] || FLYER_THEMES.obsidian;
       const canvas = document.createElement("canvas");
-      canvas.width = 1050; canvas.height = 1485;
+      canvas.width = 1050;
+      canvas.height = 1485;
       const ctx = canvas.getContext("2d");
+
+      const title = document.getElementById("flyerTitleInput").value.trim() || "AZO STEMPELKARTE";
+      const offer = document.getElementById("offerTitleInput").value.trim() || "10 Stempel = Prämie";
+      const slogan = document.getElementById("sloganInput").value.trim() || "Dein Laden";
+      const url = document.getElementById("flyerUrlInput").value.trim() || `https://azo-system.github.io/Azo-Print-/karte.html?shop=${shopParam}&new=1&v=101`;
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=520x520&data=${encodeURIComponent(url)}`;
+
+      const loadImg = (src, useCors = false) => new Promise((resolve, reject) => {
+        const img = new Image();
+        if (useCors) img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+
+      let qrSource = null;
+      try {
+        const resp = await fetch(qrUrl);
+        const blob = await resp.blob();
+        const objUrl = URL.createObjectURL(blob);
+        try {
+          qrSource = await loadImg(objUrl, false);
+        } finally {
+          URL.revokeObjectURL(objUrl);
+        }
+      } catch (_) {
+        try {
+          qrSource = await loadImg(qrUrl, true);
+        } catch (_) {
+          const domQr = document.getElementById("fpQr");
+          qrSource = domQr && domQr.complete ? domQr : null;
+        }
+      }
+
+      ctx.fillStyle = ft.bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = ft.gold;
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.roundRect(46, 46, canvas.width - 92, canvas.height - 92, 42);
+      ctx.stroke();
 
       const drawCrown = (cx, cy, w, h) => {
         ctx.save();
         ctx.translate(cx - w / 2, cy - h / 2);
         ctx.scale(w / 84, h / 56);
-        const crownPath = new Path2D("M18 46L10 21l12.5 5.5L26 11l9 12.5L42 7l7 16.5L58 11l3.5 15.5L74 21l-8 25H18Z");
-        const grad = ctx.createLinearGradient(0, 4, 0, 53);
-        grad.addColorStop(0, "#fff2c2");
-        grad.addColorStop(0.45, ft.gold);
-        grad.addColorStop(1, "#5c3f08");
+        const grad = ctx.createLinearGradient(42, 4, 42, 53);
+        grad.addColorStop(0, "#fff7d6");
+        grad.addColorStop(0.48, ft.gold);
+        grad.addColorStop(1, ft.gold);
         ctx.fillStyle = grad;
+        const crownPath = new Path2D("M18 46L10 21l12.5 5.5L26 11l9 12.5L42 7l7 16.5L58 11l3.5 15.5L74 21l-8 25H18Z");
         ctx.fill(crownPath);
         ctx.fillRect(21, 49.5, 42, 3.8);
         [[10,17.5,3.4],[26,7.5,3.6],[42,4.2,4.0],[58,7.5,3.6],[74,17.5,3.4]].forEach(([x,y,r])=>{
@@ -411,74 +454,41 @@
         ctx.restore();
       };
 
-      const renderFlyer = (qrSource) => {
-        ctx.fillStyle = ft.bg;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      drawCrown(canvas.width / 2, 235, 178, 118);
 
-        ctx.strokeStyle = ft.gold;
-        ctx.lineWidth = 6;
+      ctx.textAlign = "center";
+      ctx.fillStyle = ft.text;
+      ctx.font = "700 64px 'Cormorant Garamond', Georgia, serif";
+      ctx.fillText(title, canvas.width / 2, 368);
+
+      ctx.fillStyle = ft.gold;
+      ctx.font = "800 38px Inter, sans-serif";
+      ctx.fillText(offer, canvas.width / 2, 444);
+
+      if (qrSource) {
+        ctx.fillStyle = "#ffffff";
         ctx.beginPath();
-        ctx.roundRect(44, 44, canvas.width - 88, canvas.height - 88, 36);
-        ctx.stroke();
+        ctx.roundRect(305, 498, 440, 440, 28);
+        ctx.fill();
+        ctx.drawImage(qrSource, 327, 520, 396, 396);
+      }
 
-        drawCrown(canvas.width / 2, 165, 198, 132);
+      ctx.fillStyle = ft.text;
+      ctx.font = "800 34px Inter, sans-serif";
+      ctx.fillText("EINFACH EINSCANNEN", canvas.width / 2, 1005);
 
-        ctx.fillStyle = ft.text;
-        ctx.textAlign = "center";
-        ctx.font = "700 66px 'Cormorant Garamond', Georgia, serif";
-        ctx.fillText(document.getElementById("flyerTitleInput").value.trim() || "AZO STEMPELKARTE", canvas.width / 2, 315);
+      ctx.fillStyle = "#c8bfa9";
+      ctx.font = "500 26px Inter, sans-serif";
+      ctx.fillText("iPhone & Samsung · Keine App nötig", canvas.width / 2, 1058);
 
-        ctx.fillStyle = ft.gold;
-        ctx.font = "800 38px Inter, sans-serif";
-        ctx.fillText(document.getElementById("offerTitleInput").value.trim() || "10 Stempel = Prämie", canvas.width / 2, 392);
+      ctx.fillStyle = ft.text;
+      ctx.font = "700 34px Inter, sans-serif";
+      ctx.fillText(slogan, canvas.width / 2, 1190);
 
-        if (qrSource) {
-          ctx.fillStyle = "#fff";
-          ctx.beginPath();
-          ctx.roundRect(315, 448, 420, 420, 28);
-          ctx.fill();
-          ctx.drawImage(qrSource, 337, 470, 376, 376);
-        }
-
-        ctx.fillStyle = ft.text;
-        ctx.font = "800 33px Inter, sans-serif";
-        ctx.fillText("EINFACH EINSCANNEN", canvas.width / 2, 945);
-
-        ctx.fillStyle = "#c8bfa9";
-        ctx.font = "500 26px Inter, sans-serif";
-        ctx.fillText("iPhone & Samsung · Keine App nötig", canvas.width / 2, 998);
-
-        ctx.fillStyle = ft.text;
-        ctx.font = "700 34px Inter, sans-serif";
-        ctx.fillText(document.getElementById("sloganInput").value.trim() || "Dein Laden", canvas.width / 2, 1145);
-
-        const a = document.createElement("a");
-        a.download = `azo-flyer-${TENANT_SLUG}-${flyerColor}.png`;
-        a.href = canvas.toDataURL("image/png");
-        a.click();
-      };
-
-      const qrImg = document.getElementById("fpQr");
-      const url = document.getElementById("flyerUrlInput").value.trim() || `https://azo-system.github.io/Azo-Print-/karte.html?shop=${shopParam}&new=1&v=101`;
-      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=520x520&data=${encodeURIComponent(url)}`;
-
-      fetch(qrUrl)
-        .then(r => r.blob())
-        .then(blob => new Promise((resolve, reject) => {
-          const objUrl = URL.createObjectURL(blob);
-          const img = new Image();
-          img.onload = () => { URL.revokeObjectURL(objUrl); resolve(img); };
-          img.onerror = () => { URL.revokeObjectURL(objUrl); reject(); };
-          img.src = objUrl;
-        }))
-        .then(img => renderFlyer(img))
-        .catch(() => {
-          const tmp = new Image();
-          tmp.crossOrigin = "anonymous";
-          tmp.onload = () => renderFlyer(tmp);
-          tmp.onerror = () => renderFlyer(qrImg.complete ? qrImg : null);
-          tmp.src = qrUrl;
-        });
+      const a = document.createElement("a");
+      a.download = `azo-flyer-${TENANT_SLUG}-${flyerColor}.png`;
+      a.href = canvas.toDataURL("image/png");
+      a.click();
     });
 
     document.getElementById("setPinBtn").addEventListener("click",async()=>{
