@@ -395,14 +395,14 @@
 
       const drawCrown = (cx, cy, w, h) => {
         ctx.save();
-        const grad = ctx.createLinearGradient(0, cy - h * 0.5, 0, cy + h * 0.5);
-        grad.addColorStop(0, "#fff7d6");
-        grad.addColorStop(0.48, ft.gold);
-        grad.addColorStop(1, "#7a530d");
-        ctx.fillStyle = grad;
         ctx.translate(cx - w / 2, cy - h / 2);
         ctx.scale(w / 84, h / 56);
         const crownPath = new Path2D("M18 46L10 21l12.5 5.5L26 11l9 12.5L42 7l7 16.5L58 11l3.5 15.5L74 21l-8 25H18Z");
+        const grad = ctx.createLinearGradient(0, 4, 0, 53);
+        grad.addColorStop(0, "#fff2c2");
+        grad.addColorStop(0.45, ft.gold);
+        grad.addColorStop(1, "#5c3f08");
+        ctx.fillStyle = grad;
         ctx.fill(crownPath);
         ctx.fillRect(21, 49.5, 42, 3.8);
         [[10,17.5,3.4],[26,7.5,3.6],[42,4.2,4.0],[58,7.5,3.6],[74,17.5,3.4]].forEach(([x,y,r])=>{
@@ -412,32 +412,45 @@
       };
 
       const renderFlyer = (qrSource) => {
-        ctx.fillStyle = ft.bg; ctx.fillRect(0,0,canvas.width,canvas.height);
-        ctx.strokeStyle = ft.gold; ctx.lineWidth = 6; ctx.strokeRect(48,48,canvas.width-96,canvas.height-96);
+        ctx.fillStyle = ft.bg;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        drawCrown(canvas.width / 2, 145, 190, 126);
+        ctx.strokeStyle = ft.gold;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.roundRect(44, 44, canvas.width - 88, canvas.height - 88, 36);
+        ctx.stroke();
 
-        ctx.fillStyle = ft.gold; ctx.textAlign = "center";
-        ctx.font = "700 54px 'Cormorant Garamond', Georgia, serif";
-        ctx.fillText(document.getElementById("flyerTitleInput").value.trim() || "AZO STEMPELKARTE", canvas.width/2, 275);
-        ctx.font = "700 34px Inter, sans-serif";
-        ctx.fillText(document.getElementById("offerTitleInput").value.trim() || "10 Stempel = Prämie", canvas.width/2, 345);
+        drawCrown(canvas.width / 2, 165, 198, 132);
+
+        ctx.fillStyle = ft.text;
+        ctx.textAlign = "center";
+        ctx.font = "700 66px 'Cormorant Garamond', Georgia, serif";
+        ctx.fillText(document.getElementById("flyerTitleInput").value.trim() || "AZO STEMPELKARTE", canvas.width / 2, 315);
+
+        ctx.fillStyle = ft.gold;
+        ctx.font = "800 38px Inter, sans-serif";
+        ctx.fillText(document.getElementById("offerTitleInput").value.trim() || "10 Stempel = Prämie", canvas.width / 2, 392);
 
         if (qrSource) {
           ctx.fillStyle = "#fff";
           ctx.beginPath();
-          ctx.roundRect(320, 405, 410, 410, 24);
+          ctx.roundRect(315, 448, 420, 420, 28);
           ctx.fill();
-          ctx.drawImage(qrSource, 340, 425, 370, 370);
+          ctx.drawImage(qrSource, 337, 470, 376, 376);
         }
 
-        ctx.fillStyle = ft.text; ctx.font = "800 32px Inter, sans-serif";
-        ctx.fillText("EINFACH EINSCANNEN", canvas.width/2, 895);
-        ctx.fillStyle = "#c8bfa9"; ctx.font = "500 25px Inter, sans-serif";
-        ctx.fillText("iPhone & Samsung · Keine App nötig", canvas.width/2, 945);
+        ctx.fillStyle = ft.text;
+        ctx.font = "800 33px Inter, sans-serif";
+        ctx.fillText("EINFACH EINSCANNEN", canvas.width / 2, 945);
 
-        ctx.fillStyle = ft.text; ctx.font = "700 30px Inter, sans-serif";
-        ctx.fillText(document.getElementById("sloganInput").value.trim() || "Dein Laden", canvas.width/2, 1210);
+        ctx.fillStyle = "#c8bfa9";
+        ctx.font = "500 26px Inter, sans-serif";
+        ctx.fillText("iPhone & Samsung · Keine App nötig", canvas.width / 2, 998);
+
+        ctx.fillStyle = ft.text;
+        ctx.font = "700 34px Inter, sans-serif";
+        ctx.fillText(document.getElementById("sloganInput").value.trim() || "Dein Laden", canvas.width / 2, 1145);
 
         const a = document.createElement("a");
         a.download = `azo-flyer-${TENANT_SLUG}-${flyerColor}.png`;
