@@ -436,15 +436,19 @@
       ctx.roundRect(46, 46, canvas.width - 92, canvas.height - 92, 42);
       ctx.stroke();
 
+      // Krone in sattem Gold-Verlauf wie in der Vorschau (inkl. Kontrast-Schatten)
       const drawCrown = (cx, cy, w, h) => {
         ctx.save();
         ctx.translate(cx - w / 2, cy - h / 2);
         ctx.scale(w / 84, h / 56);
         const grad = ctx.createLinearGradient(42, 4, 42, 53);
         grad.addColorStop(0, "#fff7d6");
-        grad.addColorStop(0.48, ft.gold);
-        grad.addColorStop(1, ft.gold);
+        grad.addColorStop(0.48, "#e5be62");
+        grad.addColorStop(1, "#7a530d");
         ctx.fillStyle = grad;
+        ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+        ctx.shadowBlur = 6;
+        ctx.shadowOffsetY = 2;
         const crownPath = new Path2D("M18 46L10 21l12.5 5.5L26 11l9 12.5L42 7l7 16.5L58 11l3.5 15.5L74 21l-8 25H18Z");
         ctx.fill(crownPath);
         ctx.fillRect(21, 49.5, 42, 3.8);
